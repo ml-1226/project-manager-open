@@ -1,7 +1,11 @@
 // Compliance checklist per project: grid-code requirements with status (open / OK / not met / simulation pending / n/a),
 // reference to the standard + page (opens the PDF right there), note. Start from a template (RfG PPM, G99) or add your own.
-import React, { useMemo, useState } from "react";
-import { t, loc } from "../../core/i18n.js";
+import React, { useMemo, useRef, useState } from "react";
+import { t, loc, getLang } from "../../core/i18n.js";
+import { registry } from "../../core/registry.js";
+import { combine, fitOptions } from "../../core/suggest.js";
+import { SugChip, SugRun, useAiReady } from "../../core/suggest.jsx";
+import { standardOf } from "../library/stdnames.js";
 import { api } from "../../core/api.js";
 import { ask } from "../../core/dialog.jsx";
 import Menu from "../../core/Menu.jsx";
@@ -49,8 +53,7 @@ export function ComplianceTab({ data, actions, project }) {
   const list = useMemo(() => (data.compliance || []).filter(x => x.projectId === project.id).sort((a, b) => (a.order || 0) - (b.order || 0)), [data.compliance, project.id]);
   const [sf, setSf] = useState("");
   const shown = list.filter(x => !sf || (x.status || "open") === sf);
-  const groups = [...new Set(shown.map(x => x.group || ""))];
-  const cnt = s => list.filter(x => (x.status || "open") === s).length;
+    const cnt = s => list.filter(x => (x.status || "open") === s).length;
   const done = list.filter(x => ["ok", "na"].includes(x.status)).length;
   const save = (x, o) => api.save("compliance", { ...x, ...o });
   const addTpl = async k => {
@@ -60,11 +63,56 @@ export function ComplianceTab({ data, actions, project }) {
   };
   const add = async group => { await api.save("compliance", { projectId: project.id, group: group || "", code: "", title: "", ref: "", status: "open", order: Date.now() }); actions.refresh(); };
   const stds = (data.standards || []).filter(s => (s.projectIds || []).includes(project.id) || true).sort((a, b) => String(a.code).localeCompare(String(b.code)));
+  // ---- standard assignment: designation in the requirement text → library entry (rules); the local AI picks for the rest. Suggestions only. ----
+  const aiOn = useAiReady();
+  const libs = (data.standards || []).map(s => ({ id: s.id, code: s.code || s.title || "" }));
+  const stdName = id => { const s = (data.standards || []).find(y => y.id === id); return s ? (s.code || s.title) : ""; };
+  const [by, setBy] = useState("topic");           // grouping: topic | standard
+  const [sug, setSug] = useState({});               // requirement id → { id (stdId), conf, src, label }
+  const [run, setRun] = useState(null);
+  const [aiErr, setAiErr] = useState("");
+  const stop = useRef({ v: false });
+  const textOf = x => `${x.code} ${x.title} ${x.ref}`;
+  const open0 = list.filter(x => !x.stdId);
+  const suggestStds = async () => {
+    setAiErr("");
+    const rules = Object.fromEntries(open0.map(x => { const r = standardOf(textOf(x), libs); return [x.id, r && { id: r.id, score: 2 }]; }));
+    const first = {};
+    for (const x of open0) { const c = combine(rules[x.id], null); if (c) first[x.id] = { ...c, label: stdName(c.id) }; }
+    setSug(first);
+    const rest = open0.filter(x => !first[x.id]);
+    if (!aiOn || !rest.length || !libs.length) return;
+    stop.current = { v: false }; setRun({ i: 0, n: rest.length });
+    const mine = new Set((data.standards || []).filter(s => (s.projectIds || []).includes(project.id)).map(s => s.id));
+    const ranked = [...libs.filter(l => mine.has(l.id)), ...libs.filter(l => !mine.has(l.id))].map(l => l.id);   // the project's own standards first when the list is cut
+    const all = (data.standards || []).map(s => ({ id: s.id, label: s.code || s.title || "—", hint: s.code ? s.title : "" }));
+    const { options } = fitOptions(all, ranked, 30);
+    const lang = getLang();
+    try {
+      await registry.services.aiSortAll(rest, x => ({
+        task: "Decide which standard / grid code from the list a compliance requirement of a grid-connection study comes from. Judge only by the designation or topic written in the requirement; if the requirement does not point to one of the listed standards, answer 0.",
+        fields: [{ key: "standard", title: "standards of the project library", options }], lang,
+        item: { kind: "requirement", fields: { group: x.group, code: x.code, requirement: x.title, reference: x.ref } },
+      }), {
+        stop: stop.current, onProgress: (i, n) => setRun({ i, n }),
+        onResult: (x, r) => { const c = combine(null, r && r.values.standard !== null ? { id: r.values.standard, certainty: r.certainty } : null); setSug(m => ({ ...m, [x.id]: c && { ...c, label: stdName(c.id) } })); },
+      });
+    } catch (e) { setAiErr(String(e?.message || e)); }
+    setRun(null);
+  };
+  const accept = async x => { await save(x, { stdId: sug[x.id].id }); setSug(m => { const n = { ...m }; delete n[x.id]; return n; }); };
+  const nHigh = list.filter(x => !x.stdId && sug[x.id]?.conf === "high").length;
+  const acceptHigh = async () => {
+    const ups = list.filter(x => !x.stdId && sug[x.id]?.conf === "high").map(x => ({ id: x.id, stdId: sug[x.id].id }));
+    if (ups.length) { await api.upsert("compliance", ups); actions.refresh(); setSug(m => Object.fromEntries(Object.entries(m).filter(([id]) => !ups.some(u => u.id === id)))); }
+  };
   const openRef = x => {
     const s = (data.standards || []).find(y => y.id === x.stdId);
     const f = s && mainFile(s);
     if (f) actions.open("pdfAt", { path: f.path, page: Number(x.page) || 1, title: `${s.code} – ${x.title}` });
   };
+  const gOf = x => (by === "std" ? (x.stdId ? stdName(x.stdId) : "") : x.group || "");
+  const groups = [...new Set(shown.map(gOf))];
   return (
     <div className="cp">
       <div className="cp-head">
@@ -74,15 +122,24 @@ export function ComplianceTab({ data, actions, project }) {
           {CST.map(s => <button key={s} className={sf === s ? "on" : ""} onClick={() => setSf(sf === s ? "" : s)}>{t("cs_" + s)} {cnt(s) || ""}</button>)}
         </div>
         <span className="sp" />
+        <div className="seg" title={t("csBy")}>
+          <button className={by === "topic" ? "on" : ""} onClick={() => setBy("topic")}>{t("csByTopic")}</button>
+          <button className={by === "std" ? "on" : ""} onClick={() => setBy("std")}>{t("csByStd")}</button>
+        </div>
+        {open0.length > 0 && !run && <button className="ghost" title={aiOn ? t("csSugAiHint") : t("csSugHint")} onClick={suggestStds}>{aiOn ? "🤖" : "💡"} {t("csSug", { n: open0.length })}</button>}
+        {nHigh > 0 && <button onClick={acceptHigh}>✓ {t("isAcceptHigh", { n: nHigh })}</button>}
+        <SugRun run={run} onStop={() => (stop.current.v = true)} />
         <Menu className="ghost" label={"📋 " + t("csTpl") + " ▾"} items={() => [{ label: "NC RfG – PPM (Type B–D)", onClick: () => addTpl("rfg") }, { label: "G99 – PPM (Type B–D)", onClick: () => addTpl("g99") }]} align="right" />
         <button className="primary" onClick={() => add("")}>＋ {t("csAdd")}</button>
       </div>
+      {aiErr && <p className="warn-note">⚠ {t("aiErr", { msg: aiErr })}</p>}
       {!list.length && <div className="empty big"><p>{t("csEmpty")}</p></div>}
       {groups.map(g => (
         <section key={g} className="panel cp-group">
-          <h2>{g || "—"} <em>{shown.filter(x => (x.group || "") === g).length}</em><span className="sp" /><button className="ghost sm" onClick={() => add(g)}>＋</button></h2>
-          {shown.filter(x => (x.group || "") === g).map(x => (
-            <div key={x.id} className={"cp-row cs-" + (x.status || "open")}>
+          <h2>{g || (by === "std" ? t("csNoStd") : "—")} <em>{shown.filter(x => gOf(x) === g).length}</em><span className="sp" />{by === "topic" && <button className="ghost sm" onClick={() => add(g)}>＋</button>}</h2>
+          {shown.filter(x => gOf(x) === g).map(x => (
+            <React.Fragment key={x.id}>
+            <div className={"cp-row cs-" + (x.status || "open")}>
               <select className="cp-st" value={x.status || "open"} onChange={e => save(x, { status: e.target.value })}>{CST.map(s => <option key={s} value={s}>{t("cs_" + s)}</option>)}</select>
               <input className="cp-code" defaultValue={x.code} placeholder="#" onBlur={e => e.target.value !== x.code && save(x, { code: e.target.value })} />
               <input className="cp-title" defaultValue={x.title} placeholder={t("csReq")} onBlur={e => e.target.value !== x.title && save(x, { title: e.target.value })} />
@@ -95,6 +152,8 @@ export function ComplianceTab({ data, actions, project }) {
               <input className="cp-note" defaultValue={x.note} placeholder={t("csNote")} onBlur={e => e.target.value !== x.note && save(x, { note: e.target.value })} />
               <button className="ghost sm danger" title={t("delete")} onClick={async () => { if (await ask(t("deleteConfirm"))) { await api.remove("compliance", x.id); actions.refresh(); } }}>✕</button>
             </div>
+            {!x.stdId && sug[x.id] && <div className="cp-sug"><span className="muted">📚 {t("csSugFor")}</span> <SugChip s={sug[x.id]} onAccept={() => accept(x)} /></div>}
+            </React.Fragment>
           ))}
         </section>
       ))}

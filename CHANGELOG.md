@@ -3,6 +3,13 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **AI-assisted sorting (needs the optional local AI of 1.2.0; every feature also has a rule-based fallback and nothing is applied without a click)**:
+  Scan inputs gets **🤖 AI suggestions for unsorted** (file → input, from the name, folder and the first page of the text) and **📚 standard tags** from the designation in the file name (G99, P28, G5/5, RfG …);
+  Compliance gets **Suggest standards** (requirement → library standard: designation rules first, the model picks from the list for the rest) and a **by topic / by standard** grouping;
+  the Inbox on Today gets **🤖** (note → task / note / question / finding + project). The model only chooses a number from a short list; the confidence level (●●● / ●●○ / ●○○) comes from agreement with the rules,
+  not from the model's own claim. `services.aiSortOne / aiSortAll`, `src/core/suggest.js`, `scripts/ai-sort-eval.mjs` (accuracy check on a labelled set). See ADR-0003.
+
 ## 1.2.0 – 2026-12-17
 - **Optional local AI assistant (off by default; the download is still DISABLED in this release)** – Settings → AI. A small open-source model (Qwen3-1.7B Q4_K_M, Apache-2.0,
   about 1.1 GB) runs on this PC with llama.cpp (MIT); nothing is bundled in the installer, both are downloaded after a click from pinned URLs and verified by SHA-256

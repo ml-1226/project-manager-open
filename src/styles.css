@@ -2102,3 +2102,20 @@ html.has-ix .sticky-cat, html.has-ix .clc-fab, html.has-ix .rem-stack { margin-r
 
 /* Settings → Licenses */
 .lic-text { margin: 10px 0 0; max-height: 55vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--card-2); border-radius: 10px; padding: 10px 12px; }
+
+/* suggestions the user confirms (core/suggest.jsx): chip + confidence dots */
+.sug { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; border-radius: 99px; padding: 2px 4px 2px 2px; background: var(--soft); border: 1px solid transparent; }
+.sug .sug-ok { border: 0; background: transparent; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 650; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; cursor: pointer; }
+.sug .sug-ok:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.sug .sug-ok:disabled { cursor: default; opacity: .8; }
+.sug .sug-dots { font-style: normal; font-size: 9px; letter-spacing: 1px; padding-right: 6px; flex: none; }
+.sug.conf-high .sug-dots { color: var(--ok); }
+.sug.conf-medium .sug-dots { color: var(--soon); }
+.sug.conf-low .sug-dots { color: var(--late); }
+.sug.conf-low { background: transparent; border-color: var(--border); }
+.sug.done { background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.sug-run { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.in-stds { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.in-stds .badge { font-size: 10.5px; padding: 1px 7px; }
+.is-sug { grid-column: 2 / 4; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: -2px; }
+.cp-sug { display: flex; align-items: center; gap: 8px; padding: 0 8px 4px 138px; margin-top: -3px; font-size: 12px; }

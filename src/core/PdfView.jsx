@@ -15,15 +15,15 @@ const loadLib = () => (libP ||= (async () => {
   return { lib, v };
 })());
 
-/** plain text of a PDF (for full-text indexes); onPage(i, n) reports progress */
-export async function pdfText(path, onPage) {
+/** plain text of a PDF (for full-text indexes); onPage(i, n) reports progress; maxPages = only the first pages (a quick look for the AI sorting) */
+export async function pdfText(path, onPage, maxPages = Infinity) {
   const [{ lib }, r] = await Promise.all([loadLib(), window.pm.call("fs_read_b64", { path })]);
   const bytes = new Uint8Array(await (await fetch("data:application/pdf;base64," + r.b64)).arrayBuffer());
   const task = lib.getDocument({ data: bytes });
   try {
     const doc = await task.promise;
     const out = [];
-    for (let i = 1; i <= doc.numPages; i++) {
+    for (let i = 1; i <= Math.min(doc.numPages, maxPages); i++) {
       const pg = await doc.getPage(i);
       const tc = await pg.getTextContent();
       out.push(tc.items.map(x => x.str + (x.hasEOL ? "\n" : " ")).join("").replace(/[ \t]+/g, " "));

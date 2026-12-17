@@ -17,3 +17,11 @@ Karta **Vstupy** v projekte eviduje podklady, ktoré potrebuješ (SLD, parametre
 ### Scan inputs
 
 **🔎 Scan inputs** prehľadá priečinok `.inputs` v priečinku projektu (alebo iný, ktorý nastavíš cez tlačidlo v okne skenu). Nájdené súbory (PDF, Excel, …) priradíš k existujúcim vstupom alebo z nich vytvoríš nové vstupy v skupine; appka navrhne priradenie podľa názvu a podpriečinka. Voliteľne ich rovno označíš ako prijaté.
+
+**Tagy noriem** – ak názov súboru obsahuje označenie normy (G99, P28, G5/5, RfG, IEC 61000-3-6 …), pri súbore sa zobrazí štítok 📚 a po priradení sa uloží k vstupu. Funguje aj bez AI (len rozpoznanie označenia v názve, žiadny text normy sa nečíta).
+
+**🤖 AI návrh pre nezaradené** (iba keď je zapnutý lokálny AI asistent, Nastavenia → AI) – pre súbory bez jasnej zhody podľa slov pošle modelu názov, podpriečinok a prvých ~600 znakov textu (text/CSV/e-mail a prvá strana PDF s textovou vrstvou; skeny bez textu cez Converter → OCR) a model **vyberie zo zoznamu tvojich vstupov** (alebo povie „nič nesedí“). Pri súbore sa ukáže návrh s istotou ●●● / ●●○ / ●○○:
+- **●●●** AI aj pravidlá (zhoda slov) vybrali to isté,
+- **●●○** vybralo len jedno z nich,
+- **●○○** AI a pravidlá sa líšia alebo si je model sám nie je istý – skontroluj.
+Návrh sa **nikdy nepoužije sám**: klikni na štítok (alebo „Prijať istejšie návrhy“ pre všetky ●●●) a až potom **Priradiť**. Model vidí len názvy vstupov, nič nechodí von z PC.

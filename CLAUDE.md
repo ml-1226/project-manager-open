@@ -19,7 +19,7 @@ use is the optional GitHub update check).
 | `tests/` | `npm test` (node --test) – calculations; runs in the release workflow with `cargo test` |
 | `src/modules/<id>/` | one folder per feature; `index.js` manifest (nav, collections, i18n, settings, sideFoot, manual …) – see `src/modules/README.md` |
 | `src/modules/*/manual.md` | chapter of the in-app Documentation (Slovak) – update it with every feature change |
-| `src/modules/ai/` | optional local AI (llama.cpp + small GGUF, Settings → AI): `services.aiReady/aiAsk/aiJson`; Rust `src-tauri/src/ai.rs`, pins `src-tauri/resources/ai-pins.json` (`scripts/ai-pin.mjs`), see `adr/0002` |
+| `src/modules/ai/` | optional local AI (llama.cpp + small GGUF, Settings → AI): `services.aiReady/aiAsk/aiJson`; Rust `src-tauri/src/ai.rs`, pins `src-tauri/resources/ai-pins.json` (`scripts/ai-pin.mjs`), see `adr/0002`; AI-assisted sorting (scan inputs, compliance standards, Inbox): `ai/sort.js`, `core/suggest.js`, `library/stdnames.js`, `adr/0003` |
 | `src/modules/scripts/` | script library + builder (no built-in scripts in the public edition; `scripts_lib.rs` `BUILTIN` is empty) |
 | `src-tauri/src/` | Rust: `main.rs` (commands), `store.rs`, `bridge.rs` (Thunderbird, 127.0.0.1), `files.rs`, `converter.rs`, `scripts.rs`, `scripts_lib.rs`, `xlsx.rs` (generic Excel writer), `updater.rs` (GitHub Releases) |
 | `converter-engine/` | Python engine of the Converter (runs in the bundled Python) |

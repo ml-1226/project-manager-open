@@ -22,3 +22,4 @@ Model má 1,7 miliardy parametrov – je to pomocník, nie expert. Slovenčinu r
 
 - AI **nikdy nespúšťa kód sama** – navrhuje bloky; Python vzniká z blokov rovnako ako inak. Vzorce a vlastný kód, aj cesty k súborom, AI nevypĺňa.
 - Text skriptov a logov sa posiela iba modelu na tomto PC.
+- **Triedenie** – Sken vstupov (súbor → vstup), Compliance (požiadavka → norma z knižnice) a Inbox na Dnes (poznámka → úloha / poznámka / otázka / poznatok + projekt). Model vždy **vyberá číslo zo zoznamu** (alebo 0 = nič nesedí), odpoveď sa overí voči zoznamu a výsledok je len návrh s istotou ●●● / ●●○ / ●○○, ktorý potvrdíš klikom. Istotu určuje **zhoda s pravidlami** (zhoda slov, označenie normy), nie to, čo o sebe model tvrdí: model sám dá najviac ●●○, zhoda s pravidlami ●●●, nesúhlas ●○○.

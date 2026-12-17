@@ -52,6 +52,18 @@ const db = {
     { id: "std3", code: "National grid code", title: "Specific technical connection requirements", edition: "Ed. 2.2", year: "2023", status: "current", projectIds: ["p2"], files: [] },
     { id: "std4", code: "EN 50160", title: "Voltage characteristics", edition: "+A3:2019", year: "2010", status: "superseded", projectIds: [], files: [] },
   ],
+  compliance: [
+    { id: "cs1", projectId: "p1", group: "Frekvencia", code: "F1", title: "Frekvenčné rozsahy a doba prevádzky", ref: "RfG Art. 13(1)", status: "open", order: 1 },
+    { id: "cs2", projectId: "p1", group: "Frekvencia", code: "F3", title: "LFSM-O", ref: "G99 – PGM Type B–D", status: "sim", order: 2 },
+    { id: "cs3", projectId: "p1", group: "FRT", code: "R1", title: "Fault ride through (LVRT)", ref: "G99 – PGM Type B–D", status: "open", order: 3 },
+    { id: "cs4", projectId: "p1", group: "Napätie a jalový výkon", code: "V2", title: "Voltage control Q(U) / PF / Q setpoint", ref: "", status: "open", order: 4 },
+    { id: "cs5", projectId: "p1", group: "Ostatné", code: "O1", title: "Harmonic emission limits at the point of connection", ref: "IEC 61000-3-6", status: "open", order: 5 },
+    { id: "cs6", projectId: "p1", group: "Ostatné", code: "O2", title: "Protection settings (LoM, over/under V & f)", ref: "", status: "open", order: 6 },
+  ],
+  inbox: [
+    { id: "ib1", at: Date.now() - 3 * 3600e3, text: "Ask DNO for the fault level data at the Hill Wind Farm connection point", projectId: "" },
+    { id: "ib2", at: Date.now() - 2 * 3600e3, text: "Q(U) droop 4 % gives better damping in the harmonic scan, worth trying on Harbour Solar", projectId: "" },
+  ],
   notes: [{ id: "n1", projectId: "p1", title: "Weekly sync 25.11.", updated: now - 7 * D }],
   boards: [{ id: "b1", projectId: "p1", title: "PPC architektúra", updated: now - D }],
   mirror: {
@@ -132,6 +144,25 @@ window.pm = {
     if (cmd === "ai_install") { const e = window.__mockEmit; [10, 60, 100].forEach((p, i) => setTimeout(() => e?.("ai-progress", { step: "model", done: p, total: 100 }), 200 * (i + 1))); setTimeout(() => { (window.__mockAi ||= {}).model = true; e?.("ai-progress", { step: "done" }); }, 900); return null; }
     if (cmd === "ai_remove") { (window.__mockAi ||= {}).model = false; return null; }
     if (cmd === "ai_stop" || cmd === "ai_cancel") return null;
+    if (cmd === "ai_ask" && a.schema?.properties?.certainty) {
+      // AI sorting (constrained choice from a numbered list): a crude stand-in – word overlap with a few synonyms, "0" when nothing fits
+      (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 350));
+      const SYN = { sld: "schema jednopol", "single-line": "schema jednopol", short: "skrat", scl: "skrat", harmonic: "harmonick", cable: "kabel", model: "model", ppc: "ppc", impedance: "impedan", transformer: "transformator" };
+      const nz = x => String(x || "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+      const bag = nz(a.user) + " " + Object.entries(SYN).filter(([k]) => nz(a.user).includes(k)).map(([, v]) => v).join(" ");
+      const out = { certainty: "medium" };
+      for (const key of Object.keys(a.schema.properties).filter(k => k !== "certainty")) {
+        const sec = a.system.split(`Field "${key}"`)[1]?.split(/\nField "/)[0] || "";
+        let best = 0, bs = 0;
+        for (const m of sec.matchAll(/^(\d+)\. (.+)$/gm)) {
+          const sc = nz(m[2]).split(/[^a-z0-9]+/).filter(w => w.length >= 5).reduce((n, w) => n + (bag.includes(w.slice(0, 6)) ? 1 : 0), 0);
+          if (key === "kind") { const lab = /\bask\b|\?/.test(bag) ? "otazka|question" : /worth trying|gives|learned/.test(bag) ? "poznatok|finding" : "uloha|task"; if (new RegExp(lab).test(nz(m[2]))) { best = Number(m[1]); bs = 2; break; } continue; }
+          if (sc > bs) { bs = sc; best = Number(m[1]); }
+        }
+        out[key] = String(best); if (bs >= 2) out.certainty = "high"; else if (!best) out.certainty = "low";
+      }
+      return JSON.stringify(out);
+    }
     if (cmd === "ai_ask") { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 600)); return a.schema ? JSON.stringify({ name: "Filter CSV", steps: [{ type: "folder" }, { type: "find", vals: { pattern: "*.csv" } }, { type: "newtable" }, { type: "each", vals: { list: 2 } }, { type: "readcsv", vals: { file: 4 }, inside: 4 }, { type: "filter", vals: { table: 5, col: "U", op: ">", val: "1.1" }, inside: 4 }, { type: "extend", vals: { target: 3, rows: 6, src: 4 }, inside: 4 }, { type: "writecsv", vals: { table: 3, name: "filtered.csv" } }] }) : "Skript nenašiel súbor. Skontroluj cestu k priečinku vo vstupoch a či súbor naozaj existuje."; }
     if (cmd === "blob_write") return ((blobs[a.id] = a.b64), a.b64.length);
     if (cmd === "blob_read") return blobs[a.id] || "";
@@ -191,6 +222,7 @@ window.pm = {
       const x = pdf.length; pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10, "0") + " 00000 n \n").join("") + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
       return { path: a.path.replace("%OneDriveCommercial%", "C:\\Users\\me\\OneDrive - Firma"), name: a.path.split("\\").pop(), size: pdf.length, b64: btoa(pdf) };
     }
+    if (cmd === "fs_read_text" && /\.inputs\\/.test(a.path)) { const tx = /notes\.txt$/.test(a.path) ? "Reminder: call the client about parking and the site visit on Friday." : "frequency;harmonic order;impedance\n50;1;0.12\n150;3;0.31"; return { text: tx, truncated: false, size: tx.length }; }
     if (cmd === "fs_read_text") { const x = MFS[a.path.toLowerCase()]; if (!x?.text) throw "binary"; return { text: x.text, truncated: false, size: x.text.length }; }
     if (cmd === "file_stats" && a.paths.length === 1 && MFS[a.paths[0].toLowerCase()]) { const x = MFS[a.paths[0].toLowerCase()]; return [{ path: x.path, exists: true, dir: x.dir, size: x.size, modified: x.modified }]; }
     if (cmd === "file_stats" && a.paths.length === 1) return [{ path: a.paths[0], exists: false }];
@@ -202,8 +234,10 @@ window.pm = {
     if (cmd === "script_lib_rename") { const to = a.to.endsWith(".py") ? a.to : a.to + ".py"; if (mockLib[to]) throw "exists"; mockLib[to] = mockLib[a.from]; delete mockLib[a.from]; return "C:\\lib\\" + to; }
     if (cmd === "script_lib_delete") { delete mockLib[a.file]; return null; }
     if (cmd === "image_data_url") return demoImg(a.path.split("\\").pop());
-    if (cmd === "scan_folder" && (a.exts || []).includes("png")) return { truncated: false, files: ["run_1\\plot_1.png", "run_1\\plot_2.png", "run_2\\plot_1.png", "run_2\\plot_2.png", "summary.png"]
+    if (cmd === "scan_folder" && (a.exts || []).includes("png") && !/\.inputs$/.test(a.path)) return { truncated: false, files: ["run_1\\plot_1.png", "run_1\\plot_2.png", "run_2\\plot_1.png", "run_2\\plot_2.png", "summary.png"]
       .map(r => ({ path: "C:\\PF_export\\data\\" + r, rel: r, name: r.split("\\").pop(), ext: "png", size: 1e5, modified: now })) };
+    if (cmd === "scan_folder" && /\.inputs$/.test(a.path)) return { truncated: false, files: [["", "SCL data PoC min max.pdf"], ["", "SLD_rev_C_signed.pdf"], ["Grid", "G99 Form A2-1 DNO response.pdf"], ["Grid", "Harmonic background DNO.csv"], ["", "Cable schedule MV rev2.xlsx"], ["Models", "PPC_model_v3.zip"], ["", "Transformer datasheet.pdf"], ["", "notes.txt"]]
+      .map(([d, n]) => ({ path: a.path + "\\" + (d ? d + "\\" : "") + n, rel: (d ? d + "\\" : "") + n, name: n, ext: n.split(".").pop(), size: 2e5, modified: now })) };
     if (cmd === "scan_folder") return { truncated: false, files: ["IEC 61000-3-6 Ed2.0 2008.pdf", "IEC 61000-3-6 Ed. 3.0 2024 draft.pdf", "IEC_TR_61000-3-7_2008.pdf", "BS EN 50549-1-2019.pdf",
       "EN 50549-1 2019+A1 2023.pdf", "IEEE Std 519-2022.pdf", "G99 Issue 1 Amendment 9.pdf", "C10_11_ed2.2_EN.pdf", "Grid Code CC Issue 6 Rev 18.pdf", "Grid Code CC Issue 6 Rev 12.pdf"]
       .map(n => ({ path: "C:\\Normy\\" + n, name: n, size: 1e6, modified: now })) };
