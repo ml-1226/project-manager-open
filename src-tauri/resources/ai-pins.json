@@ -1,0 +1,52 @@
+{
+  "_": "Pinned downloads of the optional local AI (Settings -> AI). Fill / refresh with: node scripts/ai-pin.mjs   (verify: node scripts/ai-pin.mjs --check). An empty sha256 refuses the download.",
+  "settings": {
+    "idle_min": 2,
+    "args": [
+      "-c",
+      "3072",
+      "-np",
+      "1",
+      "--no-webui",
+      "--jinja",
+      "--cache-ram",
+      "0",
+      "--no-repack",
+      "-fa",
+      "on",
+      "-ctk",
+      "q8_0",
+      "-ctv",
+      "q8_0"
+    ]
+  },
+  "runtime": {
+    "name": "llama.cpp (llama-server)",
+    "license": "MIT",
+    "source": "https://github.com/ggml-org/llama.cpp",
+    "tag": "b13417",
+    "win": {
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13417/llama-b13417-bin-win-cpu-x64.zip",
+      "sha256": "75e8c8553094893006328b7d8c2153c074ebb0ee122c4fa48d3144085e8f0a81",
+      "size": 27602102,
+      "exe": "llama-server.exe"
+    },
+    "linux": {
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13417/llama-b13417-bin-ubuntu-x64.tar.gz",
+      "sha256": "6d70475c163e68d613b29321ae50eb3879a4b7ba41cf7a375bcbacfdf6647e7f",
+      "size": 24677393,
+      "exe": "llama-server"
+    }
+  },
+  "model": {
+    "name": "Qwen3-1.7B (Q4_K_M)",
+    "license": "Apache-2.0",
+    "source": "https://huggingface.co/unsloth/Qwen3-1.7B-GGUF",
+    "repo": "unsloth/Qwen3-1.7B-GGUF",
+    "revision": "d7f544eead698dbd1f15126ef60b45a1e1933222",
+    "file": "Qwen3-1.7B-Q4_K_M.gguf",
+    "url": "https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/d7f544eead698dbd1f15126ef60b45a1e1933222/Qwen3-1.7B-Q4_K_M.gguf",
+    "sha256": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897",
+    "size": 1107409472
+  }
+}

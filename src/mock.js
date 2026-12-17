@@ -126,7 +126,13 @@ window.pm = {
   docWrite: async (n, v) => (docs[n] = v),
   // settings survive a reload of the preview (Settings → Modules reloads the window)
   saveSettings: async s => { Object.assign(db.settings, s); try { sessionStorage.setItem("pm-mock-settings", JSON.stringify(db.settings)); } catch { /* ignore */ } return db.settings; },
+  mockAi: true,
   call: async (cmd, a) => {
+    if (cmd === "ai_status") { const m = (window.__mockAi ||= { model: false, run: false }); return { supported: true, ready: m.model, runtime: { installed: m.model, tag: "b0000", license: "MIT", size: 20e6 }, model: { installed: m.model, name: "Qwen3-1.7B (Q4_K_M)", file: "Qwen3-1.7B-Q4_K_M.gguf", license: "Apache-2.0", size: 1107409472 }, pinsError: null, running: m.run, installing: false, idleMin: 2, dir: "C:\\Users\\me\\AppData\\Local\\sk.lukacin.projectmanager\\ai" }; }
+    if (cmd === "ai_install") { const e = window.__mockEmit; [10, 60, 100].forEach((p, i) => setTimeout(() => e?.("ai-progress", { step: "model", done: p, total: 100 }), 200 * (i + 1))); setTimeout(() => { (window.__mockAi ||= {}).model = true; e?.("ai-progress", { step: "done" }); }, 900); return null; }
+    if (cmd === "ai_remove") { (window.__mockAi ||= {}).model = false; return null; }
+    if (cmd === "ai_stop" || cmd === "ai_cancel") return null;
+    if (cmd === "ai_ask") { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 600)); return a.schema ? JSON.stringify({ name: "Filter CSV", steps: [{ type: "folder" }, { type: "find", vals: { pattern: "*.csv" } }, { type: "newtable" }, { type: "each", vals: { list: 2 } }, { type: "readcsv", vals: { file: 4 }, inside: 4 }, { type: "filter", vals: { table: 5, col: "U", op: ">", val: "1.1" }, inside: 4 }, { type: "extend", vals: { target: 3, rows: 6, src: 4 }, inside: 4 }, { type: "writecsv", vals: { table: 3, name: "filtered.csv" } }] }) : "Skript nenašiel súbor. Skontroluj cestu k priečinku vo vstupoch a či súbor naozaj existuje."; }
     if (cmd === "blob_write") return ((blobs[a.id] = a.b64), a.b64.length);
     if (cmd === "blob_read") return blobs[a.id] || "";
     if (cmd === "blob_remove") return delete blobs[a.id];

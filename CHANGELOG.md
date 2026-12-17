@@ -15,6 +15,24 @@ The app checks the latest Release (Settings → Updates).
   - CSP: `object-src 'none'; base-uri 'none'; form-action 'none'`. The old Electron `config.json` import was removed.
   - Dependencies: `serde_json` (3 advisories incl. a stack overflow on untrusted JSON) and yanked `serde` updated; `lodash-es`, `fflate` updated; unused `marked` and `dompurify` removed (`npm audit`: 13 → 5 findings, all in the optional diagram-import chain of Excalidraw, see SECURITY.md).
 
+## 1.2.1 – 2026-12-17
+- **Local AI: the download is enabled.** The llama.cpp runtime is pinned (b13417, SHA-256 of the Windows ZIP and the Linux tar.gz in `ai-pins.json`; `node scripts/ai-pin.mjs` also works
+  where the GitHub API is blocked) and the whole path was run for real on Linux: download + SHA-256 + unpack + `llama-server` + Qwen3-1.7B. A wrong hash is refused and deleted.
+- **Memory:** `llama-server` flags changed to `--no-repack -fa on -ctk q8_0 -ctv q8_0` – 1.35 GB instead of 2.6 GB (1.1 GB of it is the model file mapped from disk), same speed (~15 tok/s on 4 cores).
+- "Script from a sentence": three short varied examples instead of one (the model copied a single example), at least 2 steps, a miscounted `inside` goes into the nearest container; "Explain the error"
+  repeats the answer language in the user message (a small model otherwise answers in English). Measurements and honest limits (weak Slovak, drafts only): `adr/0002`.
+- Not run yet: Windows (ZIP via System32 tar.exe, `llama-server.exe`).
+
+## 1.2.0 – 2026-12-17
+- **Optional local AI assistant (off by default; the download is still DISABLED in this release)** – Settings → AI. A small open-source model (Qwen3-1.7B Q4_K_M, Apache-2.0,
+  about 1.1 GB) runs on this PC with llama.cpp (MIT); nothing is bundled in the installer, both are downloaded after a click from pinned URLs and verified by SHA-256
+  (`src-tauri/resources/ai-pins.json`), stored in the local app data folder, loaded on the first question and released after idle time / when the app exits.
+  **The model is pinned, the runtime is not yet** (its tag + SHA-256 are filled in with `node scripts/ai-pin.mjs` on a PC with internet), so Settings → AI says that and
+  refuses to download until a later release carries the pin. Until then nothing changes for anyone.
+  Two features: **🤖 Explain the error** in the run log of Scripts and the builder, and **🤖 AI** in the builder's "Describe what you want" (a sentence → blocks; the answer is
+  validated strictly – no code, formulas or paths from the model). Other modules reach it through `services.aiReady / aiAsk / aiJson`. See ADR-0002.
+- SHA-256 of the updater is now incremental (hashing a large file does not load it into memory).
+
 ## 1.1.1 – 2026-12-17
 - **A fresh install is an empty app**: the browser-preview mock with sample data is no longer part of the build (only with `VITE_MOCK=1`), the sample data was made
   generic (no real client, grid-operator, vendor or personal names), the leftover labels and examples of the removed private scripts are gone.
