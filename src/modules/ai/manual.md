@@ -1,11 +1,12 @@
 ## AI asistent (lokálny)
 
-Voliteľný malý open-source jazykový model, ktorý beží **priamo na tvojom PC** (procesor, bez grafiky, bez internetu). Nie je súčasťou inštalátora – stiahne sa až po kliknutí v **Nastavenia → AI**.
+Voliteľný malý open-source jazykový model, ktorý beží **priamo na tvojom PC** (na grafickej karte, ak ju PC má, inak na procesore; bez internetu). Nie je súčasťou inštalátora – stiahne sa až po kliknutí v **Nastavenia → AI**.
 
 | | |
 |---|---|
 | Model | Qwen3-1.7B (Q4_K_M, Apache-2.0), cca 1,1 GB |
-| Spúšťač | llama.cpp `llama-server` (MIT) |
+| Spúšťač | llama.cpp `llama-server` (MIT), vo Windowse zostava s Vulkanom (grafické karty AMD, Intel, NVIDIA) |
+| Kde beží | **Nastavenia → AI → Kde sa model počíta**: *Automaticky* = prvá grafická karta, ktorú nájde Vulkan, inak procesor; *Iba procesor* = nikdy grafika. Pri integrovanej grafike (napr. Radeon 780M) si model berie zdieľanú pamäť RAM. Ak sa model na grafike nespustí alebo požiadavka spadne, appka ho spustí na procesore a v nastaveniach napíše prečo. Rýchlosť poslednej odpovede (tok/s) je v riadku **Výpočet**. NPU sa nepoužíva (pozri ADR-0005). |
 | Odkiaľ | github.com a huggingface.co – pevné odkazy a kontrolné súčty SHA-256 sú v `ai-pins.json`; súbor s iným súčtom sa zmaže |
 | Kde je uložený | `%LOCALAPPDATA%\sk.lukacin.projectmanager\ai` (nie v dátovom priečinku, aby sa 1 GB nesynchronizovalo na OneDrive) |
 | Pamäť | model sa načíta pri prvej otázke a po nečinnosti (predvolene 2 min) alebo pri zatvorení appky sa uvoľní |

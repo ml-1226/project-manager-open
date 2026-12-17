@@ -1,4 +1,4 @@
-// Module "ai": optional local AI assistant (small open-source model on the CPU, downloaded on a click, nothing leaves the PC).
+// Module "ai": optional local AI assistant (small open-source model on the GPU via Vulkan, CPU fallback, downloaded on a click, nothing leaves the PC).
 // Other modules use it only through the services below (and only when it is on and downloaded – see ai.js).
 import MANUAL from "./manual.md?raw";
 import { AiSettings } from "./AiSettings.jsx";
@@ -7,7 +7,7 @@ import { explainErrorPrompt } from "./prompts.js";
 
 export default {
   id: "ai",
-  pkg: "basic", title: { sk: "AI asistent (lokálny)", en: "AI assistant (local)" }, desc: { sk: "Malý open-source model priamo v PC – vysvetlí chybu skriptu, navrhne bloky", en: "A small open-source model on this PC – explains script errors, suggests blocks" },
+  pkg: "basic", title: { sk: "AI asistent (lokálny)", en: "AI assistant (local)" }, desc: { sk: "Malý open-source model priamo v PC (grafická karta, inak procesor) – vysvetlí chybu skriptu, navrhne bloky", en: "A small open-source model on this PC (graphics card, else the processor) – explains script errors, suggests blocks" },
   manual: [{ order: 92, id: "ai", title: "AI asistent", md: MANUAL }],
   order: 98,
   settings: [{ order: 96, view: AiSettings }],
@@ -15,7 +15,7 @@ export default {
   i18n: {
     sk: {
       aiTitle: "AI asistent (lokálny, voliteľný)", aiDesktopOnly: "Dostupné iba v desktopovej appke.",
-      aiHelp: "Malý open-source model beží priamo na tomto PC (procesor, bez grafiky, bez internetu). Stiahne sa až po tvojom kliknutí, nič sa nikam neodosiela. Model sa načíta pri prvej otázke a po pár minútach nečinnosti sa uvoľní z pamäte.",
+      aiHelp: "Malý open-source model beží priamo na tomto PC, bez internetu: na grafickej karte (Vulkan – AMD, Intel, NVIDIA), a ak ju PC nemá alebo sa na nej nespustí, na procesore. Stiahne sa až po tvojom kliknutí, nič sa nikam neodosiela. Model sa načíta pri prvej otázke a po pár minútach nečinnosti sa uvoľní z pamäte.",
       aiOn: "Zapnúť AI funkcie (vysvetliť chybu skriptu, skript z vety)", aiModel: "Model", aiRuntime: "Spúšťač", aiWhere: "Uložené v", aiState: "Stav", aiLoaded: "načítaný v pamäti", aiUnloaded: "nahraný na disku, v pamäti nie je",
       aiPinsEmpty: "Sťahovanie je zatiaľ vypnuté: model je pripnutý, ale spúšťač (llama.cpp) ešte nemá overený odkaz a SHA-256 v ai-pins.json. Doplní sa príkazom „node scripts/ai-pin.mjs“ a vydaním ďalšej verzie – dovtedy AI funkcie nefungujú.",
       aiDownload: "Stiahnuť model a spúšťač ({size})", aiInstallQ: "Stiahnuť model a spúšťač ({size})? Sťahuje sa z github.com a huggingface.co, súbory sa overia kontrolným súčtom SHA-256. Potom už AI beží offline.",
@@ -24,10 +24,13 @@ export default {
       aiIdle: "Uvoľniť z pamäte po nečinnosti (min)", aiNote: "Odpovede malého modelu môžu byť nepresné – ber ich ako nápovedu a skontroluj. Z AI sa nikdy nespúšťa kód sám: bloky vidíš a kontroluješ ty.",
       aiExplain: "Vysvetli chybu (AI)", aiExplaining: "AI číta chybu…", aiExplainTitle: "AI vysvetlenie", aiExplainNote: "Odpoveď malého lokálneho modelu – môže sa mýliť.", aiErr: "AI neodpovedala: {msg}",
       aiOff: "AI je vypnutá alebo nestiahnutá – Nastavenia → AI.",
+      aiCompute: "Výpočet", aiDevice: "Kde sa model počíta", aiDevAuto: "Automaticky (grafická karta, inak procesor)", aiDevCpu: "Iba procesor",
+      aiOnGpu: "grafická karta", aiOnCpu: "procesor", aiWillGpu: "použije sa grafická karta", aiWillCpu: "iba procesor (nastavené)", aiNoGpu: "grafická karta s Vulkanom sa nenašla – použije sa procesor", aiTokS: "tok/s",
+      aiFallback: "Grafická karta sa nepodarila, model beží na procesore: {msg} (zmena nastavenia vyššie to skúsi znova).",
     },
     en: {
       aiTitle: "AI assistant (local, optional)", aiDesktopOnly: "Available in the desktop app only.",
-      aiHelp: "A small open-source model runs right on this PC (CPU, no graphics card, no internet). It is downloaded only after you click, nothing is sent anywhere. The model is loaded at the first question and released from memory after a few idle minutes.",
+      aiHelp: "A small open-source model runs right on this PC, no internet: on the graphics card (Vulkan – AMD, Intel, NVIDIA), or on the processor when the PC has none or it does not start there. It is downloaded only after you click, nothing is sent anywhere. The model is loaded at the first question and released from memory after a few idle minutes.",
       aiOn: "Turn on the AI features (explain a script error, script from a sentence)", aiModel: "Model", aiRuntime: "Runtime", aiWhere: "Stored in", aiState: "State", aiLoaded: "loaded in memory", aiUnloaded: "on disk, not in memory",
       aiPinsEmpty: "Downloading is off for now: the model is pinned, but the runtime (llama.cpp) has no verified link and SHA-256 in ai-pins.json yet. It is filled in with “node scripts/ai-pin.mjs” and the next release – until then the AI features do not work.",
       aiDownload: "Download model and runtime ({size})", aiInstallQ: "Download the model and runtime ({size})? They come from github.com and huggingface.co and are verified by SHA-256. After that the AI runs offline.",
@@ -36,6 +39,9 @@ export default {
       aiIdle: "Release from memory after idle (min)", aiNote: "A small model can be wrong – treat answers as a hint and check them. The AI never runs code by itself: you see and check the blocks.",
       aiExplain: "Explain the error (AI)", aiExplaining: "AI is reading the error…", aiExplainTitle: "AI explanation", aiExplainNote: "Answer of a small local model – it can be wrong.", aiErr: "The AI did not answer: {msg}",
       aiOff: "AI is off or not downloaded – Settings → AI.",
+      aiCompute: "Compute", aiDevice: "Where the model runs", aiDevAuto: "Automatic (graphics card, else processor)", aiDevCpu: "Processor only",
+      aiOnGpu: "graphics card", aiOnCpu: "processor", aiWillGpu: "the graphics card will be used", aiWillCpu: "processor only (setting)", aiNoGpu: "no graphics card with Vulkan found – the processor is used", aiTokS: "tok/s",
+      aiFallback: "The graphics card failed, the model runs on the processor: {msg} (changing the setting above tries again).",
     },
   },
 };

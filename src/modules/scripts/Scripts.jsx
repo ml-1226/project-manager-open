@@ -18,7 +18,7 @@ import { Pen } from "../../core/ui.jsx";
 import PathField from "../../core/PathField.jsx";
 import { ask, askText } from "../../core/dialog.jsx";
 import ProjectBind from "./ProjectBind.jsx";
-import { AiExplain } from "./AiBits.jsx";
+import { AiExplain, AiScriptBlocks } from "./AiBits.jsx";
 
 const Blocks = lazy(() => import("./Blocks.jsx"));
 const isAbs = x => /^([A-Za-z]:[\\/]|\\\\|\/)/.test(String(x || "").trim());
@@ -358,6 +358,7 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
           <button className="ghost sm" title={t("scCopyRun")} onClick={() => { navigator.clipboard?.writeText(code); actions.toast("✓ " + t("scCopied")); }}>⧉ {t("scCopy")}</button>
           <button className="ghost sm" title={t("scSave")} onClick={async () => { const p = await window.pm.call("save_text", { name: s.file.replace(/\.py$/i, ""), ext: "py", content: code }); if (p) actions.toast("✓ " + p); }}>⬇ .py</button>
           {s.source === "library" && !s.override && isBlockScript(content) && <button className="ghost sm" onClick={() => actions.go({ view: "scripts", builder: true, script: s.id })}>🧩 {t("bkEditBlocks")}</button>}
+          {!isBlockScript(content) && content.trim() && <AiScriptBlocks code={content} name={s.name || s.file?.replace(/\.py$/i, "")} actions={actions} />}
           {s.override && !dirty && <button className="ghost sm" title={t("scResetBuiltinHint")} onClick={resetBuiltin}>↺ {t("scResetBuiltin")}</button>}
           {s.source === "library" && !s.override && <button className="ghost sm danger" title={t("delete")} onClick={remove}>🗑</button>}
         </div>

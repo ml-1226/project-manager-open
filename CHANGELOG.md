@@ -3,6 +3,18 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Local AI on the graphics card (Windows).** The runtime is now the llama.cpp **Vulkan** build (`llama-b13417-bin-win-vulkan-x64.zip`, SHA-256 pinned; one ZIP with the GPU backend and
+  the CPU backends). Settings → AI → "Where the model runs": *Automatic* (default) puts the whole model on the GPU with the most memory that `llama-server --list-devices` reports
+  (AMD, Intel, NVIDIA – Radeon 780M included), *Processor only* never does. No GPU, a GPU start that fails or hangs (120 s) or a request that dies on the GPU = the same question runs on
+  the CPU, the reason is shown in Settings and the GPU is not retried until the setting changes. The "Compute" row shows the device and the speed (tok/s) of the last answer.
+  **Not verified on a real GPU** (no GPU in the build container) – see ADR-0005.
+- **NPU: not used.** AMD's LLM runtime does not support the NPU of Ryzen 7000/8000 (Phoenix, Hawk Point), only Ryzen AI 300; llama.cpp has no XDNA backend. Newer Qwen3.5-2B was measured against
+  Qwen3-1.7B on the app's real prompts: no clear gain, worse Slovak error explanations, +0.17 GB – the model stays (ADR-0005, `node scripts/ai-bench.mjs`).
+- **🤖 Show as blocks (AI)** in the code bar of a script that is not made of blocks: the local model reads it (first 1 800 characters) and the Builder opens with an unsaved draft in blocks
+  (same prompt, schema and strict validator as "script from a sentence"; the original script is not changed).
+- `ai-pins.json`: `args` split into common / `args_cpu` / `args_gpu`; `scripts/ai-pin.mjs` pins the Windows Vulkan ZIP.
+
 ## 1.2.1 – 2026-12-17
 - **Local AI: the download is enabled.** The llama.cpp runtime is pinned (b13417, SHA-256 of the Windows ZIP and the Linux tar.gz in `ai-pins.json`; `node scripts/ai-pin.mjs` also works
   where the GitHub API is blocked) and the whole path was run for real on Linux: download + SHA-256 + unpack + `llama-server` + Qwen3-1.7B. A wrong hash is refused and deleted.

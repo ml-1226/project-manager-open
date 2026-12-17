@@ -1,11 +1,12 @@
 ## AI assistant (local)
 
-An optional small open-source language model that runs **right on your PC** (CPU, no graphics card, no internet). It is not part of the installer – it is downloaded only after a click in **Settings → AI**.
+An optional small open-source language model that runs **right on your PC** (on the graphics card when the PC has one, else on the processor; no internet). It is not part of the installer – it is downloaded only after a click in **Settings → AI**.
 
 | | |
 |---|---|
 | Model | Qwen3-1.7B (Q4_K_M, Apache-2.0), about 1.1 GB |
-| Runtime | llama.cpp `llama-server` (MIT) |
+| Runtime | llama.cpp `llama-server` (MIT), on Windows the Vulkan build (AMD, Intel and NVIDIA graphics cards) |
+| Where it runs | **Settings → AI → Where the model runs**: *Automatic* = the first graphics card Vulkan finds, else the processor; *Processor only* = never the GPU. With integrated graphics (e.g. Radeon 780M) the model uses shared RAM. If the model does not start on the GPU or a request fails, the app starts it on the processor and says why in the settings. The speed of the last answer (tok/s) is in the **Compute** row. The NPU is not used (see ADR-0005). |
 | Source | github.com and huggingface.co – fixed links and SHA-256 checksums are in `ai-pins.json`; a file with another checksum is deleted |
 | Stored in | `%LOCALAPPDATA%\sk.lukacin.projectmanager\ai` (not in the data folder, so 1 GB is not synced to OneDrive) |
 | Memory | the model is loaded at the first question and released after idle time (2 min by default) or when the app closes |
