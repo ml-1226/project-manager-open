@@ -1,0 +1,104 @@
+/* ---------- Workbench, premium layer (loaded after bench.css) ----------
+   Surfaces in three clear steps (chrome < sheet < card), one elevation scale, a hairline highlight on raised things, glass on floating things
+   (menus, dialogs, palette, toasts), a faint accent glow behind the sheet. Tokens first, components below. Only html[data-layout="bench"]. */
+
+/* ===== tokens ===== */
+html[data-layout="bench"] {
+  --r-1: 10px; --r-2: 12px; --r-3: 16px; --sheet-r: 20px;
+  --hl: inset 0 1px 0 rgba(255, 255, 255, .55);                 /* top hairline of raised surfaces */
+  --sh-xs: 0 1px 2px rgba(16, 20, 40, .06);
+  --sh-sm: 0 1px 2px rgba(16, 20, 40, .05), 0 6px 16px -8px rgba(16, 20, 40, .14);
+  --sh-md: 0 2px 4px rgba(16, 20, 40, .05), 0 14px 30px -14px rgba(16, 20, 40, .22);
+  --sh-lg: 0 4px 10px rgba(16, 20, 40, .08), 0 30px 70px -20px rgba(16, 20, 40, .38);
+  --shadow: var(--sh-sm); --shadow-pop: var(--sh-lg);
+  --glass: color-mix(in srgb, var(--card) 82%, transparent);
+  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+html[data-layout="bench"][data-theme="dark"] {
+  --hl: inset 0 1px 0 rgba(255, 255, 255, .05);
+  --sh-xs: 0 1px 2px rgba(0, 0, 0, .5);
+  --sh-sm: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 20px -10px rgba(0, 0, 0, .7);
+  --sh-md: 0 2px 4px rgba(0, 0, 0, .5), 0 16px 34px -14px rgba(0, 0, 0, .8);
+  --sh-lg: 0 6px 14px rgba(0, 0, 0, .5), 0 34px 80px -20px rgba(0, 0, 0, .85);
+}
+html[data-layout="bench"][data-theme="light"][data-glass="off"] {
+  --chrome: #e8eaf1; --bg: #f7f8fb; --card: #ffffff; --card-2: #f1f3f8; --text: #0d1120; --muted: #5a627a; --border: rgba(13, 17, 32, .09);
+}
+html[data-layout="bench"][data-theme="dark"][data-glass="off"] {
+  --chrome: #07080c; --bg: #0e1016; --card: #151821; --card-2: #1c1f2a; --text: #eef0f7; --muted: #9399ad; --border: rgba(255, 255, 255, .075);
+}
+
+/* ===== backdrop: a faint accent glow in the chrome, the sheet lifted on it ===== */
+html[data-layout="bench"] .shell {
+  background:
+    radial-gradient(900px 480px at 6% -8%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    radial-gradient(700px 420px at 100% 100%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
+    var(--chrome);
+}
+html[data-layout="bench"] .main { box-shadow: var(--sh-md), var(--hl); border-color: color-mix(in srgb, var(--text) 8%, transparent); }
+
+/* ===== surfaces ===== */
+html[data-layout="bench"] {
+  & .panel, & .pcard, & .in-table, & .std-table, & .rg-table { box-shadow: var(--sh-xs), var(--hl); }
+  & .panel:hover { box-shadow: var(--sh-sm), var(--hl); }
+  & .card.task { box-shadow: var(--sh-xs), var(--hl); }
+  & .card.task:hover { box-shadow: var(--sh-md), var(--hl); }
+  & .glance { box-shadow: var(--sh-sm), var(--hl); }
+  & .page-head h1 { font-size: 28px; }
+
+  /* buttons: a soft vertical sheen, same height everywhere, an obvious primary */
+  & .main button:where(:not([class]), .ghost):not(.on, [role="tab"]):not(.seg *, .tabs *, .menu *, .dropdown *, .set-cats *, .glance *, .kanban *, .sc-item *) {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--card) 100%, #fff 3%), var(--card)); box-shadow: var(--sh-xs), var(--hl); }
+  & button.primary { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), 0 1px 2px rgba(0, 0, 0, .25), 0 8px 18px -8px var(--accent); font-weight: 600; }
+  & button.primary:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 1px 2px rgba(0, 0, 0, .25), 0 12px 24px -8px var(--accent); }
+
+  /* fields: slightly sunk, a clear focus ring */
+  & input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), & select, & textarea {
+    background: color-mix(in srgb, var(--bg) 55%, var(--card)); border-color: var(--border); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .06); }
+  & input:focus, & select:focus, & textarea:focus { border-color: color-mix(in srgb, var(--accent) 70%, var(--border)); box-shadow: var(--ring); }
+  & ::selection { background: color-mix(in srgb, var(--accent) 32%, transparent); }
+  & input[type="checkbox"], & input[type="radio"], & input[type="range"] { accent-color: var(--accent); }
+
+  /* floating things are glass: menus, dialogs, palette, toasts */
+  & .modal, & .palette { background: var(--glass); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    border-color: color-mix(in srgb, var(--text) 10%, transparent); box-shadow: var(--sh-lg), var(--hl); border-radius: 20px; }
+  & .menu, & .dropdown { background: var(--glass); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    border-color: color-mix(in srgb, var(--text) 10%, transparent); box-shadow: var(--sh-lg), var(--hl); padding: 5px; }
+  & .menu button, & .dropdown button { border-radius: 8px; box-shadow: none; background: transparent; border-color: transparent; }
+  & .menu button:hover:not(:disabled), & .dropdown button:hover:not(:disabled) { background: var(--soft); border-color: transparent; color: var(--accent-text); }
+  & .overlay { background: color-mix(in srgb, #05060a 52%, transparent); backdrop-filter: blur(5px); }
+  & .modal-title { font-size: 19px; letter-spacing: -.02em; }
+  & .palette-row { border-radius: 10px; } & .palette-row.sel { background: var(--soft); }
+  & .toast { background: color-mix(in srgb, var(--text) 92%, transparent); backdrop-filter: blur(12px); box-shadow: var(--sh-lg); }
+
+  /* tables: quiet header, calm rows, soft hover (not the spreadsheet / markdown tables) */
+  & .page table:not(.sheetv table, .md table, .md-table, .cb-table) { border-collapse: separate; border-spacing: 0; width: 100%; }
+  & .page table:not(.sheetv table, .md table, .md-table, .cb-table) th { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted);
+    text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--text) 3%, transparent); }
+  & .page table:not(.sheetv table, .md table, .md-table, .cb-table) td { padding: 9px 12px; border-bottom: 1px solid color-mix(in srgb, var(--text) 6%, transparent); }
+  & .page table:not(.sheetv table, .md table, .md-table, .cb-table) tbody tr:hover td { background: color-mix(in srgb, var(--text) 4%, transparent); }
+  & .page table:not(.sheetv table, .md table, .md-table, .cb-table) tbody tr:last-child td { border-bottom: 0; }
+
+  /* states: error, hints */
+  & .safe-err { display: grid; justify-items: center; gap: 8px; padding: 36px 24px; border-radius: var(--r-3); border: 1px solid color-mix(in srgb, var(--late) 35%, var(--border));
+    background: color-mix(in srgb, var(--late) 7%, var(--card)); text-align: center; }
+  & .safe-err p { margin: 0; font-weight: 650; color: var(--late); }
+  & .skel { border-radius: var(--r-2); }
+  & .badge { font-weight: 650; letter-spacing: .01em; }
+}
+
+/* ===== sidebar + bars: a little depth ===== */
+html[data-layout="bench"] {
+  & .side nav button.on, & .side-foot > button.on { box-shadow: var(--sh-xs), var(--hl); }
+  & .pbar button.on { box-shadow: var(--sh-sm), var(--hl); }
+  & .side nav em { box-shadow: 0 2px 6px -2px var(--accent); }
+  & .titlebar { background: transparent; }
+}
+
+/* ===== motion: dialogs and menus arrive, never jump (Settings → Animations) ===== */
+@keyframes benchPopIn { from { opacity: 0; transform: translateY(6px) scale(.985); } }
+html[data-anim="on"][data-layout="bench"] {
+  & .modal, & .palette, & .menu, & .dropdown { animation: benchPopIn .18s var(--ease) backwards; }
+  & .overlay { animation: fade .18s ease backwards; }
+  & .toast { animation: benchRise .25s var(--ease) backwards; }
+}

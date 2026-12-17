@@ -20,6 +20,7 @@ import { ExportHost } from "./exporter.jsx";
 import ToolPicker, { builtinTools } from "./ToolPicker.jsx";
 import { Shortcuts, Tour } from "./Help.jsx";
 import { installDrop } from "./drop.js";
+import { monoEmoji } from "./layouts/monoEmoji.js";
 import { COLORS, initials } from "./util.js";
 
 const CORE_NAV = [
@@ -85,6 +86,7 @@ function applyLook(settings) {
   root.style.setProperty("--accent", settings.accent || "#6366f1");
   root.dataset.anim = settings.anim === false ? "off" : "on";
   root.dataset.layout = ["calm", "bench"].includes(settings.layout) ? settings.layout : "classic";
+  monoEmoji(root.dataset.layout === "bench");
   root.dataset.glass = settings.glass && settings.glass !== "off" ? "on" : "off";
   root.style.setProperty("--glass-a", String(settings.glassLevel ?? 0.62));
 }
