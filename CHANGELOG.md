@@ -11,6 +11,14 @@ The app checks the latest Release (Settings → Updates).
 - **Ctrl+K search by meaning (✨ / Tab)** – word by word, with word forms, SK ↔ EN synonyms and abbreviations, ranked by fit (works without the AI); the optional AI adds search terms and re-ranks the
   best 15 hits without ever hiding one. `scripts/ai-search-eval.mjs` measures it. Fixed: the `p:` / `t:` filters of Ctrl+K were never recognised (a lost backslash in the regular expression).
 
+## 1.2.1 – 2026-12-17
+- **Local AI: the download is enabled.** The llama.cpp runtime is pinned (b13417, SHA-256 of the Windows ZIP and the Linux tar.gz in `ai-pins.json`; `node scripts/ai-pin.mjs` also works
+  where the GitHub API is blocked) and the whole path was run for real on Linux: download + SHA-256 + unpack + `llama-server` + Qwen3-1.7B. A wrong hash is refused and deleted.
+- **Memory:** `llama-server` flags changed to `--no-repack -fa on -ctk q8_0 -ctv q8_0` – 1.35 GB instead of 2.6 GB (1.1 GB of it is the model file mapped from disk), same speed (~15 tok/s on 4 cores).
+- "Script from a sentence": three short varied examples instead of one (the model copied a single example), at least 2 steps, a miscounted `inside` goes into the nearest container; "Explain the error"
+  repeats the answer language in the user message (a small model otherwise answers in English). Measurements and honest limits (weak Slovak, drafts only): `adr/0002`.
+- Not run yet: Windows (ZIP via System32 tar.exe, `llama-server.exe`).
+
 ## 1.2.0 – 2026-12-17
 - **Optional local AI assistant (off by default; the download is still DISABLED in this release)** – Settings → AI. A small open-source model (Qwen3-1.7B Q4_K_M, Apache-2.0,
   about 1.1 GB) runs on this PC with llama.cpp (MIT); nothing is bundled in the installer, both are downloaded after a click from pinned URLs and verified by SHA-256
