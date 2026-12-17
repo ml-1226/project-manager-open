@@ -295,12 +295,28 @@ pub fn special_dirs(h: &AppHandle) -> Vec<PathBuf> {
 }
 
 fn copy_missing(from: &Path, to: &Path) -> std::io::Result<()> {
+    copy_missing_in(from, to, 0)
+}
+
+/// copy what is missing in `to`; never follows links (OneDrive / junction loops) and stops at a sane depth,
+/// so a bad folder choice ends in an error instead of endless recursion
+fn copy_missing_in(from: &Path, to: &Path, depth: u32) -> std::io::Result<()> {
+    if depth > 24 {
+        return Err(std::io::Error::new(std::io::ErrorKind::Other, "folders nested too deeply"));
+    }
     fs::create_dir_all(to)?;
     for e in fs::read_dir(from)? {
         let e = e?;
+        let t = e.file_type()?;
+        if t.is_symlink() {
+            continue;
+        }
         let (a, b) = (e.path(), to.join(e.file_name()));
-        if e.file_type()?.is_dir() {
-            copy_missing(&a, &b)?;
+        if t.is_dir() {
+            if a == to {
+                continue; // the destination lies inside the source
+            }
+            copy_missing_in(&a, &b, depth + 1)?;
         } else if !b.exists() {
             fs::copy(&a, &b)?;
         }
@@ -309,17 +325,30 @@ fn copy_missing(from: &Path, to: &Path) -> std::io::Result<()> {
 }
 
 #[tauri::command]
-fn move_data_dir(app: S, dir: String) -> Result<Value, String> {
+async fn move_data_dir(app: S<'_>, dir: String) -> Result<Value, String> {
     if !dir.is_empty() {
         let cur = PathBuf::from(app.cfg.lock().unwrap().data_dir.clone());
         // never the Desktop / Documents / home itself – a subfolder of it
         let new = datasafe::safe_dir(Path::new(&dir), &special_dirs(&app.handle));
-        let dir = new.to_string_lossy().to_string();
-        fs::create_dir_all(&new).map_err(|e| e.to_string())?;
-        if cur.exists() && fs::canonicalize(&cur).ok() != fs::canonicalize(&new).ok() {
-            copy_missing(&cur, &new).map_err(|e| e.to_string())?;
+        fs::create_dir_all(&new).map_err(|e| format!("cannot use the folder {}: {e}", new.display()))?;
+        let (cc, nc) = (fs::canonicalize(&cur).ok(), fs::canonicalize(&new).ok());
+        if cc != nc {
+            if let (Some(c), Some(n)) = (&cc, &nc) {
+                if n.starts_with(c) {
+                    return Err(format!("the new folder {} is inside the current data folder – choose a separate folder", new.display()));
+                }
+                if c.starts_with(n) {
+                    return Err(format!("the new folder {} contains the current data folder – choose a separate folder", new.display()));
+                }
+            }
+            if cur.exists() {
+                if datasafe::too_big(&cur) {
+                    return Err(format!("the current data folder {} is unusually large (more than {} files or 1 GB) – copy it by hand and keep the old folder", cur.display(), datasafe::MAX_FILES));
+                }
+                copy_missing(&cur, &new).map_err(|e| format!("copying the data failed: {e}"))?;
+            }
         }
-        app.cfg.lock().unwrap().data_dir = dir;
+        app.cfg.lock().unwrap().data_dir = new.to_string_lossy().to_string();
         app.save_cfg();
         data::reopen(&app, new);
     }
@@ -988,4 +1017,23 @@ fn main() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running Project Manager");
+}
+
+#[cfg(test)]
+mod copy_tests {
+    use super::*;
+
+    #[test]
+    fn copy_into_own_subfolder_terminates() {
+        let d = std::env::temp_dir().join(format!("pm-copy-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(d.join("notes")).unwrap();
+        fs::write(d.join("tasks.json"), "[]").unwrap();
+        fs::write(d.join("notes").join("a.md"), "x").unwrap();
+        let dest = d.join("new");
+        copy_missing(&d, &dest).unwrap();
+        assert!(dest.join("tasks.json").exists() && dest.join("notes").join("a.md").exists());
+        assert!(!dest.join("new").exists(), "must not copy the destination into itself");
+        let _ = fs::remove_dir_all(&d);
+    }
 }

@@ -3,6 +3,11 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## 1.0.2 – 2026-12-17
+- **Fix: the app crashed when the data folder was changed in Settings → Data.** Picking a folder inside the current data folder (or the data
+  folder located on the Desktop / in a folder that contains the new one) made the copy run endlessly. Now such a choice is refused with a message and
+  the old folder stays; the copy never follows links, stops at a sane depth, refuses an unusually large source folder and runs without blocking the window.
+
 ## 1.0.1 – 2026-12-17
 - **Fix: the app froze at start when the data folder was the Desktop / Documents / home / a drive root** (e.g. picked by mistake): the daily backup
   copied the whole folder (100 000+ files) before the window showed. Now such a folder is never used as it is – the app uses its subfolder

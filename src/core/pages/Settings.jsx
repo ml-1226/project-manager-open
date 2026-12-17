@@ -238,7 +238,7 @@ export default function Settings({ data, actions }) {
           <code className="path">{data.dataDir}</code>
           <div className="inline">
             <button onClick={() => window.pm.openPath(data.dataDir)}>{t("open")}</button>
-            <button onClick={async () => { const d = await window.pm.pickFolder(data.dataDir); if (d) { await window.pm.moveDataDir(d); actions.refresh(); } }}>{t("change")}</button>
+            <button onClick={async () => { const d = await window.pm.pickFolder(data.dataDir); if (d) { try { await window.pm.moveDataDir(d); } catch (e) { actions.toast("⚠ " + String(e?.message || e)); } actions.refresh(); } }}>{t("change")}</button>
           </div>
         </section>
 
