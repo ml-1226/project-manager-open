@@ -3,6 +3,14 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## 1.2.1 – 2026-12-17
+- **Local AI: the download is enabled.** The llama.cpp runtime is pinned (b13417, SHA-256 of the Windows ZIP and the Linux tar.gz in `ai-pins.json`; `node scripts/ai-pin.mjs` also works
+  where the GitHub API is blocked) and the whole path was run for real on Linux: download + SHA-256 + unpack + `llama-server` + Qwen3-1.7B. A wrong hash is refused and deleted.
+- **Memory:** `llama-server` flags changed to `--no-repack -fa on -ctk q8_0 -ctv q8_0` – 1.35 GB instead of 2.6 GB (1.1 GB of it is the model file mapped from disk), same speed (~15 tok/s on 4 cores).
+- "Script from a sentence": three short varied examples instead of one (the model copied a single example), at least 2 steps, a miscounted `inside` goes into the nearest container; "Explain the error"
+  repeats the answer language in the user message (a small model otherwise answers in English). Measurements and honest limits (weak Slovak, drafts only): `adr/0002`.
+- Not run yet: Windows (ZIP via System32 tar.exe, `llama-server.exe`).
+
 ## Unreleased
 - **AI-assisted sorting (needs the optional local AI of 1.2.0; every feature also has a rule-based fallback and nothing is applied without a click)**:
   Scan inputs gets **🤖 AI suggestions for unsorted** (file → input, from the name, folder and the first page of the text) and **📚 standard tags** from the designation in the file name (G99, P28, G5/5, RfG …);

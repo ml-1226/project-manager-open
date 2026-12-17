@@ -14,10 +14,11 @@ export function explainErrorPrompt({ code = "", log = [], line = null, lang = "s
   const at = line || (m ? Number(m[m.length - 1].match(/line (\d+)/)[1]) : 0);
   const system = [
     "You help a beginner who writes Python scripts for power-system studies (CSV/Excel files, tables, charts, PowerFactory).",
-    `Answer in ${LANG[lang] || LANG.sk}, in at most 5 short sentences: 1) what the error means in plain words, 2) the most likely cause in THIS script, 3) how to fix it.`,
+    `Answer ONLY in ${LANG[lang] || LANG.sk}, in at most 5 short sentences: 1) what the error means in plain words, 2) the most likely cause in THIS script, 3) how to fix it.`,
     "Show code only if the fix is one or two lines. Do not invent file names, columns or variables that are not in the data.",
     GUARD,
   ].join(" ");
-  const user = `<data kind="error log">\n${text}\n</data>\n<data kind="script (numbered lines near the error)">\n${around(code, at, 18, 2400)}\n</data>`;
+  const reply = lang === "en" ? "Reply in English." : "Odpovedz po slovensky.";
+  const user = `${reply}\n<data kind="error log">\n${text}\n</data>\n<data kind="script (numbered lines near the error)">\n${around(code, at, 18, 2400)}\n</data>`;
   return { system, user };
 }

@@ -134,7 +134,9 @@ fn emit(h: &tauri::AppHandle, step: &str, done: u64, total: u64) {
     let _ = h.emit("ai-progress", json!({"step": step, "done": done, "total": total}));
 }
 
-fn sha_of_file(path: &Path, h: &tauri::AppHandle, step: &str) -> Result<String, String> {
+type Emit<'a> = &'a dyn Fn(&str, u64, u64);
+
+fn sha_of_file(path: &Path, emit: Emit, step: &str) -> Result<String, String> {
     let total = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
     let mut f = std::fs::File::open(path).map_err(|e| e.to_string())?;
     let mut s = Sha256::new();
@@ -148,7 +150,7 @@ fn sha_of_file(path: &Path, h: &tauri::AppHandle, step: &str) -> Result<String, 
         s.update(&buf[..n]);
         done += n as u64;
         if last.elapsed() > Duration::from_millis(400) {
-            emit(h, step, done, total);
+            emit(step, done, total);
             last = Instant::now();
         }
     }
@@ -156,7 +158,7 @@ fn sha_of_file(path: &Path, h: &tauri::AppHandle, step: &str) -> Result<String, 
 }
 
 /// download `url` to `dest` with curl (resumable, https only), progress = size of the partial file
-fn download(h: &tauri::AppHandle, step: &str, url: &str, size: u64, dest: &Path) -> Result<(), String> {
+fn download(emit: Emit, step: &str, url: &str, size: u64, dest: &Path) -> Result<(), String> {
     let part = dest.with_extension("part");
     if std::fs::metadata(&part).map(|m| m.len()).unwrap_or(0) != size {
         let mut c = Command::new(sys_tool("curl"));
@@ -180,29 +182,71 @@ fn download(h: &tauri::AppHandle, step: &str, url: &str, size: u64, dest: &Path)
                     return Err(e.lines().find(|l| !l.trim().is_empty()).unwrap_or("download failed").chars().take(300).collect());
                 }
                 None => {
-                    emit(h, step, std::fs::metadata(&part).map(|m| m.len()).unwrap_or(0), size);
+                    emit(step, std::fs::metadata(&part).map(|m| m.len()).unwrap_or(0), size);
                     std::thread::sleep(Duration::from_millis(500));
                 }
             }
         }
     }
-    emit(h, step, size, size);
+    emit(step, size, size);
     std::fs::rename(&part, dest).map_err(|e| e.to_string())
 }
 
 /// download + verify one pinned file; a wrong hash deletes it
-fn fetch_pinned(h: &tauri::AppHandle, step: &str, v: &Value, dest: &Path) -> Result<(), String> {
+fn fetch_pinned(emit: Emit, step: &str, v: &Value, dest: &Path) -> Result<(), String> {
     let (url, sha, size) = pin_of(v)?;
     if let Some(d) = dest.parent() {
         std::fs::create_dir_all(d).map_err(|e| e.to_string())?;
     }
-    download(h, step, &url, size, dest)?;
-    let got = sha_of_file(dest, h, "verify")?;
+    download(emit, step, &url, size, dest)?;
+    let got = sha_of_file(dest, emit, "verify")?;
     if got != sha || std::fs::metadata(dest).map(|m| m.len()).unwrap_or(0) != size {
         let _ = std::fs::remove_file(dest);
         return Err(format!("sha256-mismatch: expected {sha}, got {got}"));
     }
     Ok(())
+}
+
+/// runtime: download (pinned, SHA-256 verified) + unpack into <ai>/runtime
+fn install_runtime(emit: Emit) -> Result<(), String> {
+    let p = pins();
+    let dir = ai_dir().ok_or("no data folder")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    if runtime_exe().is_some() {
+        return Ok(());
+    }
+    let rt = &p["runtime"][plat()];
+    let name = if rt["url"].as_str().unwrap_or("").ends_with(".zip") { "runtime.zip" } else { "runtime.tar.gz" };
+    let archive = dir.join(name);
+    fetch_pinned(emit, "runtime", rt, &archive)?;
+    emit("unpack", 0, 0);
+    let tmp = dir.join("runtime.tmp");
+    let _ = std::fs::remove_dir_all(&tmp);
+    std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
+    // bsdtar (Windows 10+) unpacks zip too; both refuse paths that leave the target folder
+    let mut c = Command::new(sys_tool("tar"));
+    c.arg("-xf").arg(&archive).arg("-C").arg(&tmp).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::piped());
+    hide(&mut c);
+    let o = c.output().map_err(|e| format!("tar: {e}"))?;
+    let _ = std::fs::remove_file(&archive);
+    if !o.status.success() {
+        let _ = std::fs::remove_dir_all(&tmp);
+        return Err(format!("unpack: {}", String::from_utf8_lossy(&o.stderr).lines().next().unwrap_or("failed")));
+    }
+    let _ = std::fs::remove_dir_all(dir.join("runtime"));
+    std::fs::rename(&tmp, dir.join("runtime")).map_err(|e| e.to_string())?;
+    if runtime_exe().is_none() {
+        return Err("runtime: llama-server not found in the archive".into());
+    }
+    Ok(())
+}
+
+fn install_model(emit: Emit) -> Result<(), String> {
+    let mf = model_file().ok_or("bad model pin")?;
+    if mf.is_file() {
+        return Ok(());
+    }
+    fetch_pinned(emit, "model", &pins()["model"], &mf)
 }
 
 /// download the runtime (zip / tar.gz) and the model, verify both, unpack the runtime
@@ -214,39 +258,9 @@ pub async fn ai_install(app: tauri::AppHandle) -> Result<(), String> {
     CANCEL.store(false, Ordering::SeqCst);
     let h = app.clone();
     let r = tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
-        let p = pins();
-        let dir = ai_dir().ok_or("no data folder")?;
-        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-        if runtime_exe().is_none() {
-            let rt = &p["runtime"][plat()];
-            let name = if rt["url"].as_str().unwrap_or("").ends_with(".zip") { "runtime.zip" } else { "runtime.tar.gz" };
-            let archive = dir.join(name);
-            fetch_pinned(&h, "runtime", rt, &archive)?;
-            emit(&h, "unpack", 0, 0);
-            let tmp = dir.join("runtime.tmp");
-            let _ = std::fs::remove_dir_all(&tmp);
-            std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
-            // bsdtar (Windows 10+) unpacks zip too; both refuse paths that leave the target folder
-            let mut c = Command::new(sys_tool("tar"));
-            c.arg("-xf").arg(&archive).arg("-C").arg(&tmp).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::piped());
-            hide(&mut c);
-            let o = c.output().map_err(|e| format!("tar: {e}"))?;
-            let _ = std::fs::remove_file(&archive);
-            if !o.status.success() {
-                let _ = std::fs::remove_dir_all(&tmp);
-                return Err(format!("unpack: {}", String::from_utf8_lossy(&o.stderr).lines().next().unwrap_or("failed")));
-            }
-            let _ = std::fs::remove_dir_all(dir.join("runtime"));
-            std::fs::rename(&tmp, dir.join("runtime")).map_err(|e| e.to_string())?;
-            if runtime_exe().is_none() {
-                return Err("runtime: llama-server not found in the archive".into());
-            }
-        }
-        let mf = model_file().ok_or("bad model pin")?;
-        if !mf.is_file() {
-            fetch_pinned(&h, "model", &p["model"], &mf)?;
-        }
-        Ok(())
+        let em = |step: &str, done: u64, total: u64| emit(&h, step, done, total);
+        install_runtime(&em)?;
+        install_model(&em)
     })
     .await
     .map_err(|e| e.to_string())
@@ -575,5 +589,59 @@ HTTPServer(("127.0.0.1", port), H).serve_forever()
         stop();
         assert!(!running());
         let _ = std::fs::remove_dir_all(&base);
+    }
+
+    /// real download of the pinned runtime (network; `cargo test -- --ignored real_runtime`): curl, SHA-256, unpack, find llama-server, run it
+    #[cfg(unix)]
+    #[test]
+    #[ignore]
+    fn real_runtime_download_and_start() {
+        let base = std::env::temp_dir().join(format!("pm-ai-real-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        std::env::set_var("PM_DATA_DIR", &base);
+        let seen = std::sync::Mutex::new(Vec::<String>::new());
+        let em = |s: &str, _d: u64, _t: u64| seen.lock().unwrap().push(s.to_string());
+        install_runtime(&em).unwrap();
+        let steps = seen.lock().unwrap().clone();
+        assert!(steps.contains(&"runtime".to_string()) && steps.contains(&"verify".to_string()) && steps.contains(&"unpack".to_string()), "{steps:?}");
+        let exe = runtime_exe().expect("llama-server found");
+        let o = Command::new(&exe).arg("--version").output().unwrap();
+        let out = format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
+        assert!(o.status.success() && out.contains("version"), "{out}");
+        // second call is a no-op
+        install_runtime(&em).unwrap();
+        // a wrong hash is refused and the file deleted
+        let mut bad = pins()["runtime"][plat()].clone();
+        bad["sha256"] = json!("0".repeat(64));
+        let dest = base.join("ai-local").join("bad.bin");
+        let e = fetch_pinned(&em, "runtime", &bad, &dest).unwrap_err();
+        assert!(e.starts_with("sha256-mismatch"), "{e}");
+        assert!(!dest.exists());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    /// real model: download (SHA-256 checked), start llama-server, ask, measure RAM + speed
+    /// `PM_AI_TEST_DIR=/some/dir cargo test real_model -- --ignored --nocapture` (keeps the download there for the next run)
+    #[cfg(target_os = "linux")]
+    #[test]
+    #[ignore]
+    fn real_model_download_and_ask() {
+        let base = std::env::var("PM_AI_TEST_DIR").map(PathBuf::from).unwrap_or_else(|_| std::env::temp_dir().join(format!("pm-ai-real-model-{}", std::process::id())));
+        std::env::set_var("PM_DATA_DIR", &base);
+        let em = |s: &str, d: u64, t: u64| if s != "verify" || d == t { eprintln!("  {s} {d}/{t}") };
+        install_runtime(&em).unwrap();
+        install_model(&em).unwrap();
+        let rss = |pid: u32| std::fs::read_to_string(format!("/proc/{pid}/status")).unwrap_or_default().lines().find(|l| l.starts_with("VmRSS")).unwrap_or("").to_string();
+        let t0 = Instant::now();
+        let a = ask_blocking("Answer in Slovak, one short sentence.", "What does a power-system engineer study?", None, Some(60)).unwrap();
+        eprintln!("first answer (incl. model load) {:.1}s: {a}", t0.elapsed().as_secs_f32());
+        let pid = srv().lock().unwrap().as_ref().unwrap().child.id();
+        eprintln!("llama-server after first answer: {}", rss(pid));
+        let t1 = Instant::now();
+        let a = ask_blocking("Answer in Slovak, one short sentence.", "Why is voltage control important in a grid?", None, Some(60)).unwrap();
+        eprintln!("second answer {:.1}s: {a}", t1.elapsed().as_secs_f32());
+        eprintln!("llama-server RSS: {}", rss(pid));
+        stop();
+        assert!(!a.is_empty());
     }
 }
