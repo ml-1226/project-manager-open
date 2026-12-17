@@ -324,15 +324,24 @@ fn copy_missing_in(from: &Path, to: &Path, depth: u32) -> std::io::Result<()> {
     Ok(())
 }
 
+/// size of a folder for the "copy data" confirmation: { files, bytes, tooBig } (counting stops at the backup limits)
 #[tauri::command]
-async fn move_data_dir(app: S<'_>, dir: String) -> Result<Value, String> {
+async fn data_dir_stats(app: S<'_>) -> Result<Value, String> {
+    let cur = PathBuf::from(app.cfg.lock().unwrap().data_dir.clone());
+    let (files, bytes, big) = datasafe::stats(&cur);
+    Ok(json!({ "dir": cur.to_string_lossy(), "files": files, "bytes": bytes, "tooBig": big }))
+}
+
+#[tauri::command]
+async fn move_data_dir(app: S<'_>, dir: String, copy: Option<bool>) -> Result<Value, String> {
     if !dir.is_empty() {
         let cur = PathBuf::from(app.cfg.lock().unwrap().data_dir.clone());
         // never the Desktop / Documents / home itself – a subfolder of it
         let new = datasafe::safe_dir(Path::new(&dir), &special_dirs(&app.handle));
         fs::create_dir_all(&new).map_err(|e| format!("cannot use the folder {}: {e}", new.display()))?;
+        // only switching by default (opens the data already there, or starts empty); copying is an explicit option
         let (cc, nc) = (fs::canonicalize(&cur).ok(), fs::canonicalize(&new).ok());
-        if cc != nc {
+        if cc != nc && copy.unwrap_or(false) {
             if let (Some(c), Some(n)) = (&cc, &nc) {
                 if n.starts_with(c) {
                     return Err(format!("the new folder {} is inside the current data folder – choose a separate folder", new.display()));
@@ -1009,7 +1018,7 @@ fn main() {
             data::file_read, data::file_write, data::file_remove, data::file_search, data::doc_read, data::doc_write,
             data::blob_import, data::blob_write, data::blob_read, data::blob_remove,
             excel::export_inputs, save_settings, bridge_status, bridge_command, pair_answer, new_pairing_token, set_port,
-            open_path, open_url, pick_folder, pick_file, move_data_dir, backup, notify, app_options, set_app_options, set_zoom, ui_ready, quit, open_sticky, sticky_on_top, note_window, note_on_top, note_mode, close_note_windows, show_app, window_ready, window_ctl, set_glass, restart_app, request_attachment, converter::conv_info, converter::conv_run, converter::conv_cancel, converter::conv_exists, converter::conv_export_source, converter::conv_install_ocr_lang, scripts::script_python_info, scripts::script_run, scripts::script_cancel, scripts::script_runner_file, scripts::py_runtime, scripts::py_adopt, scripts::py_install, scripts::py_remove, scripts_lib::script_lib_list, scripts_lib::script_lib_save, scripts_lib::script_lib_delete, scripts_lib::script_file_write, scripts_lib::script_lib_rename, updater::update_check, updater::update_text, updater::update_install, xlsx::xlsx_save,
+            open_path, open_url, pick_folder, pick_file, move_data_dir, data_dir_stats, backup, notify, app_options, set_app_options, set_zoom, ui_ready, quit, open_sticky, sticky_on_top, note_window, note_on_top, note_mode, close_note_windows, show_app, window_ready, window_ctl, set_glass, restart_app, request_attachment, converter::conv_info, converter::conv_run, converter::conv_cancel, converter::conv_exists, converter::conv_export_source, converter::conv_install_ocr_lang, scripts::script_python_info, scripts::script_run, scripts::script_cancel, scripts::script_runner_file, scripts::py_runtime, scripts::py_adopt, scripts::py_install, scripts::py_remove, scripts_lib::script_lib_list, scripts_lib::script_lib_save, scripts_lib::script_lib_delete, scripts_lib::script_file_write, scripts_lib::script_lib_rename, updater::update_check, updater::update_text, updater::update_install, xlsx::xlsx_save,
             addon::addon_info, addon::addon_install, addon::addon_save,
             files::pick_files, files::file_stats, files::scan_folder, files::reveal_path, files::save_text, files::save_b64, files::open_text, files::image_data_url,
             fsx::fs_list, fsx::fs_places, fsx::fs_mkdir, fsx::fs_rename, fsx::fs_paste, fsx::fs_trash, fsx::fs_untrash, fsx::fs_read_text, fsx::fs_read_b64,

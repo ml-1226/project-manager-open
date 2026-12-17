@@ -39,12 +39,15 @@ pub fn safe_dir(dir: &Path, special: &[PathBuf]) -> PathBuf {
     }
 }
 
-/// true when the folder has more than MAX_FILES files or MAX_BYTES bytes (stops counting early)
-pub fn too_big(dir: &Path) -> bool {
+/// (files, bytes, over the limit) – counting stops as soon as MAX_FILES / MAX_BYTES is exceeded
+pub fn stats(dir: &Path) -> (u64, u64, bool) {
     fn walk(d: &Path, files: &mut u64, bytes: &mut u64) -> bool {
         let Ok(rd) = fs::read_dir(d) else { return false };
         for e in rd.flatten() {
             let Ok(t) = e.file_type() else { continue };
+            if t.is_symlink() {
+                continue;
+            }
             if t.is_dir() {
                 if walk(&e.path(), files, bytes) {
                     return true;
@@ -59,7 +62,14 @@ pub fn too_big(dir: &Path) -> bool {
         }
         false
     }
-    walk(dir, &mut 0, &mut 0)
+    let (mut f, mut b) = (0, 0);
+    let big = walk(dir, &mut f, &mut b);
+    (f, b, big)
+}
+
+/// true when the folder has more than MAX_FILES files or MAX_BYTES bytes
+pub fn too_big(dir: &Path) -> bool {
+    stats(dir).2
 }
 
 #[cfg(test)]

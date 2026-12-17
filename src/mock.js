@@ -212,6 +212,7 @@ window.pm = {
   pickFolder: async () => "C:\\Normy",
   pickFile: async () => "",
   moveDataDir: async () => ({}),
+  dataDirStats: async () => ({ dir: "C:\\Users\\me\\Documents\\Project Manager Data", files: 120, bytes: 2456789, tooBig: false }),
   backup: async () => "C:\\backup",
   on: (ch, fn) => {
     const l = (window.__mockL ||= {});

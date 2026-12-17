@@ -3,6 +3,10 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## 1.0.3 – 2026-12-17
+- **Changing the data folder no longer copies anything.** Settings → Data → *Change…* only switches the app to the chosen folder (it opens the data
+  already there, or starts empty). Copying is a separate, explicit button **Copy data to…** that shows the number of files and size and asks first.
+
 ## 1.0.2 – 2026-12-17
 - **Fix: the app crashed when the data folder was changed in Settings → Data.** Picking a folder inside the current data folder (or the data
   folder located on the Desktop / in a folder that contains the new one) made the copy run endlessly. Now such a choice is refused with a message and
