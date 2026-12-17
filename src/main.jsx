@@ -9,7 +9,9 @@ import "./styles.css";
 import "./motion.css";
 import "./design.css";
 import "./layouts.css";
+import "./emoji.css";
 import "./bench.css";
+import "./bench-premium.css";
 
 async function boot() {
   if (window.__TAURI_INTERNALS__) await import("./tauri-bridge.js");

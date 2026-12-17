@@ -2,7 +2,7 @@ import Boxes, { BoxesBar } from "../Boxes.jsx";
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { t } from "../i18n.js";
 import { registry } from "../registry.js";
-import {Loading } from "../ui.jsx";
+import { PageLoading } from "../ui.jsx";
 import { PSTAT } from "./Projects.jsx";
 import { ask } from "../dialog.jsx";
 import { useFileDrop } from "../drop.js";
@@ -64,7 +64,7 @@ export default function Project({ data, actions, route }) {
   };
 
   return (
-    <div className="page project" ref={dropRef} data-drop>
+    <div className="page project" ref={dropRef} data-drop style={{ "--pc": p.color }}>
       <div className="page-head project-head">
         <span className="pdot" style={{ background: p.color }}>{bench && <b className="pdot-ini">{initials(p.name)}</b>}</span>
         <input ref={nameRef} className="h1-input" value={p.name} onChange={e => patch({ name: e.target.value })} />
@@ -88,7 +88,7 @@ export default function Project({ data, actions, route }) {
         {tabs.some(x => x.more) && <button className="tab-more" aria-expanded={moreTabs} title={t("navMore")} onClick={() => setMoreTabs(m => !m)}>{moreTabs ? "‹" : t("navMore") + " ›"}</button>}
       </div>
       <div key={tab} className={"tab-body" + (cur?.full ? " full" : "")}>
-        <Suspense fallback={<Loading />}>
+        <Suspense fallback={<PageLoading />}>
           {tab === "overview" ? (
             <><div className="ov-bar"><BoxesBar id="overview" /></div><Boxes id="overview" min={340} foldable fold={["sticky", "mail", "library", "client"]}>{registry.overview.map(o => <o.view key={o.module + o.order} {...props} />)}</Boxes>
               <details className="proj-danger"><summary>{t("projManage")}</summary><button className="ghost danger sm" onClick={remove}>🗑 {t("projDelete")}</button></details></>

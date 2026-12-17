@@ -92,7 +92,7 @@ export function TaskCard({ task, data, actions, showProject }) {
   const open = useInspected() === task.id;
   const est = estHours(task.est), logged = est ? loggedHours(data.time, task.id) : 0;
   return (
-    <div className={"card task" + (task.status === "done" ? " done" : "") + (on ? " picked" : "") + (open ? " inspected" : "")} draggable
+    <div className={"card task" + (task.status === "done" ? " done" : "") + (on ? " picked" : "") + (open ? " inspected" : "")} style={{ "--pc": p?.color }} draggable
       onDragStart={e => {
         e.dataTransfer.setData("text/task", task.id);
         e.dataTransfer.effectAllowed = "move";
