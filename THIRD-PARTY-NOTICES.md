@@ -206,6 +206,16 @@ shows the exact files. The Windows build uses the WebView2 runtime of the system
 **PyMuPDF (AGPL-3.0).** The converter engine (`converter-engine/`) imports PyMuPDF. PyMuPDF is dual-licensed (GNU AGPL-3.0 or a
 commercial license from Artifex). **`converter-engine/ocr.py` and `pm_engine.py` are therefore licensed AGPL-3.0-or-later** (`LICENSES/AGPL-3.0-or-later.txt`); see `converter-engine/LICENSE-NOTE.md`.
 
+### Optional downloads (never shipped – fetched on a click in Settings → AI, stored in the app's local data folder)
+
+| Component | License | Source |
+|---|---|---|
+| llama.cpp (`llama-server`, CPU build) | MIT | © The ggml authors – github.com/ggml-org/llama.cpp (release assets, pinned by tag + SHA-256 in `src-tauri/resources/ai-pins.json`) |
+| Qwen3-1.7B (weights, GGUF Q4_K_M) | Apache-2.0 | © Alibaba Cloud / Qwen team – huggingface.co/Qwen/Qwen3-1.7B; the GGUF quantisation is the `unsloth/Qwen3-1.7B-GGUF` repository (Apache-2.0), pinned by commit + SHA-256 |
+
+The files are downloaded directly from their publishers to the user's computer; this repository and the installers contain neither the runtime nor the model. The licence texts
+of both are in the downloaded packages / model repository; the Apache-2.0 text is also in `LICENSES/Apache-2.0.txt`. Model answers are generated text, not statements of the licensors.
+
 ### Names and trademarks
 
 Project Manager is an independent project, not affiliated with, endorsed or sponsored by any of the companies below.

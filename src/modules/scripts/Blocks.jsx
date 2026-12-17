@@ -12,6 +12,7 @@ import { ask, askText } from "../../core/dialog.jsx";
 import { api } from "../../core/api.js";
 import { mergeLib } from "./lib.js";
 import BlocksRun from "./BlocksRun.jsx";
+import { useAiReady, aiBlocksFor } from "./AiBits.jsx";
 import { flowSvg } from "./flow.js";
 import { listShared, publishBlock, unpublishBlock } from "./shared.js";
 import {
@@ -493,26 +494,40 @@ function BlockCard({ b, parent, i, n, num }) {
   );
 }
 
-// "describe what you want": keywords → a chain of blocks (offline, no AI)
+// "describe what you want": keywords → a chain of blocks (offline); 🤖 with the optional local AI model
 function Describe({ defs, lang, onUse }) {
   const [q, setQ] = useState("");
   const [res, setRes] = useState(undefined);
-  const go = () => setRes(q.trim() ? suggest(q, defs, lang) : undefined);
+  const [ai, setAi] = useState(null);   // { busy } | { error } | { notes, by: "ai" }
+  const aiReady = useAiReady();
+  const go = () => { setAi(null); setRes(q.trim() ? suggest(q, defs, lang) : undefined); };
+  const goAi = async () => {
+    setAi({ busy: true }); setRes(undefined);
+    try {
+      const r = await aiBlocksFor(q.trim(), defs, lang);
+      setRes(r); setAi(r ? { by: "ai", notes: r.notes } : { empty: true });
+    } catch (e) { setAi({ error: String(e?.message || e) }); }
+  };
   return (
     <div className="bk-describe">
       <b>✨ {t("bkDescribe")}</b>
       <div className="inline">
-        <input className="grow" value={q} placeholder={t("bkDescribePh")} onChange={e => { setQ(e.target.value); setRes(undefined); }} onKeyDown={e => e.key === "Enter" && go()} />
-        <button onClick={go} disabled={!q.trim()}>{t("bkDescribeGo")}</button>
+        <input className="grow" value={q} placeholder={t("bkDescribePh")} onChange={e => { setQ(e.target.value); setRes(undefined); setAi(null); }} onKeyDown={e => e.key === "Enter" && go()} />
+        <button onClick={go} disabled={!q.trim() || !!ai?.busy}>{t("bkDescribeGo")}</button>
+        {aiReady && <button onClick={goAi} disabled={!q.trim() || !!ai?.busy} title={t("bkAiHint")}>🤖 {t("bkAiGo")}</button>}
       </div>
-      {res === null && <p className="muted">{t("bkDescribeNone")}</p>}
+      {ai?.busy && <p className="muted">⏳ {t("bkAiBusy")}</p>}
+      {ai?.error && <p className="warn-note">⚠ {t("aiErr", { msg: ai.error })}</p>}
+      {ai?.empty && <p className="muted">{t("bkAiEmpty")}</p>}
+      {res === null && !ai && <p className="muted">{t("bkDescribeNone")}</p>}
       {res && (
         <div className="bk-sug">
           <small className="muted">{t("bkDescribeSug")}</small>
           <div className="bk-sug-chips">
             {flatten(res.program.blocks).map((b, i) => { const d = defs.get(b.type); return <span key={b.uid} className="chip">{i + 1}. {d?.icon} {L(d?.name, lang)}</span>; })}
           </div>
-          <div className="inline"><button className="primary" onClick={() => onUse(res.program)}>{t("bkDescribeUse")}</button><small className="muted">{t("bkDescribeNote")}</small></div>
+          {ai?.by === "ai" && ai.notes?.length > 0 && <small className="muted">⚠ {t("bkAiNotes", { n: ai.notes.length })}</small>}
+          <div className="inline"><button className="primary" onClick={() => onUse(res.program)}>{t("bkDescribeUse")}</button><small className="muted">{ai?.by === "ai" ? t("bkAiNote") : t("bkDescribeNote")}</small></div>
         </div>
       )}
     </div>

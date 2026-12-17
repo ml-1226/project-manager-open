@@ -3,6 +3,14 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Optional local AI assistant (off by default)** – Settings → AI. A small open-source model (Qwen3-1.7B Q4_K_M, Apache-2.0, about 1.1 GB) runs on this PC with llama.cpp
+  (MIT); nothing is bundled in the installer, both are downloaded after a click from pinned URLs and verified by SHA-256 (`src-tauri/resources/ai-pins.json`,
+  `node scripts/ai-pin.mjs`), stored in the local app data folder, loaded on the first question and released after idle time / when the app exits.
+  Two features: **🤖 Explain the error** in the run log of Scripts and the builder, and **🤖 AI** in the builder's "Describe what you want" (a sentence → blocks; the answer is
+  validated strictly – no code, formulas or paths from the model). Other modules reach it through `services.aiReady / aiAsk / aiJson`. See ADR-0002.
+- SHA-256 of the updater is now incremental (hashing a large file does not load it into memory).
+
 ## 1.1.1 – 2026-12-17
 - **A fresh install is an empty app**: the browser-preview mock with sample data is no longer part of the build (only with `VITE_MOCK=1`), the sample data was made
   generic (no real client, grid-operator, vendor or personal names), the leftover labels and examples of the removed private scripts are gone.
