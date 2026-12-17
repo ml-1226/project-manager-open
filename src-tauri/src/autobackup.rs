@@ -1,7 +1,7 @@
 // Automatic daily backups of the data folder + restore.
 // Backups go to a local folder (next to config.json, not into OneDrive) as <yyyy-mm-dd-hh-mm>/ copies of the
 // whole data folder; the newest `keep` ones are kept. Restoring first backs up the current state ("… before restore").
-use crate::{data, stamp, S};
+use crate::{data, datasafe, stamp, S};
 use crate::store::now_ms;
 use serde_json::{json, Value};
 use std::fs;
@@ -51,6 +51,9 @@ fn entries(d: &Path) -> Vec<(String, PathBuf)> {
 
 fn make(app: &S, suffix: &str) -> Result<PathBuf, String> {
     let src = PathBuf::from(app.cfg.lock().unwrap().data_dir.clone());
+    if datasafe::too_big(&src) {
+        return Err(format!("the data folder {} is unusually large (more than {} files or 1 GB) – backup skipped; check Settings → Data folder", src.display(), datasafe::MAX_FILES));
+    }
     let dest = dir(app).join(format!("{}{suffix}", stamp(now_ms())));
     let mut tmp = dest.as_os_str().to_owned();
     tmp.push(PARTIAL);
@@ -75,7 +78,7 @@ fn make(app: &S, suffix: &str) -> Result<PathBuf, String> {
 
 /// once a day (on start): back up unless today's backup exists, then keep only the newest `keep` automatic ones
 #[tauri::command]
-pub fn backup_auto(app: S, keep: Option<usize>, mirror: Option<String>) -> Result<Value, String> {
+pub async fn backup_auto(app: S<'_>, keep: Option<usize>, mirror: Option<String>) -> Result<Value, String> {
     let d = dir(&app);
     let today = stamp(now_ms())[..10].to_string();
     let list = entries(&d);
@@ -110,7 +113,7 @@ fn rotate(d: &Path, keep: usize) {
 }
 
 #[tauri::command]
-pub fn backup_now(app: S) -> Result<String, String> {
+pub async fn backup_now(app: S<'_>) -> Result<String, String> {
     make(&app, "").map(|p| p.to_string_lossy().to_string())
 }
 

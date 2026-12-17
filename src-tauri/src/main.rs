@@ -4,6 +4,7 @@
 
 mod addon;
 mod autobackup;
+mod datasafe;
 mod extmods;
 mod secrets;
 mod bridge;
@@ -284,6 +285,15 @@ async fn pick_folder(app: tauri::AppHandle, def: Option<String>) -> String {
     d.blocking_pick_folder().and_then(|f| f.into_path().ok()).map(|p| p.to_string_lossy().to_string()).unwrap_or_default()
 }
 
+/// folders that must never be used as the data folder itself (home, Desktop, Documents, Downloads …)
+pub fn special_dirs(h: &AppHandle) -> Vec<PathBuf> {
+    let p = h.path();
+    [p.home_dir(), p.desktop_dir(), p.document_dir(), p.download_dir(), p.picture_dir(), p.video_dir(), p.audio_dir(), p.public_dir()]
+        .into_iter()
+        .flatten()
+        .collect()
+}
+
 fn copy_missing(from: &Path, to: &Path) -> std::io::Result<()> {
     fs::create_dir_all(to)?;
     for e in fs::read_dir(from)? {
@@ -302,7 +312,9 @@ fn copy_missing(from: &Path, to: &Path) -> std::io::Result<()> {
 fn move_data_dir(app: S, dir: String) -> Result<Value, String> {
     if !dir.is_empty() {
         let cur = PathBuf::from(app.cfg.lock().unwrap().data_dir.clone());
-        let new = PathBuf::from(&dir);
+        // never the Desktop / Documents / home itself – a subfolder of it
+        let new = datasafe::safe_dir(Path::new(&dir), &special_dirs(&app.handle));
+        let dir = new.to_string_lossy().to_string();
         fs::create_dir_all(&new).map_err(|e| e.to_string())?;
         if cur.exists() && fs::canonicalize(&cur).ok() != fs::canonicalize(&new).ok() {
             copy_missing(&cur, &new).map_err(|e| e.to_string())?;
@@ -334,6 +346,9 @@ pub fn stamp(ms: u64) -> String {
 #[tauri::command]
 fn backup(app: S) -> Result<String, String> {
     let dir = app.cfg.lock().unwrap().data_dir.clone();
+    if datasafe::too_big(Path::new(&dir)) {
+        return Err(format!("the data folder {dir} is unusually large (more than {} files or 1 GB) – not copying it", datasafe::MAX_FILES));
+    }
     let dest = format!("{dir} backup {}", stamp(now_ms()));
     copy_missing(Path::new(&dir), Path::new(&dest)).map_err(|e| e.to_string())?;
     Ok(dest)
@@ -701,6 +716,15 @@ fn load_app(handle: &AppHandle, start_hidden: bool) -> Arc<App> {
     if cfg.data_dir.is_empty() {
         let base = handle.path().document_dir().or_else(|_| handle.path().home_dir()).unwrap_or_else(|_| PathBuf::from("."));
         cfg.data_dir = base.join("Project Manager Data").to_string_lossy().to_string();
+    }
+    // a config that points at the Desktop / Documents / home / a drive root (picked by mistake) would make the app
+    // copy and back up the whole profile: use a subfolder of it instead
+    if dev_dir.is_none() {
+        let fixed = datasafe::safe_dir(Path::new(&cfg.data_dir), &special_dirs(handle));
+        if fixed != Path::new(&cfg.data_dir) {
+            eprintln!("data folder {} is a system folder – using {}", cfg.data_dir, fixed.display());
+            cfg.data_dir = fixed.to_string_lossy().to_string();
+        }
     }
     if cfg.token.is_empty() {
         cfg.token = new_token();
