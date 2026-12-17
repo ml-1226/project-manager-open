@@ -26,6 +26,7 @@ const mod = {
   docs: ["script-blocks", "script-bind", "script-jobs"],   // own blocks of the builder, values per project, scheduled jobs
   i18n: {
     sk: {
+      scLibEmpty: "Zatiaľ žiadny skript. Postav prvý z blokov, alebo načítaj vlastný .py.", scPickOne: "Vyber skript zo zoznamu.",
       scSaved: "Uložené", scManage: "Spravovať skript", scProps: "Vlastnosti", scPropsHint: "názov, ikona, popis, balíčky", scRenameFile: "Premenovať súbor", scRenameQ: "Nový názov súboru (.py):",
       scDuplicate: "Duplikovať do Mojej knižnice", scDuplicateHint: "upraviteľná kópia", scReveal: "Ukázať v priečinku", scHide: "Skryť zo zoznamu", scHideHint: "súbor zostane na disku",
       scUnhide: "Zobraziť v zozname", scShowHidden: "Skryté skripty ({n})", scHideHidden: "Neukazovať skryté", scPName: "Názov", scPIcon: "Ikona (emoji)", scPDesc: "Popis",
@@ -55,6 +56,7 @@ const mod = {
       scRunEngine: "Spustiť v PowerFactory (bez GUI)",
     },
     en: {
+      scLibEmpty: "No scripts yet. Build the first one from blocks, or load your own .py.", scPickOne: "Pick a script from the list.",
       scSaved: "Saved", scManage: "Manage script", scProps: "Properties", scPropsHint: "name, icon, description, packages", scRenameFile: "Rename file", scRenameQ: "New file name (.py):",
       scDuplicate: "Duplicate into My library", scDuplicateHint: "editable copy", scReveal: "Show in folder", scHide: "Hide from the list", scHideHint: "the file stays on disk",
       scUnhide: "Show in the list", scShowHidden: "Hidden scripts ({n})", scHideHidden: "Don't show hidden", scPName: "Name", scPIcon: "Icon (emoji)", scPDesc: "Description",

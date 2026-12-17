@@ -1,6 +1,6 @@
 [package]
 name = "project-manager"
-version = "1.0.4"
+version = "1.1.1"
 description = "Local project manager connected to Thunderbird – vibecoded by Martin Lukacin"
 authors = ["Martin Lukacin"]
 license = "Apache-2.0"
