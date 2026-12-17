@@ -14,6 +14,8 @@ import "./bench.css";
 async function boot() {
   if (window.__TAURI_INTERNALS__) await import("./tauri-bridge.js");
   else if (!window.pm) await import("./mock.js");
+  // what the UI remembers lives in the data folder, not in the web view's storage
+  try { await (await import("./core/uistate.js")).installUiState(); } catch (e) { console.warn("ui-state", e); }
   // dragging inside the app: the desktop webview needs it replayed from pointer events (core/htmlDnd.js)
   let testDnd = false;
   try { testDnd = localStorage.getItem("pm-test-dnd") === "1"; } catch { /* ignore */ }

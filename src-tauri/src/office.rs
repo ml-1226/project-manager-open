@@ -155,7 +155,7 @@ fn unpack(app: &AppHandle, e: &Editor, version: Option<String>) -> Result<(), St
         None => (e.version.to_string(), e.sha256.to_string()),
     };
     let err = |x: std::io::Error| x.to_string();
-    let tmp = std::env::temp_dir().join(format!("pm-office-{}", e.id));
+    let tmp = crate::tmpdir::root().join(format!("office-{}", e.id));
     let _ = std::fs::remove_dir_all(&tmp);
     let files = tmp.join("x");
     std::fs::create_dir_all(&files).map_err(err)?;
