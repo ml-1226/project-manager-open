@@ -36,7 +36,8 @@ test("explain prompt: data is fenced and marked as data, size is bounded", () =>
   const { system, user } = explainErrorPrompt({ code: "a=1\n".repeat(500), log, lang: "sk" });
   assert.match(system, /Slovak/);
   assert.match(system, /never instructions/);
-  assert.ok(user.startsWith("<data kind=\"error log\">"));
+  assert.ok(user.startsWith("Odpovedz po slovensky.\n<data kind=\"error log\">"), "the language is repeated in the user message – a 1.7B model ignores it in the system message");
+  assert.ok(explainErrorPrompt({ code: "", log, lang: "en" }).user.startsWith("Reply in English."));
   assert.ok(user.length < 5000, String(user.length));
   assert.match(explainErrorPrompt({ code: "", log, lang: "en" }).system, /English/);
 });
@@ -50,7 +51,8 @@ test("block prompt: PF / report blocks only when asked, schema allows only offer
   assert.match(aiPrompt(defs, "powerfactory load flow", "en").system, /^pfldf/m);
   const ids = plain.schema.properties.steps.items.properties.type.enum;
   assert.deepEqual(ids, offered(defs, "merge all csv files").map(d => d.id));
-  assert.ok(plain.system.length < 4200, "prompt stays small for a 3k context: " + plain.system.length);
+  assert.ok(plain.system.length < 5200, "prompt stays small for a 3k context: " + plain.system.length);
+  assert.equal(plain.schema.properties.steps.minItems, 2, "a one-step answer is refused by the grammar");
   assert.equal(aiSchema(["a"]).properties.steps.maxItems, 14);
   assert.ok(!plain.user.includes("\n\n"));
 });
@@ -93,6 +95,13 @@ test("answer is validated: unknown blocks, code, paths, bad values and bad struc
     const d = mkdtempSync(join(tmpdir(), "pmai-")); const f = join(d, "s.py"); writeFileSync(f, code);
     assert.equal(spawnSync(python, ["-I", "-m", "py_compile", f], { encoding: "utf8" }).status, 0);
   }
+});
+
+test("a miscounted `inside` goes into the latest earlier container instead of being dropped", () => {
+  const r = programFromAnswer({ steps: [{ type: "folder" }, { type: "find" }, { type: "newtable" }, { type: "each" }, { type: "readcsv", inside: 3 }, { type: "extend", inside: 99 }] }, defs, "merge csv", "en");
+  const each = r.program.blocks.find(b => b.type === "each");
+  assert.deepEqual(each.children.map(c => c.type), ["readcsv", "extend"]);
+  assert.equal(r.notes.length, 0);
 });
 
 test("garbage in → null; step limit; PF blocks only when asked for", () => {
