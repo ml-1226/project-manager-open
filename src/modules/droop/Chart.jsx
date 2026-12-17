@@ -1,4 +1,4 @@
-// Live P(f) characteristic: expected response, tolerance band, deadband shading, measured points (GridMan style)
+// Live P(f) characteristic: expected response, tolerance band, deadband shading, measured points (PowerFactory-like style)
 import React, { forwardRef } from "react";
 import { pExp, num } from "./calc.js";
 import { refLinesSvg, refValues } from "../../core/RefLines.jsx";

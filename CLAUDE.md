@@ -40,8 +40,7 @@ use is the optional GitHub update check).
 - Prefer Rust for heavy work; UI strings in `i18n` (sk + en); docs in `manual.md`.
 - Everything the user creates must be editable / renamable / deletable in the UI.
 - Version lives in three places: `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`.
-- Before delivering: `npx vite build`, `npm test`, `cargo build --release`, test the UI in the browser (`npx vite
-  preview`, mock data) in several window sizes, no console errors. Secrets (GitHub token) go to the Windows
+- Before delivering: `npx vite build`, `npm test`, `cargo build --release`, test the UI in the browser (`VITE_MOCK=1 npx vite build && npx vite preview`, mock data – a normal build contains no mock/sample data) in several window sizes, no console errors. Secrets (GitHub token) go to the Windows
   Credential Manager (`secrets.rs`), never into settings.json (OneDrive).
 
 ## Build

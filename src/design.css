@@ -30,3 +30,11 @@
 .app.rail .side nav { gap: 3px; }
 .app.rail .side nav .nav-more-list { margin: 4px 0 0; padding: 6px 0 0; border: 0; border-top: 1px solid var(--border); }
 .app.rail .side nav .nav-more .ic:last-child { display: none; }
+
+/* loading placeholder for a page (all layouts) */
+.skel { border-radius: var(--r-2, 12px); background: linear-gradient(90deg, color-mix(in srgb, var(--text) 6%, transparent) 25%, color-mix(in srgb, var(--text) 11%, transparent) 50%, color-mix(in srgb, var(--text) 6%, transparent) 75%); background-size: 200% 100%; }
+.skel-h { width: 220px; height: 30px; margin-bottom: 18px; }
+.skel-p { height: 150px; margin-bottom: 14px; } .skel-p.short { height: 90px; width: 70%; }
+html[data-anim="on"] .skel { animation: skelMove 1.4s linear infinite; }
+@keyframes skelMove { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none !important; } }

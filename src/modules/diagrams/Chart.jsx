@@ -1,4 +1,4 @@
-// Live SVG chart of a diagram (GridMan / PowerFactory style: left + bottom spines, light grid, frameless legend).
+// Live SVG chart of a diagram (PowerFactory-like style: left + bottom spines, light grid, frameless legend).
 import React, { forwardRef } from "react";
 import { points } from "./model.js";
 

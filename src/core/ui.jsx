@@ -61,6 +61,8 @@ export function MirrorList({ items, render, empty }) {
 }
 
 export const Loading = () => <div className="boot"><img src="./cat.svg" alt="" /></div>;
+// while a page chunk loads: the outline of a page (title + two panels) instead of a blank area
+export const PageLoading = () => <div className="page skel-page" aria-busy="true"><div className="skel skel-h" /><div className="skel skel-p" /><div className="skel skel-p short" /></div>;
 
 /**
  * Masonry: fills the whole width with as many columns as fit (min. width `min`, never more columns than items)

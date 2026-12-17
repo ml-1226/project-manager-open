@@ -1,0 +1,3 @@
+/* Monochrome emoji (Noto Emoji, SIL OFL 1.1, package @fontsource/noto-emoji) – used only in the Workbench layout, as the last font of the stack,
+   so every emoji in the interface draws as one line-icon set in the text colour. One file (not subsets): a sequence such as ☑ + U+FE0F must sit in one font. */
+@font-face { font-family: "PM Emoji"; font-weight: 400; font-display: swap; src: url("../node_modules/@fontsource/noto-emoji/files/noto-emoji-emoji-400-normal.woff2") format("woff2"); }

@@ -22,7 +22,7 @@ function CompanyPanel({ data, save }) {
     <section className="panel">
       <h2>🏢 {t("coTitle")}</h2>
       <p className="muted" style={{ margin: 0 }}>{t("coHelp")}</p>
-      <div className="form-grid">{text("name", t("coName"), "")}{text("short", t("coShort"), "GM")}{text("email", t("coEmail"), "name@company.com")}</div>
+      <div className="form-grid">{text("name", t("coName"), "")}{text("short", t("coShort"), "ACME")}{text("email", t("coEmail"), "name@company.com")}</div>
       <div className="inline co-logo">
         {c.logo ? <img src={c.logo} alt="" /> : <span className="muted">{t("coNoLogo")}</span>}
         <button onClick={() => pickLogo().then(l => l && set(l)).catch(() => {})}>🖼 {t("coLogo")}</button>
