@@ -206,6 +206,9 @@ function ScriptsPage({ data, actions, route }) {
           {hidden.length > 0 && <button className="ghost sm sc-hidden-t" onClick={() => setShowHidden(v => !v)}>{showHidden ? "🙈 " + t("scHideHidden") : "👁 " + t("scShowHidden", { n: hidden.length })}</button>}
           <ScanFolders libDir={libDir} reload={reload} />
         </aside>}
+        {!toolId && !cur && lib && (lib.length ? <div className="empty big sc-empty"><p>{t("scPickOne")}</p></div>
+          : <div className="empty big sc-empty"><img src="./cat.svg" alt="" /><p>{t("scLibEmpty")}</p>
+            <div className="inline"><button className="primary" onClick={() => actions.go({ view: "scripts", builder: true })}>🧩 {t("bkBuild")}</button><button onClick={newScript}>＋ {t("scNew")}</button></div></div>)}
         {cur && parsed && (
           <ScriptView key={cur.id} s={cur} parsed={parsed} content={content} data={data} actions={actions} env={env} setEnv={setEnv}
             vals={allVals[cur.id] || {}} setVals={p => setAllVals({ ...allVals, [cur.id]: { ...(allVals[cur.id] || {}), ...p } })}

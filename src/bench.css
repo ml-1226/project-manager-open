@@ -40,12 +40,16 @@ html[data-layout="bench"] {
   & .brand img { width: 28px; height: 28px; }
   & .brand-tx b { font-size: 13.5px; letter-spacing: -.012em; }
   & .search-btn { height: 34px; padding: 0 10px; background: var(--card); border: 1px solid var(--border); box-shadow: var(--sh-xs); color: var(--muted); }
-  & .quick-btn { height: 34px; padding: 0 10px; margin-bottom: 10px; }
-  & .side nav button, & .side-foot > button { height: 34px; padding: 0 10px; border-radius: 10px; font-weight: 560; color: var(--muted); background: transparent; border: 1px solid transparent; position: relative; }
+  & .quick-btn { height: 36px; padding: 0 11px; gap: 11px; margin: 2px 0 12px; font-weight: 600; background: linear-gradient(180deg, color-mix(in srgb, var(--accent-solid) 88%, #fff), var(--accent-solid));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 14px -8px var(--accent-solid); }
+  & .quick-btn:hover:not(:disabled) { background: linear-gradient(180deg, color-mix(in srgb, var(--accent-solid) 76%, #fff), color-mix(in srgb, var(--accent-solid) 90%, #fff)); border-color: transparent; }
+  & .quick-btn:active:not(:disabled) { transform: translateY(1px); }
+  & .side nav button, & .side-foot > button { height: 34px; padding: 0 11px; gap: 11px; border-radius: 10px; font-weight: 560; color: var(--muted); background: transparent; border: 1px solid transparent; position: relative; }
   & .side nav button:hover:not(.on):not(:disabled), & .side-foot > button:hover:not(.on):not(:disabled) { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); border-color: transparent; }
-  & .side nav .nav-more-list { margin-right: 0; } & .side nav button.on, & .side-foot > button.on { background: var(--card); color: var(--text); border-color: var(--border); box-shadow: var(--sh-xs); }
+  & .side nav { grid-template-columns: minmax(0, 1fr); }
+  & .side nav button.on, & .side-foot > button.on { background: var(--card); color: var(--text); border-color: var(--border); box-shadow: var(--sh-xs); }
   & .side nav button.on > svg:first-child, & .side-foot > button.on > svg:first-child { color: var(--accent); }
-  & .side nav > button.on::before, & .side-foot > button.on::before { content: ""; position: absolute; left: -11px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
+  & .side nav > button.on::before, & .side-foot > button.on::before { content: ""; position: absolute; left: -1px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
   & .side nav button em { background: var(--accent); color: #fff; font-weight: 650; }
   & .side-foot { border-top-color: transparent; }
   & .side nav .nav-more-list { border-left-color: var(--border); }
@@ -55,10 +59,10 @@ html[data-layout="bench"] {
 @media (min-width: 1101px) { html[data-layout="bench"] .app:not(.rail) { --side-w: 220px; } }
 
 /* ===== project tabs on top ===== */
-.pbar { flex: none; display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 16px 0 14px; }
-.pbar-tabs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; }
+.pbar { flex: none; display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 12px 0 10px; }
+.pbar-tabs { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 4px 0; }
 .pbar-tabs::-webkit-scrollbar { display: none; }
-html[data-layout="bench"] .pbar button { --pc: var(--accent); flex: none; height: 32px; padding: 0 12px 0 11px; max-width: 240px; display: inline-flex; align-items: center; gap: 8px;
+html[data-layout="bench"] .pbar button { --pc: var(--accent); flex: none; height: 30px; padding: 0 11px; max-width: 240px; display: inline-flex; align-items: center; gap: 8px;
   border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 560; box-shadow: none; }
 html[data-layout="bench"] .pbar button:hover:not(.on):not(:disabled) { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); border-color: transparent; }
 html[data-layout="bench"] .pbar button.on { background: var(--card); color: var(--text); border-color: var(--border); box-shadow: var(--sh-sm); }
@@ -67,7 +71,8 @@ html[data-layout="bench"] .pbar button.on { background: var(--card); color: var(
 .pbar button.on i { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc) 24%, transparent); }
 .pbar button em { font-style: normal; font-size: 10.5px; font-weight: 700; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: inline-grid; place-items: center;
   background: color-mix(in srgb, var(--late) 15%, transparent); color: var(--late); font-variant-numeric: tabular-nums; }
-html[data-layout="bench"] .pbar .pbar-add { width: 32px; padding: 0; justify-content: center; font-size: 17px; color: var(--muted); }
+html[data-layout="bench"] .pbar .pbar-add { width: 30px; padding: 0; justify-content: center; font-size: 17px; line-height: 1; color: var(--muted); }
+html[data-layout="bench"] .pbar .pbar-add:hover:not(:disabled) { color: var(--accent-text); }
 
 /* ===== cards, rows, controls ===== */
 html[data-layout="bench"] {
@@ -191,3 +196,45 @@ html[data-layout="bench"] .side nav .nav-add.empty { font-style: normal; }
 /* ===== wide windows: regular pages are a centred column (full-bleed pages and the project page manage their own width) ===== */
 html[data-layout="bench"] .page:not(.project, .page-full) { max-width: 1360px; margin-inline: auto; }
 html[data-layout="bench"] .page:not(.project) .bx-list { max-width: none; }
+
+/* ===== polish: window bar, hub tabs, settings menu, empty states ===== */
+html[data-layout="bench"] {
+  /* title bar: quiet back button + search that match the rest of the chrome */
+  & .tb-back { height: 28px; padding: 0 10px; border-color: transparent; background: transparent; box-shadow: none; color: var(--muted); }
+  & .tb-back:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 7%, transparent); border-color: transparent; color: var(--text); }
+  & .tb-search { height: 28px; padding: 0 10px; border-radius: 10px; box-shadow: none; }
+  & .wbtn { padding: 0; box-shadow: none; background: transparent; border: 0; border-radius: 0; }
+  & .wbtn:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 9%, transparent); border: 0; }
+  & .wbtn.close:hover:not(:disabled) { background: #e81123; color: #fff; }
+  & .side-foot > button.tb-status { height: 30px; padding: 0 11px; font-size: 12px; font-weight: 500; box-shadow: none; background: transparent; }
+  & .side-foot > button.tb-status:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 6%, transparent); }
+  & .quick-btn { gap: 13px; }
+  & .project-head .h1-input { field-sizing: content; flex: 0 1 auto; min-width: 160px; max-width: 480px; }
+  & .tb-search:hover:not(:disabled) { border-color: color-mix(in srgb, var(--text) 22%, var(--border)); background: var(--card); }
+
+  /* the collapse button was the only thing left in the sidebar's first row – keep that row slim and flush right */
+  & .shell:not(.framed) .brand { padding: 0 0 6px; min-height: 0; }
+  & .rail-btn { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-color: transparent; background: transparent; box-shadow: none; color: var(--muted); }
+  & .rail-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 7%, transparent); border-color: transparent; color: var(--text); }
+
+  /* page tabs on top of the sheet (Plan, Notes …): air above, aligned with the page, clipped by the rounded corner */
+  & .main > .hub-tabs { height: 54px; padding: 12px 28px 0; border-radius: var(--sheet-r) var(--sheet-r) 0 0; align-items: center; }
+  & .hub-tabs ~ .page-anim .page.page-full { height: calc(100% - 54px); }
+  & .hub-tabs button { height: 32px; padding: 0 13px; }
+
+  /* settings menu: same flat items as the sidebar, not a stack of raised buttons */
+  & .set-cats { gap: 2px; }
+  & .set-cats button { height: 34px; padding: 0 10px; border: 1px solid transparent; box-shadow: none; border-radius: 10px; }
+  & .set-cats button:hover:not(.on) { background: color-mix(in srgb, var(--text) 6%, transparent); border-color: transparent; color: var(--text); }
+  & .set-cats button.on { background: var(--card); color: var(--text); border-color: var(--border); box-shadow: var(--sh-xs); }
+  & .set-cats button.on .set-ic { color: var(--accent); }
+
+  /* empty states: a calm dashed area with one message and (where it exists) one action */
+  & .empty.big, & .empty-big { color: var(--muted); text-align: center; }
+  & .empty.big { gap: 10px; padding: 56px 24px; border-radius: var(--r-3); background: transparent; border-color: color-mix(in srgb, var(--text) 16%, transparent); }
+  & .empty.big p, & .empty-big p { margin: 0; max-width: 46ch; line-height: 1.5; }
+  & .empty.big img, & .empty-big img { width: 56px; opacity: .85; }
+  & .empty.big .inline { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+  & .sc-empty { min-height: 300px; justify-content: center; }
+  & .empty { padding: 12px 4px; }
+}

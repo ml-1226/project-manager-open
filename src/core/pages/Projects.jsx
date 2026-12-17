@@ -32,7 +32,7 @@ export default function Projects({ data, actions }) {
         <button className="primary" onClick={create}>+ {t("newProject")}</button>
       </div>
       {registry.projectSummary.map(c => <c.view key={c.module + c.order} data={data} actions={actions} projects={list} />)}
-      {!list.length && <p className="muted">{t("prNone")}</p>}
+      {!list.length && <div className="empty big"><img src="./cat.svg" alt="" /><p>{t("prNone")}</p><button className="primary" onClick={create}>+ {t("newProject")}</button></div>}
       <div className={"pgrid" + (mode === "grid" ? "" : " plist")}>
         {list.map(p => (
           <div key={p.id} className="pcard" onClick={() => actions.go({ view: "project", projectId: p.id })}>

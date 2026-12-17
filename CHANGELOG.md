@@ -3,6 +3,11 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- Workbench polish: sidebar items aligned to one grid (no more overflow, the active bar is visible again), slimmer top bar with the "+" next to the project tabs,
+  quiet Back / window buttons, air above the page tabs (Plan, Notes …), flat Settings menu, brighter Quick-task button, calmer empty states
+  (Projects and Scripts now show a message with the next step instead of a blank area).
+
 ## 1.0.1 – 2026-12-17
 - **Fix: the app froze at start when the data folder was the Desktop / Documents / home / a drive root** (e.g. picked by mistake): the daily backup
   copied the whole folder (100 000+ files) before the window showed. Now such a folder is never used as it is – the app uses its subfolder
