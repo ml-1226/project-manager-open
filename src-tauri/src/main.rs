@@ -295,12 +295,28 @@ pub fn special_dirs(h: &AppHandle) -> Vec<PathBuf> {
 }
 
 fn copy_missing(from: &Path, to: &Path) -> std::io::Result<()> {
+    copy_missing_in(from, to, 0)
+}
+
+/// copy what is missing in `to`; never follows links (OneDrive / junction loops) and stops at a sane depth,
+/// so a bad folder choice ends in an error instead of endless recursion
+fn copy_missing_in(from: &Path, to: &Path, depth: u32) -> std::io::Result<()> {
+    if depth > 24 {
+        return Err(std::io::Error::new(std::io::ErrorKind::Other, "folders nested too deeply"));
+    }
     fs::create_dir_all(to)?;
     for e in fs::read_dir(from)? {
         let e = e?;
+        let t = e.file_type()?;
+        if t.is_symlink() {
+            continue;
+        }
         let (a, b) = (e.path(), to.join(e.file_name()));
-        if e.file_type()?.is_dir() {
-            copy_missing(&a, &b)?;
+        if t.is_dir() {
+            if a == to {
+                continue; // the destination lies inside the source
+            }
+            copy_missing_in(&a, &b, depth + 1)?;
         } else if !b.exists() {
             fs::copy(&a, &b)?;
         }
@@ -308,18 +324,40 @@ fn copy_missing(from: &Path, to: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+/// size of a folder for the "copy data" confirmation: { files, bytes, tooBig } (counting stops at the backup limits)
 #[tauri::command]
-fn move_data_dir(app: S, dir: String) -> Result<Value, String> {
+async fn data_dir_stats(app: S<'_>) -> Result<Value, String> {
+    let cur = PathBuf::from(app.cfg.lock().unwrap().data_dir.clone());
+    let (files, bytes, big) = datasafe::stats(&cur);
+    Ok(json!({ "dir": cur.to_string_lossy(), "files": files, "bytes": bytes, "tooBig": big }))
+}
+
+#[tauri::command]
+async fn move_data_dir(app: S<'_>, dir: String, copy: Option<bool>) -> Result<Value, String> {
     if !dir.is_empty() {
         let cur = PathBuf::from(app.cfg.lock().unwrap().data_dir.clone());
         // never the Desktop / Documents / home itself – a subfolder of it
         let new = datasafe::safe_dir(Path::new(&dir), &special_dirs(&app.handle));
-        let dir = new.to_string_lossy().to_string();
-        fs::create_dir_all(&new).map_err(|e| e.to_string())?;
-        if cur.exists() && fs::canonicalize(&cur).ok() != fs::canonicalize(&new).ok() {
-            copy_missing(&cur, &new).map_err(|e| e.to_string())?;
+        fs::create_dir_all(&new).map_err(|e| format!("cannot use the folder {}: {e}", new.display()))?;
+        // only switching by default (opens the data already there, or starts empty); copying is an explicit option
+        let (cc, nc) = (fs::canonicalize(&cur).ok(), fs::canonicalize(&new).ok());
+        if cc != nc && copy.unwrap_or(false) {
+            if let (Some(c), Some(n)) = (&cc, &nc) {
+                if n.starts_with(c) {
+                    return Err(format!("the new folder {} is inside the current data folder – choose a separate folder", new.display()));
+                }
+                if c.starts_with(n) {
+                    return Err(format!("the new folder {} contains the current data folder – choose a separate folder", new.display()));
+                }
+            }
+            if cur.exists() {
+                if datasafe::too_big(&cur) {
+                    return Err(format!("the current data folder {} is unusually large (more than {} files or 1 GB) – copy it by hand and keep the old folder", cur.display(), datasafe::MAX_FILES));
+                }
+                copy_missing(&cur, &new).map_err(|e| format!("copying the data failed: {e}"))?;
+            }
         }
-        app.cfg.lock().unwrap().data_dir = dir;
+        app.cfg.lock().unwrap().data_dir = new.to_string_lossy().to_string();
         app.save_cfg();
         data::reopen(&app, new);
     }
@@ -980,7 +1018,7 @@ fn main() {
             data::file_read, data::file_write, data::file_remove, data::file_search, data::doc_read, data::doc_write,
             data::blob_import, data::blob_write, data::blob_read, data::blob_remove,
             excel::export_inputs, save_settings, bridge_status, bridge_command, pair_answer, new_pairing_token, set_port,
-            open_path, open_url, pick_folder, pick_file, move_data_dir, backup, notify, app_options, set_app_options, set_zoom, ui_ready, quit, open_sticky, sticky_on_top, note_window, note_on_top, note_mode, close_note_windows, show_app, window_ready, window_ctl, set_glass, restart_app, request_attachment, converter::conv_info, converter::conv_run, converter::conv_cancel, converter::conv_exists, converter::conv_export_source, converter::conv_install_ocr_lang, scripts::script_python_info, scripts::script_run, scripts::script_cancel, scripts::script_runner_file, scripts::py_runtime, scripts::py_adopt, scripts::py_install, scripts::py_remove, scripts_lib::script_lib_list, scripts_lib::script_lib_save, scripts_lib::script_lib_delete, scripts_lib::script_file_write, scripts_lib::script_lib_rename, updater::update_check, updater::update_text, updater::update_install, xlsx::xlsx_save,
+            open_path, open_url, pick_folder, pick_file, move_data_dir, data_dir_stats, backup, notify, app_options, set_app_options, set_zoom, ui_ready, quit, open_sticky, sticky_on_top, note_window, note_on_top, note_mode, close_note_windows, show_app, window_ready, window_ctl, set_glass, restart_app, request_attachment, converter::conv_info, converter::conv_run, converter::conv_cancel, converter::conv_exists, converter::conv_export_source, converter::conv_install_ocr_lang, scripts::script_python_info, scripts::script_run, scripts::script_cancel, scripts::script_runner_file, scripts::py_runtime, scripts::py_adopt, scripts::py_install, scripts::py_remove, scripts_lib::script_lib_list, scripts_lib::script_lib_save, scripts_lib::script_lib_delete, scripts_lib::script_file_write, scripts_lib::script_lib_rename, updater::update_check, updater::update_text, updater::update_install, xlsx::xlsx_save,
             addon::addon_info, addon::addon_install, addon::addon_save,
             files::pick_files, files::file_stats, files::scan_folder, files::reveal_path, files::save_text, files::save_b64, files::open_text, files::image_data_url,
             fsx::fs_list, fsx::fs_places, fsx::fs_mkdir, fsx::fs_rename, fsx::fs_paste, fsx::fs_trash, fsx::fs_untrash, fsx::fs_read_text, fsx::fs_read_b64,
@@ -988,4 +1026,23 @@ fn main() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running Project Manager");
+}
+
+#[cfg(test)]
+mod copy_tests {
+    use super::*;
+
+    #[test]
+    fn copy_into_own_subfolder_terminates() {
+        let d = std::env::temp_dir().join(format!("pm-copy-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(d.join("notes")).unwrap();
+        fs::write(d.join("tasks.json"), "[]").unwrap();
+        fs::write(d.join("notes").join("a.md"), "x").unwrap();
+        let dest = d.join("new");
+        copy_missing(&d, &dest).unwrap();
+        assert!(dest.join("tasks.json").exists() && dest.join("notes").join("a.md").exists());
+        assert!(!dest.join("new").exists(), "must not copy the destination into itself");
+        let _ = fs::remove_dir_all(&d);
+    }
 }

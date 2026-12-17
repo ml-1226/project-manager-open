@@ -3,13 +3,28 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
-## Unreleased
+## 1.1.0 – 2026-12-17
+**Workbench design overhaul** (Settings → Look → Workbench; the other looks are unchanged).
 - Workbench polish: sidebar items aligned to one grid (no more overflow, the active bar is visible again), slimmer top bar with the "+" next to the project tabs,
   quiet Back / window buttons, air above the page tabs (Plan, Notes …), flat Settings menu, brighter Quick-task button, calmer empty states
   (Projects and Scripts now show a message with the next step instead of a blank area).
 - Workbench, second pass: bigger page titles and quieter section labels (emoji in panel titles are monochrome), task cards with a stripe in the project
   colour and softer chips, calmer task columns and filter chips, the open project's colour as a line over its header and on its section menu,
   press / hover / disabled states, a page outline while a page loads, a light fade-in of page blocks (with Animations on).
+- **One icon set:** every emoji in the interface is drawn as a monochrome line icon in the text colour (bundled Noto Emoji font, SIL OFL 1.1); notes and
+  other written content keep their full-colour emoji.
+- **Premium finish:** three clear surface levels (frame / sheet / card), one elevation scale with a hairline highlight, a faint accent glow behind the sheet,
+  glass menus, dialogs and search, calmer tables, fields with a clear focus ring, an error state that explains itself, dialogs and menus that fade in
+  (with Animations on). The bottom of every page leaves room for the floating buttons.
+
+## 1.0.3 – 2026-12-17
+- **Changing the data folder no longer copies anything.** Settings → Data → *Change…* only switches the app to the chosen folder (it opens the data
+  already there, or starts empty). Copying is a separate, explicit button **Copy data to…** that shows the number of files and size and asks first.
+
+## 1.0.2 – 2026-12-17
+- **Fix: the app crashed when the data folder was changed in Settings → Data.** Picking a folder inside the current data folder (or the data
+  folder located on the Desktop / in a folder that contains the new one) made the copy run endlessly. Now such a choice is refused with a message and
+  the old folder stays; the copy never follows links, stops at a sane depth, refuses an unusually large source folder and runs without blocking the window.
 
 ## 1.0.1 – 2026-12-17
 - **Fix: the app froze at start when the data folder was the Desktop / Documents / home / a drive root** (e.g. picked by mistake): the daily backup

@@ -6,7 +6,9 @@ import { pickLogo } from "../logo.js";
 import Boxes, { BoxesBar, setDefaultMaxCols, useDefaultMaxCols } from "../Boxes.jsx";
 import { Cog, usePref } from "../ui.jsx";
 import { extState } from "../extmods.js";
-import { askText } from "../dialog.jsx";
+import { ask, askText } from "../dialog.jsx";
+
+const fmtBytes = n => (n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(0) + " kB" : n < 1073741824 ? (n / 1048576).toFixed(1) + " MB" : (n / 1073741824).toFixed(2) + " GB");
 import TEMPLATE from "../module-template.txt?raw";
 
 // Settings → Exports: the company (name, logo, e-mail – used by the transmittal sheet)
@@ -236,9 +238,27 @@ export default function Settings({ data, actions }) {
           <h2>💾 {t("dataDir")}</h2>
           <p className="muted">{t("offlineNote")}</p>
           <code className="path">{data.dataDir}</code>
+          <p className="muted" style={{ margin: 0 }}>{t("dataSwitchHint")}</p>
           <div className="inline">
             <button onClick={() => window.pm.openPath(data.dataDir)}>{t("open")}</button>
-            <button onClick={async () => { const d = await window.pm.pickFolder(data.dataDir); if (d) { await window.pm.moveDataDir(d); actions.refresh(); } }}>{t("change")}</button>
+            <button onClick={async () => {
+              const d = await window.pm.pickFolder(data.dataDir);
+              if (!d) return;
+              try { const r = await window.pm.moveDataDir(d, false); actions.toast("✓ " + t("dataSwitched", { dir: r?.dataDir || d })); } catch (e) { actions.toast("⚠ " + String(e?.message || e)); }
+              actions.refresh();
+            }}>{t("change")}</button>
+            <button className="ghost" onClick={async () => {
+              const d = await window.pm.pickFolder(data.dataDir);
+              if (!d) return;
+              try {
+                const st = await window.pm.dataDirStats();
+                if (st.tooBig) { actions.toast("⚠ " + t("dataCopyBig")); return; }
+                if (!await ask(t("dataCopyAsk", { files: st.files, size: fmtBytes(st.bytes), dir: d }))) return;
+                const r = await window.pm.moveDataDir(d, true);
+                actions.toast("✓ " + t("dataSwitched", { dir: r?.dataDir || d }));
+              } catch (e) { actions.toast("⚠ " + String(e?.message || e)); }
+              actions.refresh();
+            }}>{t("dataCopy")}</button>
           </div>
         </section>
 
