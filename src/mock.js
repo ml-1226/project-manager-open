@@ -8,11 +8,11 @@ const db = {
   pqcases: [{ id: "pqold1", created: Date.now() - 864e5, name: "Old POC Charging", title: "Charging", p: 20, pmax: 21.053, axes: {}, tables: [
     { id: "t1", kind: "req", norm: "pmax", name: "G99 req", color: "#1f3b73", marker: false, labels: {}, units: {}, rows: [{ u: 0.95, qn: 0 }, { u: 0.95, qn: 0.33 }, { u: 1.05, qn: 0.33 }, { u: 1.05, qn: -0.33 }] },
     { id: "t2", kind: "model", norm: "p", name: "Model", color: "#e46c0a", marker: true, labels: { qn: "Qmax/P mine" }, units: {}, rows: [{ u: 1, p: "", q: 15 }, { u: 1.05, p: 18, q: -16 }] }] }],
-  version: "0.4.0", dataDir: "C:\\Users\\Martin\\Documents\\Project Manager Data",
+  version: "0.4.0", dataDir: "C:\\Users\\me\\Documents\\Project Manager Data",
   settings: { theme: "auto", accent: "#6366f1", lang: "sk" },
   projects: [
     { id: "p1", name: "Hill Wind Farm", color: "#5b5fc7", status: "active", phase: "Grid code compliance study", client: "Acme Energy", grid: "SSEN / NGESO", framework: "G99", description: "PV + BESS, PPC model a RMS simulácie.", folderPath: "D:\\Projects\\Hill Wind Farm", milestones: [{ id: "m1", title: "PPC model rev 3", date: iso(now - 2 * D), done: true }, { id: "m2", title: "Compliance report draft", date: iso(now + 9 * D), done: false }], mailLinked: true },
-    { id: "p2", name: "BESS Belgium 50 MW", color: "#e8590c", status: "active", phase: "Model validation", client: "—", grid: "Elia 150 kV", framework: "NC RfG Type C / Synergrid C10/17", description: "", folderPath: "", milestones: [], mailLinked: true },
+    { id: "p2", name: "Example BESS 50 MW", color: "#e8590c", status: "active", phase: "Model validation", client: "—", grid: "Elia 150 kV", framework: "NC RfG Type C / Synergrid C10/17", description: "", folderPath: "", milestones: [], mailLinked: true },
     { id: "p3", name: "Harbour Solar", color: "#2f9e44", status: "hold", phase: "Waiting for DNO", client: "", grid: "WPD", framework: "G99", description: "", folderPath: "", milestones: [], mailLinked: true },
   ],
   tasks: [
@@ -75,12 +75,12 @@ const mfsAdd = (p, o = {}) => (MFS[p.toLowerCase()] = { path: p, dir: !!o.dir, s
 const mParent = p => p.replace(/[\\/][^\\/]*$/, "") || p;
 const mName = p => p.split(/[\\/]/).pop();
 const mEntry = x => ({ name: mName(x.path), path: x.path, dir: x.dir, ext: x.dir ? "" : (mName(x.path).includes(".") ? mName(x.path).split(".").pop().toLowerCase() : ""), size: x.size, modified: x.modified, hidden: false });
-["C:\\", "C:\\Users", "C:\\Users\\Martin", "C:\\Users\\Martin\\Documents", "C:\\Users\\Martin\\Desktop", "C:\\Users\\Martin\\Downloads", "C:\\Users\\Martin\\Documents\\Project Manager Data",
-  "C:\\Users\\Martin\\Documents\\Project Manager Data\\notes", "D:\\", "D:\\Projects", "D:\\Projects\\Hill Wind Farm", "D:\\Projects\\Hill Wind Farm\\Inputs", "D:\\Projects\\Hill Wind Farm\\PF_export",
+["C:\\", "C:\\Users", "C:\\Users\\me", "C:\\Users\\me\\Documents", "C:\\Users\\me\\Desktop", "C:\\Users\\me\\Downloads", "C:\\Users\\me\\Documents\\Project Manager Data",
+  "C:\\Users\\me\\Documents\\Project Manager Data\\notes", "D:\\", "D:\\Projects", "D:\\Projects\\Hill Wind Farm", "D:\\Projects\\Hill Wind Farm\\Inputs", "D:\\Projects\\Hill Wind Farm\\PF_export",
   "D:\\Projects\\Hill Wind Farm\\Report"].forEach(p => mfsAdd(p, { dir: true }));
 ["D:\\Projects\\Hill Wind Farm\\SLD rev C.pdf", "D:\\Projects\\Hill Wind Farm\\Hill Wind Farm PPC model Rev 3.pfd", "D:\\Projects\\Hill Wind Farm\\Compliance matrix.xlsx",
   "D:\\Projects\\Hill Wind Farm\\Inputs\\TSPCS2782_Harmonics_Ithd.xlsx", "D:\\Projects\\Hill Wind Farm\\Inputs\\Harmonic emission 2-50.pdf", "D:\\Projects\\Hill Wind Farm\\Report\\Report draft v2.docx",
-  "C:\\Users\\Martin\\Documents\\Project Manager Data\\projects.json", "C:\\Users\\Martin\\Downloads\\G99 Issue 1 Amendment 9.pdf"].forEach(p => mfsAdd(p));
+  "C:\\Users\\me\\Documents\\Project Manager Data\\projects.json", "C:\\Users\\me\\Downloads\\G99 Issue 1 Amendment 9.pdf"].forEach(p => mfsAdd(p));
 mfsAdd("D:\\Projects\\Hill Wind Farm\\Inputs\\Impedance scan.csv", { text: "f_Hz;R_ohm;X_ohm\n50;0.81;4.20\n100;0.92;8.31\n150;1.10;12.6\n" });
 mfsAdd("D:\\Projects\\Hill Wind Farm\\PF_export\\pf_export_all.py", { text: "# @pm name: PF – export results and plots\nimport powerfactory\nOUT_DIR = r\"D:\\\\Projects\\\\Hill Wind Farm\\\\PF_export\"\n" });
 mfsAdd("D:\\Projects\\Hill Wind Farm\\PF_export\\FFCI_envelope.png");
@@ -152,8 +152,8 @@ window.pm = {
     if (cmd === "save_b64") { const b = new Blob([Uint8Array.from(atob(a.b64), c => c.charCodeAt(0))]); const u = URL.createObjectURL(b); const l = document.createElement("a"); l.href = u; l.download = a.name + "." + a.ext; l.click(); return a.name + "." + a.ext; }
     if (cmd === "save_text") { const b = new Blob([a.content], { type: "text/plain" }); const u = URL.createObjectURL(b); const l = document.createElement("a"); l.href = u; l.download = a.name + "." + a.ext; l.click(); return a.name + "." + a.ext; }
     if (cmd === "open_text") return await new Promise(res => { const i = document.createElement("input"); i.type = "file"; i.accept = a.exts.map(e => "." + e).join(","); i.onchange = async () => { const f = i.files[0]; res(f ? { name: f.name, path: f.name, text: (await f.text()).replace(/^\ufeff/, "") } : null); }; i.click(); });
-    if (cmd === "export_inputs") return "C:\\Users\\Martin\\Downloads\\vstupy.xlsx";
-    if (cmd === "fs_places") return { known: ["home", "desktop", "documents", "downloads"].map(id => ({ id, path: "C:\\Users\\Martin" + (id === "home" ? "" : "\\" + { desktop: "Desktop", documents: "Documents", downloads: "Downloads" }[id]) })), drives: [{ id: "C:\\", path: "C:\\" }, { id: "D:\\", path: "D:\\" }] };
+    if (cmd === "export_inputs") return "C:\\Users\\me\\Downloads\\vstupy.xlsx";
+    if (cmd === "fs_places") return { known: ["home", "desktop", "documents", "downloads"].map(id => ({ id, path: "C:\\Users\\me" + (id === "home" ? "" : "\\" + { desktop: "Desktop", documents: "Documents", downloads: "Downloads" }[id]) })), drives: [{ id: "C:\\", path: "C:\\" }, { id: "D:\\", path: "D:\\" }] };
     if (cmd === "fs_list") {
       const norm = p => p.replace(/[\\/]+$/, "").toLowerCase();
       const d = Object.values(MFS).find(x => x.dir && norm(x.path) === norm(a.path));
@@ -183,7 +183,7 @@ window.pm = {
       let pdf = "%PDF-1.4\n"; const offs = [];
       objs.forEach((o, i) => { offs.push(pdf.length); pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; });
       const x = pdf.length; pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10, "0") + " 00000 n \n").join("") + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
-      return { path: a.path.replace("%OneDriveCommercial%", "C:\\Users\\Martin\\OneDrive - Firma"), name: a.path.split("\\").pop(), size: pdf.length, b64: btoa(pdf) };
+      return { path: a.path.replace("%OneDriveCommercial%", "C:\\Users\\me\\OneDrive - Firma"), name: a.path.split("\\").pop(), size: pdf.length, b64: btoa(pdf) };
     }
     if (cmd === "fs_read_text") { const x = MFS[a.path.toLowerCase()]; if (!x?.text) throw "binary"; return { text: x.text, truncated: false, size: x.text.length }; }
     if (cmd === "file_stats" && a.paths.length === 1 && MFS[a.paths[0].toLowerCase()]) { const x = MFS[a.paths[0].toLowerCase()]; return [{ path: x.path, exists: true, dir: x.dir, size: x.size, modified: x.modified }]; }
