@@ -238,3 +238,64 @@ html[data-layout="bench"] {
   & .sc-empty { min-height: 300px; justify-content: center; }
   & .empty { padding: 12px 4px; }
 }
+
+/* ===== second pass: hierarchy, tasks, project colour, small interactions ===== */
+html[data-layout="bench"] {
+  /* type: one clear title, quiet section labels, readable body */
+  & .page-head h1 { font-size: 26px; font-weight: 700; letter-spacing: -.03em; }
+  & .page-head .sub { margin-top: 2px; }
+  & .panel h2 { font-size: 11.5px; color: color-mix(in srgb, var(--muted) 92%, var(--text)); }
+  & .panel h2 em, & .col header em { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--muted); font-weight: 650; }
+  /* emoji in section titles share one quiet, monochrome look (like the line icons in the sidebar) */
+  & .panel > h2:first-child { filter: grayscale(1); }
+
+  /* panels + rows: a little more room, softer hover */
+  & .panel { padding: 16px 20px 18px; }
+  & .row { padding: 8px 12px; background: color-mix(in srgb, var(--text) 4%, transparent); }
+  & .row.click:hover { background: color-mix(in srgb, var(--text) 7%, transparent); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+
+  /* task board: columns recede, cards carry the project colour */
+  & .col { background: color-mix(in srgb, var(--text) 3%, var(--bg)); border-color: var(--border); padding: 10px 10px 8px; }
+  & .col header { font-size: 13.5px; padding: 2px 6px 10px; }
+  & .col-list { gap: 6px; }
+  & .card.task { position: relative; padding: 10px 14px 10px 16px; border-radius: 12px; overflow: hidden; }
+  & .card.task::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--pc, transparent); opacity: .9; }
+  & .card.task:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+  & .card.task.done::before { opacity: .35; }
+  & .task-top b { font-size: 14px; font-weight: 600; letter-spacing: -.008em; }
+  & .task-meta { margin-top: 7px; padding-left: 16px; gap: 6px; }
+  & .task-meta .chip { background: color-mix(in srgb, var(--text) 6%, transparent); border-color: transparent; font-weight: 600; }
+  & .task-meta .due { font-weight: 600; font-variant-numeric: tabular-nums; }
+  & .add-btn { height: 30px; border-color: transparent; background: transparent; box-shadow: none; font-size: 12.5px; }
+  & .add-btn:hover:not(:disabled) { color: var(--accent-text); background: var(--soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+  & .kanban.k-list .col-list > .add-btn, & .col .add-btn { width: 100%; border-style: dashed; border-color: color-mix(in srgb, var(--text) 14%, transparent); }
+
+  /* filter chips: compact pills, clear on-state */
+  & .tf-bar { gap: 8px; margin-bottom: 14px; }
+  & .tf-chip { height: 28px; padding: 0 11px; box-shadow: none; border-color: var(--border); background: var(--card); }
+  & .tf-chip:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: var(--card); color: var(--text); }
+  & .tf-chip.on, & .tf-chip.on:hover:not(:disabled) { background: var(--soft); border-color: transparent; color: var(--accent-text); }
+  & .tf-chip.late.on, & .tf-chip.late.on:hover:not(:disabled) { background: color-mix(in srgb, var(--late) 14%, transparent); color: var(--late); }
+
+  /* project page: the project colour as a thin line over the header and on the section menu */
+  & .page.project { --pc: var(--accent); }
+  & .project-head { box-shadow: inset 0 3px 0 var(--pc); }
+  & .page.project > .tabs button.on::before { background: var(--pc); }
+  & .page.project > .tabs button.on .tab-n { background: color-mix(in srgb, var(--pc) 16%, transparent); color: var(--text); }
+
+  /* small interactions: press, focus, softer disabled */
+  & button:active:not(:disabled) { transform: translateY(1px); }
+  & button:disabled { opacity: .45; box-shadow: none; }
+  & .seg button.on { box-shadow: var(--sh-xs); }
+  & :is(.card.task, .row.click, .pcard, .tf-chip, .pbar button, .side nav button):focus-visible { outline-offset: -2px; }
+  & .kbd, & kbd { border-radius: 6px; }
+}
+html[data-anim="on"][data-layout="bench"] {
+  & button, & .tf-chip, & .chip, & .row { transition: background-color .15s, border-color .15s, color .15s, box-shadow .2s var(--ease), transform .1s; }
+  & .card.task:hover { transform: translateY(-1px); }
+  & .card.task::before { transition: width .2s var(--ease), opacity .2s; }
+  & .card.task:hover::before { width: 5px; opacity: 1; }
+  & .page-anim > .page > * { animation: benchRise .35s var(--ease) backwards; }
+  & .page-anim > .page > *:nth-child(2) { animation-delay: .03s; } & .page-anim > .page > *:nth-child(3) { animation-delay: .06s; } & .page-anim > .page > *:nth-child(4) { animation-delay: .09s; }
+  & .page-anim > .page > *:nth-child(n+5) { animation-delay: .12s; }
+}

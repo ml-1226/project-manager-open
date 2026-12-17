@@ -7,6 +7,9 @@ The app checks the latest Release (Settings → Updates).
 - Workbench polish: sidebar items aligned to one grid (no more overflow, the active bar is visible again), slimmer top bar with the "+" next to the project tabs,
   quiet Back / window buttons, air above the page tabs (Plan, Notes …), flat Settings menu, brighter Quick-task button, calmer empty states
   (Projects and Scripts now show a message with the next step instead of a blank area).
+- Workbench, second pass: bigger page titles and quieter section labels (emoji in panel titles are monochrome), task cards with a stripe in the project
+  colour and softer chips, calmer task columns and filter chips, the open project's colour as a line over its header and on its section menu,
+  press / hover / disabled states, a page outline while a page loads, a light fade-in of page blocks (with Animations on).
 
 ## 1.0.1 – 2026-12-17
 - **Fix: the app froze at start when the data folder was the Desktop / Documents / home / a drive root** (e.g. picked by mistake): the daily backup

@@ -6,7 +6,7 @@ import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } fr
 import { t, setLang } from "./i18n.js";
 import { api, setOnWrite } from "./api.js";
 import { registry } from "./registry.js";
-import { Icon, Loading, SafeArea, usePref } from "./ui.jsx";
+import { Icon, Loading, PageLoading, SafeArea, usePref } from "./ui.jsx";
 import { checkReminders } from "./reminders.js";
 import Today from "./pages/Today.jsx";
 import Projects from "./pages/Projects.jsx";
@@ -418,7 +418,7 @@ export default function App({ initialRoute }) {
             {hubTabs.map(n => <button key={n.id} role="tab" className={n.id === page.id ? "on" : ""} onClick={() => setRoute({ view: n.id })}>{t(n.label)}</button>)}
           </div>
         )}
-        <Suspense fallback={<Loading />}>
+        <Suspense fallback={<PageLoading />}>
           <div className={"page-anim" + (page?.section === "tools" ? " tool-page" : "")} key={route.view === "project" ? "p" + route.projectId : route.view + (route.tool ? ":" + route.script : "")}>
             <SafeArea>
               {route.view === "project" && <Project key={route.projectId} data={data} actions={actions} route={route} />}
