@@ -15,7 +15,7 @@ const nameOf = id => projects.find(p => p.id === id)?.name || "";
 
 async function ask({ system, user, schema, maxTokens }) {
   const body = { model: "local", stream: false, cache_prompt: true, messages: [{ role: "system", content: system }, { role: "user", content: user }], max_tokens: maxTokens, temperature: 0.2, top_p: 0.8, top_k: 20,
-    chat_template_kwargs: { enable_thinking: false }, response_format: { type: "json_schema", json_schema: { name: "answer", strict: true, schema } } };
+    chat_template_kwargs: { enable_thinking: false }, response_format: process.argv.includes("--py") ? { type: "json_object", schema } : { type: "json_schema", json_schema: { name: "answer", strict: true, schema } } }; // --py = llama-cpp-python server
   const r = await fetch(url + "/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error(r.status + " " + (await r.text()).slice(0, 200));
   return (await r.json()).choices[0].message.content;

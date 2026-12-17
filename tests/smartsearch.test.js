@@ -44,6 +44,15 @@ test("score: all words > some words; title counts more; synonym counts less", ()
   assert.ok(syn > 0 && syn < score({ title: "Kábel", snippet: "" }, queryWords("kábel")));
 });
 
+test("score: a term proposed by the model lifts the hits that contain it (distortion → harmonic)", async () => {
+  const w = queryWords("distortion");
+  const a = { title: "Harmonic background levels", snippet: "" }, b = { title: "Faktúra", snippet: "" };
+  assert.equal(score(a, w), 0);
+  assert.ok(score(a, w, ["harmonic"]) >= 0.3 && score(b, w, ["harmonic"]) === 0);
+  const r = await smartSearch({ q: "distortion", search: plain, ai: { terms: async () => ["harmonic"] } });
+  assert.ok(["n2", "d2"].includes(r.results[0].key) || r.results.slice(0, 3).some(x => x.key === "n2"));
+});
+
 test("smartSearch (rules): finds what the plain search misses and ranks by fit", async () => {
   assert.equal((await plain("napätie merania")).length, 0);
   const r = await smartSearch({ q: "napätie merania", search: plain });
@@ -62,19 +71,24 @@ test("smartSearch: results already shown stay (not marked new), keys are unique,
   for (const b of base) assert.ok(!r.extra.includes(b.key));
 });
 
-test("smartSearch + AI: extra terms are searched, rerank puts the picked hits first, invalid numbers are ignored, nothing is dropped", async () => {
+test("smartSearch + AI: the model's picks settle close calls, invalid numbers are ignored, nothing is dropped, a clear match is not buried", async () => {
+  const items = [
+    { key: "a", title: "Kábel – vedenie", snippet: "" },       // full match
+    { key: "b", title: "Cable list", snippet: "" },            // synonym match
+    { key: "c", title: "Cable schedule", snippet: "" },        // synonym match
+    { key: "d", title: "Poznámka k vedeniu", snippet: "" },    // synonym match (vedenie)
+  ];
+  const search = async () => items;
+  const plainOrder = (await smartSearch({ q: "kábel", search })).results.map(x => x.key);
+  assert.equal(plainOrder[0], "a");
   const seen = [];
-  const ai = { terms: async () => ["scl"], rerank: async (q, items) => { seen.push(items.length); return [2, 99, 2, -1, 0]; } };
-  const r = await smartSearch({ q: "short circuit", search: plain, ai });
-  assert.ok(r.usedAi);
-  const plainOnly = await smartSearch({ q: "short circuit", search: plain });
-  assert.equal(r.results.length, plainOnly.results.length);
-  assert.ok(seen[0] <= 15);
-  const ranked = plainOnly.results;
-  assert.equal(r.results[0].key, ranked[2].key); // the model's first valid pick
-  assert.equal(r.results[1].key, ranked[0].key);
-  assert.equal(r.results[2].key, ranked[1].key); // the rest keeps the rule order
-  assert.deepEqual(new Set(r.results.map(x => x.key)), new Set(ranked.map(x => x.key)));
+  const ai = { terms: async () => [], rerank: async (q, list) => { seen.push(list.length); return [2, 99, 2, -1, 3]; } }; // c, then d (invalid ones ignored)
+  const r = await smartSearch({ q: "kábel", search, ai });
+  assert.ok(r.usedAi && seen[0] === 4);
+  assert.equal(r.results.length, 4);
+  assert.equal(r.results[0].key, "a"); // not buried
+  assert.ok(r.results.findIndex(x => x.key === "c") < r.results.findIndex(x => x.key === "b")); // c before b because the model picked it first
+  assert.deepEqual(new Set(r.results.map(x => x.key)), new Set(plainOrder));
 });
 
 test("smartSearch: a failing model leaves the rule result unchanged and reports the error", async () => {
@@ -97,6 +111,7 @@ test("terms: prompt fences the query, schema is bounded; answer is cleaned", () 
   assert.equal(p.schema.properties.terms.maxItems, MAX_TERMS);
   const t = parseTerms('{"terms":["Earthing","earthing","x","<script>","ground rod","uzemnenie","a very long term that is way over the limit of characters"]}', "uzemnenie");
   assert.deepEqual(t, ["earthing", "ground rod"]);
+  assert.deepEqual(parseTerms('{"terms":["network operator","who is liable for the invoice","active功率","telecom operator"]}', "x"), ["network operator", "telecom operator"]); // 3+ words and non-Latin dropped
   assert.deepEqual(parseTerms("nonsense"), []);
   assert.deepEqual(parseTerms({ terms: "x" }), []);
 });

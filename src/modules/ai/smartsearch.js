@@ -13,7 +13,7 @@ export function termsPrompt(q) {
   const system = [
     "You help to search the notes, tasks, standards, e-mails and files of a power-system engineer (Slovak and English).",
     `The user typed a search query. List up to ${MAX_TERMS} DIFFERENT words or two-word terms that a relevant item may contain instead of, or besides, the query words: synonyms, translations Slovak ↔ English, common abbreviations (PPC, FRT, SCR, PoC …), base forms.`,
-    "Stay on the topic of the query, do not repeat the query words, no sentences.",
+    "Stay on the topic of the query, do not repeat the query words, no sentences, Latin letters only (Slovak or English).",
     'Reply with JSON only: {"terms": ["...", "..."]}.',
     GUARD,
   ].join(" ");
@@ -21,7 +21,7 @@ export function termsPrompt(q) {
   return { system, user: `<data kind="search query">${clip(q, 200)}</data>`, schema };
 }
 
-/** answer → clean list of search terms (letters / digits / space . - / only, 2–24 characters, no duplicates, none of the query's own words) */
+/** answer → clean list of search terms (Latin letters / digits / space . - / only, at most 2 words, 2–24 characters, no duplicates, none of the query's own words) */
 export function parseTerms(answer, q = "") {
   const raw = typeof answer === "string" ? parseJson(answer) : answer;
   const list = Array.isArray(raw) ? raw : Array.isArray(raw?.terms) ? raw.terms : [];
@@ -29,7 +29,7 @@ export function parseTerms(answer, q = "") {
   const out = [];
   for (const v of list) {
     const s = clip(typeof v === "string" ? v : "", 60).toLowerCase();
-    if (s.length < 2 || s.length > 24 || !/^[\p{L}\p{N}][\p{L}\p{N} .\-/]*$/u.test(s) || own.has(s) || out.includes(s)) continue;
+    if (s.length < 2 || s.length > 24 || !/^[\p{Script=Latin}\p{N}][\p{Script=Latin}\p{N} .\-/]*$/u.test(s) || s.split(" ").length > 2 || own.has(s) || out.includes(s)) continue;
     out.push(s);
     if (out.length >= MAX_TERMS) break;
   }

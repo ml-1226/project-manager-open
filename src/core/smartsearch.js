@@ -7,6 +7,9 @@
 //     question, in order. It never removes a hit – what it does not pick stays below in the rule order – and a failing model changes nothing.
 // Pure, the search function is passed in (tests/smartsearch.test.js).
 
+/** how much the model's re-ranking can add to the rule score (a full match scores ≥ 1, a partial one less) */
+export const BONUS = 0.3;
+
 export const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 const STOP = new Set(("a aj ako ale by co ci do ho ja je jej ju k ktore ktory ma mi na nad nie o od po pod pre pri s se si so su sa ta to tu uz v vo z za ze " +
@@ -57,12 +60,12 @@ export function queryWords(q) {
 export function searchTerms(words, extra = [], max = 14) {
   const set = new Set();
   for (const w of words) { set.add(w.word); set.add(w.stem); w.syn.forEach(s => set.add(s.stem)); }
-  extra.forEach(e => set.add(String(e).toLowerCase()));
+  extra.forEach(e => { const w = String(e).toLowerCase(); set.add(w); set.add(stem(w)); });
   return [...set].filter(s => s.length >= 2).slice(0, max);
 }
 
 /** relevance of one result to the query words: 0 … 1+ (all words found = 1; title hit +, synonym hit counts less) */
-export function score(r, words) {
+export function score(r, words, extra = []) {
   if (!words.length) return 0;
   const title = norm(r.title), all = title + " " + norm(r.snippet);
   let s = 0;
@@ -71,7 +74,10 @@ export function score(r, words) {
     if (all.includes(st)) s += 1 + (title.includes(st) ? 0.35 : 0);
     else if (w.syn.some(y => all.includes(norm(y.stem)))) s += 0.6 + (w.syn.some(y => title.includes(norm(y.stem))) ? 0.2 : 0);
   }
-  return s / words.length;
+  s /= words.length;
+  // a term proposed by the model (e.g. "harmonic" for "distortion") counts like a synonym of the whole query
+  if (extra.length && extra.some(e => all.includes(norm(stem(String(e).toLowerCase()))))) s = Math.max(s, 0.25 + (extra.some(e => title.includes(norm(stem(String(e).toLowerCase())))) ? 0.05 : 0));
+  return s;
 }
 
 /**
@@ -90,15 +96,16 @@ export async function smartSearch({ q, search, ai = null, base = [], limit = 80,
   const have = new Set(base.map(r => r.key));
   const byKey = new Map();
   for (const r of [...base, ...lists.flat()]) if (!byKey.has(r.key)) byKey.set(r.key, r);
-  const ranked = [...byKey.values()].map((r, i) => ({ r, i, s: score(r, words) })).sort((a, b) => b.s - a.s || a.i - b.i).map(x => x.r);
-  let results = ranked;
-  if (ai?.rerank && !aiError && ranked.length > 1) {
+  const scored = [...byKey.values()].map((r, i) => ({ r, i, s: score(r, words, extraTerms) })).sort((a, b) => b.s - a.s || a.i - b.i);
+  let results = scored.map(x => x.r);
+  if (ai?.rerank && !aiError && scored.length > 1) {
     try {
-      const head = ranked.slice(0, top);
+      const head = scored.slice(0, top).map(x => x.r);
       const order = (await ai.rerank(q, head)) || [];
-      const picked = order.filter((n, k) => Number.isInteger(n) && n >= 0 && n < head.length && order.indexOf(n) === k).map(n => head[n]);
-      const rest = ranked.filter(r => !picked.includes(r));
-      results = [...picked, ...rest];
+      const picked = order.filter((n, k) => Number.isInteger(n) && n >= 0 && n < head.length && order.indexOf(n) === k);
+      // the model's picks get a bonus (≤ BONUS, the first pick most): it settles close calls, but a small model can not bury a clear match
+      const bonus = new Map(picked.map((n, k) => [head[n], BONUS - 0.02 * k]));
+      results = scored.map(x => ({ ...x, s: x.s + (bonus.get(x.r) || 0) })).sort((a, b) => b.s - a.s || a.i - b.i).map(x => x.r);
       usedAi = true;
     } catch (e) { aiError = String(e?.message || e); }
   }
