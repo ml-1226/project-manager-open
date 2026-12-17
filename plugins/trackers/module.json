@@ -1,0 +1,13 @@
+{
+  "id": "trackers",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Trackery vstupov a pripomienok",
+    "en": "Input and comment trackers"
+  },
+  "desc": {
+    "sk": "Prehľad vstupov a pripomienok DNO/TSO naprieč projektmi",
+    "en": "Inputs and DNO/TSO comments across all projects"
+  }
+}

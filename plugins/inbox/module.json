@@ -1,0 +1,13 @@
+{
+  "id": "inbox",
+  "version": "1.0.1",
+  "sdk": 1,
+  "title": {
+    "sk": "Inbox",
+    "en": "Inbox"
+  },
+  "desc": {
+    "sk": "Rýchly zápis kdekoľvek, triedenie neskôr",
+    "en": "Quick capture anywhere, sort later"
+  }
+}

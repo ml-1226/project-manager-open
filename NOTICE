@@ -1,0 +1,18 @@
+Project Manager
+Copyright 2026 Martin Lukacin (ml-1226)
+
+This product includes software developed by Martin Lukacin and is licensed
+under the Apache License, Version 2.0 (see LICENSE).
+
+Exception: converter-engine/ocr.py and converter-engine/pm_engine.py import PyMuPDF and are licensed
+AGPL-3.0-or-later (LICENSES/AGPL-3.0-or-later.txt, converter-engine/LICENSE-NOTE.md).
+
+Third-party components keep their own licenses (full list and texts: THIRD-PARTY-NOTICES.md, also in the app under
+Settings -> Other -> Licenses):
+  - pdf.js (Mozilla) - Apache-2.0
+  - TipTap, Excalidraw, CodeMirror - MIT
+  - OpenMoji stickers - CC BY-SA 4.0 (the sticker artwork is NOT covered by Apache-2.0)
+  - Inter font (Thunderbird add-on) - SIL OFL 1.1, see thunderbird-addon/fonts/OFL-Inter.txt
+  - Python packages of the optional full release zip (PyMuPDF AGPL-3.0, python-docx, openpyxl, pdf2docx, ...) - see THIRD-PARTY-NOTICES.md
+  - Thunderbird, PowerFactory, Microsoft and other product names are trademarks of their owners; this project is not affiliated with them
+  - html2canvas, jsPDF (Thunderbird add-on) - see thunderbird-addon/lib/THIRD-PARTY-LICENSES.txt

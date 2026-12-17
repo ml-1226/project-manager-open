@@ -1,0 +1,200 @@
+# Release: when the version in package.json has no tag v<version> yet, build on Windows and publish the GitHub
+# Release v<version> with the installer "Project.Manager_<version>_x64-setup.exe", the portable "Project Manager.exe"
+# and a .sha256 of each (read by the in-app updater); then the Linux job adds "Project-Manager-x86_64.AppImage" + .sha256.
+# Push to main without a version bump = nothing is built. Manual run: Actions → Release → Run workflow.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      build: ${{ steps.v.outputs.build }}
+    steps:
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver=$(gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/package.json?ref=$GITHUB_SHA" | jq -r .version)
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$ver" >/dev/null 2>&1; then
+            echo "Tag v$ver already exists – nothing to release."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "New version v$ver – building."
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check version in all three places
+        shell: pwsh
+        run: |
+          $pkg = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tau = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $car = (Select-String -Path src-tauri/Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          "package.json=$pkg  tauri.conf.json=$tau  Cargo.toml=$car"
+          if ($pkg -ne $tau -or $pkg -ne $car) { throw "Version mismatch – bump all three to the same version." }
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Build UI
+        run: |
+          npm ci
+          npx vite build
+
+      # a release with broken calculations / storage is never published
+      - name: Tests
+        run: |
+          npm test
+          cargo test --release --locked --manifest-path src-tauri/Cargo.toml
+
+      # MSVC build: WebView2 loader is linked statically, static CRT so nothing depends on the Visual C++ Redistributable.
+      # `tauri build` makes the per-user NSIS installer (src-tauri/target/release/bundle/nsis/…-setup.exe) and the exe.
+      # Signing (SmartScreen): when the repository has signing secrets, scripts/sign.ps1 signs the exe inside the
+      # installer and the installer itself (Tauri calls it for both) – see README "Code signing". No secrets = unsigned.
+      - name: Build exe + installer
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+          SIGN_PFX_BASE64: ${{ secrets.SIGN_PFX_BASE64 }}
+          SIGN_PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGN_ENDPOINT: ${{ secrets.AZURE_SIGN_ENDPOINT }}
+          AZURE_SIGN_ACCOUNT: ${{ secrets.AZURE_SIGN_ACCOUNT }}
+          AZURE_SIGN_PROFILE: ${{ secrets.AZURE_SIGN_PROFILE }}
+        shell: pwsh
+        run: |
+          if ($env:SIGN_PFX_BASE64 -or $env:AZURE_SIGN_ACCOUNT) {
+            $cfg = '{"bundle":{"windows":{"signCommand":{"cmd":"pwsh","args":["-NoProfile","-File","scripts/sign.ps1","%1"]}}}}'
+            npx tauri build --bundles nsis --config $cfg
+          } else {
+            npx tauri build --bundles nsis --no-sign
+          }
+          if ($LASTEXITCODE) { throw "tauri build failed" }
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          $rel = "src-tauri/target/release"
+          # The in-app updater of 0.22.x takes the FIRST .exe of a release → the portable exe is uploaded first and keeps
+          # its name; the installer is what newer versions pick. GitHub lists assets alphabetically, so the installer name must sort AFTER "Project.Manager.exe" ("." before "_"), else 0.22.x would take the installer as its new exe.
+          Copy-Item "$rel/Project Manager.exe" "out/Project Manager.exe"
+          Copy-Item (Get-ChildItem "$rel/bundle/nsis/*-setup.exe" | Select-Object -First 1) "out/Project.Manager_$($env:VERSION)_x64-setup.exe"
+          foreach ($pair in @(@("Project Manager.exe", "Project.Manager.exe"), @("Project.Manager_$($env:VERSION)_x64-setup.exe", "Project.Manager_$($env:VERSION)_x64-setup.exe"))) {
+            $h = (Get-FileHash "out/$($pair[0])" -Algorithm SHA256).Hash.ToLower()
+            # GitHub stores asset names with dots instead of spaces → keep the .sha256 content in the same form
+            "$h  $($pair[1])" | Set-Content -NoNewline -Encoding ascii "out/$($pair[0]).sha256"
+            "$($pair[0]) SHA-256: $h"
+          }
+          foreach ($f in Get-ChildItem out/*.exe) {
+            $sig = Get-AuthenticodeSignature $f
+            "$($f.Name): signature $($sig.Status)"
+          }
+
+      - name: Release notes from CHANGELOG.md
+        shell: pwsh
+        run: |
+          $lines = Get-Content CHANGELOG.md
+          $start = ($lines | Select-String -Pattern "^## $([regex]::Escape($env:VERSION))\b" | Select-Object -First 1).LineNumber
+          if ($start) {
+            $rest = $lines[$start..($lines.Count - 1)]
+            $end = ($rest | Select-String -Pattern '^## ' | Select-Object -First 1).LineNumber
+            $body = if ($end) { $rest[0..($end - 2)] } else { $rest }
+          } else { $body = @("No CHANGELOG entry for $env:VERSION.") }
+          ($body -join "`n").Trim() | Set-Content -Encoding utf8 notes.md
+          Get-Content notes.md
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$env:VERSION" "out/Project Manager.exe" "out/Project Manager.exe.sha256" `
+            "out/Project.Manager_$($env:VERSION)_x64-setup.exe" "out/Project.Manager_$($env:VERSION)_x64-setup.exe.sha256" `
+            --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA `
+            --title "Project Manager $env:VERSION" --notes-file notes.md
+
+  # Linux AppImage – added to the release the Windows job created (a Linux failure never blocks the Windows release).
+  # ubuntu-22.04 = older glibc → the AppImage runs on more distributions.
+  linux:
+    needs: [check, build]
+    if: needs.check.outputs.build == 'true'
+    runs-on: ubuntu-22.04
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System libraries (WebKitGTK, tray, Secret Service)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev libxdo-dev file patchelf
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Build UI
+        run: |
+          npm ci
+          npx vite build
+
+      - name: Tests
+        run: cargo test --release --locked --manifest-path src-tauri/Cargo.toml
+
+      # tauri.conf.json bundles NSIS for Windows → only the AppImage target here
+      - name: Build AppImage
+        run: npx tauri build --bundles appimage --config '{"bundle":{"targets":["appimage"]}}' -- --locked
+
+      - name: Package
+        run: |
+          mkdir -p out
+          cp src-tauri/target/release/bundle/appimage/*.AppImage out/Project-Manager-x86_64.AppImage
+          cd out
+          sha256sum Project-Manager-x86_64.AppImage > Project-Manager-x86_64.AppImage.sha256
+          cat Project-Manager-x86_64.AppImage.sha256
+
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "v$VERSION" out/Project-Manager-x86_64.AppImage out/Project-Manager-x86_64.AppImage.sha256 \
+            --repo "$GITHUB_REPOSITORY" --clobber

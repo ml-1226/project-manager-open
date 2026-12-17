@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <title>Project Manager</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <img src="cat.svg" alt="">
+    <h2>Project Manager</h2>
+    <button id="openDiag" data-i18n="opt.diag"></button>
+    <label><span data-i18n="hdr.lang"></span>
+      <select id="catLang" style="width:auto">
+        <option value="auto" data-i18n="lang.auto"></option>
+        <option value="sk">Slovensky</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+    <label><span data-i18n="hdr.theme"></span>
+      <select id="theme" style="width:auto">
+        <option value="auto" data-i18n="theme.auto"></option>
+        <option value="light" data-i18n="theme.light"></option>
+        <option value="dark" data-i18n="theme.dark"></option>
+      </select>
+    </label>
+    <label><span data-i18n="hdr.accent"></span>
+      <input type="color" id="accentColor" style="width:34px;height:28px;padding:0;border:0;background:none;vertical-align:middle">
+    </label>
+  </header>
+
+  <section class="card" id="welcome" hidden>
+    <h3 data-i18n="welcome.title"></h3>
+    <p data-i18n="welcome.text"></p>
+    <button id="welcomeImport" class="primary" data-i18n="welcome.import"></button>
+    <button id="welcomeSkip" data-i18n="welcome.skip"></button>
+  </section>
+
+  <section class="card">
+    <h3 data-i18n="gen.title"></h3>
+    <div class="grid">
+      <div>
+        <label class="opt"><input type="checkbox" id="auto"> <span data-i18n="gen.auto"></span></label>
+        <label class="opt"><input type="checkbox" id="multi"> <span data-i18n="gen.multi"></span></label>
+        <label class="opt"><input type="checkbox" id="sent"> <span data-i18n="gen.sent"></span></label>
+        <label class="opt"><input type="checkbox" id="followThreads"> <span data-i18n="gen.threads"></span></label>
+        <label class="opt"><input type="checkbox" id="subjectTag"> <span data-i18n="gen.subjectTag"></span></label>
+        <label class="opt" style="margin-left:22px"><input type="checkbox" id="subjectTagOnOpen"> <span data-i18n="gen.subjectTagOnOpen"></span></label>
+        <label class="opt"><input type="checkbox" id="detectDeadlines"> <span data-i18n="gen.deadlines"></span></label>
+        <label class="opt"><input type="checkbox" id="ignoreAuto"> <span data-i18n="gen.ignoreAuto"></span></label>
+        <label class="opt" style="margin-left:22px"><input type="checkbox" id="ignoreLists"> <span data-i18n="gen.ignoreLists"></span></label>
+        <label class="opt" style="margin-left:22px"><span data-i18n="gen.ignoreSenders"></span>
+          <input type="text" id="ignoreSenders" placeholder="@notifications.teams.com, jira@company.com">
+        </label>
+        <label class="opt"><input type="checkbox" id="autoBackup"> <span data-i18n="gen.backup"></span></label>
+      </div>
+      <div>
+        <label class="opt"><span data-i18n="gen.mode"></span>
+          <select id="mode">
+            <option value="folders" data-i18n="mode.folders"></option>
+            <option value="tags" data-i18n="mode.tags"></option>
+            <option value="both" data-i18n="mode.both"></option>
+          </select>
+        </label>
+        <label class="opt"><span data-i18n="gen.parent"></span>
+          <select id="parent"></select>
+        </label>
+        <label class="opt"><input type="checkbox" id="attBar"> <span data-i18n="gen.attBar"></span></label>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid">
+  <section class="card">
+    <h3 data-i18n="wh.title"></h3>
+    <p class="hint" data-i18n="wh.hint"></p>
+    <div class="wh-days" id="workDays"></div>
+    <div class="wh-grid">
+      <label><span data-i18n="wh.start"></span><input type="time" id="workStart"></label>
+      <label><span data-i18n="wh.end"></span><input type="time" id="workEnd"></label>
+      <label><span data-i18n="wh.sleepFrom"></span><input type="time" id="sleepFrom"></label>
+      <label><span data-i18n="wh.sleepTo"></span><input type="time" id="sleepTo"></label>
+    </div>
+    <label class="opt"><input type="checkbox" id="quietOffHours"> <span data-i18n="wh.quiet"></span></label>
+    <h3 style="margin-top:14px" data-i18n="ooo.title"></h3>
+    <label class="opt"><input type="checkbox" id="oooEnabled"> <span data-i18n="ooo.enabled"></span></label>
+    <div class="wh-grid">
+      <label><span data-i18n="pop.from"></span><input type="date" id="oooFrom"></label>
+      <label><span data-i18n="pop.to"></span><input type="date" id="oooTo"></label>
+    </div>
+    <label class="opt"><input type="checkbox" id="oooMute"> <span data-i18n="ooo.mute"></span></label>
+  </section>
+
+  <section class="card">
+    <h3 data-i18n="sync.title"></h3>
+    <label class="opt"><input type="checkbox" id="autoSync"> <span data-i18n="sync.auto"></span></label>
+    <label class="opt"><span data-i18n="sync.every"></span> <input type="number" id="syncMinutes" min="5" max="720" style="width:70px"> min</label>
+    <button id="syncNowBtn" data-i18n="pop.syncNow"></button> <span class="hint" id="syncInfo"></span>
+    <h3 style="margin-top:14px" data-i18n="pop.analyze"></h3>
+    <p class="hint" data-i18n="an.hint"></p>
+    <label class="opt"><span data-i18n="an.range"></span>
+      <select id="analyzeDays" style="width:auto">
+        <option value="30" data-i18n="pop.d30"></option>
+        <option value="90" data-i18n="pop.d90"></option>
+        <option value="365" data-i18n="pop.d365"></option>
+        <option value="0" data-i18n="pop.dAll"></option>
+      </select>
+    </label>
+    <button id="analyzeBtn" class="primary" data-i18n="pop.analyzeBtn"></button> <span class="hint" id="analyzeInfo"></span>
+  </section>
+
+  <section class="card">
+    <h3 data-i18n="fx.title"></h3>
+    <label class="opt"><input type="checkbox" id="sendGuard"> <span data-i18n="fx.guard"></span></label>
+    <label class="opt"><input type="checkbox" id="learnRules"> <span data-i18n="fx.learn"></span></label>
+    <label class="opt"><span data-i18n="fx.prep"></span> <input type="number" id="meetingPrepMin" min="0" max="120" style="width:70px"> min</label>
+    <label class="opt"><input type="checkbox" id="meetingNotesAsk"> <span data-i18n="fx.notes"></span></label>
+    <label class="opt"><span data-i18n="fx.notify"></span>
+      <select id="notifyMode" style="width:auto">
+        <option value="each" data-i18n="fx.each"></option>
+        <option value="digest" data-i18n="fx.digest"></option>
+      </select>
+      <input type="number" id="digestMinutes" min="5" max="240" style="width:70px"> min
+    </label>
+  </section>
+
+  <section class="card" id="deskCard">
+    <h3 data-i18n="dk.title"></h3>
+    <p class="hint" data-i18n="dk.hint"></p>
+    <label class="opt"><input type="checkbox" id="desktopEnabled"> <span data-i18n="dk.enable"></span></label>
+    <div class="wh-grid">
+      <label><span data-i18n="dk.code"></span><input type="text" id="desktopToken" placeholder="ABCD-1234" style="text-transform:uppercase;letter-spacing:.1em;font-weight:700"></label>
+      <label><span data-i18n="dk.port"></span><input type="number" id="desktopPort" min="1024" max="65535"></label>
+    </div>
+    <label class="opt"><input type="checkbox" id="desktopAutoPair"> <span data-i18n="dk.auto"></span></label>
+    <button id="deskPair" class="primary" data-i18n="dk.pair"></button> <button id="deskTest" data-i18n="dk.test"></button> <span class="hint" id="deskInfo"></span>
+  </section>
+
+  <section class="card" id="sugCard">
+    <h3 data-i18n="sug.title"></h3>
+    <p class="hint" data-i18n="sug.hint"></p>
+    <div id="suggestions"></div>
+    <button id="scanNow" data-i18n="sug.scan"></button> <span class="hint" id="scanInfo"></span>
+  </section>
+  </div>
+
+  <section class="card" id="tplCard">
+    <h3 data-i18n="tpl.title"></h3>
+    <p class="hint" data-i18n="tpl.hint"></p>
+    <div id="templates"></div>
+    <button id="tplAdd" data-i18n="tpl.add"></button>
+  </section>
+
+  <section class="card">
+    <h3 data-i18n="proj.title"></h3>
+    <p class="hint" data-i18n="proj.hint"></p>
+    <table>
+      <thead>
+        <tr><th></th><th>#</th><th data-i18n="col.project"></th><th data-i18n="col.keywords"></th><th data-i18n="col.searchIn"></th><th data-i18n="col.exclude"></th><th data-i18n="col.senders"></th><th data-i18n="col.folder"></th><th data-i18n="col.notify"></th><th></th></tr>
+      </thead>
+      <tbody id="rules"></tbody>
+    </table>
+    <button id="add" data-i18n="btn.add"></button>
+    <button id="save" class="primary" data-i18n="btn.save"></button>
+    <button id="sort" data-i18n="btn.sort"></button>
+    <button id="previewBtn" data-i18n="btn.preview"></button>
+    <button id="resort" data-i18n="btn.resort"></button>
+    <button id="resortPreview" data-i18n="btn.resortPreview"></button>
+    <button id="undo" data-i18n="btn.undo"></button>
+    <button id="fromFolders" data-i18n="btn.fromFolders"></button>
+    <button id="export" data-i18n="btn.export"></button>
+    <button id="import" data-i18n="btn.import"></button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <span id="status"></span>
+    <p class="hint" data-i18n="proj.resortHint"></p>
+  </section>
+
+  <section class="card" id="preview">
+    <h3 data-i18n="prev.title"></h3>
+    <p class="hint" data-i18n="prev.hint"></p>
+    <table id="planTable">
+      <thead><tr><th data-i18n="col.action"></th><th data-i18n="col.target"></th><th data-i18n="col.subject"></th><th data-i18n="col.from"></th><th data-i18n="col.source"></th></tr></thead>
+      <tbody><tr><td colspan="5" class="preview-empty" data-i18n="prev.empty"></td></tr></tbody>
+    </table>
+    <button id="apply" class="primary" disabled data-i18n="btn.apply"></button>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h3 data-i18n="att.title"></h3>
+      <label class="opt"><input type="checkbox" id="attEnabled"> <span data-i18n="att.enabled"></span></label>
+      <label class="opt"><span data-i18n="att.path"></span>
+        <input type="text" id="attPath" placeholder="Projects/{project}">
+      </label>
+      <p class="hint" data-i18n="att.hint"></p>
+      <label class="opt"><input type="checkbox" id="attSaveAs"> <span data-i18n="att.saveAs"></span></label>
+      <label class="opt"><span data-i18n="att.minImg1"></span> <input type="number" id="attMinImageKB" min="0"> <span data-i18n="att.minImg2"></span></label>
+    </section>
+
+    <section class="card">
+      <h3 data-i18n="rem.title"></h3>
+      <label class="opt"><input type="checkbox" id="remind"> <span data-i18n="rem.enabled"></span></label>
+      <label class="opt"><span data-i18n="rem.after"></span> <input type="number" id="remindDays" min="1"> <span data-i18n="rem.days"></span></label>
+      <p class="hint" data-i18n="rem.hint"></p>
+    </section>
+
+    <section class="card">
+      <h3 data-i18n="arc.title"></h3>
+      <label class="opt"><span data-i18n="arc.move1"></span> <input type="number" id="archiveMonths" min="1"> <span data-i18n="arc.move2"></span></label>
+      <label class="opt"><input type="checkbox" id="archiveAuto"> <span data-i18n="arc.auto"></span></label>
+      <button id="archiveNow" data-i18n="arc.now"></button>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h3 data-i18n="mtg.title"></h3>
+      <label class="opt"><input type="checkbox" id="meetingsEnabled"> <span data-i18n="mtg.enabled"></span></label>
+      <label class="opt"><input type="checkbox" id="meetingBanner"> <span data-i18n="mtg.banner"></span></label>
+      <label class="opt"><input type="checkbox" id="inviteFolder"> <span data-i18n="mtg.inviteFolder"></span>
+        <input type="text" id="inviteFolderName" style="width:160px;display:inline-block" placeholder="Teams_invites"> <span data-i18n="mtg.inviteFolder2"></span></label>
+      <label class="opt" style="margin-left:22px"><input type="checkbox" id="inviteAll"> <span data-i18n="mtg.inviteAll"></span></label>
+      <label class="opt"><span data-i18n="mtg.remind1"></span> <input type="number" id="meetingRemindMin" min="0"> <span data-i18n="mtg.remind2"></span></label>
+      <p class="hint" data-i18n="mtg.hint"></p>
+      <h3 style="margin-top:14px" data-i18n="tz.title"></h3>
+      <label class="opt"><span data-i18n="tz.mine"></span> <select id="myTz"></select></label>
+      <label class="opt"><span data-i18n="tz.extra"></span></label>
+      <div id="extraTzList"></div>
+      <div class="tz-add"><select id="extraTzPick"></select> <button id="extraTzAdd" data-i18n="tz.add"></button></div>
+      <p class="hint" data-i18n="tz.hint"></p>
+    </section>
+
+    <section class="card">
+      <h3 data-i18n="exp.title"></h3>
+      <p class="hint" data-i18n="exp.hint"></p>
+      <label class="opt"><span data-i18n="exp.path"></span>
+        <input type="text" id="exportPath" placeholder="Project Manager/Mails/{project}">
+      </label>
+      <label class="opt"><input type="checkbox" id="exportSaveAs"> <span data-i18n="exp.saveAs"></span></label>
+      <label class="opt"><input type="checkbox" id="exportRemoteImages"> <span data-i18n="exp.remote"></span></label>
+      <label class="opt"><input type="checkbox" id="exportClose"> <span data-i18n="exp.close"></span></label>
+    </section>
+  </div>
+
+  <section class="card">
+    <h3 data-i18n="dl.title"></h3>
+    <div class="wh-grid">
+      <label><span data-i18n="own.scope"></span>
+        <select id="deadlineScope">
+          <option value="mineUnknown" data-i18n="own.fMineUnknown"></option>
+          <option value="mine" data-i18n="own.fMe"></option>
+          <option value="all" data-i18n="own.fAll"></option>
+        </select>
+      </label>
+      <label><span data-i18n="own.myNames"></span><input type="text" id="myNames" placeholder="Martin, Maťo"></label>
+    </div>
+    <p class="hint" data-i18n="own.hint"></p>
+    <button id="addDeadline" class="primary" data-i18n="dl.add"></button>
+    <table id="deadlineTable">
+      <thead><tr><th data-i18n="col.date"></th><th data-i18n="col.project"></th><th data-i18n="col.text"></th><th data-i18n="own.label"></th><th data-i18n="col.mail"></th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h3 data-i18n="ct.title"></h3>
+      <label class="opt"><span data-i18n="ct.project"></span> <select id="contactsProject" style="width:auto;min-width:220px"></select></label>
+      <table id="contactsTable">
+        <thead><tr><th data-i18n="col.name"></th><th data-i18n="col.email"></th><th data-i18n="col.company"></th><th data-i18n="col.mails"></th><th data-i18n="col.last"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h3 data-i18n="xp.title"></h3>
+      <p class="hint" data-i18n="xp.hint"></p>
+      <label class="opt"><span data-i18n="ct.project"></span> <select id="exportProject" style="width:auto;min-width:220px"></select></label>
+      <button id="exportBtn" class="primary" data-i18n="xp.btn"></button>
+    </section>
+  </div>
+
+  <section class="card">
+    <h3 data-i18n="log.title"></h3>
+    <button id="logRefresh" data-i18n="log.refresh"></button>
+    <button id="logClear" data-i18n="log.clear"></button>
+    <table id="log">
+      <thead><tr><th data-i18n="col.time"></th><th data-i18n="col.action"></th><th data-i18n="col.target"></th><th data-i18n="col.subject"></th><th data-i18n="col.from"></th><th data-i18n="col.source"></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <footer>Project Manager <span id="ver"></span> · Vibecoded by Martin Lukacin</footer>
+</main>
+<script src="i18n.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

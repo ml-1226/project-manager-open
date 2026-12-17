@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <title>Project Manager</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="popup.css">
+  <script src="theme.js"></script>
+</head>
+<body class="dl-win">
+<main>
+  <header class="pc-head">
+    <span class="pc-logo">⏰</span>
+    <h2 data-i18n="dl.winTitle"></h2>
+  </header>
+
+  <div id="fromMail" class="pc-muted" hidden></div>
+
+  <label class="pc-field"><span data-i18n="dl.what"></span>
+    <input type="text" id="title" data-i18n-ph="dl.titlePh">
+  </label>
+
+  <div id="found" hidden>
+    <div class="pc-label" data-i18n="dl.found"></div>
+    <div id="foundList" class="pc-chips"></div>
+  </div>
+
+  <div class="pc-row2">
+    <label class="pc-field"><span data-i18n="dl.date"></span><input type="date" id="date"></label>
+    <label class="pc-field"><span data-i18n="dl.time"></span><input type="time" id="time"></label>
+  </div>
+  <div class="pc-label" data-i18n="dl.quick"></div>
+  <div class="pc-chips" id="quick"></div>
+
+  <div class="pc-row2">
+    <label class="pc-field"><span data-i18n="dl.project"></span><select id="project"></select></label>
+    <label class="pc-field"><span data-i18n="own.label"></span>
+      <select id="owner">
+        <option value="me" data-i18n="own.me"></option>
+        <option value="unknown" data-i18n="own.unknown"></option>
+        <option value="others" data-i18n="own.others"></option>
+      </select>
+    </label>
+  </div>
+  <div class="pc-muted" id="ownerWhy" hidden></div>
+  <label class="pc-field"><span data-i18n="dl.note"></span><textarea id="note" rows="3"></textarea></label>
+
+  <div class="pc-actions-row">
+    <button id="save" class="primary" data-i18n="dl.save"></button>
+    <button id="cancel" data-i18n="dl.cancel"></button>
+    <button id="openMail" data-i18n="own.openMail" hidden></button>
+    <span id="status" class="pc-ok"></span>
+  </div>
+</main>
+<script src="i18n.js"></script>
+<script src="deadline.js"></script>
+</body>
+</html>

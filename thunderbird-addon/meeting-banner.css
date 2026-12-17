@@ -1,0 +1,73 @@
+@font-face { font-family: "PM Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "PM Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+#pm-meeting {
+  --pm-bg: #f5f5fc; --pm-card: #ffffff; --pm-text: #1f2937; --pm-muted: #6b7280; --pm-border: #dcdcef;
+  --pm-accent: #5b5fc7; --pm-danger: #dc2626; --pm-warn: #b45309;
+  all: initial;
+  display: block;
+  box-sizing: border-box;
+  margin: 10px 10px 16px;
+  padding: 14px 18px;
+  width: auto;
+  max-width: none;
+  background: var(--pm-bg);
+  color: var(--pm-text);
+  border: 1px solid var(--pm-border);
+  border-left: 5px solid var(--pm-accent);
+  border-radius: 10px;
+  font: 13.5px/1.45 "PM Inter", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  #pm-meeting { --pm-bg: #24243a; --pm-card: #2c2c45; --pm-text: #e5e7eb; --pm-muted: #a1a1b5; --pm-border: #3b3b5c; --pm-accent: #7f85f5; --pm-danger: #f87171; --pm-warn: #fbbf24; }
+}
+#pm-meeting * { box-sizing: border-box; font: inherit; color: inherit; }
+#pm-meeting .pm-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+#pm-meeting .pm-badge { background: var(--pm-accent); color: #fff; border-radius: 999px; padding: 1px 10px; font-size: 12px; font-weight: 700; }
+#pm-meeting .pm-title { font-size: 16px; font-weight: 700; flex: 1 1 240px; }
+#pm-meeting .pm-rel { color: var(--pm-muted); font-size: 12px; }
+/* structured layout: time card on the left, details with a fixed label column on the right */
+#pm-meeting { container-type: inline-size; }
+#pm-meeting .pm-inner { max-width: 980px; }
+#pm-meeting .pm-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 14px 22px; align-items: start; }
+#pm-meeting .pm-time { display: grid; gap: 8px; }
+#pm-meeting .pm-when { background: var(--pm-card); border: 1px solid var(--pm-border); border-radius: 12px; padding: 12px 14px; }
+#pm-meeting .pm-day { font-weight: 600; }
+#pm-meeting .pm-hours { font-size: 22px; font-weight: 750; letter-spacing: -.01em; line-height: 1.25; font-variant-numeric: tabular-nums; }
+#pm-meeting .pm-zone { color: var(--pm-muted); font-size: 11.5px; margin-top: 2px; overflow-wrap: anywhere; }
+#pm-meeting .pm-time .pm-pair { grid-template-columns: 1fr; gap: 0; }
+#pm-meeting .pm-time .pm-k { font-size: 11.5px; }
+#pm-meeting .pm-info { display: grid; gap: 7px; }
+#pm-meeting .pm-pair { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 2px 14px; align-items: baseline; }
+#pm-meeting .pm-k { color: var(--pm-muted); }
+#pm-meeting .pm-v { overflow-wrap: anywhere; min-width: 0; }
+@container (max-width: 640px) {
+  #pm-meeting .pm-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 420px) {
+  #pm-meeting .pm-pair { grid-template-columns: minmax(0, 1fr); }
+  #pm-meeting .pm-k { font-size: 12px; }
+}
+#pm-meeting .pm-big { font-weight: 700; }
+#pm-meeting .pm-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+#pm-meeting a.pm-join, #pm-meeting a.pm-join:visited, #pm-meeting a.pm-join:hover {
+  display: inline-block; background: var(--pm-accent); color: #fff !important; text-decoration: none !important; font-weight: 700;
+  padding: 8px 16px; border-radius: 8px;
+}
+#pm-meeting a.pm-join:hover { filter: brightness(1.1); }
+#pm-meeting button.pm-btn {
+  background: var(--pm-card); border: 1px solid var(--pm-border); border-radius: 8px; padding: 7px 12px; cursor: pointer;
+}
+#pm-meeting .pm-warn { color: var(--pm-warn); margin-top: 8px; }
+#pm-meeting .pm-cancel { color: var(--pm-danger); font-weight: 700; }
+#pm-meeting .pm-old { text-decoration: line-through; color: var(--pm-muted); }
+#pm-meeting .pm-foot { margin-top: 10px; color: var(--pm-muted); font-size: 11px; }
+@media (max-width: 520px) {
+  #pm-meeting { margin: 6px 4px 12px; padding: 12px; }
+  #pm-meeting .pm-actions > * { flex: 1 1 100%; text-align: center; }
+}
+
+#pm-meeting .pm-recur { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+#pm-meeting button.pm-recur-btn { padding: 3px 10px; font-size: 12px; }
+#pm-meeting .pm-rf * { font-family: inherit; }

@@ -1,0 +1,128 @@
+{
+  "manifest_version": 2,
+  "name": "Project Manager",
+  "version": "6.1.0",
+  "description": "Organizes project e-mail: sorting into folders/tags, threads, reminders, deadlines and Teams meetings; the overviews are in the Project Manager app.",
+  "author": "Martin Lukacin",
+  "icons": {
+    "16": "cat.svg",
+    "32": "cat.svg",
+    "64": "cat.svg",
+    "128": "cat.svg"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "project-sorter@local",
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": [
+    "accountsRead",
+    "accountsFolders",
+    "messagesRead",
+    "messagesMove",
+    "messagesTags",
+    "messagesUpdate",
+    "storage",
+    "menus",
+    "compose",
+    "messagesDelete",
+    "downloads",
+    "notifications",
+    "tabs",
+    "messagesModify",
+    "downloads.open",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "scripts": [
+      "diag.js",
+      "i18n.js",
+      "recur.js",
+      "background.js",
+      "features.js",
+      "desktop.js"
+    ]
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "browser_action": {
+    "default_title": "Project Manager",
+    "default_label": "Projects",
+    "default_icon": "cat.svg",
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "file-1": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+1"
+      },
+      "description": "File selected messages into project 1"
+    },
+    "file-2": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+2"
+      },
+      "description": "File selected messages into project 2"
+    },
+    "file-3": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+3"
+      },
+      "description": "File selected messages into project 3"
+    },
+    "file-4": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+4"
+      },
+      "description": "File selected messages into project 4"
+    },
+    "file-5": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+5"
+      },
+      "description": "File selected messages into project 5"
+    },
+    "file-6": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+6"
+      },
+      "description": "File selected messages into project 6"
+    },
+    "file-7": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+7"
+      },
+      "description": "File selected messages into project 7"
+    },
+    "file-8": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+8"
+      },
+      "description": "File selected messages into project 8"
+    },
+    "file-9": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+9"
+      },
+      "description": "File selected messages into project 9"
+    }
+  },
+  "message_display_action": {
+    "default_title": "Export mail (PDF / PNG)",
+    "default_label": "Export",
+    "default_icon": "cat.svg",
+    "default_popup": "export-popup.html"
+  },
+  "web_accessible_resources": [
+    "fonts/*.woff2"
+  ],
+  "compose_action": {
+    "default_title": "Project tag [Project]",
+    "default_label": "Projekt",
+    "default_icon": "cat.svg",
+    "default_popup": "compose-popup.html"
+  }
+}

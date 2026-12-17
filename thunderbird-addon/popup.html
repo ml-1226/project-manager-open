@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Manager</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="popup.css">
+  <script src="theme.js"></script>
+</head>
+<body class="pc">
+<main>
+  <header class="pc-head">
+    <img class="pc-cat" src="cat.svg" alt="">
+    <h2>Project Manager</h2>
+    <span class="pc-spacer"></span>
+    <button class="pc-ib" id="dndBtn"></button>
+    <button class="pc-ib" id="settingsBtn"></button>
+    <div class="pc-menu" id="dndMenu" hidden>
+      <button id="dnd1h" data-i18n="pc.dnd1h"></button>
+      <button id="dndTomorrow" data-i18n="pc.dndTomorrow"></button>
+      <button id="dndOff" data-i18n="pc.dndOff"></button>
+    </div>
+  </header>
+
+  <div class="pc-dnd" id="dndBanner" hidden></div>
+
+  <div class="pc-search">
+    <span id="searchIcon"></span>
+    <input type="search" id="q" data-i18n-ph="pc.search" autocomplete="off">
+    <button class="pc-kbd" id="advBtn" data-i18n-title="pop.advanced">⏎</button>
+  </div>
+  <div id="resultsWrap" hidden>
+    <div class="pc-results" id="results"></div>
+    <button class="pc-more" id="moreBtn" data-i18n="pop.showAll"></button>
+  </div>
+
+  <div id="home">
+    <section class="pc-card" id="moodCard">
+      <div class="pc-row">
+        <span class="pc-emo" id="moodEmo"></span>
+        <div class="pc-tx"><b id="moodTitle"></b><div class="pc-sub" id="moodSub"></div></div>
+        <button class="pc-btn" id="oooBtn"></button>
+      </div>
+      <div class="pc-ooo" id="oooForm" hidden>
+        <label><span data-i18n="pop.from"></span><input type="date" id="oooFrom"></label>
+        <label><span data-i18n="pop.to"></span><input type="date" id="oooTo"></label>
+        <button class="pc-btn primary" id="oooSave" data-i18n="pop.save"></button>
+      </div>
+    </section>
+
+    <section class="pc-card">
+      <div class="pc-row">
+        <span class="pc-emo">🔄</span>
+        <div class="pc-tx"><b data-i18n="pop.sync"></b><div class="pc-sub" id="syncSub"></div></div>
+        <label class="pc-switch" data-i18n-title="pop.autoSync"><input type="checkbox" id="autoSync"><span></span></label>
+        <button class="pc-btn" id="syncBtn" data-i18n="pop.syncNow"></button>
+      </div>
+    </section>
+
+    <section class="pc-card">
+      <div class="pc-row">
+        <span class="pc-emo">🔍</span>
+        <div class="pc-tx"><b data-i18n="pop.analyze"></b><div class="pc-sub" id="anSub" data-i18n="pop.analyzeHint"></div></div>
+      </div>
+      <div class="pc-line">
+        <select id="anDays">
+          <option value="30" data-i18n="pop.d30"></option>
+          <option value="90" data-i18n="pop.d90"></option>
+          <option value="365" data-i18n="pop.d365"></option>
+          <option value="0" data-i18n="pop.dAll"></option>
+        </select>
+        <button class="pc-btn primary" id="anBtn" data-i18n="pop.analyzeBtn"></button>
+      </div>
+      <div class="pc-bar" id="anBar" hidden><span></span></div>
+    </section>
+
+    <section class="pc-tools" id="tools"></section>
+  </div>
+
+  <div id="status" class="pc-status"></div>
+  <footer>Vibecoded by Martin Lukacin</footer>
+</main>
+<script src="i18n.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

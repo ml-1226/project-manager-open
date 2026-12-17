@@ -1,0 +1,13 @@
+{
+  "id": "frolic",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Mačka na potulkách",
+    "en": "Cat on the loose"
+  },
+  "desc": {
+    "sk": "Raz za čas mačka prebehne za loptou, zatancuje alebo preletí v červeno-zlatom obleku",
+    "en": "Now and then the cat chases a ball, dances or flies by in a red-and-gold suit"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "simcases",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Simulácie",
+    "en": "Simulation cases"
+  },
+  "desc": {
+    "sk": "Register simulačných prípadov s výsledkami",
+    "en": "Simulation case register with results"
+  }
+}

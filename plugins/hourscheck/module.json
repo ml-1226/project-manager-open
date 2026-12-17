@@ -1,0 +1,13 @@
+{
+  "id": "hourscheck",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Chýbajúce hodiny",
+    "en": "Hours check"
+  },
+  "desc": {
+    "sk": "Dni bez zapísaných hodín",
+    "en": "Days without logged hours"
+  }
+}

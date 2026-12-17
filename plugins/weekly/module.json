@@ -1,0 +1,13 @@
+{
+  "id": "weekly",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Týždenný prehľad",
+    "en": "Weekly review"
+  },
+  "desc": {
+    "sk": "Piatkový sprievodca týždňom",
+    "en": "Friday guide through the week"
+  }
+}

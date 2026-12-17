@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <title>Project</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="popup.css">
+  <script src="theme.js"></script>
+  <style>
+    body.cp { width: 280px; margin: 0; }
+    body.cp main { padding: 12px; }
+    .cp-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .cp-head img { width: 26px; height: 26px; }
+    .cp-head b { font-size: 14px; }
+    .cp-sub { color: var(--muted); font-size: 11.5px; margin: 0 0 8px; overflow-wrap: anywhere; }
+    .cp-list { display: grid; gap: 4px; max-height: 320px; overflow-y: auto; }
+    .cp-list button { margin: 0; display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 7px 10px; border-radius: 10px;
+      background: var(--card); font-weight: 550; }
+    .cp-list button i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+    .cp-list button span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cp-list button small { color: var(--accent); font-weight: 700; font-size: 10.5px; }
+    .cp-list button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, transparent); }
+    .cp-list button.none { color: var(--muted); }
+    .cp-sec { margin-top: 12px; }
+    .cp-h { color: var(--muted); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 6px; }
+    #remind { width: 100%; border-radius: 9px; }
+    .cp-list button.tpl small { color: var(--muted); font-weight: 500; }
+  </style>
+</head>
+<body class="cp">
+<main>
+  <div class="cp-head"><img src="cat.svg" alt=""><b data-i18n="cp.title"></b></div>
+  <p class="cp-sub" id="subject"></p>
+  <div class="cp-list" id="list"></div>
+  <div class="cp-sec" id="tplSec" hidden>
+    <div class="cp-h" data-i18n="cp.templates"></div>
+    <div class="cp-list" id="tpls"></div>
+  </div>
+  <div class="cp-sec">
+    <div class="cp-h" data-i18n="cp.remind"></div>
+    <select id="remind">
+      <option value="" data-i18n="cp.rDefault"></option>
+      <option value="1" data-i18n="cp.r1"></option>
+      <option value="2" data-i18n="cp.r2"></option>
+      <option value="5" data-i18n="cp.r5"></option>
+      <option value="10" data-i18n="cp.r10"></option>
+      <option value="0" data-i18n="cp.r0"></option>
+    </select>
+  </div>
+</main>
+<script src="i18n.js"></script>
+<script src="compose-popup.js"></script>
+</body>
+</html>

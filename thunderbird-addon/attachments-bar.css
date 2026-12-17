@@ -1,0 +1,32 @@
+/* Project Manager – attachment bar (vibecoded by Martin Lukacin) */
+#pm-att {
+  --pa-bg: #f6f7fb; --pa-card: #ffffff; --pa-text: #1f2937; --pa-muted: #6b7280; --pa-border: #dfe2ea; --pa-accent: #2563eb;
+  all: initial; display: block; box-sizing: border-box; margin: 10px 10px 14px; padding: 10px 12px 12px; width: auto; max-width: none;
+  background: var(--pa-bg); color: var(--pa-text); border: 1px solid var(--pa-border); border-radius: 12px;
+  font: 13px/1.4 "PM Inter", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  #pm-att { --pa-bg: #1f2128; --pa-card: #282b34; --pa-text: #e5e7eb; --pa-muted: #9ca3af; --pa-border: #353946; --pa-accent: #60a5fa; }
+}
+#pm-att * { box-sizing: border-box; font: inherit; color: inherit; }
+#pm-att .pm-att-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+#pm-att .pm-att-clip { font-size: 15px; }
+#pm-att b { font-weight: 700; }
+#pm-att .pm-att-total { color: var(--pa-muted); font-size: 12px; }
+#pm-att .pm-att-sp { flex: 1; }
+#pm-att button { all: unset; box-sizing: border-box; cursor: pointer; font: inherit; }
+#pm-att .pm-att-all { padding: 4px 10px; border-radius: 8px; border: 1px solid var(--pa-border); background: var(--pa-card); font-size: 12px; font-weight: 600; }
+#pm-att .pm-att-all:hover { border-color: var(--pa-accent); color: var(--pa-accent); }
+#pm-att .pm-att-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 8px; }
+#pm-att.pm-att-folded .pm-att-card:nth-child(n+7) { display: none; }
+#pm-att .pm-att-card { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 7px 8px; border-radius: 10px; cursor: pointer;
+  background: var(--pa-card); border: 1px solid var(--pa-border); transition: border-color .15s, transform .15s, box-shadow .15s; }
+#pm-att .pm-att-card:hover { border-color: var(--pa-accent); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+#pm-att .pm-att-ic { flex: none; width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; color: #fff !important;
+  font-size: 10px; font-weight: 800; letter-spacing: .02em; }
+#pm-att .pm-att-tx { flex: 1; min-width: 0; display: grid; }
+#pm-att .pm-att-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#pm-att .pm-att-size { color: var(--pa-muted); font-size: 11.5px; }
+#pm-att .pm-att-save { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--pa-muted); }
+#pm-att .pm-att-save:hover { background: var(--pa-bg); color: var(--pa-accent); }
+#pm-att .pm-att-more { margin-top: 8px; color: var(--pa-accent); font-weight: 600; font-size: 12px; }

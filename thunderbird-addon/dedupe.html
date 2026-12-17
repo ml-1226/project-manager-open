@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <title>Project Manager</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="popup.css">
+  <script src="theme.js"></script>
+  <style>
+    main { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .dd-list { max-height: 260px; overflow: auto; border: 1px solid rgba(127,127,127,.3); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+    .dd-list div { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; }
+    .dd-big { font-size: 20px; font-weight: 700; }
+    .dd-btns { display: flex; gap: 8px; justify-content: flex-end; }
+    select { width: 100%; }
+  </style>
+</head>
+<body class="dl-win">
+<main>
+  <header class="pc-head"><span class="pc-logo">🧹</span><h2 id="title"></h2></header>
+  <label class="pc-field"><span id="scopeL"></span><select id="scope"></select></label>
+  <p id="help" class="pc-muted"></p>
+  <div id="state" class="pc-muted"></div>
+  <div id="result" hidden>
+    <div class="dd-big" id="count"></div>
+    <div class="dd-list" id="list"></div>
+  </div>
+  <div class="dd-btns">
+    <button id="scan"></button>
+    <button id="del" class="primary" hidden></button>
+    <button id="close"></button>
+  </div>
+</main>
+<script src="dedupe.js"></script>
+</body>
+</html>

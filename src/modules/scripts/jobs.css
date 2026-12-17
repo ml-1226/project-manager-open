@@ -1,0 +1,23 @@
+/* scheduler of scripts + project card */
+.jb { width: min(760px, 96vw); max-height: 88vh; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+.jb-note { margin: 0; font-size: 12.5px; }
+.jb-list { display: flex; flex-direction: column; gap: 8px; }
+.jb-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card-2); }
+.jb-row.off { opacity: .55; }
+.jb-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.jb-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jb-ok { color: var(--ok); } .jb-bad { color: var(--late); }
+.jb-edit { display: flex; flex-direction: column; gap: 12px; }
+.jb-edit label:not(.check):not(.inl) { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.jb-edit label.inl { display: inline-flex; align-items: center; gap: 6px; }
+.jb-kind { display: flex; gap: 18px; flex-wrap: wrap; }
+.jb-watch { display: flex; flex-direction: column; gap: 10px; }
+.jb-edit details > summary { cursor: pointer; color: var(--muted); margin-bottom: 8px; }
+.jb-foot { position: sticky; bottom: -18px; background: var(--card); padding-top: 8px; }
+.pcard-sc { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+.pcard-sc-b { font-size: 12px; padding: 3px 9px; }
+.pcard-sc-b.ok { border-color: color-mix(in srgb, var(--ok) 50%, var(--border)); }
+.pcard-sc-b.bad { border-color: color-mix(in srgb, var(--late) 55%, var(--border)); }
+.sc-bind { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; padding: 8px 10px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--border); margin-bottom: 8px; }
+.sc-bind select { flex: 1 1 180px; min-width: 0; }
+.jb-edit input[type=time] { min-width: 130px; }

@@ -1,0 +1,113 @@
+## Skripty
+
+Knižnica Python skriptov s formulárom vstupov, editorom kódu, výstupom a grafmi. Skript zostáva obyčajný `.py` – appka iba číta komentáre so značkami.
+
+### Kde sú skripty
+
+| Zdroj | Popis |
+|---|---|
+| Vstavané | v appke (vo verejnej edícii žiadne – vlastné skripty načítaš do knižnice); zamknuté – úpravy sa uložia ako tvoja kópia (✎ upravený), **↺ Pôvodný** ju zmaže |
+| Moja knižnica | `Dokumenty\Project Manager Data\scripts\library` – nové, načítané a vložené skripty |
+| Priečinok scripts | vedľa exe – každý `.py` tam sa načíta sám |
+| Ďalšie priečinky | Automatický sken → ＋ Priečinok |
+
+**＋ Nový skript** (zo šablóny), **📂 Načítať .py**, **📋 Vložiť zo schránky**.
+
+### Správa skriptu (⋯ pri skripte)
+
+✎ **Vlastnosti** (názov, ikona, popis, balíčky – zapíšu sa do hlavičky súboru), 📌 **Pridať ako nástroj** / **Odobrať z nástrojov** (skript dostane vlastnú položku v ľavom menu pod Nástroje; otvorí sa samostatne, bez zoznamu skriptov – **🧪 Otvoriť v Skriptoch** ťa vráti do knižnice; názov a ikona v menu sa berú z hlavičky skriptu), 🔤 **Premenovať súbor** (Moja knižnica), ⧉ **Duplikovať do Mojej knižnice**, 📂 **Ukázať v priečinku**, 🗑 **Vymazať** (Moja knižnica), ↺ **Pôvodný** (upravený vstavaný), 🙈 **Skryť zo zoznamu** (vstavané a skripty z priečinkov – súbor zostane; „Skryté skripty“ dole ich ukáže).
+
+### Okná
+
+- **Vstupy** – formulár zo značiek, ↺ vráti hodnoty zo skriptu; spustenie: **▶ Spustiť tu** (vstavaný Python). Pri PF skriptoch appka **vygeneruje kód s tvojimi hodnotami**: **⧉ Kopírovať kód** (vložíš do Python skriptu v PF) alebo **💾 Uložiť .py**. Voliteľne **Prepojenie so skriptom v PF** – appka zapíše kód do súboru, na ktorý ukazuje ComPython v projekte (návod je v okne). Priamo z appky spustíš PF skript iba cez **▶ Spustiť v PowerFactory – bez GUI** (engine mode, pokročilé).
+- **Kód** – editor s farbením; 🔒/🔓 zamknutie, 💾 Uložiť (`Ctrl+S`), ↶ Zahodiť, 🏷 Označiť (doplní značky), ⧉ kód s tvojimi hodnotami, ⬇ .py.
+- **Grafy** – okno pre každý vybraný graf; viac obrázkov prepínaš výberom; ↗ otvoriť, 📂 priečinok.
+- **Výstup** – log behu.
+
+### Značky v skripte
+
+```python
+# @pm name: My plots
+# @pm icon: 📊
+# @pm desc: krátky popis
+# @pm runtime: python            # python | pf | pf if MODE=sim else python
+# @pm needs: numpy, matplotlib
+# @pm output: ROOT               # vstup s priečinkom výsledkov (tam sa hľadajú grafy)
+# @pm plots: *__{plot}.png  # obrázky; {plot} = hodnota z výberu grafov
+
+ROOT = r"C:\data"   # @in folder | Priečinok s CSV | group=Súbory
+SBASE = 21.053      # @in float | S base | group=Sieť; unit=MVA; step=0.001
+MODE = "eval"       # @in choice | Režim | options="eval":Vyhodnotiť,"sim":Simulovať v PF
+DT = 0.001          # @in float | Krok | optional; when=MODE=sim
+PLOTS = ["a", "b"]  # @in plots | Grafy | options="a":Obálka,"b":Locus
+```
+
+Typy: `str float int bool folder file choice multi plots floats list`. Kľúče: `group unit hint ph step min max optional when=KĽÚČ=hodnota (alebo !=) options="hodnota":Popis,…`. Skript bez značiek: appka ponúkne všetky konštanty VEĽKÝMI písmenami. Podrobný návod je aj v Skriptoch pod **📖 Ako označiť vstupy**.
+
+### Python
+
+Appka má vlastný Python 3.12 so všetkými knižnicami (priečinok `python` vedľa exe). **Nastavenia → Python**: zoznam balíčkov, kontrola a aktualizácia, inštalácia ďalších (napr. `scipy pandas`).
+
+### Výber priečinka a súboru
+Pole je jedno veľké tlačidlo – klik otvorí výber. Hneď pod ním vidíš, či priečinok existuje a čo v ňom je (napr. `12× CSV`).
+- **✎** napísať alebo vložiť cestu (aj s úvodzovkami z „Kopírovať ako cestu“), **🕘** nedávno použité, **↗** otvoriť v Prieskumníku.
+- Priečinok či súbor môžeš na pole **pretiahnuť** z Windows.
+- V okne výberu sú priečinky projektov vľavo; dole je napísané, čo sa vyberie. Ak cesta zo skriptu neexistuje, okno sa otvorí o úroveň vyššie.
+
+### Postaviť z blokov (bez písania kódu)
+
+**🧩 Postaviť z blokov** (hore v Skriptoch) otvorí Skladačku. Skript zložíš z hotových blokov – každý robí jednu vec.
+
+0. **Hotový recept** – na prázdnej stránke si vyber napr. „Spojiť všetky CSV z priečinka“ alebo „Graf z CSV“ a len ho uprav.
+1. **＋ Pridať blok** – vyber z ponuky (Súbory, Dáta, Grafy, Riadenie, PowerFactory, Ostatné; hľadanie hore). Skratky: **/** otvorí výber, **＋** medzi kartami vloží blok presne tam.
+2. **Vyplň ho.** Premenné z predošlých blokov sa vyberajú z ponuky (nový blok si sám vezme poslednú vhodnú); názov novej premennej (pole „→ Uložiť ako“ dole v karte) môžeš zmeniť – ďalšie bloky ho nasledujú.
+3. **▶ Spustiť** hore – skript sa spustí rovno v Skladačke (záložka **Spustiť** vpravo: vstupy, výstup, grafy, 📦 doinštalovanie balíčkov). **💾 Uložiť** ho dá do *Mojej knižnice* ako obyčajný `.py` (má 🧩).
+
+Názov skriptu sa píše priamo do nadpisu hore. Pod kartou je krok (číslo), ikona a **jednoriadkový popis** nastavenia; kartu zbalíš kliknutím na názov (**Zbaliť všetko** hore).
+
+| Ovládanie | Čo robí |
+|---|---|
+| ⠿ potiahnutie | poradie blokov (aj dovnútra a von z „Opakovať pre každý…“ / „Len ak platí podmienka“) |
+| ⋯ pri bloku | ↑ ↓ posun, ＋ blok pod tento, ⧉ duplikovať, ⭐ na vlastný blok, 🗑 vymazať |
+| ↶ ↷ (Ctrl+Z / Ctrl+Y) | **späť / znova** – písanie do jedného poľa je jeden krok (v poli pracuje Ctrl+Z s textom) |
+| 🎛 pri políčku | **spýtať sa pri spustení** – políčko sa objaví vo formulári (priečinky a súbory sú takto nastavené hneď) |
+| Záložky vpravo | **▶ Spustiť** · **📊 Dáta** (náhľad súboru) · **🗺 Schéma** (diagram) · **🐍 Kód** (živý Python, ⧉ kopírovať, ⬇ .py) |
+
+#### Schéma – ako skript funguje (export diagramu)
+Záložka **🗺 Schéma** kreslí z blokov **vývojový diagram**: Štart → kroky (ikona, názov, jednoriadkový popis, čipy s vytvorenými premennými a 🎛 vstupmi „pýta sa pri spustení“) → Hotovo; cykly a podmienky sú v orámovanom rámčeku (↻ opakuj). Mení sa spolu s blokmi. Tlačidlá: **⬇ PNG** (2× rozlíšenie, biele pozadie), **⬇ SVG** (vektor – do Wordu, PowerPointu, Inkscapu) a **⧉ Kopírovať obrázok** do schránky (na vloženie do e-mailu / dokumentu). Hodí sa do dokumentácie štúdie – ukáže postup bez kódu.
+
+Bloky: **Súbory** – Priečinok, Súbor, Nájsť súbory, Načítať CSV (rozpozná `;` `,` aj desatinnú čiarku), Načítať Excel, Uložiť do CSV / Excelu · **Dáta** – Filtrovať riadky, Vybrať stĺpec, Zoradiť tabuľku, Nový stĺpec zo vzorca, Maximum / priemer / súčet…, Vzorec · **Grafy** – Graf (čiary / body / stĺpce → PNG) · **Riadenie** – Opakovať pre každý…, Len ak platí podmienka · **PowerFactory** – pripojiť, nájsť prvky, toky výkonov, načítať hodnoty (beží len v PF; bez testu v PF) · **Ostatné** – Zobraziť výsledok, Vlastný Python kód, Poznámka.
+
+Súbory sa zapisujú do **Výstupného priečinka** (políčko vo formulári); grafy sa ukážu v okne Grafy.
+
+**Upraviť neskôr:** pri skripte ⋯ → **🧩 Upraviť v blokoch** (alebo „Otvoriť skript z blokov“ v Skladačke). Program je uložený v poslednom riadku súboru `# @blocks …`; ak kód upravíš ručne v editore, appka pri otvorení v blokoch upozorní, že ručné zmeny sa prepíšu.
+
+#### Náhľad dát (CSV / Excel)
+V záložke **📊 Dáta** vyber **vzorový súbor** – ten istý, aký bude skript načítavať. Zobrazí sa ako tabuľka (čítajú ho tie isté Python funkcie ako skript, takže vidíš presne to, čo uvidí skript; riadky sú číslované ako v Exceli, stĺpce majú písmená).
+- Blok, do ktorého klikneš (je orámovaný), **ukáže svoje stĺpce** v tabuľke; blok „Filtrovať riadky“ naživo **zvýrazní riadky, ktoré spĺňajú podmienku** (ostatné zbledú, hore je počet).
+- **Klik na hlavičku stĺpca** vyplní pole „Stĺpec“ aktívneho bloku; **klik na bunku** vo filtri vyplní aj „Hodnotu“. Pri vzorci (Vypočítaný stĺpec) sa doplní `row["stĺpec"]`.
+- Polia „Stĺpec“ ponúkajú názvy stĺpcov zo vzorového súboru. Vzorový súbor slúži len na náhľad – skript pri spustení načíta súbor, ktorý vyberieš vo formulári.
+
+#### Vlastné bloky (⭐ Moje bloky)
+Blok si definuješ sám: **názov, ikona, popis**, **parametre** (text, číslo, áno/nie, výber, priečinok, súbor, existujúca premenná, **nová premenná**, vzorec) a **kód v Pythone**, v ktorom parameter vložíš ako `${kľúč}` (klik na čip ho vloží). Ukážka kódu sa počíta naživo. Z bloku „Vlastný Python kód“ spravíš vlastný blok tlačidlom ⭐. Bloky môžeš upraviť, vymazať, skopírovať ako JSON a vložiť na inom počítači. Skript má kópiu použitých vlastných blokov v sebe, takže funguje aj po zmazaní bloku.
+
+#### Medzivýsledky – čo vzniklo po každom bloku
+Po spustení v záložke **▶ Spustiť** (zapnuté **🔍 Medzivýsledky**) ukáže každý blok pod sebou, čo vytvoril: **tabuľku** (prvé riadky a stĺpce), **zoznam** (prvé položky) alebo **číslo / text**. Vidíš presne, kde sa dáta pokazili – aj keď skript spadol uprostred (ukážu sa bloky, ktoré stihli prebehnuť). Cyklus ukáže poslednú iteráciu a počet opakovaní. Pri dlhých tabuľkách je to len ukážka (8 riadkov, 30 stĺpcov). **✕ Skryť medzivýsledky** ich odstráni.
+
+#### Opíš, čo chceš (bez AI, bez internetu)
+Na prázdnej stránke napíš po slovensky alebo anglicky, čo potrebuješ – napr. *„spoj všetky csv z priečinka a spravi graf“* – a **Navrhnúť** poskladá reťaz blokov z kľúčových slov (priečinok, csv / excel, spojiť, filter, zoradiť, maximum / minimum / priemer / súčet / počet, graf, report, uložiť, PowerFactory). Návrh uvidíš ako zoznam krokov; **Použiť návrh** ho vloží a upravíš ho ako každý iný skript. Nepozná nič nad rámec týchto slov – vtedy napíše, ktoré slová skúsiť.
+
+#### Report do Wordu / HTML
+Skupina blokov **Report**: **Do reportu: text** (nadpis / odsek), **hodnota** (riadok „názov: hodnota“ z premennej), **tabuľka** (prvých N riadkov), **obrázok** (PNG z výstupného priečinka – rovnaký názov súboru ako v bloku Graf) a **Uložiť report**. Formát: **Word (.docx)** (nadpisy, tabuľka s mriežkou, obrázky na šírku strany; funguje bez Wordu aj bez ďalších balíčkov) alebo **HTML** (jeden súbor aj s obrázkami – v prehliadači Ctrl+P → PDF). Hotový recept: **Report z CSV (Word)**.
+
+#### Plánovač (⏱ v Skriptoch)
+**⏱ Plánovač skriptov** spúšťa skript sám: **každý deň** o zadanej hodine (voliteľne len v pracovné dni) alebo **keď v priečinku pribudne / zmení sa súbor** (napr. `*.csv`; spustí sa, až keď je súbor pár sekúnd nezmenený, a súbory, ktoré skript sám vytvorí, ho znova nespustia). Úloha môže použiť **hodnoty projektu** (pozri nižšie). **▶** spustí úlohu hneď; pri každej je posledný výsledok. Beží **lokálne, kým je appka otvorená** (zmeškaný denný beh sa urobí pri otvorení); nič sa neposiela na internet. Skripty PowerFactory sa takto nespúšťajú.
+
+#### Projekt ↔ skript (spustenie z karty projektu)
+V paneli vstupov skriptu vyber **📁 Projekt**: priečinky sa vyplnia priečinkom projektu (výstupný priečinok nie) a všetky hodnoty sa **pamätajú pre tento projekt**. Na **karte projektu** (Projekty) sa potom objaví **🧩 Skripty** s tlačidlom ▶ pri každom skripte – spustí ho s uloženými hodnotami a ukáže ✓ / ⚠ s posledným riadkom výstupu (ak niečo chýba, otvorí Skripty).
+
+#### Zdieľaná knižnica blokov
+**⭐ Moje bloky → 🔗 Zdieľaná knižnica → Priečinok so zdieľanými blokmi** – vyber priečinok (napr. na OneDrive), ktorý používa celý tím. Každý blok je jeden súbor `*.pmblock.json`. Bloky z priečinka sa ukážu vo výbere blokov so značkou 🔗 *zdieľaný*; **↗ Zdieľať** zapíše tvoj blok do priečinka, úprava zdieľaného bloku prepíše jeho súbor, 🗑 ho zo zdieľaného priečinka odstráni (do koša). Skript má kópiu použitých blokov v sebe, takže funguje aj bez priečinka.
+
+### Keď niečo nejde
+Pod výstupom sa ukáže **💡 Čo sa stalo** – chyba po ľudsky (chýbajúci balíček, zlá cesta, súbor otvorený v Exceli, chýbajúci stĺpec …). Pri chýbajúcom balíčku je tlačidlo **📦 Doinštalovať**; balíčky, ktoré skript potrebuje (`# @pm needs`), doinštaluješ jedným klikom aj pred spustením. Cesta k Pythonu je schovaná pod **⚙ Nastavenie Pythonu** – bežne ju netreba.

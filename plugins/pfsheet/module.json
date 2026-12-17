@@ -1,0 +1,13 @@
+{
+  "id": "pfsheet",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Podklady pre PowerFactory",
+    "en": "PowerFactory data sheet"
+  },
+  "desc": {
+    "sk": "Všetky výpočty projektu v jednom Exceli",
+    "en": "All calculations of a project in one Excel"
+  }
+}

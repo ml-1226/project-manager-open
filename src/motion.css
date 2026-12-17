@@ -1,0 +1,40 @@
+/* ---------- motion layer (loaded after styles.css; everything is gated by Settings → Animations = html[data-anim="on"]) ----------
+   One place for timings and the few shared effects, so the rest of the CSS stays untouched.
+   Tokens: --dur-1 (micro: hover, press), --dur-2 (small: menus, toggles), --dur-3 (large: pages, panels). */
+:root { --dur-1: .15s; --dur-2: .24s; --dur-3: .4s; }
+
+/* panels: unfolding fades the content in (folding stays instant, so nothing is clipped); the arrow turns smoothly */
+html[data-anim="on"] .panel.unfolding > :not(:first-child) { animation: unfoldIn var(--dur-3) var(--ease-out) backwards; }
+html[data-anim="on"] .panel.unfolding > :not(:first-child):nth-child(3) { animation-delay: .04s; }
+html[data-anim="on"] .panel.unfolding > :not(:first-child):nth-child(n+4) { animation-delay: .08s; }
+@keyframes unfoldIn { from { opacity: 0; transform: translateY(-6px); } }
+html[data-anim="on"] .panel.foldable > h2:first-child::after { transition: transform var(--dur-2) var(--ease-out), opacity var(--dur-1); }
+
+/* toast: slides up and, when its time is up, slides down again */
+html[data-anim="on"] .toast { animation: toastIn2 var(--dur-2) var(--ease-out) backwards; }
+html[data-anim="on"] .toast.leaving { animation: toastOut .22s ease-in forwards; }
+@keyframes toastIn2 { from { opacity: 0; transform: translate(-50%, 14px) scale(.96); } }
+@keyframes toastOut { to { opacity: 0; transform: translate(-50%, 10px) scale(.97); } }
+
+/* project header "⋯" menu, bulk bar, reminder cards: same entrance as the other menus */
+html[data-anim="on"] .hdr-more[open] > .hdr-pop { animation: menuIn .18s var(--ease-out) backwards; transform-origin: top right; }
+
+/* segmented controls and tabs: smooth colour / background change instead of a jump */
+html[data-anim="on"] .seg button { transition: background-color var(--dur-1), color var(--dur-1), box-shadow var(--dur-2) var(--ease-out), transform .12s var(--ease-out); }
+html[data-anim="on"] .seg button:not(.on):hover { color: var(--text); }
+
+/* checkboxes / switches: a short pop when ticked */
+html[data-anim="on"] input[type="checkbox"], html[data-anim="on"] input[type="radio"] { transition: transform .15s var(--ease-spring); }
+html[data-anim="on"] input[type="checkbox"]:active, html[data-anim="on"] input[type="radio"]:active { transform: scale(.88); }
+
+/* theme switch: colours cross-fade (class set for ~400 ms by the app shell, see App.jsx) */
+html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after {
+  transition: background-color .3s ease, border-color .3s ease, color .3s ease, fill .3s ease, box-shadow .3s ease !important; }
+
+/* keyboard focus ring grows in instead of appearing */
+html[data-anim="on"] :focus-visible { transition: outline-offset var(--dur-1) var(--ease-out), box-shadow var(--dur-2); }
+
+/* OS "reduce motion" always wins (also covers the classes above) */
+@media (prefers-reduced-motion: reduce) {
+  html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after { transition: none !important; }
+}

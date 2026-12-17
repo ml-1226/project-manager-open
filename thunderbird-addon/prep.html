@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Manager – meeting</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pm.css">
+  <script src="theme.js"></script>
+</head>
+<body class="pm">
+<div class="pm-app">
+  <div class="pm-top">
+    <img src="cat.svg" alt="">
+    <div><h1 id="title"></h1><div class="sub" id="when"></div></div>
+    <span class="pm-sp"></span>
+    <div class="pm-btns" id="btns"></div>
+  </div>
+  <div class="pm-grid">
+    <section class="pm-card"><h3 id="hMails"></h3><div class="pm-list" id="mails"></div></section>
+    <section class="pm-card"><h3 id="hDocs"></h3><div class="pm-list" id="docs"></div></section>
+    <section class="pm-card"><h3 id="hNotes"></h3>
+      <textarea class="pm-note" id="note"></textarea>
+      <div class="pm-hint" id="saved"></div>
+      <div class="pm-list" id="older" style="margin-top:10px"></div>
+      <h3 id="hDl" style="margin-top:14px"></h3><div class="pm-list" id="dls"></div>
+    </section>
+  </div>
+  <footer>Vibecoded by Martin Lukacin</footer>
+</div>
+<script src="i18n.js"></script>
+<script src="prep.js"></script>
+</body>
+</html>

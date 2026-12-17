@@ -1,0 +1,137 @@
+// "Spustiť" tab of the block builder: the inputs of the generated script (the blocks marked 🎛), ▶ run, live log,
+// hints for errors, pip install of a missing package and the plots – without leaving the builder.
+// Uses the same form / plot view / error explainer as the Scripts page, so it behaves identically.
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { t } from "../../core/i18n.js";
+import { usePref } from "../../core/ui.jsx";
+import { parseScript, defaultOf, applyValues, pick, globRe } from "./spec.js";
+import { explainLog } from "./hints.js";
+import { Form, PlotView } from "./Scripts.jsx";
+
+const isAbs = x => /^([A-Za-z]:[\\/]|\\\\|\/)/.test(String(x || "").trim());
+
+export default function BlocksRun({ code, name, env, setEnv, actions, empty, blocked, go = 0, onOpenScripts, debugCode, onSteps, hasSteps, onRunEnd }) {
+  const parsed = useMemo(() => parseScript(code, "builder.py"), [code]);
+  const { meta, params } = parsed;
+  const [vals, setVals0] = usePref("blocks-run-vals", {});
+  const setVals = patch => setVals0({ ...vals, ...patch });
+  const v = useMemo(() => ({ ...Object.fromEntries(params.map(p => [p.key, defaultOf(p)])), ...Object.fromEntries(Object.entries(vals).filter(([k]) => params.some(p => p.key === k))) }), [params, vals]);
+  const runtime = pick(meta.runtime, v) === "pf" ? "pf" : "python";
+  const outKey = meta.output ? pick(meta.output, v) : "";
+  const outDir = isAbs(v[outKey]) ? String(v[outKey]).trim() : "";
+  const final = useMemo(() => applyValues(code, params, v), [code, params, v]);
+  // "intermediate results": the same script with a report of every variable after each block (see _pm_step)
+  const [stepsOn, setStepsOn] = usePref("blocks-steps", true);
+  const dbg = useMemo(() => (stepsOn && debugCode ? applyValues(debugCode, parseScript(debugCode, "b.py").params, v) : null), [stepsOn, debugCode, v]);
+
+  const [run, setRun] = useState(null);
+  const [log, setLog] = useState([]);
+  const [py, setPy] = useState(null);
+  const [tick, setTick] = useState(0);
+  const [runAt, setRunAt] = useState(0);
+  const runRef = useRef(null);
+  runRef.current = run;
+  const logRef = useRef(null);
+  useEffect(() => window.pm.on("script-event", ev => {
+    if (!runRef.current || ev.run !== runRef.current) return;
+    if (ev.t === "exit") {
+      setLog(l => [...l, { t: ev.code === 0 ? "ok" : "err", line: ev.code === 0 ? "✓ " + t("scDone") : `✗ ${t("scExit")} ${ev.code}` }]);
+      setRun(null); setTick(x => x + 1);
+      if (!String(runningArgs.current || "").includes("pip")) onRunEndRef.current?.(ev.code === 0 ? "ok" : "err");
+      return;
+    }
+    if (ev.t === "out" && String(ev.line).startsWith("PMSTEP")) {
+      try { const d = JSON.parse(String(ev.line).slice(6)); onStepsRef.current?.(m => ({ ...m, [d.u]: d })); } catch { /* ignore a broken line */ }
+      return;
+    }
+    setLog(l => [...l.slice(-3000), { t: ev.t, line: ev.line }]);
+  }), []);
+  const onRunEndRef = useRef(onRunEnd);
+  onRunEndRef.current = onRunEnd;
+  const runningArgs = useRef("");
+  const onStepsRef = useRef(onSteps);
+  onStepsRef.current = onSteps;
+  useEffect(() => { logRef.current && (logRef.current.scrollTop = logRef.current.scrollHeight); }, [log]);
+  const checkPython = async () => { setPy({ busy: true }); setPy(await window.pm.call("script_python_info", { python: env.python, modules: meta.needs })); };
+  useEffect(() => { if (runtime === "python" && window.pm.native) checkPython(); }, [runtime, env.python, tick, meta.needs.join()]); // eslint-disable-line
+  const hints = useMemo(() => (run ? [] : explainLog(log)), [log, run]);
+  const start = async (src, args = []) => {
+    setLog([{ t: "info", line: `▶ ${name || "script"}  (${env.python || "python"})` }]);
+    setRunAt(Date.now() - 2000);
+    runningArgs.current = args.join(" ");
+    if (src) onSteps?.({});
+    try { setRun(await window.pm.call("script_run", { python: env.python, code: src, name: (name || "script").replace(/[^\w.-]+/g, "_"), args, cwd: outDir || null })); }
+    catch (e) { setLog(l => [...l, { t: "err", line: String(e) }]); }
+  };
+  const missing = (meta.needs || []).filter(m => py?.mods && !py.mods[m]);
+  const needDir = outKey && !outDir;
+  // ▶ in the builder header: a script without inputs starts at once, otherwise the form is shown first
+  const lastGo = useRef(go);
+  useEffect(() => {
+    if (go === lastGo.current) return;
+    lastGo.current = go;
+    if (!run && !empty && runtime === "python" && params.length === 0 && py && !py.error && !needDir) start(dbg || final);
+  }, [go]); // eslint-disable-line
+  const plotRe = meta.plots ? globRe(meta.plots) : null;
+
+  if (empty) return <p className="muted bk-tabempty">{t("bkRunEmpty")}</p>;
+  return (
+    <div className="bk-run">
+      {runtime === "pf" ? (
+        <div className="bk-pfbox">
+          <p className="warn-note">⚡ {t("bkRunPf")}</p>
+          <div className="inline">
+            <button className="primary" onClick={onOpenScripts}>▶ {t("bkRunOpenSc")}</button>
+            <button className="ghost" onClick={() => { navigator.clipboard?.writeText(final); actions.toast("✓ " + t("scCopied")); }}>⧉ {t("scCopy")}</button>
+          </div>
+        </div>
+      ) : (
+        <>
+          {params.length > 0 && <div className="bk-run-form"><h3>🎛 {t("bkRunInputs")}</h3><Form params={params} v={v} setV={setVals} /></div>}
+          {params.length === 0 && <p className="muted">{t("bkRunNoInputs")}</p>}
+          {needDir && <p className="warn-note">📁 {t("scNeedDir")}</p>}
+          {blocked && <p className="warn-note">⚠ {t("bkRunWarn")}</p>}
+          <div className="bk-run-go">
+            {run
+              ? <button className="danger" onClick={() => window.pm.call("script_cancel", { id: run })}>⏹ {t("scStop")}</button>
+              : <button className="primary sc-go" disabled={!py || !!py.error || needDir} onClick={() => start(dbg || final)}>▶ {t("scRunHere")}</button>}
+            {outDir && <button className="ghost" onClick={() => window.pm.openPath(outDir)}>📂 {t("scOpenOut")}</button>}
+            {py && !py.busy && (py.error ? <span className="chip warn" title={py.error}>⚠ {t("scPyNo")}</span> : <span className="chip ok" title={py.exe}>✓ Python {py.version}</span>)}
+          </div>
+          <div className="bk-run-opts">
+            <label className="check" title={t("bkStepsHint")}><input type="checkbox" checked={stepsOn} onChange={e => setStepsOn(e.target.checked)} /> 🔍 {t("bkSteps")}</label>
+            {hasSteps && <button className="ghost sm" onClick={() => onSteps?.(null)}>✕ {t("bkStepClear")}</button>}
+          </div>
+          {missing.length > 0 && (
+            <div className="sc-pip">
+              <small className="muted">{t("scPipHint")}</small>
+              <button className="primary sm" disabled={!!run} onClick={() => start("", ["-m", "pip", "install", ...missing])}>📦 {t("scPipMissing", { pkgs: missing.join(", ") })}</button>
+            </div>
+          )}
+          <details className="sc-pyadv">
+            <summary>⚙ {t("scPyAdv")}</summary>
+            <div className="inline">
+              <label className="inl">Python<input value={env.python} placeholder={t("scPyPh")} onChange={e => setEnv({ ...env, python: e.target.value })} /></label>
+              <button className="ghost sm" onClick={checkPython}>↻</button>
+            </div>
+            {py?.error && <small className="muted">{t("scPyHelp")}</small>}
+          </details>
+          {(log.length > 0 || run) && (
+            <div className="bk-run-log">
+              <h3>🖥 {t("scLog")}{run ? " ⏳" : ""}{!run && <button className="ghost sm" onClick={() => setLog([])}>✕</button>}</h3>
+              {hints.map((h, i) => (
+                <div key={i} className="sc-hint">
+                  <b>💡 {t("scHintTitle")}</b>
+                  <p>{t("scHint_" + h.id, h.params)}{h.line ? <small className="muted"> ({t("scHintLine", { n: h.line })})</small> : null}</p>
+                  {h.fix?.pip && <button className="primary sm" disabled={!!run} onClick={() => start("", ["-m", "pip", "install", h.fix.pip])}>📦 {t("scHintFix", { pkg: h.fix.pip })}</button>}
+                </div>
+              ))}
+              <pre className="sc-log" ref={logRef}>{log.map((l, i) => <div key={i} className={"l-" + l.t}>{l.line}</div>)}</pre>
+            </div>
+          )}
+          {outDir && plotRe && !run && log.length > 0 && <div className="bk-run-plots"><h3>🖼 {t("scPlots")}</h3><PlotView dir={outDir} re={plotRe} since={0} tick={tick} /></div>}
+        </>
+      )}
+    </div>
+  );
+}

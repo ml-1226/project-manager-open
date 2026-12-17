@@ -1,0 +1,113 @@
+## Scripts
+
+A library of Python scripts with an input form, code editor, output and plots. A script stays a plain `.py` – the app only reads comments with markers.
+
+### Where the scripts are
+
+| Source | Description |
+|---|---|
+| Built-in | in the app (none in the public edition – load your own scripts into the library); locked – edits are saved as your copy (✎ edited), **↺ Original** deletes it |
+| My library | `Documents\Project Manager Data\scripts\library` – new, loaded and pasted scripts |
+| scripts folder | next to the exe – every `.py` there loads itself |
+| More folders | Automatic scan → ＋ Folder |
+
+**＋ New script** (from a template), **📂 Load .py**, **📋 Paste from clipboard**.
+
+### Script menu (⋯)
+
+✎ **Properties** (name, icon, description, packages – written into the file header), 📌 **Add as tool** / **Remove from tools**, 🔤 **Rename file**, ⧉ **Duplicate into My library**, 📂 **Show in folder**, 🗑 **Delete**, ↺ **Original**, 🙈 **Hide from the list** (“Hidden scripts” at the bottom shows them).
+
+### Boxes
+
+- **Inputs** – the form from the markers, ↺ restores the values of the script; **▶ Run here** (bundled Python). For PF scripts the app **generates the code with your values**: **⧉ Copy code** (paste into a Python script in PF) or **💾 Save .py**. Optional **link to a script in PF** – the app writes the code into the file the ComPython in the project points to. **▶ Run in PowerFactory – without GUI** (engine mode, advanced).
+- **Code** – editor with highlighting; 🔒/🔓 lock, 💾 Save (`Ctrl+S`), ↶ Discard, 🏷 Mark (adds markers), ⧉ code with your values, ⬇ .py.
+- **Plots** – a box per selected plot; ↗ open, 📂 folder.
+- **Output** – the run log.
+
+### Markers in a script
+
+```python
+# @pm name: My plots
+# @pm icon: 📊
+# @pm desc: short description
+# @pm runtime: python            # python | pf | pf if MODE=sim else python
+# @pm needs: numpy, matplotlib
+# @pm output: ROOT               # input holding the results folder (plots are looked for there)
+# @pm plots: *__{plot}.png  # images; {plot} = value from the plot selection
+
+ROOT = r"C:\data"   # @in folder | Folder with CSV | group=Files
+SBASE = 21.053      # @in float | S base | group=Grid; unit=MVA; step=0.001
+MODE = "eval"       # @in choice | Mode | options="eval":Evaluate,"sim":Simulate in PF
+DT = 0.001          # @in float | Step | optional; when=MODE=sim
+PLOTS = ["a", "b"]  # @in plots | Plots | options="a":Envelope,"b":Locus
+```
+
+Types: `str float int bool folder file choice multi plots floats list`. Keys: `group unit hint ph step min max optional when=KEY=value (or !=) options="value":Label,…`. A script without markers: the app offers all UPPER-CASE constants. The full guide is also in Scripts under **📖 How to mark inputs**.
+
+### Python
+
+The app has its own Python 3.12 with all libraries (folder `python` next to the exe). **Settings → Python**: package list, check and update, install more (e.g. `scipy pandas`).
+
+### Choosing a folder or file
+The field is one big button – a click opens the picker. Right below it you see whether the folder exists and what is in it (e.g. `12× CSV`).
+- **✎** type or paste a path (also with the quotes of “Copy as path”), **🕘** recently used, **↗** open in Explorer.
+- A folder or file can be **dragged** from Windows onto the field.
+- In the picker the project folders are on the left; the bottom line says what will be chosen. When the path in the script does not exist, the picker opens one level up.
+
+### Build from blocks (no coding)
+
+**🧩 Build from blocks** (top of Scripts) opens the builder. You put a script together from ready-made blocks – each does one thing.
+
+0. **A ready-made recipe** – on the blank page pick e.g. "Merge every CSV of a folder" or "Chart from a CSV" and just tweak it.
+1. **＋ Add a block** – pick from the list (Files, Data, Charts, Flow, PowerFactory, Other; search on top). Shortcuts: **/** opens the picker, **＋** between the cards inserts a block exactly there.
+2. **Fill it in.** Variables from the previous blocks are picked from a list (a new block takes the latest suitable one itself); you can rename a new variable (the "→ Save as" field at the bottom of the card) – the later blocks follow.
+3. **▶ Run** on top – the script runs right in the builder (the **Run** tab on the right: inputs, output, plots, 📦 install of missing packages). **💾 Save** puts it into *My library* as a plain `.py` (marked 🧩).
+
+The script name is typed straight into the title. A card shows its step number, an icon and a **one-line summary** of its settings; click the title to collapse a card (**Collapse all** on top).
+
+| Control | What it does |
+|---|---|
+| ⠿ drag | order of the blocks (also into and out of "Repeat for each…" / "Only if a condition holds") |
+| ⋯ on a block | ↑ ↓ move, ＋ a block below, ⧉ duplicate, ⭐ make an own block, 🗑 delete |
+| ↶ ↷ (Ctrl+Z / Ctrl+Y) | **undo / redo** – typing in one field is one step (inside a field Ctrl+Z undoes the text) |
+| 🎛 next to a field | **ask when the script runs** – the field appears in the form (folders and files are set up like this from the start) |
+| Tabs on the right | **▶ Run** · **📊 Data** (file preview) · **🗺 Diagram** · **🐍 Code** (live Python, ⧉ copy, ⬇ .py) |
+
+#### Diagram – how the script works (export)
+The **🗺 Diagram** tab draws a **flow chart** from the blocks: Start → steps (icon, name, one-line summary, chips with the variables it creates and 🎛 inputs "asked at run") → Done; loops and conditions sit in a framed box (↻ repeat). It follows the blocks. Buttons: **⬇ PNG** (2× resolution, white background), **⬇ SVG** (vector – for Word, PowerPoint, Inkscape) and **⧉ Copy image** to the clipboard (paste into an e-mail / document). Handy for the study documentation – it shows the procedure without code.
+
+Blocks: **Files** – Folder, File, Find files, Read CSV (detects `;` `,` and the decimal comma), Read Excel, Save to CSV / Excel · **Data** – Filter rows, Pick a column, Sort a table, New column from a formula, Maximum / average / sum…, Formula · **Charts** – Chart (line / scatter / bar → PNG) · **Flow** – Repeat for each…, Only if a condition holds · **PowerFactory** – connect, find objects, load flow, read values (runs only in PF; not tested in PF) · **Other** – Show a result, Own Python code, Note.
+
+Files are written to the **Output folder** (a field in the form); charts appear in the Plots window.
+
+**Edit later:** ⋯ next to the script → **🧩 Edit in blocks** (or "Open a block script" in the builder). The program is stored in the last line of the file `# @blocks …`; if you edit the code by hand in the editor, the app warns when you open it in blocks that the manual changes get overwritten.
+
+#### Data preview (CSV / Excel)
+In the **📊 Data** tab pick a **sample file** – the same kind the script will read. It is shown as a table (read by the very same Python functions as in the script, so you see exactly what the script will see; rows are numbered like in Excel, columns have letters).
+- The block you click into (it gets an outline) **shows its columns** in the table; the "Filter rows" block **highlights the rows that match the condition live** (the others fade, the count is on top).
+- A **click on a column header** fills the "Column" field of the active block; a **click on a cell** in a filter fills the "Value" too. For a formula (Calculated column) `row["column"]` is inserted.
+- The "Column" fields suggest the column names of the sample file. The sample is only for the preview – when the script runs it reads the file you choose in its form.
+
+#### Own blocks (⭐ My blocks)
+You define a block yourself: **name, icon, description**, **parameters** (text, number, yes/no, choice, folder, file, existing variable, **new variable**, formula) and the **Python code**, where a parameter is inserted as `${key}` (click a chip to insert it). The code preview is live. A block "Own Python code" becomes your own block with ⭐. Blocks can be edited, deleted, copied as JSON and pasted on another computer. A script keeps a copy of the custom blocks it uses, so it still works after the block is deleted.
+
+#### Intermediate results – what exists after each block
+After a run in the **▶ Run** tab (with **🔍 Intermediate results** on) every block shows below itself what it produced: a **table** (first rows and columns), a **list** (first items) or a **number / text**. You see exactly where the data went wrong – even if the script crashed halfway (the blocks that got to run are shown). A loop shows its last iteration and the number of repeats. Long tables are only a sample (8 rows, 30 columns). **✕ Hide intermediate results** removes them.
+
+#### Describe what you want (no AI, no internet)
+On the empty page type what you need in Slovak or English – e.g. *"merge all csv of a folder and draw a chart"* – and **Suggest** builds a chain of blocks from keywords (folder, csv / excel, merge, filter, sort, maximum / minimum / average / sum / count, chart, report, save, PowerFactory). You see the suggestion as a list of steps; **Use the suggestion** inserts it and you edit it like any other script. It knows nothing beyond these words – then it tells you which words to try.
+
+#### Report to Word / HTML
+The **Report** group of blocks: **Report: text** (heading / paragraph), **value** (a line "label: value" from a variable), **table** (first N rows), **image** (a PNG of the output folder – the same file name as in the Chart block) and **Save the report**. Format: **Word (.docx)** (headings, a table with a grid, images fitted to the page; works without Word and without extra packages) or **HTML** (one file including the images – Ctrl+P → PDF in a browser). A ready recipe: **Report from a CSV (Word)**.
+
+#### Scheduler (⏱ in Scripts)
+**⏱ Script scheduler** runs a script by itself: **every day** at a given time (optionally weekdays only) or **when a file appears / changes in a folder** (e.g. `*.csv`; it starts once the file has been unchanged for a few seconds, and files the script creates itself do not start it again). A job can use the **values of a project** (see below). **▶** runs a job at once; each job shows its last result. It runs **locally while the app is open** (a missed daily run is made up for when the app starts); nothing is sent to the internet. PowerFactory scripts cannot be run this way.
+
+#### Project ↔ script (run from the project card)
+In the inputs panel of a script pick **📁 Project**: folders are filled with the project folder (not the output folder) and all values are **remembered for that project**. The **project card** (Projects) then shows **🧩 Scripts** with a ▶ button per script – it runs the script with the saved values and shows ✓ / ⚠ with the last output line (if something is missing it opens Scripts).
+
+#### Shared block library
+**⭐ My blocks → 🔗 Shared library → Folder with shared blocks** – pick a folder (e.g. on OneDrive) used by the whole team. Each block is one `*.pmblock.json` file. The folder's blocks show up in the block picker marked 🔗 *shared*; **↗ Share** writes your block to the folder, editing a shared block overwrites its file, 🗑 removes it from the shared folder (to the trash). A script carries a copy of the blocks it uses, so it works without the folder.
+
+### When something fails
+Under the output a **💡 What happened** card explains the error in plain words (missing package, wrong path, file open in Excel, missing column …). For a missing package there is a **📦 Install** button; the packages a script needs (`# @pm needs`) can be installed with one click before the run, too. The Python path is hidden under **⚙ Python settings** – normally not needed.

@@ -1,0 +1,13 @@
+{
+  "id": "invoice",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Podklad k faktúre",
+    "en": "Invoice basis"
+  },
+  "desc": {
+    "sk": "Hodiny mesiaca po klientoch so sadzbami",
+    "en": "Hours of a month per client with rates"
+  }
+}

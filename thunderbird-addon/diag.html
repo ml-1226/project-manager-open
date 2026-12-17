@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <title>Project Manager – diagnostics</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pm.css">
+  <script src="theme.js"></script>
+  <style>
+    .lv-error { color: var(--danger); font-weight: 600; }
+    .lv-warn { color: #d97706; font-weight: 600; }
+    td.msg { white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+    dl.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; font-size: 13px; }
+    dl.kv dt { color: var(--muted); }
+    dl.kv dd { margin: 0; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body class="pm">
+<div class="pm-app">
+  <div class="pm-top">
+    <img src="cat.svg" alt="">
+    <div><h1 id="title"></h1><div class="sub" id="sub"></div></div>
+    <span class="pm-sp"></span>
+    <div class="pm-btns"><button class="primary" id="copy"></button><button id="save"></button><button id="refresh">⟳</button><button id="clear"></button></div>
+  </div>
+  <div class="pm-grid">
+    <section class="pm-card"><h3 id="hEnv"></h3><dl class="kv" id="env"></dl></section>
+    <section class="pm-card"><h3 id="hCounts"></h3><dl class="kv" id="counts"></dl></section>
+  </div>
+  <section class="pm-card" style="margin-top:14px"><h3 id="hLog"></h3>
+    <div class="pm-filter" id="filter"></div>
+    <table class="pm-t"><tbody id="log"></tbody></table>
+  </section>
+  <footer>Vibecoded by Martin Lukacin</footer>
+</div>
+<script src="i18n.js"></script>
+<script src="diag-page.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+/* ---------- layouts + refined design language ----------
+   Settings → Look: Classic (nothing here applies) · Calm · Workbench (own file: bench.css).
+   html[data-layout] is set by applyLook() in core/App.jsx. Calm and Workbench share one refined language
+   (softer borders, layered shadows, rounder controls, quieter headings) and differ in palette, density and structure. */
+
+/* ===== shared tokens ===== */
+html:is([data-layout="calm"], [data-layout="bench"]) {
+  --r-1: 10px; --r-2: 14px; --r-3: 20px;
+  --shadow: 0 1px 2px rgba(20, 22, 40, .04), 0 12px 28px -16px rgba(20, 22, 40, .18);
+  --shadow-pop: 0 2px 6px rgba(20, 22, 40, .08), 0 24px 60px -18px rgba(20, 22, 40, .35);
+  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+html[data-theme="dark"]:is([data-layout="calm"], [data-layout="bench"]) {
+  --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 14px 30px -16px rgba(0, 0, 0, .6);
+  --shadow-pop: 0 2px 6px rgba(0, 0, 0, .4), 0 28px 70px -18px rgba(0, 0, 0, .7);
+}
+/* palettes (not with Windows glass, which brings its own translucent colours) */
+html[data-layout="calm"][data-theme="light"][data-glass="off"] { --bg: #f6f5f1; --side: #f6f5f1; --card: #ffffff; --card-2: #f1efe9; --text: #1c1b22; --muted: #666572; --border: rgba(28, 27, 34, .09); }
+html[data-layout="calm"][data-theme="dark"][data-glass="off"] { --bg: #151418; --side: #131216; --card: #1d1c21; --card-2: #26252b; --text: #ececf1; --muted: #a09eab; --border: rgba(255, 255, 255, .08); }
+
+.sp-ini { display: none; }
+
+/* ===== shared components ===== */
+html:is([data-layout="calm"], [data-layout="bench"]) {
+  & button { border-radius: var(--r-1); }
+  & button:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); background: var(--card-2); }
+  & button.primary { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 90%, #fff), var(--accent-solid)); border-color: transparent;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 6px 16px -8px var(--accent); }
+  & button.primary:hover:not(:disabled) { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 80%, #fff), color-mix(in srgb, var(--accent-solid) 92%, #fff)); border-color: transparent; }
+  & input, & select, & textarea { border-radius: var(--r-1); }
+  & input:focus, & select:focus, & textarea:focus { box-shadow: var(--ring); }
+  & :focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 2px; }
+  & .panel { border-radius: var(--r-3); }
+  & .panel h2 { font-size: 11.5px; font-weight: 650; letter-spacing: .09em; margin-bottom: 14px; }
+  & .row { border-radius: var(--r-2); }
+  & .row.click:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 5%, var(--card-2)); }
+  & .seg { border-radius: 12px; } & .seg button { border-radius: 9px; }
+  & .modal, & .palette { border-radius: var(--r-3); box-shadow: var(--shadow-pop); }
+  & .menu, & .dropdown { border-radius: var(--r-2); box-shadow: var(--shadow-pop); }
+  & .toast { border-radius: 14px; box-shadow: var(--shadow-pop); }
+  & .col { border-radius: var(--r-3); }
+  & .card.task { border-radius: var(--r-2); }
+  & .page-head .sub { font-size: 13.5px; }
+  & .tabs { gap: 2px; border-bottom-color: transparent; }
+  & .tabs button { border-bottom: 0; border-radius: 10px; padding: 7px 13px; font-weight: 560; }
+  & .tabs button:hover { background: var(--card-2); }
+  & .tabs button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 0 0 1px var(--border); }
+  & .side nav button, & .side-projects button, & .side-foot > button { border-radius: 11px; }
+  & .side nav button.on, & .side-projects button.on, & .side-foot > button.on { background: var(--soft); color: var(--accent-text); }
+  & .morning, & .bulk-bar { border-radius: var(--r-2); }
+}
+
+/* ===== Calm ===== */
+html[data-layout="calm"] {
+  & .rail-btn { display: none; }
+  & .app.rail { --side-w: 78px; }
+  & .app.rail .side { padding: 18px 12px 10px; background: transparent; }
+  & .app.rail .brand img { width: 40px; height: 40px; }
+  & .app.rail .side nav { gap: 6px; }
+  & .app.rail .side nav button, & .app.rail .side-projects button, & .app.rail .side-foot > button { width: 46px; height: 46px; margin: 0 auto; padding: 0; border-radius: 15px; position: relative; }
+  & .app.rail .side nav button.on { background: var(--accent-solid); color: #fff; box-shadow: 0 8px 18px -8px var(--accent); }
+  & .app.rail .search-btn, & .app.rail .quick-btn { width: 46px; height: 46px; margin: 0 auto 8px; padding: 0; border-radius: 15px; }
+  & .app.rail .side-projects { margin-top: 12px; padding-top: 12px; }
+  /* projects in the rail: a tile with the initials in the project colour; the open one is filled */
+  & .app.rail .side-projects { gap: 6px; }
+  & .app.rail .sp-group { gap: 6px; }
+  & .app.rail .sp-group:nth-child(even) { background: none; border-radius: 0; }
+  & .app.rail .sp-group + .sp-group { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+  & .app.rail .side-projects button { --pc: var(--accent); justify-content: center; align-items: center; background: color-mix(in srgb, var(--pc) 13%, var(--card)); color: color-mix(in srgb, var(--pc) 72%, var(--text));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pc) 22%, transparent); }
+  & .app.rail .side-projects button i { display: none; }
+  & .app.rail .side-projects button .sp-ini { display: block; font-size: 13.5px; font-weight: 700; letter-spacing: .02em; line-height: 1; }
+  & .app.rail .side-projects button:hover:not(.on) { background: color-mix(in srgb, var(--pc) 24%, var(--card)); border-color: transparent; }
+  & .app.rail .side-projects button.on { background: var(--pc); color: #fff; box-shadow: 0 8px 18px -8px var(--pc); }
+  & .app.rail .side-projects button.on:hover { background: var(--pc); }
+  & .page { max-width: 1060px; padding: clamp(22px, 3vw, 38px) var(--pad, 36px) 56px; }
+  & .page.project { max-width: 1180px; padding-top: 30px; }
+  & .page-head { margin-bottom: 26px; }
+  & .page-head h1 { font-size: clamp(26px, 1.6vw + 14px, 34px); font-weight: 650; letter-spacing: -.028em; line-height: 1.12; }
+  & .h1-input { font-size: 28px; font-weight: 650; }
+  & .panel { border-color: transparent; padding: 20px 22px; box-shadow: var(--shadow); }
+  & .panel h2 { margin-bottom: 16px; }
+  & .row { padding: 11px 14px; }
+  & .main { scroll-padding-top: 20px; }
+}
+/* the focus card on Today */
+.focus-card { display: flex; flex-direction: column; gap: 16px; padding: 26px 28px; margin-bottom: 26px; border-radius: 22px; background: var(--card); border: 1px solid var(--border);
+  box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.focus-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 30%, transparent)); }
+.focus-eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-text); }
+.focus-title { font-size: 24px; font-weight: 620; letter-spacing: -.015em; line-height: 1.25; overflow-wrap: anywhere; }
+.focus-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.focus-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 99px; background: var(--card-2); font-weight: 550; }
+.focus-chip i { width: 8px; height: 8px; border-radius: 3px; }
+.focus-chip.soon { color: var(--soon); background: color-mix(in srgb, var(--soon) 14%, transparent); font-weight: 650; }
+.focus-chip.late { color: var(--late); background: color-mix(in srgb, var(--late) 13%, transparent); font-weight: 650; }
+.focus-bar { height: 6px; border-radius: 99px; background: var(--card-2); overflow: hidden; }
+.focus-bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width .5s var(--ease-out, ease-out); }
+.focus-act { display: flex; flex-wrap: wrap; gap: 10px; }
+.focus-act button { height: 42px; padding: 0 20px; font-size: 14.5px; }
+html[data-anim="on"] .focus-card { animation: panelIn .5s var(--ease-out) backwards; }
+
+/* Workbench lives in bench.css */

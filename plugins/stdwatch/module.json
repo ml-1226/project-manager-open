@@ -1,0 +1,13 @@
+{
+  "id": "stdwatch",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Strážca noriem",
+    "en": "Standards watch"
+  },
+  "desc": {
+    "sk": "Projekty s nahradenou normou",
+    "en": "Projects using a superseded standard"
+  }
+}

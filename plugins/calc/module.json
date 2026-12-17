@@ -1,0 +1,1 @@
+{ "id": "calc", "version": "1.0.0", "sdk": 1, "title": { "sk": "Kalkulačka", "en": "Calculator" }, "desc": { "sk": "Vedecká kalkulačka so vzorcami pre siete, plávajúca, s pamäťou podľa projektu", "en": "Scientific calculator with grid formulas, floating, memory per project" } }

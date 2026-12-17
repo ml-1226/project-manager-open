@@ -1,0 +1,1 @@
+{ "id": "office", "version": "1.1.0", "sdk": 1, "title": { "sk": "Editor dokumentov", "en": "Document editor" }, "desc": { "sk": "Úprava Excelu a Wordu priamo v appke, aj bez internetu (ArtCraft GridCraft / WordCraft)", "en": "Edit Excel and Word files inside the app, offline (ArtCraft GridCraft / WordCraft)" } }

@@ -1,0 +1,13 @@
+{
+  "id": "snippets",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Textové šablóny",
+    "en": "Text snippets"
+  },
+  "desc": {
+    "sk": "Opakované texty s premennými projektu",
+    "en": "Repeated texts with project variables"
+  }
+}

@@ -1,0 +1,51 @@
+// Module "library": general library of standards (not per project) – manual entries + folder sweep, linked to projects
+import MANUAL from "./manual.md?raw";
+import { lazy } from "react";
+import { api } from "../../core/api.js";
+import { t } from "../../core/i18n.js";
+import { PdfAt } from "./Bookmarks.jsx";
+import { ProjectStandards, mainFile } from "./Library.jsx";
+
+export default {
+  id: "library",
+  // Settings → Modules
+  pkg: "basic", title: { sk: "Knižnica noriem", en: "Standards library" }, desc: { sk: "Normy, vydania, súbory, priradenie k projektom", en: "Standards, editions, files, project links" },
+  manual: [{ order: 15, id: "library", title: "Knižnica noriem", md: MANUAL }],
+  order: 55,
+  collections: ["standards", "bookmarks"],
+  overlays: { pdfAt: PdfAt },
+  services: { mainFile },
+  commands: a => [{ id: "bm-list", icon: "🔖", label: t("bmTitle"), keys: "bookmark záložka norma standard pdf page strana", run: () => a.go({ view: "library" }) }],
+  // full text of the PDFs (indexed in the library) – also found by Ctrl+K
+  searchAsync: async (d, q) => {
+    if (q.trim().length < 3) return [];
+    const hits = await api.searchFiles("standards", "txt", q.trim());
+    const by = Object.fromEntries((d.standards || []).map(s => [s.id, s]));
+    return (hits || []).filter(h => by[h.id]).slice(0, 15).map(h => ({ key: "ft" + h.id, icon: "🔤", title: `${by[h.id].code || ""} ${by[h.id].title || ""}`.trim(), snippet: "…" + String(h.snippet || "").replace(/\s+/g, " ") + "…", route: { view: "library" } }));
+  },
+  docs: ["library-folders", "library-flags"],
+  i18n: {
+    sk: { lbFtState: "Text PDF: {a}/{b} noriem", lbFtIndex: "Indexovať text PDF ({n})", lbFtHint: "Načíta text zo všetkých PDF noriem (raz) – potom vyhľadávanie hľadá aj v obsahu noriem", lbFtRun: "Indexujem {i}/{n}", lbFtDone: "Zaindexované normy: {n}", lbFtFail: "nepodarilo sa: {n}", lbFtHits: "V texte noriem: {n}", lbUntagged: "Bez štítku (Untagged)", library: "Knižnica noriem", lbCount: "noriem", lbAdd: "Norma", lbNewStd: "Nová norma", lbSweep: "Prehľadať priečinok…", lbCode: "Označenie", lbEdition: "Vydanie / revízia",
+      lbYear: "Rok", lbTags: "Štítky", lb_current: "platná", lb_superseded: "nahradená", lb_draft: "návrh", lbEmpty: "Knižnica je prázdna. Prehľadaj priečinok s normami – súbory jednej normy (vydania, zmeny, časti) sa zoskupia pod jednu položku.",
+      lbSweepTitle: "Nájdené normy", lbFound: "{n} noriem v {f} súboroch", lbAll: "Všetky", lbNone: "Žiadne", lbSweepHelp: "Označenie aj názov môžeš pred importom opraviť; rovnaké označenie = jedna norma.",
+      lbExisting: "existujúca", lbKnown: "už v knižnici", lbNew: "nová", lbChosen: "Vybraté: {n}", lbImport: "Importovať", lbImported: "{n} noriem, {f} súborov",
+      lbTruncated: "Priečinok je veľmi veľký – načítaných prvých 20 000 súborov", lbProject: "Normy projektu", lbLink: "Priradiť normu z knižnice…",
+      lbShelf: "Knižnica", lbFolders: "Zložky", lbAllStd: "Všetky normy", lbNoFolder: "Bez zložky", lbNewFolder: "Nová zložka", lbFolderName: "Názov zložky (napr. UK)",
+      lbAuto: "Roztriediť automaticky", lbAutoHelp: "Normám bez zložky priradí zložky podľa označenia (BS/ENA/G99 → UK, Synergrid → BE, EN → EU …)", lbAutoDone: "Roztriedené: {n}",
+      lbDragHint: "Tip: kartu normy potiahni na zložku.", lbSuggest: "Navrhnúť", lbMain: "Hlavný dokument (otvorí sa z projektu)", lbMainHelp: "★ = hlavný dokument",
+      lbMove: "Presunúť do…", lbMoveNew: "Nová norma z tohto súboru", lbMoved: "Súbor presunutý", lbNewest: "Naposledy pridané" },
+    en: { lbFtState: "PDF text: {a}/{b} standards", lbFtIndex: "Index PDF text ({n})", lbFtHint: "Reads the text of all standard PDFs (once) – the search then also looks inside the standards", lbFtRun: "Indexing {i}/{n}", lbFtDone: "Standards indexed: {n}", lbFtFail: "failed: {n}", lbFtHits: "In the text of standards: {n}", lbUntagged: "Untagged", library: "Standards library", lbCount: "standards", lbAdd: "Standard", lbNewStd: "New standard", lbSweep: "Scan folder…", lbCode: "Designation", lbEdition: "Edition / revision",
+      lbYear: "Year", lbTags: "Tags", lb_current: "current", lb_superseded: "superseded", lb_draft: "draft", lbEmpty: "The library is empty. Scan a folder with standards – files of one standard (editions, amendments, parts) are grouped under one entry.",
+      lbSweepTitle: "Standards found", lbFound: "{n} standards in {f} files", lbAll: "All", lbNone: "None", lbSweepHelp: "Fix the designation or title before importing; same designation = one standard.",
+      lbExisting: "existing", lbKnown: "already in library", lbNew: "new", lbChosen: "Selected: {n}", lbImport: "Import", lbImported: "{n} standards, {f} files",
+      lbTruncated: "Very large folder – the first 20,000 files were read", lbProject: "Project standards", lbLink: "Link a standard from the library…",
+      lbShelf: "Library", lbFolders: "Folders", lbAllStd: "All standards", lbNoFolder: "No folder", lbNewFolder: "New folder", lbFolderName: "Folder name (e.g. UK)",
+      lbAuto: "Sort automatically", lbAutoHelp: "Assigns folders to standards without one, from the designation (BS/ENA/G99 → UK, Synergrid → BE, EN → EU …)", lbAutoDone: "Sorted: {n}",
+      lbDragHint: "Tip: drag a standard card onto a folder.", lbSuggest: "Suggest", lbMain: "Main document (opened from the project)", lbMainHelp: "★ = main document",
+      lbMove: "Move to…", lbMoveNew: "New standard from this file", lbMoved: "File moved", lbNewest: "Recently added" },
+  },
+  nav: { hub: "docs", order: 72, icon: "library", label: "library", view: lazy(() => import("./Library.jsx")) },
+  overview: [{ order: 27, view: ProjectStandards }],
+  search: (d, q) => (d.standards || []).filter(s => `${s.code} ${s.title} ${s.tags}`.toLowerCase().includes(q.toLowerCase()))
+    .map(s => ({ key: "std" + s.id, icon: "📚", title: `${s.code} ${s.title}`.trim(), snippet: [s.edition, s.year].filter(Boolean).join(" · "), route: { view: "library" } })),
+};

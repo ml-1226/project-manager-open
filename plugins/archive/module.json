@@ -1,0 +1,13 @@
+{
+  "id": "archive",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Archív projektov",
+    "en": "Project archive"
+  },
+  "desc": {
+    "sk": "Uzavretý projekt do jedného zipu",
+    "en": "A closed project into one zip"
+  }
+}

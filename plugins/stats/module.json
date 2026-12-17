@@ -1,0 +1,13 @@
+{
+  "id": "stats",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Štatistiky",
+    "en": "Statistics"
+  },
+  "desc": {
+    "sk": "Rýchlosť odpovedí, hodiny štúdií, extra práca",
+    "en": "Answer times, study hours, extra work"
+  }
+}

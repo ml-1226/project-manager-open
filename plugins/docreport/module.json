@@ -1,0 +1,13 @@
+{
+  "id": "docreport",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Report do Wordu",
+    "en": "Word report"
+  },
+  "desc": {
+    "sk": "Vyplnenie .docx šablóny údajmi projektu",
+    "en": "Fill a .docx template with project data"
+  }
+}

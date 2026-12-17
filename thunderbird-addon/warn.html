@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <title>Project Manager</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pm.css">
+  <script src="theme.js"></script>
+  <style>
+    body.pm { overflow: hidden; }
+    .w { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; height: 100vh; box-sizing: border-box; }
+    .w-head { display: flex; gap: 12px; align-items: center; }
+    .w-head img { width: 44px; height: 44px; }
+    .w-head h2 { margin: 0; font-size: 17px; }
+    .w-list { flex: 1; overflow: auto; display: grid; gap: 10px; align-content: start; }
+    .w-item { border: 1px solid var(--border); border-left: 4px solid #f59e0b; border-radius: 12px; padding: 10px 12px; background: var(--card); }
+    .w-item b { display: block; margin-bottom: 3px; }
+    .w-item .pm-hint { overflow-wrap: anywhere; }
+    .w-act { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  </style>
+</head>
+<body class="pm">
+<div class="w">
+  <div class="w-head"><img src="cat.svg" alt=""><div><h2 id="title"></h2><div class="pm-hint" id="subject"></div></div></div>
+  <div class="w-list" id="list"></div>
+  <div class="w-act" id="act"></div>
+</div>
+<script src="i18n.js"></script>
+<script src="warn.js"></script>
+</body>
+</html>

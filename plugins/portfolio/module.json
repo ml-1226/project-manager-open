@@ -1,0 +1,1 @@
+{ "id": "portfolio", "version": "1.1.0", "sdk": 1, "title": { "sk": "Prehľad projektov", "en": "Project overview" }, "desc": { "sk": "Míľniky, hodiny a otázky priamo v zozname projektov", "en": "Milestones, hours and questions right in the project list" } }

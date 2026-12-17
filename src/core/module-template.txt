@@ -1,0 +1,25 @@
+// Module "__ID__" – plain JavaScript, no build step. Documentation → Own modules (SDK reference).
+// Edit, save, then Settings → Modules → ↻ Reload modules.
+export default sdk => {
+  const { html, useState, t } = sdk;
+
+  function Page({ data }) {
+    const [n, setN] = useState(0);
+    return html`<div className="page">
+      <div className="page-head"><h1>🧩 ${t("__ID__")}</h1></div>
+      <section className="panel">
+        <p>${t("__ID__Hello", { n: data.projects.length })}</p>
+        <button className="primary" onClick=${() => setN(n + 1)}>+1 (${n})</button>
+      </section>
+    </div>`;
+  }
+
+  return {
+    id: "__ID__",
+    i18n: {
+      sk: { "__ID__": "__ID__", "__ID__Hello": "Ahoj – projektov: {n}" },
+      en: { "__ID__": "__ID__", "__ID__Hello": "Hello – projects: {n}" },
+    },
+    nav: { section: "tools", order: 99, icon: "🧩", label: "__ID__", view: Page },
+  };
+};

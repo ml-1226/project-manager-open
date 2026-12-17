@@ -1,0 +1,36 @@
+## Tasks
+
+- **Quick task** (`Ctrl+N` or the button in the left panel) – title, project, due date.
+- Page **Tasks** – kanban (To do / Doing / Waiting / Done) across all projects, project filter. Drag a card to another column.
+- A task can have a **checklist** (sub-items with progress), due date, estimate (h), reminder, note and a link to a Thunderbird mail (✉).
+- Tasks with a due date show on the **Timeline**, in the calendar and in the reminders (“tasks today”).
+
+## My day
+On **Today** the panel **☀ My day** – drag in the tasks you want to do today (or ☀ in a task). Tick them off right there; suggestions (overdue, in progress) are below.
+
+## Repeating tasks
+Field **Repeat** in a task (every day, working day, week, 2 weeks, month, quarter, year). When you mark the task done, the next one appears right away with the new due date.
+
+## Reminders
+**🔔 Remind me** – in 1 hour, in 3 hours, this afternoon, tomorrow morning, on Monday. When it is due you get a Windows notification and a card in the app: **Done**, snooze again or ✕.
+
+## Follows (dependencies)
+**⛓ Follows** – the task starts after another one. When the earlier task's due date moves (also by dragging on the timeline), the following tasks move by the same number of days.
+
+## Bulk edit
+**Ctrl+click** (or Shift+click) selects task cards – a bar appears: state, priority, due date, project, My day, delete. Esc clears the selection.
+
+## Links and timer
+In a task **🔗 Link** – standard, PDF bookmark, note, calculation, document, another task. The other side (e.g. the standard) shows “Linked from”. Buttons **▶ ⏱** (timer on the task), **＋ h** (log hours) and **🕘** (change history).
+
+## Tasks from meeting minutes
+In a note the button **☑→** turns unchecked items `- [ ] …` into tasks (each item once). `@12.12.` or `@2026-12-12` in the item = due date.
+
+## Task panel
+A click on a card opens the task in the **panel on the right** (window wider than 1240 px; a narrower window uses the dialog). Changes save by themselves – there is no Save button. In the panel: status and priority in one click, **⏱ Logged** against the estimate (the bar turns red when exceeded), **＋ Log hours**, ▶ timer, **✓ Done**, ☀ My day, 🕘 history, 🗑 delete and the list of tasks that follow this one.
+- **Alt+↑ / Alt+↓** (or ↑ ↓ in the header) – previous / next task in the board's order, **Esc** – close.
+- The Tasks header has a **◨ Panel / ▢ Window** switch if you prefer the dialog. A new task always opens in the dialog.
+- A card with an estimate shows **⏱ logged/estimate h**.
+
+## Filter and saved views
+Above the board (Tasks and the Tasks tab of a project): search (title, description, mail subject, project name – diacritics ignored, all words must match), due date (**overdue · today · 7 days · no date**), priority (several at once), **☀ My day**, **✉️ From e-mail**, **Hide done**. “n of m” and **✕ Clear filter** appear while a filter is on. The filter is not remembered between visits (so nothing disappears on you); save frequent combinations with **📁 Saved** (save, rename, delete, history – like calculations).

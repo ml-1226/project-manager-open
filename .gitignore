@@ -1,0 +1,12 @@
+node_modules/
+dist/
+release/
+src-tauri/target/
+src-tauri/gen/
+python/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+src-tauri/target-static/
+/docs/

@@ -1,0 +1,13 @@
+{
+  "id": "workload",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Vyťaženie",
+    "en": "Workload"
+  },
+  "desc": {
+    "sk": "Odhad hodín úloh po týždňoch oproti kapacite",
+    "en": "Estimated task hours per week vs capacity"
+  }
+}

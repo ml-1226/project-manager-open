@@ -1,0 +1,32 @@
+/* ---------- design layer (all layouts) – loaded after styles.css + motion.css, before layouts.css / bench.css ----------
+   One scale for spacing, type and control height, plus the layout rules that were missing: form fields that do not stretch across a wide window,
+   numbers that line up, quiet scrollbars, a tidy narrow menu. Pages should use the tokens instead of new magic numbers. */
+:root {
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;          /* spacing scale */
+  --fs-xs: 11.5px; --fs-sm: 12.5px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 20px; --fs-2xl: 24px; /* type scale */
+  --ctl-h: 34px;                                                                               /* height of buttons / inputs in toolbars */
+  --field-w: 320px;                                                                            /* widest sensible single-line field */
+}
+
+/* numbers line up in tables, badges, counters and number fields */
+:where(td, th, .badge, kbd, em, input[type="number"], .num) { font-variant-numeric: tabular-nums; }
+
+/* quiet, consistent scrollbars (the side bar keeps hiding its own) */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 22%, transparent) transparent; }
+
+/* forms: fields keep a sensible width instead of stretching over the whole window (full-width ones span the row on purpose) */
+.form-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), var(--field-w))); }
+.tool-page .panel label > :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select) { max-width: 460px; }
+.tool-page .panel label.grow > :is(input, select) { max-width: 640px; }
+
+/* project cards: the list layout stacks by the width of the list itself, not of the whole window */
+.pgrid { container: pgrid / inline-size; }
+@container pgrid (max-width: 900px) {
+  .pgrid.plist .pcard { grid-template-columns: 1fr; }
+  .pgrid.plist .pcard-cols { grid-column: 1; grid-row: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 6px; }
+}
+
+/* narrow window = icon rail: separate the pages from the tools, a little tighter */
+.app.rail .side nav { gap: 3px; }
+.app.rail .side nav .nav-more-list { margin: 4px 0 0; padding: 6px 0 0; border: 0; border-top: 1px solid var(--border); }
+.app.rail .side nav .nav-more .ic:last-child { display: none; }

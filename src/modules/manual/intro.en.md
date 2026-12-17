@@ -1,0 +1,64 @@
+## Introduction and controls
+
+Project Manager is a local app for study projects (grid code compliance, PowerFactory). Everything runs on your computer – the data are plain files in the data folder and nothing is sent to the internet (except the update check, if you switch it on).
+
+### Main parts
+
+| Part | What for |
+|---|---|
+| Left panel | menu, search (Ctrl+K), quick task, projects (grouped by client); at the bottom Documentation, Settings, timer ▶, Thunderbird status, update button |
+| Today | morning summary, Inbox, My day, tasks, milestones, meetings, mail deadlines, calendar, hours this week |
+| Projects | project cards; a project has Overview / Tasks / Inputs / Document control / Notes / Compliance / Simulations / Comments / Files / Boards |
+| Tasks | kanban of all tasks |
+| Planning | tabs Calendar, Timeline, Workload |
+| Hours & reports | tabs Hours, Weekly review, Invoice basis, Statistics |
+| Notes | tabs Notes, Boards, Knowledge |
+| Documents | tabs Files, Submitted documents, Standards library |
+| Contacts | people and companies |
+| Tools | only the ones you add (see below) |
+| Documentation | this manual (bottom left next to Settings) |
+
+### Tools in the menu
+
+Tools are hidden by default so the menu stays clear. Under **Tools** click **＋ Add a tool** and switch on what you use:
+
+- **Built-in** – Diagrams, Cable calculation, External Grid, Droop / LFSM, Grid calculator, Converter, Scripts.
+- **Scripts** – any script as its own tool (own icon and name). You can also add it in Scripts via **⋯ → 📌 Add as tool**.
+
+Remove: **right-click** the tool in the menu (with **Undo**). Hidden tools are still found with `Ctrl+K`.
+
+### Ctrl+K – search and commands
+
+`Ctrl+K` searches everything (projects, tasks, notes and their text, standards and the text of the PDFs, contacts, hours …) and runs **commands** – type e.g. “new task”, “company colours”, “backup”, “log hours”. Filters: `p:name` = one project only, `t:` tasks, `n:` notes, `s:` standards, `k:` knowledge, `c:` contacts and questions, `h:` hours, `m:` comments, `i:` inputs, `d:` documents (e.g. `p:hill t: FRT`).
+
+### Keyboard shortcuts
+
+The **?** key shows all shortcuts. The most important ones:
+
+| Shortcut | Action |
+|---|---|
+| `Ctrl+K` | search and commands |
+| `Ctrl+N` | quick task |
+| `Ctrl+Shift+I` | Inbox – quick capture (anywhere in Windows `Ctrl+Alt+I`) |
+| `Ctrl+Shift+T` | start / stop the timer |
+| `Ctrl+Shift+L` | sticky notes (anywhere `Ctrl+Alt+L`) |
+| `Ctrl+B` | collapse / expand the left panel |
+| `Ctrl+1 … 9` | switch to a menu item |
+| `Esc` | close a window / menu |
+
+### Box layout – List / Grid
+
+Pages with boxes (Today, project Overview, Settings, tools) have a switch at the top right:
+
+- **☰ List** (default) – boxes below each other.
+- **▦ Grid** – boxes in columns by the window width; **Columns**: default / Auto / max. 1–6 (the default is set in Settings → Appearance).
+- **🔒 / 🔓 Edit** – unlocked, drag **⠿** to reorder; in the Grid **1 · 2 · 3** sets the width of a box.
+- **↺** restores the original order and widths.
+
+### Common controls
+
+- **⋯** next to an item opens its menu (rename, duplicate, delete …).
+- Deleted things go to the **trash** – right after deleting the message offers **↶ Undo**. **🕘** shows previous versions of a record.
+- **📁 Saved ▾** in tools stores named sets of inputs (also for a project).
+- Most fields save themselves while you type. Number tables accept a decimal comma; paste a block of Excel cells with `Ctrl+V`.
+- Drag files from Windows onto a project, into the Standards library or into Files.

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Manager – Search</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="search.css">
+  <script src="theme.js"></script>
+</head>
+<body class="sr">
+<div class="sr-app">
+  <header class="sr-top">
+    <img src="cat.svg" alt="" class="sr-cat">
+    <div class="sr-box">
+      <span class="sr-ic" id="sIcon"></span>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" data-i18n-ph="sr.ph">
+      <button class="sr-help-btn" id="starBtn" data-i18n-title="sr.save">☆</button>
+      <button class="sr-help-btn" id="helpBtn" data-i18n-title="sr.help">?</button>
+    </div>
+  </header>
+
+  <div class="sr-help" id="help" hidden></div>
+
+  <div class="sr-filters">
+    <select id="field">
+      <option value="any" data-i18n="sr.fAny"></option>
+      <option value="subject" data-i18n="sr.fSubject"></option>
+      <option value="from" data-i18n="sr.fFrom"></option>
+      <option value="to" data-i18n="sr.fTo"></option>
+      <option value="body" data-i18n="sr.fBody"></option>
+    </select>
+    <select id="project"></select>
+    <select id="when">
+      <option value="" data-i18n="sr.dAny"></option>
+      <option value="1" data-i18n="sr.dToday"></option>
+      <option value="7" data-i18n="sr.d7"></option>
+      <option value="30" data-i18n="sr.d30"></option>
+      <option value="365" data-i18n="sr.d365"></option>
+      <option value="custom" data-i18n="sr.dCustom"></option>
+    </select>
+    <span class="sr-dates" id="dates" hidden>
+      <input type="date" id="dFrom"><span>–</span><input type="date" id="dTo">
+    </span>
+    <button class="sr-tg" id="tUnread" data-i18n="sr.unread"></button>
+    <button class="sr-tg" id="tFlag" data-i18n="sr.flagged"></button>
+    <button class="sr-tg" id="tAtt" data-i18n="sr.att"></button>
+    <button class="sr-reset" id="reset" data-i18n="sr.reset"></button>
+  </div>
+
+  <div class="sr-recent" id="saved"></div>
+  <div class="sr-recent" id="recent"></div>
+
+  <div class="sr-main">
+    <section class="sr-list-wrap">
+      <div class="sr-meta" id="meta"></div>
+      <div class="sr-list" id="list" tabindex="0"></div>
+    </section>
+    <aside class="sr-prev" id="prev">
+      <div class="sr-prev-empty" id="prevEmpty"><img src="cat.svg" alt=""><span data-i18n="sr.pick"></span></div>
+      <div class="sr-prev-body" id="prevBody" hidden>
+        <button class="sr-back" id="back" data-i18n="sr.back"></button>
+        <h2 id="pSubject"></h2>
+        <div class="sr-pmeta" id="pMeta"></div>
+        <div class="sr-pact">
+          <button class="primary" id="pOpen" data-i18n="sr.open"></button>
+          <button id="pFolder" data-i18n="sr.inFolder"></button>
+        </div>
+        <div class="sr-att" id="pAtt"></div>
+        <pre class="sr-text" id="pText"></pre>
+      </div>
+    </aside>
+  </div>
+  <footer>Vibecoded by Martin Lukacin</footer>
+</div>
+<script src="i18n.js"></script>
+<script src="search.js"></script>
+</body>
+</html>
