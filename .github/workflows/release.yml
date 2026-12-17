@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  actions: read   # SignPath reads the workflow run to verify the build origin
 
 concurrency:
   group: release
@@ -111,16 +112,62 @@ jobs:
           # its name; the installer is what newer versions pick. GitHub lists assets alphabetically, so the installer name must sort AFTER "Project.Manager.exe" ("." before "_"), else 0.22.x would take the installer as its new exe.
           Copy-Item "$rel/Project Manager.exe" "out/Project Manager.exe"
           Copy-Item (Get-ChildItem "$rel/bundle/nsis/*-setup.exe" | Select-Object -First 1) "out/Project.Manager_$($env:VERSION)_x64-setup.exe"
+
+      # SignPath Foundation (free for open source, see README "Code signing"): switched on by the repository VARIABLE
+      # SIGNPATH_ORGANIZATION_ID (+ SIGNPATH_PROJECT_SLUG, SIGNPATH_POLICY_SLUG, SIGNPATH_ARTIFACT_SLUG) and the SECRET
+      # SIGNPATH_API_TOKEN. The two exe files are uploaded, signed by SignPath (a release approver confirms the request
+      # in SignPath), and the signed files replace them in out/ BEFORE the SHA-256 files are written below.
+      - name: Upload unsigned exe files
+        id: unsigned
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-${{ github.run_id }}
+          path: out/*.exe
+
+      - name: Sign with SignPath
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: signed
+          parameters: |
+            version: "${{ env.VERSION }}"
+
+      - name: Use the signed files
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        shell: pwsh
+        run: |
+          foreach ($n in @("Project Manager.exe", "Project.Manager_$($env:VERSION)_x64-setup.exe")) {
+            if (-not (Test-Path "signed/$n")) { throw "SignPath did not return $n" }
+            Copy-Item "signed/$n" "out/$n" -Force
+          }
+
+      - name: Checksums + signature status
+        shell: pwsh
+        run: |
           foreach ($pair in @(@("Project Manager.exe", "Project.Manager.exe"), @("Project.Manager_$($env:VERSION)_x64-setup.exe", "Project.Manager_$($env:VERSION)_x64-setup.exe"))) {
             $h = (Get-FileHash "out/$($pair[0])" -Algorithm SHA256).Hash.ToLower()
             # GitHub stores asset names with dots instead of spaces → keep the .sha256 content in the same form
             "$h  $($pair[1])" | Set-Content -NoNewline -Encoding ascii "out/$($pair[0]).sha256"
             "$($pair[0]) SHA-256: $h"
           }
+          $bad = $false
           foreach ($f in Get-ChildItem out/*.exe) {
             $sig = Get-AuthenticodeSignature $f
             "$($f.Name): signature $($sig.Status)"
+            if ($env:SIGNPATH -and $sig.Status -ne 'Valid') { $bad = $true }
           }
+          if ($bad) { throw "SignPath was used but a file has no valid signature" }
+        env:
+          SIGNPATH: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
 
       - name: Release notes from CHANGELOG.md
         shell: pwsh

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Template for SignPath → Project → Artifact configuration (paste it there; slug = repository variable SIGNPATH_ARTIFACT_SLUG).
+     The zip is made by actions/upload-artifact in .github/workflows/release.yml: the portable exe and the NSIS installer.
+     Metadata is enforced as the SignPath Foundation terms require; ${version} comes from the workflow "parameters". -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file-set>
+      <include path="Project Manager.exe" min-matches="1" max-matches="1"/>
+      <include path="Project.Manager_*_x64-setup.exe" min-matches="1" max-matches="1"/>
+      <for-each>
+        <authenticode-sign/>
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>

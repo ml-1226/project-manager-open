@@ -36,13 +36,22 @@ Every Release has `Project.Manager_<version>_x64-setup.exe` (NSIS, per user, no 
 portable `Project Manager.exe`, each with a `.sha256`. The app updates itself from the Release: it downloads the installer,
 checks the SHA-256, closes, runs it silently (`/S /R`) and the new version starts. User data lives outside the install folder.
 
-**Signing** (so Windows SmartScreen does not warn) is done by `scripts/sign.ps1` during the Release build, for the exe inside
-the installer and for the installer. It is switched on by repository secrets (Settings → Secrets and variables → Actions):
+**Signing** (so Windows SmartScreen does not warn) happens during the Release build; it is switched on by repository
+settings (Settings → Secrets and variables → Actions). One of:
 
-| Service | Secrets |
+| Service | Settings |
 |---|---|
-| Azure Artifact Signing | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_SIGN_ENDPOINT`, `AZURE_SIGN_ACCOUNT`, `AZURE_SIGN_PROFILE` (+ the dlib path `AZURE_SIGN_DLIB`, see the script) |
-| Own certificate (.pfx, e.g. Certum / SSL.com) | `SIGN_PFX_BASE64`, `SIGN_PFX_PASSWORD` |
+| **SignPath Foundation** (free for open source) | variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_POLICY_SLUG`, `SIGNPATH_ARTIFACT_SLUG`; secret `SIGNPATH_API_TOKEN`. Signs the portable exe and the installer after a release approver confirms the request; the artifact configuration template is `.signpath/artifact-configuration.xml` |
+| Azure Artifact Signing | secrets `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_SIGN_ENDPOINT`, `AZURE_SIGN_ACCOUNT`, `AZURE_SIGN_PROFILE` (+ the dlib path `AZURE_SIGN_DLIB`, see `scripts/sign.ps1`) |
+| Own certificate (.pfx) | secrets `SIGN_PFX_BASE64`, `SIGN_PFX_PASSWORD` (`scripts/sign.ps1`, signs the exe inside the installer too) |
 
-No secrets = an unsigned build (the workflow prints the signature status of every exe). A certificate on a hardware token
-(Certum card, EV) cannot be used in GitHub Actions – use a cloud-signing service for that.
+No settings = an unsigned build (the workflow prints the signature status of every exe). The SHA-256 files read by the updater
+are always written after signing. A certificate on a hardware token (Certum card, EV) cannot be used in GitHub Actions.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Signed: only the binaries built from this repository by `.github/workflows/release.yml` on GitHub-hosted runners.
+- Roles: Authors, Reviewers and Approvers – [@ml-1226](https://github.com/ml-1226) (sole maintainer; every release signing request is approved manually).
+- Privacy: the program runs locally and sends nothing anywhere; the only network use is the optional update check against GitHub Releases.
