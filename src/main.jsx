@@ -13,7 +13,8 @@ import "./bench.css";
 
 async function boot() {
   if (window.__TAURI_INTERNALS__) await import("./tauri-bridge.js");
-  else if (!window.pm) await import("./mock.js");
+  // the browser-preview mock (sample data) is only built with VITE_MOCK=1 – a normal build contains no sample data at all
+  else if (!window.pm && import.meta.env.VITE_MOCK) await import("./mock.js");
   // dragging inside the app: the desktop webview needs it replayed from pointer events (core/htmlDnd.js)
   let testDnd = false;
   try { testDnd = localStorage.getItem("pm-test-dnd") === "1"; } catch { /* ignore */ }

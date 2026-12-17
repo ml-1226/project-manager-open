@@ -11,45 +11,45 @@ const db = {
   version: "0.4.0", dataDir: "C:\\Users\\me\\Documents\\Project Manager Data",
   settings: { theme: "auto", accent: "#6366f1", lang: "sk" },
   projects: [
-    { id: "p1", name: "Hill Wind Farm", color: "#5b5fc7", status: "active", phase: "Grid code compliance study", client: "Acme Energy", grid: "SSEN / NGESO", framework: "G99", description: "PV + BESS, PPC model a RMS simulácie.", folderPath: "D:\\Projects\\Hill Wind Farm", milestones: [{ id: "m1", title: "PPC model rev 3", date: iso(now - 2 * D), done: true }, { id: "m2", title: "Compliance report draft", date: iso(now + 9 * D), done: false }], mailLinked: true },
-    { id: "p2", name: "Example BESS 50 MW", color: "#e8590c", status: "active", phase: "Model validation", client: "—", grid: "Elia 150 kV", framework: "NC RfG Type C / Synergrid C10/17", description: "", folderPath: "", milestones: [], mailLinked: true },
-    { id: "p3", name: "Harbour Solar", color: "#2f9e44", status: "hold", phase: "Waiting for DNO", client: "", grid: "WPD", framework: "G99", description: "", folderPath: "", milestones: [], mailLinked: true },
+    { id: "p1", name: "Hill Wind Farm", color: "#5b5fc7", status: "active", phase: "Grid code compliance study", client: "Acme Energy", grid: "DNO / TSO", framework: "G99", description: "PV + BESS, PPC model a RMS simulácie.", folderPath: "D:\\Projects\\Hill Wind Farm", milestones: [{ id: "m1", title: "PPC model rev 3", date: iso(now - 2 * D), done: true }, { id: "m2", title: "Compliance report draft", date: iso(now + 9 * D), done: false }], mailLinked: true },
+    { id: "p2", name: "Example BESS 50 MW", color: "#e8590c", status: "active", phase: "Model validation", client: "—", grid: "TSO 150 kV", framework: "NC RfG Type C / national grid code", description: "", folderPath: "", milestones: [], mailLinked: true },
+    { id: "p3", name: "Harbour Solar", color: "#2f9e44", status: "hold", phase: "Waiting for DNO", client: "", grid: "DNO", framework: "G99", description: "", folderPath: "", milestones: [], mailLinked: true },
   ],
   tasks: [
     { id: "t1", projectId: "p1", title: "Upraviť PPC Q-control podľa pripomienok", status: "doing", priority: 2, due: iso(now), notes: "", mail: { hmid: "h1", subject: "RE: PPC model rev 3 – comments", from: "Alex Novak" }, order: 1 },
     { id: "t2", projectId: "p1", title: "Voltage response", status: "doing", priority: 2, due: iso(now + 3 * D), notes: "Podľa G99 PGM type B\n- [x] Q(U) droop 4 %\n- [x] krokové zmeny U ±5 %\n- [ ] PF režim\n- [ ] Q setpoint\n- [ ] report – kapitola 5", order: 2 },
     { id: "t3", projectId: "p1", title: "Poslať SCR dáta", status: "waiting", priority: 1, due: iso(now - D), notes: "", order: 3 },
-    { id: "t4", projectId: "p2", title: "FRT simulácie podľa C10/11", status: "todo", priority: 3, due: iso(now + D), notes: "", order: 4 },
+    { id: "t4", projectId: "p2", title: "FRT simulácie podľa grid code", status: "todo", priority: 3, due: iso(now + D), notes: "", order: 4 },
     { id: "t5", projectId: "p1", title: "SLD rev C kontrola", status: "done", priority: 1, due: "", notes: "", order: 5 },
   ],
   inputs: [
-    { id: "i1", projectId: "p1", category: "Sieť / pripojenie", name: "Skratové pomery v PoC (min/max), X/R", provider: "SSEN", status: "received", requested: iso(now - 20 * D), received: iso(now - 9 * D), revision: "A", order: 1 },
-    { id: "i2", projectId: "p1", category: "Sieť / pripojenie", name: "Harmonické pozadie a impedančné charakteristiky", provider: "SSEN", status: "requested", requested: iso(now - 12 * D), due: iso(now - 2 * D), order: 2 },
+    { id: "i1", projectId: "p1", category: "Sieť / pripojenie", name: "Skratové pomery v PoC (min/max), X/R", provider: "DNO", status: "received", requested: iso(now - 20 * D), received: iso(now - 9 * D), revision: "A", order: 1 },
+    { id: "i2", projectId: "p1", category: "Sieť / pripojenie", name: "Harmonické pozadie a impedančné charakteristiky", provider: "DNO", status: "requested", requested: iso(now - 12 * D), due: iso(now - 2 * D), order: 2 },
     { id: "i3", projectId: "p1", category: "Elektráreň", name: "Jednopólová schéma (SLD)", provider: "Acme Energy", status: "received", received: iso(now - 30 * D), revision: "C", file: "D:\\Projects\\Hill Wind Farm\\SLD rev C.pdf", order: 3 },
-    { id: "i6", projectId: "p1", category: "Zariadenia a modely", name: "Harmonická špecifikácia meniča", provider: "Solis", status: "received", received: iso(now - 5 * D), revision: "1.2", order: 6,
-      files: [{ path: "D:\\Projects\\Hill Wind Farm\\Inputs\\TSPCS2782_Harmonics_Ithd.xlsx" }, { path: "D:\\Projects\\Hill Wind Farm\\Inputs\\Harmonic emission 2-50.pdf" },
-        { path: "D:\\Projects\\Hill Wind Farm\\Inputs\\Impedance scan.csv" }, { path: "D:\\Projects\\Hill Wind Farm\\Inputs\\Test report 50549.pdf" }] },
+    { id: "i6", projectId: "p1", category: "Zariadenia a modely", name: "Harmonická špecifikácia meniča", provider: "Inverter vendor", status: "received", received: iso(now - 5 * D), revision: "1.2", order: 6,
+      files: [{ path: "D:\\Projects\\Hill Wind Farm\\Inputs\\Inverter_Harmonics.xlsx" }, { path: "D:\\Projects\\Hill Wind Farm\\Inputs\\Harmonic emission 2-50.pdf" },
+        { path: "D:\\Projects\\Hill Wind Farm\\Inputs\\Impedance scan.csv" }, { path: "D:\\Projects\\Hill Wind Farm\\Inputs\\Test report.pdf" }] },
     { id: "i4", projectId: "p1", category: "Elektráreň", name: "Káblová tabuľka", description: "typy, prierezy, dĺžky", provider: "Acme Energy", status: "partial", notes: "chýbajú MV káble medzi blokmi", order: 4 },
     { id: "i5", projectId: "p1", category: "Zariadenia a modely", name: "Model a nastavenia PPC", provider: "Acme Energy", status: "missing", due: iso(now + 5 * D), order: 5 },
   ],
   comments: [
-    { id: "c1", projectId: "p1", round: 1, ref: "1.1", clause: "G99 §10.2", by: "SSEN", comment: "Provide the Q(U) characteristic with the PPC settings and the voltage reference point.", status: "open", order: 1, created: now - 9 * D },
-    { id: "c2", projectId: "p1", round: 1, ref: "1.2", clause: "§12", by: "SSEN", comment: "FRT plots for 0 % residual voltage are missing for the 5 s case.", status: "answered", response: "Added in Annex C, figures 14–16.", order: 2, created: now - 9 * D },
-    { id: "c3", projectId: "p1", round: 2, ref: "2.1", by: "SSEN", comment: "Confirm the harmonic background used for the compliance assessment.", status: "work", order: 3, created: now - 2 * D },
+    { id: "c1", projectId: "p1", round: 1, ref: "1.1", clause: "G99 §10.2", by: "DNO", comment: "Provide the Q(U) characteristic with the PPC settings and the voltage reference point.", status: "open", order: 1, created: now - 9 * D },
+    { id: "c2", projectId: "p1", round: 1, ref: "1.2", clause: "§12", by: "DNO", comment: "FRT plots for 0 % residual voltage are missing for the 5 s case.", status: "answered", response: "Added in Annex C, figures 14–16.", order: 2, created: now - 9 * D },
+    { id: "c3", projectId: "p1", round: 2, ref: "2.1", by: "DNO", comment: "Confirm the harmonic background used for the compliance assessment.", status: "work", order: 3, created: now - 2 * D },
   ],
   inputTemplates: [],
-  events: [{ id: "e1", title: "Narodeniny – mama", date: "1965-12-09", repeat: "yearly", emoji: "🎂", color: "#ec4899", showYears: true, remind: 1440 }, { id: "e2", title: "Zubár", date: "2026-12-05", time: "14:30", endTime: "15:00", place: "Košice", emoji: "🏥", color: "#0ea5e9", repeat: "none", remind: 60, desc: "kontrola" }],
-  leave: [{ id: "l1", from: "2026-12-21", to: "2026-12-31", type: "vacation", note: "Vianoce 🎄" }, { id: "l2", from: "2026-08-03", to: "2026-08-07", type: "vacation", note: "Chorvátsko" },
+  events: [{ id: "e1", title: "Narodeniny – kolega", date: "1980-12-09", repeat: "yearly", emoji: "🎂", color: "#ec4899", showYears: true, remind: 1440 }, { id: "e2", title: "Lekár", date: "2026-12-05", time: "14:30", endTime: "15:00", place: "Mesto", emoji: "🏥", color: "#0ea5e9", repeat: "none", remind: 60, desc: "kontrola" }],
+  leave: [{ id: "l1", from: "2026-12-21", to: "2026-12-31", type: "vacation", note: "Vianoce 🎄" }, { id: "l2", from: "2026-08-03", to: "2026-08-07", type: "vacation", note: "Dovolenka" },
     { id: "l3", from: "2026-11-16", to: "2026-11-16", type: "comp", note: "za víkend" }],
   stickies: [
-    { id: "s1", projectId: "p1", text: "Zavolať Ángelovi kvôli PPC rev 4\n→ Q(U) droop 4 % vs 5 %?", color: "yellow", pinned: true, created: now - 3600e3, updated: now - 3600e3 },
+    { id: "s1", projectId: "p1", text: "Zavolať Alexovi kvôli PPC rev 4\n→ Q(U) droop 4 % vs 5 %?", color: "yellow", pinned: true, created: now - 3600e3, updated: now - 3600e3 },
     { id: "s2", projectId: "p1", media: ["cat:deadline"], text: "SCR = 3.2 pri min. skrate – overiť v modeli", color: "blue", created: now - 7200e3, updated: now - 7200e3 },
-    { id: "s3", projectId: "", text: "Kúpiť mačke granule 🐟", color: "pink", created: now - 9000e3, updated: now - 9000e3 },
+    { id: "s3", projectId: "", text: "Kúpiť kávu ☕", color: "pink", created: now - 9000e3, updated: now - 9000e3 },
   ],
   standards: [
     { id: "std1", code: "IEC 61000-3-6", title: "Assessment of emission limits for distorting installations", edition: "Ed. 2.0", year: "2008", status: "current", projectIds: ["p1"], files: [{ path: "C:\\Normy\\IEC 61000-3-6 Ed2.0 2008.pdf", edition: "Ed. 2.0", year: "2008" }] },
     { id: "std2", code: "EREC G99", title: "Requirements for the connection of generation equipment", edition: "Issue 1 Amd 9", year: "2022", status: "current", projectIds: ["p1", "p3"], files: [] },
-    { id: "std3", code: "Synergrid C10-11", title: "Specific technical connection requirements", edition: "Ed. 2.2", year: "2023", status: "current", projectIds: ["p2"], files: [] },
+    { id: "std3", code: "National grid code", title: "Specific technical connection requirements", edition: "Ed. 2.2", year: "2023", status: "current", projectIds: ["p2"], files: [] },
     { id: "std4", code: "EN 50160", title: "Voltage characteristics", edition: "+A3:2019", year: "2010", status: "superseded", projectIds: [], files: [] },
   ],
   notes: [{ id: "n1", projectId: "p1", title: "Weekly sync 25.11.", updated: now - 7 * D }],
@@ -79,11 +79,11 @@ const mEntry = x => ({ name: mName(x.path), path: x.path, dir: x.dir, ext: x.dir
   "C:\\Users\\me\\Documents\\Project Manager Data\\notes", "D:\\", "D:\\Projects", "D:\\Projects\\Hill Wind Farm", "D:\\Projects\\Hill Wind Farm\\Inputs", "D:\\Projects\\Hill Wind Farm\\PF_export",
   "D:\\Projects\\Hill Wind Farm\\Report"].forEach(p => mfsAdd(p, { dir: true }));
 ["D:\\Projects\\Hill Wind Farm\\SLD rev C.pdf", "D:\\Projects\\Hill Wind Farm\\Hill Wind Farm PPC model Rev 3.pfd", "D:\\Projects\\Hill Wind Farm\\Compliance matrix.xlsx",
-  "D:\\Projects\\Hill Wind Farm\\Inputs\\TSPCS2782_Harmonics_Ithd.xlsx", "D:\\Projects\\Hill Wind Farm\\Inputs\\Harmonic emission 2-50.pdf", "D:\\Projects\\Hill Wind Farm\\Report\\Report draft v2.docx",
+  "D:\\Projects\\Hill Wind Farm\\Inputs\\Inverter_Harmonics.xlsx", "D:\\Projects\\Hill Wind Farm\\Inputs\\Harmonic emission 2-50.pdf", "D:\\Projects\\Hill Wind Farm\\Report\\Report draft v2.docx",
   "C:\\Users\\me\\Documents\\Project Manager Data\\projects.json", "C:\\Users\\me\\Downloads\\G99 Issue 1 Amendment 9.pdf"].forEach(p => mfsAdd(p));
 mfsAdd("D:\\Projects\\Hill Wind Farm\\Inputs\\Impedance scan.csv", { text: "f_Hz;R_ohm;X_ohm\n50;0.81;4.20\n100;0.92;8.31\n150;1.10;12.6\n" });
-mfsAdd("D:\\Projects\\Hill Wind Farm\\PF_export\\pf_export_all.py", { text: "# @pm name: PF – export results and plots\nimport powerfactory\nOUT_DIR = r\"D:\\\\Projects\\\\Hill Wind Farm\\\\PF_export\"\n" });
-mfsAdd("D:\\Projects\\Hill Wind Farm\\PF_export\\FFCI_envelope.png");
+mfsAdd("D:\\Projects\\Hill Wind Farm\\PF_export\\export_results.py", { text: "# @pm name: PF – export results and plots\nimport powerfactory\nOUT_DIR = r\"D:\\\\Projects\\\\Hill Wind Farm\\\\PF_export\"\n" });
+mfsAdd("D:\\Projects\\Hill Wind Farm\\PF_export\\plot_1.png");
 const mTrash = [];
 try { Object.assign(db.settings, JSON.parse(sessionStorage.getItem("pm-mock-settings") || "{}")); } catch { /* ignore */ }
 let seq = 10;
@@ -196,7 +196,7 @@ window.pm = {
     if (cmd === "script_lib_rename") { const to = a.to.endsWith(".py") ? a.to : a.to + ".py"; if (mockLib[to]) throw "exists"; mockLib[to] = mockLib[a.from]; delete mockLib[a.from]; return "C:\\lib\\" + to; }
     if (cmd === "script_lib_delete") { delete mockLib[a.file]; return null; }
     if (cmd === "image_data_url") return demoImg(a.path.split("\\").pop());
-    if (cmd === "scan_folder" && (a.exts || []).includes("png")) return { truncated: false, files: ["3PHS\\All calculations__FFCI_envelope.png", "3PHS\\All calculations__FFCI_locus_traj.png", "1PHS\\All calculations__FFCI_envelope.png", "1PHS\\All calculations__FFCI_locus_traj.png", "FFCI_locus_sweep_3PHS.png"]
+    if (cmd === "scan_folder" && (a.exts || []).includes("png")) return { truncated: false, files: ["run_1\\plot_1.png", "run_1\\plot_2.png", "run_2\\plot_1.png", "run_2\\plot_2.png", "summary.png"]
       .map(r => ({ path: "C:\\PF_export\\data\\" + r, rel: r, name: r.split("\\").pop(), ext: "png", size: 1e5, modified: now })) };
     if (cmd === "scan_folder") return { truncated: false, files: ["IEC 61000-3-6 Ed2.0 2008.pdf", "IEC 61000-3-6 Ed. 3.0 2024 draft.pdf", "IEC_TR_61000-3-7_2008.pdf", "BS EN 50549-1-2019.pdf",
       "EN 50549-1 2019+A1 2023.pdf", "IEEE Std 519-2022.pdf", "G99 Issue 1 Amendment 9.pdf", "C10_11_ed2.2_EN.pdf", "Grid Code CC Issue 6 Rev 18.pdf", "Grid Code CC Issue 6 Rev 12.pdf"]

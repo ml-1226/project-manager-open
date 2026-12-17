@@ -1,10 +1,10 @@
 // Script annotations → form. A script stays a plain runnable .py; the app reads comments:
 //
-//   # @pm name: FFCI plots (G99)                  header (anywhere in the first 80 lines)
+//   # @pm name: My plots                  header (anywhere in the first 80 lines)
 //   # @pm icon: 📊       # @pm desc: …            # @pm needs: numpy, matplotlib
 //   # @pm runtime: python | pf | pf if MODE=sim else python
 //   # @pm output: ROOT | OUT_BASE if MODE=sim else EVAL_DIR     (folder input with the results)
-//   # @pm plots: *__FFCI_{plot}.png               (images the script makes; {plot} = value of the plots input)
+//   # @pm plots: *__{plot}.png               (images the script makes; {plot} = value of the plots input)
 //
 //   NAME = value   # @in <type> | <label> | key=value; key=value
 //   types: str, float, int, bool, folder, file, choice, multi, plots, floats, list

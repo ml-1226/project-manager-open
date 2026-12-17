@@ -3,6 +3,10 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## 1.0.4 – 2026-12-17
+- **A fresh install is an empty app**: the browser-preview mock with sample data is no longer part of the build (only with `VITE_MOCK=1`), the sample data was made
+  generic (no real client, grid-operator, vendor or personal names), the leftover labels and examples of the removed private scripts are gone.
+
 ## 1.0.3 – 2026-12-17
 - **Changing the data folder no longer copies anything.** Settings → Data → *Change…* only switches the app to the chosen folder (it opens the data
   already there, or starts empty). Copying is a separate, explicit button **Copy data to…** that shows the number of files and size and asks first.
