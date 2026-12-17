@@ -3,6 +3,14 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Task from an e-mail (✨)** – select a mail in Thunderbird, then Ctrl+K → "Task from the selected e-mail" (or ✨ next to a mail deadline on Today). The add-on (6.2.0) sends the text of that one mail
+  to the app (`/api/mail-text`, only on request, handled in memory, never written to disk); the app opens a task proposal: title, project, due date, note. Without the AI the rules make it; with the
+  optional local AI the model only picks the project from the project list and the deadline from the dates found in the mail (0 = none) and writes a short title + summary (length-limited JSON schema,
+  validated). Nothing is created until you click. `scripts/ai-mail-eval.mjs` + `tests/fixtures/ai-mail-cases.json` measure it.
+- **Ctrl+K search by meaning (✨ / Tab)** – word by word, with word forms, SK ↔ EN synonyms and abbreviations, ranked by fit (works without the AI); the optional AI adds search terms and re-ranks the
+  best 15 hits without ever hiding one. `scripts/ai-search-eval.mjs` measures it. Fixed: the `p:` / `t:` filters of Ctrl+K were never recognised (a lost backslash in the regular expression).
+
 ## 1.2.0 – 2026-12-17
 - **Optional local AI assistant (off by default; the download is still DISABLED in this release)** – Settings → AI. A small open-source model (Qwen3-1.7B Q4_K_M, Apache-2.0,
   about 1.1 GB) runs on this PC with llama.cpp (MIT); nothing is bundled in the installer, both are downloaded after a click from pinned URLs and verified by SHA-256
