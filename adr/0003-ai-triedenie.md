@@ -29,26 +29,30 @@ Spoločné pravidlá (`src/core/suggest.js`, `src/modules/ai/sort.js`):
 
 ## Realistická presnosť
 
-**Nameraná je len pravidlová základňa** (`node scripts/ai-sort-eval.mjs`, 36 súborov + 14 požiadaviek, syntetické názvy):
+Meranie: `node scripts/ai-sort-eval.mjs` (36 súborov + 14 požiadaviek, syntetické názvy). Pravidlová základňa je nameraná v tomto repozitári; beh so skutočným Qwen3-1.7B Q4_K_M (llama-server, Linux, 4 jadrá) urobil thread „Prototype optional local AI assistant“ po ladení promptu (príklady, minItems) a uviedol tieto čísla:
 
-| Úloha | Návrhov | Správnych z návrhov | Vysoká istota |
+| Úloha | Iba pravidlá | Pravidlá + model | Vysoká istota (●●●) |
 |---|---|---|---|
-| súbor → vstup (iba pravidlá) | 33 % súborov | 83 % | 3/3 správne |
-| požiadavka → norma (iba označenie) | 50 % | 100 % | 7/7 správne |
+| súbor → vstup (správne celkovo) | 44 % | **81 %** | 10/10 správnych |
+| požiadavka → norma (správne celkovo) | 71 % | **86 %** | 7/7 správnych |
 
-**Model nebol z kontajnera spustiteľný** (CDN `us.aws.cdn.hf.co` je v sieťovom povolení zablokovaný, súbor modelu sa nedá stiahnuť), takže **presnosť AI nie je nameraná**. Odhad z vlastností modelu, nie meranie:
+Pravidlová základňa podrobnejšie: súbor → vstup 33 % súborov dostane návrh a z nich je 83 % správnych; požiadavka → norma 50 % a z nich 100 %.
 
-| Situácia | Očakávanie (odhad) |
+**Výhrada: sada je malá (50 prípadov) a vznikla v tom istom threade ako prompty a pravidlá, takže čísla sú orientačné a pravdepodobne optimistické.** Skutočná presnosť sa ukáže na reálnych priečinkoch Martinových projektov; na ●●● treba stále dohliadať, kým nebude pár desiatok potvrdených návrhov. Nemerané: Windows a rýchlosť triedenia celého priečinka.
+
+Očakávania podľa situácie (úsudok z vlastností modelu, nie meranie):
+
+| Situácia | Očakávanie |
 |---|---|
 | názov obsahuje slová zo vstupu, rovnaký jazyk | model aj pravidlá sa zhodnú, spoľahlivé |
-| názov anglicky, vstup po slovensky (alebo naopak) alebo skratka (SCL, PCS, TX) | tu pomáha model najviac; 1,7 mld to zvládne len čiastočne, rátaj s tretinou až polovicou omylov |
+| názov anglicky, vstup po slovensky (alebo naopak) alebo skratka (SCL, PCS, TX) | tu pomáha model najviac, ale 1,7 mld to zvládne len čiastočne |
 | bezvýznamný názov (`Doc1.pdf`, `scan_0042.pdf`) | rozhoduje text; PDF bez textovej vrstvy = bez šance |
 | dokument, ktorý nepatrí k žiadnemu vstupu | malý model sa zle prizná k „0“; preto je samotná AI maximálne ●●○ |
 | ≥ 30 vstupov | zoznam sa reže, AI vidí len najlepších 30 podľa pravidiel |
 
-Overenie na PC s modelom: `llama-server -m Qwen3-1.7B-Q4_K_M.gguf -c 3072 -np 1 --jinja --cache-ram 0 --port 8080` a `node scripts/ai-sort-eval.mjs --url http://127.0.0.1:8080 --key <kľúč> --verbose`.
+Opakovanie merania na PC s modelom: `llama-server -m Qwen3-1.7B-Q4_K_M.gguf -c 3072 -np 1 --jinja --cache-ram 0 --port 8080` a `node scripts/ai-sort-eval.mjs --url http://127.0.0.1:8080 --key <kľúč> --verbose`.
 Skript použije tie isté prompty, schému a pravidlá istoty ako appka a vypíše presnosť podľa úrovne istoty. **Kritérium:** návrhy so ●●● musia mať v praxi ≥ 95 % správnosť, inak sa „Prijať istejšie“ musí vypnúť.
-Rýchlosť (CPU, 4 jadrá): neodmeraná; prvý prompt s 30 položkami ~600–900 tokenov, ďalšie súbory sa riadia cache prefixu – ráta sa s jednotkami sekúnd na súbor, minútami na priečinok.
+Rýchlosť triedenia priečinka: neodmeraná (model všeobecne ~15 tok/s, s JSON gramatikou ~6,5 tok/s); prvý prompt s 30 položkami ~600–900 tokenov, ďalšie súbory sa riadia cache prefixu – ráta sa s jednotkami sekúnd na súbor, minútami na priečinok.
 
 ## Čo nie je urobené
 
