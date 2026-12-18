@@ -3,6 +3,18 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Security / privacy pass** (`SECURITY.md` describes what is stored where):
+  - The program keeps nothing outside the data folder except a small `config.json` (data-folder path, bridge pairing code and port, shortcuts).
+    Automatic backups now live in `<data folder>/_backups` (older ones are moved there once; backups are never copied into backups or into a copy of the folder).
+  - What the UI remembers (view modes, box layout, calculator state, last folder …) is stored in `<data folder>/ui-state.json`, not in the web view's localStorage; the web view runs in a private
+    (in-memory) profile – no cookies, cache or history are written to the user profile (`PM_WEBVIEW_PROFILE=1` restores the normal profile for debugging).
+  - Scratch files (script runs, converter jobs, update downloads) go to one private folder `<local app data>/tmp` and are swept on every start (instead of the shared system temp folder).
+  - Updates: the SHA-256 checksum is mandatory (a release without `.sha256` is refused); the GitHub token is no longer passed to `curl` as a command-line argument; the bundled-Python download is checked against a hash pinned in the program.
+  - Opening a program / script (`.exe .bat .ps1 .lnk .msi .js …`) from a link or the file manager is refused; Markdown links other than `http(s)` / `#` are shown as plain text.
+  - CSP: `object-src 'none'; base-uri 'none'; form-action 'none'`. The old Electron `config.json` import was removed.
+  - Dependencies: `serde_json` (3 advisories incl. a stack overflow on untrusted JSON) and yanked `serde` updated; `lodash-es`, `fflate` updated; unused `marked` and `dompurify` removed (`npm audit`: 13 → 5 findings, all in the optional diagram-import chain of Excalidraw, see SECURITY.md).
+
 ## 1.2.1 – 2026-12-17
 - **Local AI: the download is enabled.** The llama.cpp runtime is pinned (b13417, SHA-256 of the Windows ZIP and the Linux tar.gz in `ai-pins.json`; `node scripts/ai-pin.mjs` also works
   where the GitHub API is blocked) and the whole path was run for real on Linux: download + SHA-256 + unpack + `llama-server` + Qwen3-1.7B. A wrong hash is refused and deleted.

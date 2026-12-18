@@ -5,6 +5,8 @@ use std::fs;
 use std::path::{Component, Path, PathBuf};
 
 pub const SUBFOLDER: &str = "Project Manager Data";
+/// automatic backups live in this subfolder of the data folder (and are left out of every copy / size count)
+pub const BACKUPS: &str = "_backups";
 /// a backup of more than this many files / bytes is refused (the data folder of the app is JSON, notes and a few images)
 pub const MAX_FILES: u64 = 20_000;
 pub const MAX_BYTES: u64 = 1 << 30;
@@ -41,15 +43,18 @@ pub fn safe_dir(dir: &Path, special: &[PathBuf]) -> PathBuf {
 
 /// (files, bytes, over the limit) – counting stops as soon as MAX_FILES / MAX_BYTES is exceeded
 pub fn stats(dir: &Path) -> (u64, u64, bool) {
-    fn walk(d: &Path, files: &mut u64, bytes: &mut u64) -> bool {
+    fn walk(d: &Path, files: &mut u64, bytes: &mut u64, top: bool) -> bool {
         let Ok(rd) = fs::read_dir(d) else { return false };
         for e in rd.flatten() {
+            if top && e.file_name() == BACKUPS {
+                continue;
+            }
             let Ok(t) = e.file_type() else { continue };
             if t.is_symlink() {
                 continue;
             }
             if t.is_dir() {
-                if walk(&e.path(), files, bytes) {
+                if walk(&e.path(), files, bytes, false) {
                     return true;
                 }
             } else {
@@ -63,7 +68,7 @@ pub fn stats(dir: &Path) -> (u64, u64, bool) {
         false
     }
     let (mut f, mut b) = (0, 0);
-    let big = walk(dir, &mut f, &mut b);
+    let big = walk(dir, &mut f, &mut b, true);
     (f, b, big)
 }
 
@@ -108,6 +113,17 @@ mod tests {
             assert!(!is_unsafe(Path::new(p), &s), "{p}");
         }
         assert_eq!(safe_dir(Path::new("/home/me/Desktop"), &s), PathBuf::from("/home/me/Desktop/Project Manager Data"));
+    }
+
+    #[test]
+    fn backups_subfolder_is_not_counted() {
+        let d = std::env::temp_dir().join(format!("pm-bk-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(d.join(BACKUPS).join("2026-01-01-00-00")).unwrap();
+        fs::write(d.join(BACKUPS).join("2026-01-01-00-00").join("x.json"), "{}").unwrap();
+        fs::write(d.join("tasks.json"), "[]").unwrap();
+        assert_eq!(stats(&d).0, 1);
+        let _ = fs::remove_dir_all(&d);
     }
 
     #[test]
