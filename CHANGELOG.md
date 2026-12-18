@@ -4,6 +4,9 @@ Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `
 The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
+- **Change history as a timeline.** 🕘 on a project or a task now opens a simple list of what changed and when, grouped by day: field, old value → new value
+  (status, priority, due date, project, milestones added / removed …). Quick successive edits are merged into one entry; long texts only show "edited".
+  Stored locally in `changes.json` (1 year, max 200 entries per record). Restoring older versions works as before, just below the timeline.
 - **Security / privacy pass** (`SECURITY.md` describes what is stored where):
   - The program keeps nothing outside the data folder except a small `config.json` (data-folder path, bridge pairing code and port, shortcuts).
     Automatic backups now live in `<data folder>/_backups` (older ones are moved there once; backups are never copied into backups or into a copy of the folder).
