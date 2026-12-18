@@ -4,6 +4,9 @@ Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `
 The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
+- **One line-icon set instead of emoji (Workbench).** The symbols the interface uses (✉ ☑ 🕘 🗑 📋 📅 📁 ⚠ ✓ ▶ … ~140 code points, see `scripts/icon-map.json`) now draw as Lucide line icons in the text colour,
+  so they match the sidebar icons in both themes. Done with one small font (`src/fonts/pm-icons.woff2`, 24 kB) in front of the emoji font – no text or layout changed; arrows, stickers and
+  emoji you type into notes stay as they are. Rebuild: `python3 scripts/build-icon-font.py <lucide-static>/font`.
 - **Change history as a timeline.** 🕘 on a project or a task now opens a simple list of what changed and when, grouped by day: field, old value → new value
   (status, priority, due date, project, milestones added / removed …). Quick successive edits are merged into one entry; long texts only show "edited".
   Stored locally in `changes.json` (1 year, max 200 entries per record). Restoring older versions works as before, just below the timeline.

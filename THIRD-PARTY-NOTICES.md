@@ -60,6 +60,7 @@ MPL-2.0 crates (cssparser, selectors, …) are used unmodified; their source is 
 | Cascadia Code | SIL OFL 1.1 | © 2020 Microsoft Corporation – github.com/microsoft/cascadia-code (used by Excalidraw) |
 | Comic Shanns | MIT | © 2018 Shannon Miwa and contributors – github.com/shannpersand/comic-shanns (used by Excalidraw) |
 | Excalifont | SIL OFL 1.1 (as published by Excalidraw) | © 2024 Excalidraw – github.com/excalidraw/excalidraw (used by Excalidraw) |
+| Lucide icons (font pm-icons.woff2) | ISC (+ MIT for the Feather parts) | © Lucide Contributors, © 2013-2023 Cole Bemis – lucide.dev. Line icons drawn in place of emoji in the Workbench layout; license text: LICENSES/ISC-Lucide.txt |
 | Liberation Sans 1.x | GPL-2.0 with the Liberation font exception | © 2007 Ascender Corporation (Red Hat) – github.com/liberationfonts. Only the font files are shipped; the exception lets documents that embed the fonts stay under any license. |
 | Lilita One | SIL OFL 1.1 | © 2011 Juan Montoreano – fonts.google.com/specimen/Lilita+One (used by Excalidraw) |
 | Nunito | SIL OFL 1.1 | © 2014 The Nunito Project Authors – github.com/googlefonts/nunito (used by Excalidraw) |
