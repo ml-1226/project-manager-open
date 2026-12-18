@@ -4,6 +4,16 @@ Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `
 The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
+- **Local AI on the graphics card (Windows).** The runtime is now the llama.cpp **Vulkan** build (`llama-b13417-bin-win-vulkan-x64.zip`, SHA-256 pinned; one ZIP with the GPU backend and
+  the CPU backends). Settings → AI → "Where the model runs": *Automatic* (default) puts the whole model on the GPU with the most memory that `llama-server --list-devices` reports
+  (AMD, Intel, NVIDIA – Radeon 780M included), *Processor only* never does. No GPU, a GPU start that fails or hangs (120 s) or a request that dies on the GPU = the same question runs on
+  the CPU, the reason is shown in Settings and the GPU is not retried until the setting changes. The "Compute" row shows the device and the speed (tok/s) of the last answer.
+  **Not verified on a real GPU** (no GPU in the build container) – see ADR-0005.
+- **NPU: not used.** AMD's LLM runtime does not support the NPU of Ryzen 7000/8000 (Phoenix, Hawk Point), only Ryzen AI 300; llama.cpp has no XDNA backend. Newer Qwen3.5-2B was measured against
+  Qwen3-1.7B on the app's real prompts: no clear gain, worse Slovak error explanations, +0.17 GB – the model stays (ADR-0005, `node scripts/ai-bench.mjs`).
+- **🤖 Show as blocks (AI)** in the code bar of a script that is not made of blocks: the local model reads it (first 1 800 characters) and the Builder opens with an unsaved draft in blocks
+  (same prompt, schema and strict validator as "script from a sentence"; the original script is not changed).
+- `ai-pins.json`: `args` split into common / `args_cpu` / `args_gpu`; `scripts/ai-pin.mjs` pins the Windows Vulkan ZIP.
 - **Fix:** dropdown menus (…) in page headers (Scripts, …) were centered with overlapping hint texts – now left aligned with normal spacing, dark and light.
 
 ## 1.3.0 – 2026-12-18

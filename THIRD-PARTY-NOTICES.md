@@ -210,7 +210,7 @@ commercial license from Artifex). **`converter-engine/ocr.py` and `pm_engine.py`
 
 | Component | License | Source |
 |---|---|---|
-| llama.cpp (`llama-server`, CPU build) | MIT | © The ggml authors – github.com/ggml-org/llama.cpp (release assets, pinned by tag + SHA-256 in `src-tauri/resources/ai-pins.json`) |
+| llama.cpp (`llama-server`, Windows: Vulkan build with CPU backends; Linux: CPU build) | MIT (the Windows ZIP also carries LLVM OpenMP, see its LICENSE-LLVM-OpenMP) | © The ggml authors – github.com/ggml-org/llama.cpp (release assets, pinned by tag + SHA-256 in `src-tauri/resources/ai-pins.json`) |
 | Qwen3-1.7B (weights, GGUF Q4_K_M) | Apache-2.0 | © Alibaba Cloud / Qwen team – huggingface.co/Qwen/Qwen3-1.7B; the GGUF quantisation is the `unsloth/Qwen3-1.7B-GGUF` repository (Apache-2.0), pinned by commit + SHA-256 |
 
 The files are downloaded directly from their publishers to the user's computer; this repository and the installers contain neither the runtime nor the model. The licence texts

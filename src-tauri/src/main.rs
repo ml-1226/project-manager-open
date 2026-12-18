@@ -1082,7 +1082,7 @@ fn main() {
             files::pick_files, files::file_stats, files::scan_folder, files::reveal_path, files::save_text, files::save_b64, files::open_text, files::image_data_url,
             fsx::fs_list, fsx::fs_places, fsx::fs_mkdir, fsx::fs_rename, fsx::fs_paste, fsx::fs_trash, fsx::fs_untrash, fsx::fs_read_text, fsx::fs_read_b64,
             autobackup::backup_auto, autobackup::backup_now, autobackup::backup_list, autobackup::backup_restore, autobackup::backup_delete, extmods::modules_list, extmods::modules_scaffold, open_project_window, tool_window, office_open, office::office_status, office::office_install, office::office_check, office::office_rollback, secrets::secret_has, secrets::secret_set,
-            ai::ai_status, ai::ai_install, ai::ai_cancel, ai::ai_remove, ai::ai_ask, ai::ai_stop
+            ai::ai_status, ai::ai_install, ai::ai_cancel, ai::ai_remove, ai::ai_ask, ai::ai_stop, ai::ai_probe
         ])
         .build(tauri::generate_context!())
         .expect("error while building Project Manager")

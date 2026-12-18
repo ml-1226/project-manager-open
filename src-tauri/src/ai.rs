@@ -6,6 +6,9 @@
 // * Everything is stored in <local app data>/ai (not in the data folder: the model is ~1 GB and that folder may sync to OneDrive).
 // * The model is loaded on demand: llama-server starts on 127.0.0.1 (random port, random API key, no web UI) at the first
 //   question and is stopped again after a few idle minutes and when the app exits. No other network traffic.
+// * Windows runtime = the llama.cpp Vulkan build (one ZIP with the GPU backend AND the CPU backends). Setting "auto": the first
+//   Vulkan GPU that `llama-server --list-devices` reports gets the whole model (-ngl all); no GPU, a failed start or a failed
+//   request = the same model on the CPU (the reason is remembered until the setting changes). Setting "cpu": never the GPU.
 // * The answers are untrusted text: the UI shows them as plain text, or validates them (blocks) before use.
 // Vibecoded by Martin Lukacin
 use crate::updater::Sha256;
@@ -120,6 +123,7 @@ pub fn ai_status() -> Value {
         "model": { "installed": model_ok, "name": p["model"]["name"], "file": p["model"]["file"], "license": p["model"]["license"], "size": p["model"]["size"], "source": p["model"]["source"] },
         "pinsError": rt.err().or(md.err()),
         "running": running(),
+        "compute": compute_status(),
         "installing": INSTALLING.load(Ordering::SeqCst),
         "idleMin": p["settings"]["idle_min"].as_u64().unwrap_or(2),
         "dir": ai_dir().map(|d| d.to_string_lossy().to_string()),
@@ -298,6 +302,8 @@ struct Srv {
     child: Child,
     port: u16,
     key: String,
+    /// the GPU this server uses (None = CPU)
+    gpu: Option<Dev>,
 }
 fn srv() -> &'static Mutex<Option<Srv>> {
     static S: OnceLock<Mutex<Option<Srv>>> = OnceLock::new();
@@ -346,7 +352,147 @@ fn free_port() -> Result<u16, String> {
     l.local_addr().map(|a| a.port()).map_err(|e| e.to_string())
 }
 
-/// start llama-server on demand → (port, key); waits until the model is loaded
+// ---------------------------------------------------------------------------------------------------- compute device (GPU / CPU)
+/// a device from `llama-server --list-devices`, e.g. "Vulkan0: AMD Radeon(TM) 780M Graphics (8192 MiB, 7900 MiB free)"
+#[derive(Clone, Debug, PartialEq)]
+pub struct Dev {
+    id: String,
+    name: String,
+    total_mib: u64,
+    free_mib: u64,
+}
+
+/// GPU devices (the CPU backend is not a GPU) from the output of `--list-devices`; "(none)" / garbage = empty
+fn parse_devices(out: &str) -> Vec<Dev> {
+    let mut v = Vec::new();
+    for l in out.lines() {
+        let l = l.trim();
+        let Some((id, rest)) = l.split_once(": ") else { continue };
+        if id.is_empty() || id.len() > 24 || !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') || !id.chars().last().is_some_and(|c| c.is_ascii_digit()) {
+            continue;
+        }
+        if id.to_ascii_uppercase().starts_with("CPU") {
+            continue;
+        }
+        let Some((name, mem)) = rest.rsplit_once(" (") else { continue };
+        let nums: Vec<u64> = mem.split(|c: char| !c.is_ascii_digit()).filter(|x| !x.is_empty()).filter_map(|x| x.parse().ok()).collect();
+        if nums.len() < 2 {
+            continue;
+        }
+        v.push(Dev { id: id.to_string(), name: name.trim().to_string(), total_mib: nums[0], free_mib: nums[1] });
+    }
+    v
+}
+
+/// the GPU to use: the one with the most memory
+fn pick_gpu(devs: &[Dev]) -> Option<Dev> {
+    devs.iter().max_by_key(|d| d.total_mib).cloned()
+}
+
+/// run a command, collect stdout + stderr, kill it after `limit`
+fn run_capture(c: &mut Command, limit: Duration) -> Result<String, String> {
+    c.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    hide(c);
+    let mut child = c.spawn().map_err(|e| e.to_string())?;
+    let drain = |p: Option<Box<dyn Read + Send>>| {
+        std::thread::spawn(move || {
+            let mut s = String::new();
+            if let Some(mut p) = p {
+                let mut b = Vec::new();
+                let _ = p.by_ref().take(1 << 20).read_to_end(&mut b);
+                s = String::from_utf8_lossy(&b).to_string();
+            }
+            s
+        })
+    };
+    let (o, e) = (drain(child.stdout.take().map(|p| Box::new(p) as Box<dyn Read + Send>)), drain(child.stderr.take().map(|p| Box::new(p) as Box<dyn Read + Send>)));
+    let t0 = Instant::now();
+    loop {
+        if child.try_wait().map_err(|e| e.to_string())?.is_some() {
+            break;
+        }
+        if t0.elapsed() > limit {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err("timeout".into());
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    Ok(format!("{}\n{}", o.join().unwrap_or_default(), e.join().unwrap_or_default()))
+}
+
+fn list_devices(exe: &Path) -> Vec<Dev> {
+    let mut c = Command::new(exe);
+    c.current_dir(exe.parent().unwrap_or(Path::new("."))).arg("--list-devices");
+    run_capture(&mut c, Duration::from_secs(40)).map(|o| parse_devices(&o)).unwrap_or_default()
+}
+
+#[derive(Default, Clone)]
+struct Compute {
+    /// "auto" | "cpu" (the user's setting)
+    mode: String,
+    /// GPUs seen by the last probe (None = not probed yet)
+    devices: Option<Vec<Dev>>,
+    /// why the GPU was dropped for the CPU (until the setting changes / the app restarts)
+    fallback: Option<String>,
+    /// speed of the last answer
+    tps: Option<f64>,
+    prompt_tps: Option<f64>,
+    load_s: Option<f64>,
+}
+fn compute() -> &'static Mutex<Compute> {
+    static C: OnceLock<Mutex<Compute>> = OnceLock::new();
+    C.get_or_init(|| Mutex::new(Compute { mode: "auto".into(), ..Default::default() }))
+}
+
+fn compute_status() -> Value {
+    let c = compute().lock().map(|c| c.clone()).unwrap_or_default();
+    let using = srv().lock().ok().and_then(|mut g| g.as_mut().and_then(|s| if s.child.try_wait().ok().flatten().is_none() { Some(s.gpu.clone()) } else { None }));
+    json!({
+        "mode": c.mode,
+        "using": using.as_ref().map(|g| if g.is_some() { "gpu" } else { "cpu" }),
+        "gpu": using.as_ref().and_then(|g| g.as_ref()).map(|g| json!({"id": g.id, "name": g.name, "totalMib": g.total_mib})),
+        "devices": c.devices.as_ref().map(|d| d.iter().map(|g| json!({"id": g.id, "name": g.name, "totalMib": g.total_mib, "freeMib": g.free_mib})).collect::<Vec<_>>()),
+        "fallback": c.fallback,
+        "tps": c.tps, "promptTps": c.prompt_tps, "loadSec": c.load_s,
+    })
+}
+
+/// look for GPUs (a process of its own, ~1 s); the result is shown in Settings → AI
+#[tauri::command]
+pub async fn ai_probe() -> Value {
+    tauri::async_runtime::spawn_blocking(|| {
+        if let Some(exe) = runtime_exe() {
+            let d = list_devices(&exe);
+            if let Ok(mut c) = compute().lock() {
+                c.devices = Some(d);
+            }
+        }
+        compute_status()
+    })
+    .await
+    .unwrap_or(Value::Null)
+}
+
+/// "auto" | "cpu"; a change drops an earlier GPU failure (the user may have updated the driver) and restarts a running server
+fn set_mode(mode: &str) {
+    let mode = if mode == "cpu" { "cpu" } else { "auto" };
+    let changed = compute().lock().map(|mut c| {
+        let ch = c.mode != mode;
+        if ch {
+            c.mode = mode.to_string();
+            c.fallback = None;
+        }
+        ch
+    });
+    if changed.unwrap_or(false) {
+        stop();
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------- start
+/// start llama-server on demand → (port, key); waits until the model is loaded.
+/// GPU first (setting "auto" and a Vulkan GPU found); when it does not start, the same model on the CPU.
 fn ensure_server() -> Result<(u16, String), String> {
     let mut g = srv().lock().map_err(|e| e.to_string())?;
     if let Some(s) = g.as_mut() {
@@ -357,15 +503,63 @@ fn ensure_server() -> Result<(u16, String), String> {
     }
     let exe = runtime_exe().ok_or("not-installed")?;
     let model = model_file().filter(|f| f.is_file()).ok_or("not-installed")?;
+    let (mode, failed) = compute().lock().map(|c| (c.mode.clone(), c.fallback.is_some())).unwrap_or(("auto".into(), false));
+    let mut gpu = None;
+    if mode != "cpu" && !failed {
+        let devs = list_devices(&exe);
+        gpu = pick_gpu(&devs);
+        if let Ok(mut c) = compute().lock() {
+            c.devices = Some(devs);
+        }
+    }
+    let t0 = Instant::now();
+    let started = match gpu.clone() {
+        Some(d) => match spawn_server(&exe, &model, Some(&d)) {
+            Ok(s) => Ok(s),
+            Err(e) => {
+                if let Ok(mut c) = compute().lock() {
+                    c.fallback = Some(e.chars().take(300).collect());
+                }
+                spawn_server(&exe, &model, None)
+            }
+        },
+        None => spawn_server(&exe, &model, None),
+    };
+    let s = started?;
+    if let Ok(mut c) = compute().lock() {
+        c.load_s = Some(t0.elapsed().as_secs_f64());
+    }
+    let r = (s.port, s.key.clone());
+    *g = Some(s);
+    Ok(r)
+}
+
+fn spawn_server(exe: &Path, model: &Path, gpu: Option<&Dev>) -> Result<Srv, String> {
     let p = pins();
     let port = free_port()?;
     let key = crate::updater::sha256_hex(format!("{}-{}-{:p}-{}", crate::store::now_ms(), std::process::id(), &port, port).as_bytes());
     let threads = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4).div_ceil(2).clamp(2, 8);
-    let mut c = Command::new(&exe);
+    let mut c = Command::new(exe);
     c.current_dir(exe.parent().unwrap_or(Path::new(".")));
-    c.arg("-m").arg(&model).args(["--host", "127.0.0.1", "--port"]).arg(port.to_string()).args(["--api-key", &key, "-t"]).arg(threads.to_string());
-    for a in p["settings"]["args"].as_array().into_iter().flatten().filter_map(|a| a.as_str()) {
+    c.arg("-m").arg(model).args(["--host", "127.0.0.1", "--port"]).arg(port.to_string()).args(["--api-key", &key, "-t"]).arg(threads.to_string());
+    let strs = |v: &Value| v.as_array().into_iter().flatten().filter_map(|a| a.as_str().map(|s| s.to_string())).collect::<Vec<_>>();
+    for a in strs(&p["settings"]["args"]) {
         c.arg(a);
+    }
+    match gpu {
+        Some(d) => {
+            // the whole model on the GPU when it fits (weights + a margin for the context), else llama.cpp decides (partial offload)
+            let need = model.metadata().map(|m| m.len() / 1048576).unwrap_or(0) + 700;
+            c.args(["--device", &d.id, "-ngl", if d.free_mib >= need { "all" } else { "auto" }]);
+            for a in strs(&p["settings"]["args_gpu"]) {
+                c.arg(a);
+            }
+        }
+        None => {
+            for a in strs(&p["settings"]["args_cpu"]) {
+                c.arg(a);
+            }
+        }
     }
     c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::piped());
     hide(&mut c);
@@ -392,6 +586,8 @@ fn ensure_server() -> Result<(u16, String), String> {
         });
     }
     let t0 = Instant::now();
+    // a GPU start that hangs (driver) must not block the answer for minutes: the CPU is the fallback
+    let limit = Duration::from_secs(if gpu.is_some() { 120 } else { 240 });
     loop {
         if let Some(st) = child.try_wait().map_err(|e| e.to_string())? {
             let log = tail.lock().map(|t| t.clone()).unwrap_or_default();
@@ -400,15 +596,14 @@ fn ensure_server() -> Result<(u16, String), String> {
         if matches!(http_local(port, "GET", "/health", &key, None, Duration::from_secs(2)), Ok((200, _))) {
             break;
         }
-        if t0.elapsed() > Duration::from_secs(240) {
+        if t0.elapsed() > limit {
             let _ = child.kill();
             let _ = child.wait();
             return Err("llama-server did not start in time".into());
         }
         std::thread::sleep(Duration::from_millis(400));
     }
-    *g = Some(Srv { child, port, key: key.clone() });
-    Ok((port, key))
+    Ok(Srv { child, port, key, gpu: gpu.cloned() })
 }
 
 // ---------------------------------------------------------------------------------------------------- local HTTP
@@ -455,22 +650,26 @@ fn dechunk(mut b: &[u8]) -> Result<Vec<u8>, String> {
 
 // ---------------------------------------------------------------------------------------------------- ask
 /// one question to the local model → the text of the answer. `schema` (JSON schema) forces a valid JSON answer.
+/// `device`: "auto" (GPU when there is one, else CPU) | "cpu"
 #[tauri::command]
-pub async fn ai_ask(system: String, user: String, schema: Option<Value>, max_tokens: Option<u32>, idle_min: Option<u64>) -> Result<String, String> {
+pub async fn ai_ask(system: String, user: String, schema: Option<Value>, max_tokens: Option<u32>, idle_min: Option<u64>, device: Option<String>) -> Result<String, String> {
     if system.len() + user.len() > 24_000 {
         return Err("prompt too long".into());
     }
     if let Some(m) = idle_min {
         IDLE_MS.store(m.clamp(1, 60) * 60_000, Ordering::SeqCst);
     }
-    tauri::async_runtime::spawn_blocking(move || ask_blocking(&system, &user, schema, max_tokens)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || {
+        set_mode(device.as_deref().unwrap_or("auto"));
+        ask_blocking(&system, &user, schema, max_tokens)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 fn ask_blocking(system: &str, user: &str, schema: Option<Value>, max_tokens: Option<u32>) -> Result<String, String> {
     idle_watch();
     let _one = ask_lock().lock().map_err(|e| e.to_string())?;
-    let (port, key) = ensure_server()?;
-    LAST_USE.store(crate::store::now_ms(), Ordering::SeqCst);
     let mut body = json!({
         "model": "local", "stream": false, "cache_prompt": true,
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -481,12 +680,41 @@ fn ask_blocking(system: &str, user: &str, schema: Option<Value>, max_tokens: Opt
     if let Some(s) = schema {
         body["response_format"] = json!({"type": "json_schema", "json_schema": {"name": "answer", "strict": true, "schema": s}});
     }
-    let (st, text) = http_local(port, "POST", "/v1/chat/completions", &key, Some(&body.to_string()), Duration::from_secs(300))?;
+    let body = body.to_string();
+    let mut tried_gpu_again = false;
+    let (st, text) = loop {
+        let (port, key) = ensure_server()?;
+        LAST_USE.store(crate::store::now_ms(), Ordering::SeqCst);
+        let on_gpu = srv().lock().ok().and_then(|g| g.as_ref().map(|s| s.gpu.is_some())).unwrap_or(false);
+        let r = http_local(port, "POST", "/v1/chat/completions", &key, Some(&body), Duration::from_secs(300));
+        // a GPU that dies in the middle of a request (driver reset, out of memory): once, the same question on the CPU
+        let bad = match &r {
+            Ok((st, _)) => *st >= 500,
+            Err(_) => true,
+        };
+        if bad && on_gpu && !tried_gpu_again {
+            tried_gpu_again = true;
+            let why = match &r {
+                Ok((st, t)) => format!("GPU request failed ({st}): {}", t.chars().take(160).collect::<String>()),
+                Err(e) => format!("GPU request failed: {e}"),
+            };
+            stop();
+            if let Ok(mut c) = compute().lock() {
+                c.fallback = Some(why);
+            }
+            continue;
+        }
+        break r?;
+    };
     LAST_USE.store(crate::store::now_ms(), Ordering::SeqCst);
     if st != 200 {
         return Err(format!("llama-server {st}: {}", text.chars().take(300).collect::<String>()));
     }
     let v: Value = serde_json::from_str(&text).map_err(|e| format!("bad answer: {e}"))?;
+    if let Ok(mut c) = compute().lock() {
+        c.tps = v["timings"]["predicted_per_second"].as_f64().filter(|x| x.is_finite() && *x > 0.0).or(c.tps);
+        c.prompt_tps = v["timings"]["prompt_per_second"].as_f64().filter(|x| x.is_finite() && *x > 0.0).or(c.prompt_tps);
+    }
     let mut a = v["choices"][0]["message"]["content"].as_str().ok_or("empty answer")?.to_string();
     // a thinking model may still prepend <think>…</think>
     if let (Some(i), Some(j)) = (a.find("<think>"), a.find("</think>")) {
@@ -548,7 +776,20 @@ mod tests {
         assert!(req.starts_with("POST /v1/chat/completions HTTP/1.1") && req.contains("Authorization: Bearer k3y"));
     }
 
-    /// whole path with a fake llama-server (python3): start on demand, API key, JSON schema is sent, answer, stop
+    #[test]
+    fn device_list_parsing() {
+        let out = "ggml_vulkan: Found 1 Vulkan devices:\nAvailable devices:\n  Vulkan0: AMD Radeon(TM) 780M Graphics (8192 MiB, 7900 MiB free)\n  CPU: AMD Ryzen 7 8845HS (31000 MiB, 20000 MiB free)\n";
+        let d = parse_devices(out);
+        assert_eq!(d, vec![Dev { id: "Vulkan0".into(), name: "AMD Radeon(TM) 780M Graphics".into(), total_mib: 8192, free_mib: 7900 }]);
+        assert!(parse_devices("Available devices:\n  (none)\n").is_empty());
+        assert!(parse_devices("").is_empty());
+        assert!(parse_devices("error: unknown argument: --list-devices").is_empty());
+        let two = parse_devices("  Vulkan0: Intel(R) UHD (2048 MiB, 2000 MiB free)\n  Vulkan1: NVIDIA RTX (6144 MiB, 5000 MiB free)\n");
+        assert_eq!(pick_gpu(&two).unwrap().id, "Vulkan1");
+        assert_eq!(pick_gpu(&[]), None);
+    }
+
+    /// whole path with a fake llama-server (python3): GPU chosen, its flags, answer + stats, CPU mode, GPU that does not start → CPU, stop
     #[cfg(unix)]
     #[test]
     fn fake_server_end_to_end() {
@@ -560,31 +801,77 @@ mod tests {
         std::fs::create_dir_all(&rt).unwrap();
         std::fs::create_dir_all(base.join("ai-local").join("model")).unwrap();
         std::fs::write(model_file().unwrap(), b"not a model").unwrap();
-        let py = r#"#!/usr/bin/env python3
-import sys, json
+        let failflag = base.join("gpu-fails");
+        let py = format!(
+            r#"#!/usr/bin/env python3
+import sys, json, os
+a = sys.argv
+if "--list-devices" in a:
+    print("Available devices:\n  Vulkan0: Fake GPU (4096 MiB, 4000 MiB free)"); sys.exit(0)
+if "Vulkan0" in a and os.path.exists({failflag:?}):
+    sys.stderr.write("ggml_vulkan: out of device memory\n"); sys.exit(3)
 from http.server import BaseHTTPRequestHandler, HTTPServer
-a = sys.argv; port = int(a[a.index("--port") + 1]); key = a[a.index("--api-key") + 1]
+port = int(a[a.index("--port") + 1]); key = a[a.index("--api-key") + 1]
 class H(BaseHTTPRequestHandler):
     def log_message(self, *x): pass
     def send(self, code, body):
         b = body.encode(); self.send_response(code); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
-        self.send(200, "{}") if self.headers.get("Authorization") == "Bearer " + key or self.path == "/health" else self.send(401, "{}")
+        self.send(200, "{{}}") if self.headers.get("Authorization") == "Bearer " + key or self.path == "/health" else self.send(401, "{{}}")
     def do_POST(self):
         if self.headers.get("Authorization") != "Bearer " + key: return self.send(401, "no key")
         req = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        ok = "json_schema" in req.get("response_format", {})
-        txt = "<think>x</think>" + json.dumps({"schema": ok, "user": req["messages"][1]["content"]})
-        self.send(200, json.dumps({"choices": [{"message": {"content": txt}}]}))
+        ok = "json_schema" in req.get("response_format", {{}})
+        if "crash" in req["messages"][1]["content"] and "Vulkan0" in a: return self.send(500, "device lost")
+        txt = "<think>x</think>" + json.dumps({{"schema": ok, "user": req["messages"][1]["content"], "args": a[1:]}})
+        self.send(200, json.dumps({{"choices": [{{"message": {{"content": txt}}}}], "timings": {{"predicted_per_second": 21.5, "prompt_per_second": 140.0}}}}))
 HTTPServer(("127.0.0.1", port), H).serve_forever()
-"#;
+"#,
+            failflag = failflag.to_string_lossy()
+        );
         let exe = rt.join("llama-server");
         std::fs::write(&exe, py).unwrap();
         std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let ask = |u: &str| -> Value { serde_json::from_str(&ask_blocking("sys", u, Some(json!({"type": "object"})), Some(50)).unwrap()).unwrap() };
+        let has = |v: &Value, x: &str| v["args"].as_array().unwrap().iter().any(|a| a == x);
         assert!(!running());
-        let a = ask_blocking("sys", "hello", Some(json!({"type": "object"})), Some(50)).unwrap();
-        let v: Value = serde_json::from_str(&a).unwrap();
-        assert_eq!(v, json!({"schema": true, "user": "hello"})); // <think> removed, schema forwarded, key accepted
+
+        // 1. auto + a GPU: the whole model on it, GPU flags, no CPU-only flags
+        set_mode("auto");
+        let v = ask("hello");
+        assert_eq!((v["schema"].clone(), v["user"].clone()), (json!(true), json!("hello"))); // <think> removed, schema forwarded, key accepted
+        assert!(has(&v, "Vulkan0") && has(&v, "all") && has(&v, "-fa") && !has(&v, "--no-repack") && !has(&v, "none"), "{v}");
+        let st = compute_status();
+        assert_eq!(st["using"], "gpu");
+        assert_eq!(st["gpu"]["name"], "Fake GPU");
+        assert_eq!(st["tps"], 21.5);
+        assert_eq!(st["devices"][0]["id"], "Vulkan0");
+
+        // 2. a request that dies on the GPU: once on the CPU, the reason is kept, the GPU is not tried again
+        let v = ask("crash please");
+        assert!(has(&v, "none") && has(&v, "--no-repack") && !has(&v, "Vulkan0"), "{v}");
+        let st = compute_status();
+        assert_eq!(st["using"], "cpu");
+        assert!(st["fallback"].as_str().unwrap().contains("device lost"), "{st}");
+        let v = ask("again");
+        assert!(has(&v, "none"), "stays on the CPU after a failure");
+
+        // 3. the setting changes: the failure is forgotten, the server restarts on the GPU; "cpu" never uses it
+        set_mode("cpu");
+        assert!(!running());
+        assert!(compute_status()["fallback"].is_null());
+        let v = ask("cpu please");
+        assert!(has(&v, "none") && !has(&v, "Vulkan0"));
+        assert_eq!(compute_status()["using"], "cpu");
+        set_mode("auto");
+        assert!(has(&ask("gpu again"), "Vulkan0"));
+
+        // 4. the GPU server does not even start: CPU, with the reason
+        stop();
+        std::fs::write(&failflag, b"x").unwrap();
+        let v = ask("start fails");
+        assert!(has(&v, "none"), "{v}");
+        assert!(compute_status()["fallback"].as_str().unwrap().contains("out of device memory"), "{}", compute_status());
         assert!(running());
         stop();
         assert!(!running());

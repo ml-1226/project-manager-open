@@ -14,8 +14,8 @@ const pins = JSON.parse(readFileSync(FILE, "utf8"));
 const H = { "User-Agent": "project-manager-ai-pin", Accept: "application/vnd.github+json" };
 const j = async url => { const r = await fetch(url, { headers: H }); if (!r.ok) throw new Error(`${url} → ${r.status}`); return r.json(); };
 
-// ---- runtime: the CPU build of llama.cpp (no GPU libraries) for Windows and Linux
-const NAMES = { win: tag => `llama-${tag}-bin-win-cpu-x64.zip`, linux: tag => `llama-${tag}-bin-ubuntu-x64.tar.gz` };
+// ---- runtime: the Windows Vulkan build (GPU + the CPU backends in one ZIP; no Vulkan device = it runs on the CPU) and the Linux CPU build
+const NAMES = { win: tag => `llama-${tag}-bin-win-vulkan-x64.zip`, linux: tag => `llama-${tag}-bin-ubuntu-x64.tar.gz` };
 const next = structuredClone(pins);
 async function runtimeFromApi() {
   const rel = await j(`https://api.github.com/repos/ggml-org/llama.cpp/releases/${tagArg ? "tags/" + tagArg : check && pins.runtime.tag ? "tags/" + pins.runtime.tag : "latest"}`);
