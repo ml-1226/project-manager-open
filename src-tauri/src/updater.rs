@@ -24,6 +24,7 @@ pub(crate) fn http(url: &str, token: &str, accept: &str, out: Option<&PathBuf>) 
         return Err("only github.com URLs".into());
     }
     let mut c;
+    let mut curl_cfg: Option<String> = None;
     if cfg!(windows) {
         let ps = r#"$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'
 [Console]::OutputEncoding=[Text.Encoding]::UTF8
@@ -35,20 +36,24 @@ else { $r = Invoke-WebRequest -UseBasicParsing -Uri $env:PM_URL -Headers $h; [Te
         c = Command::new("powershell");
         c.args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", ps]);
     } else {
+        // the token goes to curl on stdin (-K -), never as an argument other users' `ps` could show
         c = Command::new("curl");
-        c.args(["-sSfL", "-H", "User-Agent: ProjectManager-Updater", "-H"]).arg(format!("Accept: {accept}"));
-        if !token.is_empty() {
-            c.arg("-H").arg(format!("Authorization: Bearer {token}"));
-        }
+        c.args(["-sSfL", "-K", "-", "-H", "User-Agent: ProjectManager-Updater", "-H"]).arg(format!("Accept: {accept}"));
         if let Some(o) = out {
             c.arg("-o").arg(o);
         }
         c.arg(url);
+        curl_cfg = (!token.is_empty()).then(|| format!("header = \"Authorization: Bearer {token}\"\n"));
     }
     c.env("PM_URL", url).env("PM_TOKEN", token).env("PM_ACCEPT", accept).env("PM_OUT", out.map(|o| o.to_string_lossy().to_string()).unwrap_or_default());
-    c.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    c.stdin(if curl_cfg.is_some() { Stdio::piped() } else { Stdio::null() }).stdout(Stdio::piped()).stderr(Stdio::piped());
     hidden(&mut c);
-    let o = c.output().map_err(|e| e.to_string())?;
+    let mut child = c.spawn().map_err(|e| e.to_string())?;
+    if let (Some(cfg), Some(mut si)) = (curl_cfg, child.stdin.take()) {
+        use std::io::Write;
+        let _ = si.write_all(cfg.as_bytes());
+    }
+    let o = child.wait_with_output().map_err(|e| e.to_string())?;
     if !o.status.success() {
         let e = String::from_utf8_lossy(&o.stderr).to_string();
         return Err(e.lines().find(|l| !l.trim().is_empty()).unwrap_or("download failed").chars().take(300).collect());
@@ -89,8 +94,7 @@ pub async fn update_text(url: String, token: Option<String>) -> Result<String, S
     // the GitHub token lives in the Windows Credential Manager (Settings → Updates)
     let token = token.filter(|t| !t.is_empty()).or_else(|| crate::secrets::get("github-token")).unwrap_or_default();
     tauri::async_runtime::spawn_blocking(move || {
-        let dir = std::env::temp_dir().join("pm-update");
-        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        let dir = crate::tmpdir::sub("update");
         let f = dir.join("check.txt");
         http(&url, &token, "application/octet-stream", Some(&f))?;
         std::fs::read_to_string(&f).map_err(|e| e.to_string())
@@ -111,7 +115,7 @@ pub async fn update_install(app: tauri::AppHandle, url: String, name: String, to
     if !(lname.ends_with(".exe") || lname.ends_with(".zip") || appimage) {
         return Err("asset must be .exe, .zip or .AppImage".into());
     }
-    let tmp = std::env::temp_dir().join("pm-update");
+    let tmp = crate::tmpdir::root().join("update");
     let _ = std::fs::remove_dir_all(&tmp);
     std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
     // the NSIS installer (per user, no admin): installs over the existing installation and starts the app again
@@ -125,10 +129,14 @@ pub async fn update_install(app: tauri::AppHandle, url: String, name: String, to
     if data.len() < 100_000 {
         return Err("download too small".into());
     }
-    if let Some(h) = sha256.map(|s| s.trim().to_lowercase()).filter(|s| s.len() == 64) {
-        if crate::updater::sha256_hex(&data) != h {
-            return Err("SHA-256 mismatch – update not installed".into());
-        }
+    // the checksum is mandatory: a release without a .sha256 asset is never installed
+    let Some(h) = sha256.map(|s| s.trim().to_lowercase()).filter(|s| s.len() == 64 && s.chars().all(|c| c.is_ascii_hexdigit())) else {
+        let _ = std::fs::remove_dir_all(&tmp);
+        return Err("the release has no SHA-256 checksum – update not installed".into());
+    };
+    if crate::updater::sha256_hex(&data) != h {
+        let _ = std::fs::remove_dir_all(&tmp);
+        return Err("SHA-256 mismatch – update not installed".into());
     }
     #[cfg(target_os = "linux")]
     if appimage {
@@ -266,7 +274,7 @@ pub fn adopt_folders(linked: Option<&str>, exe: &std::path::Path) {
 }
 
 pub fn make_shortcuts(exe: &std::path::Path) -> bool {
-    let file = std::env::temp_dir().join("pm-shortcuts.ps1");
+    let file = crate::tmpdir::root().join("shortcuts.ps1");
     script(&file, include_str!("../resources/shortcuts.ps1")).ok().and_then(|mut c| c.env("PM_EXE", exe).status().ok()).is_some_and(|s| s.success())
 }
 

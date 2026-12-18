@@ -17,6 +17,8 @@ async function boot() {
   if (window.__TAURI_INTERNALS__) await import("./tauri-bridge.js");
   // the browser-preview mock (sample data) is only built with VITE_MOCK=1 – a normal build contains no sample data at all
   else if (!window.pm && import.meta.env.VITE_MOCK) await import("./mock.js");
+  // what the UI remembers lives in the data folder, not in the web view's storage
+  try { await (await import("./core/uistate.js")).installUiState(); } catch (e) { console.warn("ui-state", e); }
   // dragging inside the app: the desktop webview needs it replayed from pointer events (core/htmlDnd.js)
   let testDnd = false;
   try { testDnd = localStorage.getItem("pm-test-dnd") === "1"; } catch { /* ignore */ }

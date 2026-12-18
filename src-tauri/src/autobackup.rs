@@ -7,12 +7,26 @@ use serde_json::{json, Value};
 use std::fs;
 use std::path::{Path, PathBuf};
 
+/// <data folder>/_backups – the program keeps nothing outside the data folder (copies skip this subfolder)
 fn dir(app: &S) -> PathBuf {
-    // dev / test runs (PM_DATA_DIR) keep config next to the data – put backups beside it, never inside it
-    if app.cfg_path.file_name().map(|n| n == "config.dev.json").unwrap_or(false) {
-        return PathBuf::from(format!("{} autobackups", app.cfg.lock().unwrap().data_dir));
+    PathBuf::from(app.cfg.lock().unwrap().data_dir.clone()).join(datasafe::BACKUPS)
+}
+
+/// versions up to 1.0.3 kept the backups next to config.json (outside the data folder): move them in, once
+fn migrate_legacy(app: &S) {
+    let Some(old) = app.cfg_path.parent().map(|p| p.join("backups")).filter(|p| p.is_dir()) else { return };
+    let new = dir(app);
+    let mut ok = true;
+    for (name, p) in entries(&old) {
+        let to = new.join(&name);
+        if !to.exists() && copy_all(&p, &to).is_err() {
+            ok = false;
+            let _ = fs::remove_dir_all(&to);
+        }
     }
-    app.cfg_path.parent().map(|p| p.join("backups")).unwrap_or_else(|| PathBuf::from("backups"))
+    if ok {
+        let _ = fs::remove_dir_all(&old);
+    }
 }
 
 /// a backup is copied into "<name>.partial" and renamed when complete – an interrupted copy never counts as today's backup
@@ -23,6 +37,9 @@ fn copy_all(from: &Path, to: &Path) -> std::io::Result<u64> {
     let mut n = 0;
     for e in fs::read_dir(from)? {
         let e = e?;
+        if e.file_name() == datasafe::BACKUPS || e.file_type()?.is_symlink() {
+            continue; // backups of backups / links that could lead out of the folder
+        }
         let (a, b) = (e.path(), to.join(e.file_name()));
         if e.file_type()?.is_dir() {
             n += copy_all(&a, &b)?;
@@ -79,6 +96,7 @@ fn make(app: &S, suffix: &str) -> Result<PathBuf, String> {
 /// once a day (on start): back up unless today's backup exists, then keep only the newest `keep` automatic ones
 #[tauri::command]
 pub async fn backup_auto(app: S<'_>, keep: Option<usize>, mirror: Option<String>) -> Result<Value, String> {
+    migrate_legacy(&app);
     let d = dir(&app);
     let today = stamp(now_ms())[..10].to_string();
     let list = entries(&d);

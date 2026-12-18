@@ -1895,6 +1895,17 @@ button.pc-row:hover { background: color-mix(in srgb, var(--accent) 12%, transpar
 .hi-h { display: flex; align-items: center; gap: 8px; }
 .hi-diff { font-size: 12.5px; display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
 .hi-diff s { color: var(--late); opacity: .8; } .hi-diff span { color: var(--ok); }
+.hi-list.ch-vers { max-height: 24vh; } .ch-vers .hi-row { padding: 6px 10px; }
+.hi-scroll { max-height: 52vh; overflow: auto; padding: 0 4px 0 6px; }
+.ch-sub { margin: 14px 0 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.ch-day h3 { margin: 14px 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.ch-day:first-child h3 { margin-top: 2px; }
+.ch-ev { display: grid; grid-template-columns: 48px 1fr; gap: 10px; padding: 6px 0 6px 12px; border-left: 2px solid var(--border); position: relative; }
+.ch-ev::before { content: ""; position: absolute; left: -5px; top: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent, var(--border)); }
+.ch-ev time { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 1px; }
+.ch-line { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 13.5px; line-height: 1.5; }
+.ch-k { min-width: 96px; color: var(--muted); }
+.ch-line s { color: var(--muted); margin-right: 6px; } .ch-line i { font-style: normal; color: var(--muted); margin-right: 6px; } .ch-line b { font-weight: 600; margin-right: 6px; }
 .hi-text { white-space: pre-wrap; font-size: 12px; max-height: 160px; overflow: auto; margin: 6px 0 0; }
 .cf-panel { border-color: #f59e0b !important; } .cf-files { display: flex; gap: 6px; flex-wrap: wrap; }
 .cmp-table { max-height: 60vh; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }

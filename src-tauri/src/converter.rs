@@ -137,8 +137,7 @@ fn emit(h: &AppHandle, id: &str, mut v: Value) {
 pub fn conv_run(app: S, job: Value) -> Result<String, String> {
     let engine = find(&app).ok_or("engine not found")?;
     let id = crate::store::uid("cv");
-    let tmp = std::env::temp_dir().join("project-manager-converter");
-    std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
+    let tmp = crate::tmpdir::sub("converter");
     let cancel = tmp.join(format!("{id}.cancel"));
     let _ = std::fs::remove_file(&cancel);
     let h = app.handle.clone();
