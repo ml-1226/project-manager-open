@@ -4,9 +4,17 @@ Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `
 The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
-- **One line-icon set instead of emoji (Workbench).** The symbols the interface uses (✉ ☑ 🕘 🗑 📋 📅 📁 ⚠ ✓ ▶ … ~140 code points, see `scripts/icon-map.json`) now draw as Lucide line icons in the text colour,
-  so they match the sidebar icons in both themes. Done with one small font (`src/fonts/pm-icons.woff2`, 24 kB) in front of the emoji font – no text or layout changed; arrows, stickers and
+- **One line-icon set instead of emoji (all looks).** The symbols the interface uses (✉ ☑ 🕘 🗑 📋 📅 📁 ⚠ ✓ ▶ … ~140 code points, see `scripts/icon-map.json`) now draw as Lucide line icons in the text colour,
+  so they match the sidebar icons in both themes and in the Classic, Calm and Workbench looks. Done with one small font (`src/fonts/pm-icons.woff2`, 24 kB) in front of the emoji font – no text or layout changed; arrows, stickers and
   emoji you type into notes stay as they are. Rebuild: `python3 scripts/build-icon-font.py <lucide-static>/font`.
+
+## 1.3.0 – 2026-12-18
+- **Task from an e-mail (✨)** – select a mail in Thunderbird, then Ctrl+K → "Task from the selected e-mail" (or ✨ next to a mail deadline on Today). The add-on (6.2.0) sends the text of that one mail
+  to the app (`/api/mail-text`, only on request, handled in memory, never written to disk); the app opens a task proposal: title, project, due date, note. Without the AI the rules make it; with the
+  optional local AI the model only picks the project from the project list and the deadline from the dates found in the mail (0 = none) and writes a short title + summary (length-limited JSON schema,
+  validated). Nothing is created until you click. `scripts/ai-mail-eval.mjs` + `tests/fixtures/ai-mail-cases.json` measure it.
+- **Ctrl+K search by meaning (✨ / Tab)** – word by word, with word forms, SK ↔ EN synonyms and abbreviations, ranked by fit (works without the AI); the optional AI adds search terms and re-ranks the
+  best 15 hits without ever hiding one. `scripts/ai-search-eval.mjs` measures it. Fixed: the `p:` / `t:` filters of Ctrl+K were never recognised (a lost backslash in the regular expression).
 - **Change history as a timeline.** 🕘 on a project or a task now opens a simple list of what changed and when, grouped by day: field, old value → new value
   (status, priority, due date, project, milestones added / removed …). Quick successive edits are merged into one entry; long texts only show "edited".
   Stored locally in `changes.json` (1 year, max 200 entries per record). Restoring older versions works as before, just below the timeline.

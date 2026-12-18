@@ -5,3 +5,5 @@
 /* Line icons (Lucide, ISC) re-mapped onto the emoji / symbols the interface uses – first in the Workbench font stack, so ✉ ☑ 🕘 🗑 📋 … draw as one
    icon set. Only the code points listed in scripts/icon-map.json are in the file (build: scripts/build-icon-font.py). */
 @font-face { font-family: "PM Icons"; font-weight: 400; font-display: swap; src: url("./fonts/pm-icons.woff2") format("woff2"); }
+/* notes and other user content keep their own emoji in every look (the Workbench rule in bench.css does the same for its font stack) */
+:is(.md, .note-ed, .note-body, [contenteditable="true"], .std-md, .tl-md) { font-family: "PM Inter", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
