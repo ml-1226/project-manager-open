@@ -4,6 +4,8 @@ import { t } from "../../core/i18n.js";
 import { byName, fmtTime, todayIso } from "../../core/util.js";
 import { TodayMeetings, TodayWaiting, ProjectMeetings, ProjectMail, CardMail, OpenInTb, TbSettings, PairRequest, AddonInstall, SideStatus, TbConnect } from "./panels.jsx";
 import { MailEdit, MailHidden } from "./Edit.jsx";
+import { MailTask } from "./MailTask.jsx";
+import { askMailText, takeMailText } from "./mailreq.js";
 import { AddonSettings } from "./AddonSettings.jsx";
 import { WaitingEdit } from "./Waiting.jsx";
 import { ovMirror, DOC } from "./ov.js";
@@ -41,7 +43,11 @@ export default {
       addonStep2Help: "Po reštarte Thunderbirdu sa doplnok ozve sám – tu v aplikácii klikneš Povoliť. Ak by to nešlo, v doplnku zadaj tento kód a port ručne.", addonPending: "skopírovaný – načíta sa po reštarte Thunderbirdu", addonInstalled: "nainštalovaný", addonInactive: "vypnutý", addonNotInstalled: "nenainštalovaný", addonRunning: "Thunderbird asi beží",
       addonInstall: "Inštalovať", addonUpdate: "Aktualizovať", addonReinstall: "Preinštalovať", addonDone: "Hotovo – reštartuj Thunderbird a potvrď povolenie doplnku",
       addonAfter: "Po inštalácii reštartuj Thunderbird. Pri prvom štarte sa Thunderbird spýta, či doplnok povoliť – potvrď. Doplnok sa potom s aplikáciou spáruje sám (stačí kliknúť Povoliť).",
-      addonSave: "Uložiť .xpi…" },
+      addonSave: "Uložiť .xpi…",
+      mtTitle: "Úloha z e-mailu", mtCmd: "Úloha z vybraného e-mailu (Thunderbird)", mtWait: "Čakám na Thunderbird – vyber e-mail…", mtNoTb: "Thunderbird nie je pripojený.", mtTimeout: "Thunderbird neodpovedal – je otvorený a je v ňom vybraný e-mail?", mtNoMail: "V Thunderbirde nie je vybraný žiadny e-mail.",
+      mtTask: "Úloha", mtSummary: "Poznámka (zhrnutie)", mtDates: "Dátumy v e-maile:", mtCreate: "Vytvoriť úlohu", mtLocal: "E-mail sa spracúva len v pamäti a nikam sa neposiela. Úloha vznikne až po tvojom kliknutí.",
+      mtSrcRules: "pravidlá", mtSrcAi: "AI", mtSrcBoth: "AI = pravidlá", mtSrcYou: "upravené",
+      mtAiBusy: "AI číta e-mail (pri prvom použití sa model načíta)…", mtAiDone: "Návrh od AI – skontroluj ho pred vytvorením.", mtAiOff: "Návrh z pravidiel (AI je vypnutá – Nastavenia → AI).", mtAiNone: "odpoveď sa nedala použiť", mtRulesOnly: "návrh z pravidiel", mtAiAlt: "AI navrhla projekt „{p}“.", mtUse: "Použiť", mtBtn: "Úloha z e-mailu" },
     en: { wtAdd: "Waiting for a reply", wtAddShort: "Add", wtEdit: "Edit waiting item", wtSubject: "What I am waiting for (e.g. fault level data from the DNO)", wtWho: "From whom", wtSent: "Sent / requested", wtRemind: "Remind", wtNote: "Note…", wtAnswered: "Answered – done", wtDays: "{n} days",
       asTitle: "Thunderbird add-on settings", asSent: "Sent to Thunderbird – saved in a few seconds", asOffline: "Thunderbird is not connected – changes cannot be sent.", asWaiting: "Waiting for Thunderbird to send its settings…", asRules: "Projects (sorting rules)", asRulesTb: "Edit projects in Thunderbird", asReceived: "Loaded from Thunderbird", asSaving: "saving…", asOpenTb: "Open in Thunderbird", asReset: "Discard changes", asSave: "Save to Thunderbird", dlDone: "Done – tick off (also in Thunderbird)",
       docOpenHint: "Click = open the file (downloaded from Thunderbird first if needed)", docDownloadQ: "\"{n}\" is not saved on disk yet. Download it from Thunderbird and choose a folder?", docDownloading: "Thunderbird is sending \"{n}\"…", docSaved: "Saved: {p}", docFailed: "Could not download the attachment",
@@ -59,14 +65,21 @@ export default {
       addonStep2Help: "After Thunderbird restarts, the add-on asks by itself – click Allow here in the app. If that fails, enter this code and port in the add-on manually.", addonPending: "copied – loads after Thunderbird restarts", addonInstalled: "installed", addonInactive: "disabled", addonNotInstalled: "not installed", addonRunning: "Thunderbird seems to be running",
       addonInstall: "Install", addonUpdate: "Update", addonReinstall: "Reinstall", addonDone: "Done – restart Thunderbird and confirm enabling the add-on",
       addonAfter: "Restart Thunderbird after installing. On the first start Thunderbird asks whether to enable the add-on – confirm it. The add-on then pairs with the app by itself (just click Allow).",
-      addonSave: "Save .xpi…" },
+      addonSave: "Save .xpi…",
+      mtTitle: "Task from an e-mail", mtCmd: "Task from the selected e-mail (Thunderbird)", mtWait: "Waiting for Thunderbird – select an e-mail…", mtNoTb: "Thunderbird is not connected.", mtTimeout: "Thunderbird did not answer – is it open with an e-mail selected?", mtNoMail: "No e-mail is selected in Thunderbird.",
+      mtTask: "Task", mtSummary: "Note (summary)", mtDates: "Dates in the e-mail:", mtCreate: "Create task", mtLocal: "The e-mail is processed in memory only and sent nowhere. The task is created only when you click.",
+      mtSrcRules: "rules", mtSrcAi: "AI", mtSrcBoth: "AI = rules", mtSrcYou: "edited",
+      mtAiBusy: "The AI is reading the e-mail (the model loads on first use)…", mtAiDone: "Suggestion by the AI – check it before creating.", mtAiOff: "Suggestion from rules (AI is off – Settings → AI).", mtAiNone: "the answer could not be used", mtRulesOnly: "suggestion from rules", mtAiAlt: "The AI suggested the project “{p}”.", mtUse: "Use", mtBtn: "Task from e-mail" },
   },
   collections: ["waiting"],
   docs: [DOC, "attachment-paths", "addon-settings"],
-  overlays: { pairRequest: PairRequest, tbConnect: TbConnect, mailEdit: MailEdit, mailHidden: MailHidden, addonSettings: AddonSettings, waitingEdit: WaitingEdit },
+  overlays: { pairRequest: PairRequest, tbConnect: TbConnect, mailEdit: MailEdit, mailHidden: MailHidden, addonSettings: AddonSettings, waitingEdit: WaitingEdit, mailTask: MailTask },
   sideFoot: [{ order: 10, view: SideStatus }],
+  commands: a => [{ id: "mail-task", icon: "✉️", label: t("mtCmd"), keys: "mail email e-mail úloha task thunderbird ai", run: () => askMailText(a, "") }],
   events: {
     "pair-request": (a, p) => a.open("pairRequest", p || {}),
+    // Thunderbird sent the text of one mail (asked for by "Task from e-mail") → proposal dialog; the text is not stored anywhere
+    "mail-text": (a, p) => { if (!takeMailText(p)) return; if (p.error) a.toast("⚠ " + (p.error === "no mail" ? t("mtNoMail") : p.error)); else a.open("mailTask", p); },
     // Thunderbird delivered an attachment → remember where it is and open it
     "attachment-saved": async (a, p) => {
       if (!p?.path) return a.toast("⚠ " + t("docFailed") + (p?.error ? `: ${p.error}` : ""));
