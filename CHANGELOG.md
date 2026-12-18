@@ -3,7 +3,7 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
-## Unreleased
+## 1.3.2 – 2026-12-18
 - **Fix: the GPU was never used after an update from 1.2.x.** The update kept the old CPU runtime (no `ggml-vulkan.dll`), so Settings said "no graphics card with Vulkan found".
   The runtime folder now carries a marker with the SHA-256 of the archive it came from; an older / unmarked runtime is flagged **outdated** and Settings → AI shows
   **⬆ Update the runtime** (only the ~30 MB runtime is downloaded, the model stays). Found on the real PC: the folder listing had only `ggml-cpu-*.dll`.
