@@ -14,6 +14,7 @@ The app checks the latest Release (Settings → Updates).
 - **🤖 Show as blocks (AI)** in the code bar of a script that is not made of blocks: the local model reads it (first 1 800 characters) and the Builder opens with an unsaved draft in blocks
   (same prompt, schema and strict validator as "script from a sentence"; the original script is not changed).
 - `ai-pins.json`: `args` split into common / `args_cpu` / `args_gpu`; `scripts/ai-pin.mjs` pins the Windows Vulkan ZIP.
+- **Fix:** dropdown menus (…) in page headers (Scripts, …) were centered with overlapping hint texts – now left aligned with normal spacing, dark and light.
 
 ## 1.3.0 – 2026-12-18
 - **Task from an e-mail (✨)** – select a mail in Thunderbird, then Ctrl+K → "Task from the selected e-mail" (or ✨ next to a mail deadline on Today). The add-on (6.2.0) sends the text of that one mail
