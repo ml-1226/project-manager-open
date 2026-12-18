@@ -20,6 +20,7 @@ mod excel;
 mod files;
 mod fsx;
 mod store;
+mod tmpdir;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -76,6 +77,8 @@ pub struct App {
     glass_window: AtomicBool,
     /// attachment requests sent to Thunderbird: request id → target folder
     pub downloads: Mutex<std::collections::HashMap<String, String>>,
+    /// "task from e-mail" requests sent to Thunderbird: request id → created ms (the answer is handed to the UI and not stored)
+    pub mail_req: Mutex<std::collections::HashMap<String, u64>>,
     /// secondary windows (sticky board, desktop notes) whose page has rendered (window_ready)
     pub ready_windows: Mutex<std::collections::HashSet<String>>,
 }
@@ -103,6 +106,13 @@ impl App {
     fn sticky_shortcut(&self) -> String {
         self.cfg.lock().unwrap().sticky_shortcut.clone().unwrap_or_else(|| "CommandOrControl+Alt+L".into())
     }
+}
+
+/// The web view runs in a private (in-memory) profile: no cookies, cache, localStorage, IndexedDB or history is
+/// written to the user profile (what the UI remembers goes to the data folder – core/uistate.js). `PM_WEBVIEW_PROFILE=1`
+/// brings the normal persistent profile back (only for debugging); every window must use the same setting.
+fn webview_private() -> bool {
+    std::env::var_os("PM_WEBVIEW_PROFILE").is_none()
 }
 
 pub(crate) type S<'a> = State<'a, Arc<App>>;
@@ -204,6 +214,23 @@ fn request_attachment(app: S, hmid: String, part: String, name: String, key: Str
     q.push(json!({"id": uid("c"), "t": now_ms(), "type": "saveAttachment", "hmid": hmid, "part": part, "name": name, "key": key, "req": req}));
     Ok(req)
 }
+/// ask Thunderbird for the text of ONE mail (`hmid`, or "" = the mail selected in Thunderbird) for "task from e-mail".
+/// The answer arrives at /api/mail-text and goes to the UI as the event "mail-text"; the app never writes it to disk.
+#[tauri::command]
+fn request_mail_text(app: S, hmid: String) -> Result<String, String> {
+    if now_ms().saturating_sub(app.bridge_seen.load(Ordering::Relaxed)) > 15000 {
+        return Err("Thunderbird is not connected".into());
+    }
+    let req = uid("m");
+    let now = now_ms();
+    {
+        let mut m = app.mail_req.lock().unwrap();
+        m.retain(|_, t| now.saturating_sub(*t) < 60_000);
+        m.insert(req.clone(), now);
+    }
+    app.commands.lock().unwrap().push(json!({"id": uid("c"), "t": now, "type": "mailText", "hmid": hmid.chars().take(300).collect::<String>(), "req": req}));
+    Ok(req)
+}
 #[tauri::command]
 fn bridge_command(app: S, cmd: Value) -> Value {
     let mut c = cmd;
@@ -247,6 +274,9 @@ fn open_path(app: S, p: String) -> Result<(), String> {
     if p.is_empty() {
         return Ok(());
     }
+    if runs_code(&p) {
+        return Err("blocked: programs and scripts are not opened from the app – open the folder instead".into());
+    }
     app.handle.opener().open_path(p, None::<&str>).map_err(|e| e.to_string())
 }
 
@@ -265,6 +295,29 @@ fn office_open(path: String) -> Result<(), String> {
         .find(|p| p.is_file())
         .ok_or("ONLYOFFICE not installed")?;
     std::process::Command::new(exe).arg(f).spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
+/// files that would run code when "opened" (a link in a note, a task attachment …) – shown in the folder instead
+fn runs_code(p: &str) -> bool {
+    const EXT: &[&str] = &[
+        "exe", "com", "scr", "pif", "bat", "cmd", "ps1", "psm1", "psd1", "vbs", "vbe", "js", "jse", "wsf", "wsh", "hta", "msi", "msp", "msc",
+        "lnk", "url", "reg", "cpl", "jar", "dll", "appref-ms", "application", "gadget", "sh", "desktop", "appimage", "run",
+    ];
+    let name = Path::new(p.trim()).file_name().map(|n| n.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+    let name = name.trim_end_matches(['.', ' ']);
+    match name.rsplit_once('.') {
+        Some((_, e)) => EXT.contains(&e),
+        None => is_executable(Path::new(p.trim())),
+    }
+}
+#[cfg(unix)]
+fn is_executable(p: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    p.is_file() && fs::metadata(p).map(|m| m.permissions().mode() & 0o111 != 0).unwrap_or(false)
+}
+#[cfg(not(unix))]
+fn is_executable(_: &Path) -> bool {
+    false
 }
 
 #[tauri::command]
@@ -309,8 +362,8 @@ fn copy_missing_in(from: &Path, to: &Path, depth: u32) -> std::io::Result<()> {
     for e in fs::read_dir(from)? {
         let e = e?;
         let t = e.file_type()?;
-        if t.is_symlink() {
-            continue;
+        if t.is_symlink() || (depth == 0 && e.file_name() == datasafe::BACKUPS) {
+            continue; // backups stay where they are – never copied into a backup / a new data folder
         }
         let (a, b) = (e.path(), to.join(e.file_name()));
         if t.is_dir() {
@@ -499,6 +552,7 @@ async fn open_project_window(app: S<'_>, id: String, title: String) -> Result<()
         return Ok(());
     }
     WebviewWindowBuilder::new(&app.handle, &label, WebviewUrl::App(format!("index.html#project={id}").into()))
+        .incognito(webview_private())
         .title(format!("{title} – Project Manager"))
         .inner_size(1100.0, 800.0)
         .min_inner_size(520.0, 400.0)
@@ -525,6 +579,7 @@ fn open_tool_window(h: &AppHandle, name: &str) -> Result<(), String> {
     }
     let dark = h.get_webview_window("main").and_then(|w| w.theme().ok()) == Some(Theme::Dark);
     WebviewWindowBuilder::new(h, &label, WebviewUrl::App(format!("index.html#tool={name}").into()))
+        .incognito(webview_private())
         .title("Project Manager")
         .inner_size(390.0, 700.0)
         .min_inner_size(300.0, 420.0)
@@ -552,6 +607,7 @@ pub fn open_sticky_window(h: &AppHandle) -> Result<(), String> {
         return Ok(());
     }
     WebviewWindowBuilder::new(h, "sticky", WebviewUrl::App("index.html#sticky".into()))
+        .incognito(webview_private())
         .title(if is_sk(h) { "Project Manager – lístky" } else { "Project Manager – sticky notes" })
         .inner_size(380.0, 560.0)
         .min_inner_size(280.0, 300.0)
@@ -594,6 +650,7 @@ pub fn open_note_window(h: &AppHandle, id: &str, mode: &str, locked: bool) -> Re
     }
     app.ready_windows.lock().unwrap().remove(&label);
     WebviewWindowBuilder::new(h, &label, WebviewUrl::App(format!("index.html#note={id}").into()))
+        .incognito(webview_private())
         .title(if is_sk(h) { "Project Manager – lístok" } else { "Project Manager – sticky note" })
         .inner_size(290.0, 290.0)
         .min_inner_size(180.0, 140.0)
@@ -746,9 +803,7 @@ fn load_app(handle: &AppHandle, start_hidden: bool) -> Arc<App> {
         None => handle.path().app_config_dir().unwrap_or_else(|_| PathBuf::from(".")).join("config.json"),
     };
     let read = |p: &Path| fs::read_to_string(p).ok().and_then(|t| serde_json::from_str::<Config>(&t).ok());
-    // first start after the Electron version (0.1): keep its data folder, pairing code and port
-    let old = handle.path().config_dir().ok().map(|d| d.join("Project Manager").join("config.json"));
-    let mut cfg: Config = if dev_dir.is_some() { read(&cfg_path).unwrap_or_default() } else { read(&cfg_path).or_else(|| old.as_deref().and_then(read)).unwrap_or_default() };
+    let mut cfg: Config = read(&cfg_path).unwrap_or_default();
     if let Some(d) = &dev_dir {
         cfg.data_dir = d.clone();
     }
@@ -787,6 +842,7 @@ fn load_app(handle: &AppHandle, start_hidden: bool) -> Arc<App> {
         start_hidden,
         glass_window: AtomicBool::new(false),
         downloads: Mutex::new(std::collections::HashMap::new()),
+        mail_req: Mutex::new(std::collections::HashMap::new()),
         ready_windows: Mutex::new(Default::default()),
     });
     app.save_cfg();
@@ -933,6 +989,7 @@ fn main() {
         )
         .setup(move |a| {
             let handle = a.handle().clone();
+            tmpdir::sweep(std::time::Duration::from_secs(600));
             let app = load_app(&handle, start_hidden);
             a.manage(app.clone());
             bridge::start(app.clone());
@@ -946,6 +1003,7 @@ fn main() {
             let glass_on = glass != "off";
             app.glass_window.store(glass_on, Ordering::SeqCst);
             let w = WebviewWindowBuilder::new(a, "main", WebviewUrl::App("index.html".into()))
+                .incognito(webview_private())
                 .title("Project Manager")
                 .inner_size(1440.0, 900.0)
                 .min_inner_size(800.0, 560.0)
@@ -1018,8 +1076,8 @@ fn main() {
             data::get_data, data::data_stale, data::col_list, data::col_save, data::col_upsert, data::col_remove, data::col_replace, data::col_where,
             data::file_read, data::file_write, data::file_remove, data::file_search, data::doc_read, data::doc_write,
             data::blob_import, data::blob_write, data::blob_read, data::blob_remove,
-            excel::export_inputs, save_settings, bridge_status, bridge_command, pair_answer, new_pairing_token, set_port,
-            open_path, open_url, pick_folder, pick_file, move_data_dir, data_dir_stats, backup, notify, app_options, set_app_options, set_zoom, ui_ready, quit, open_sticky, sticky_on_top, note_window, note_on_top, note_mode, close_note_windows, show_app, window_ready, window_ctl, set_glass, restart_app, request_attachment, converter::conv_info, converter::conv_run, converter::conv_cancel, converter::conv_exists, converter::conv_export_source, converter::conv_install_ocr_lang, scripts::script_python_info, scripts::script_run, scripts::script_cancel, scripts::script_runner_file, scripts::py_runtime, scripts::py_adopt, scripts::py_install, scripts::py_remove, scripts_lib::script_lib_list, scripts_lib::script_lib_save, scripts_lib::script_lib_delete, scripts_lib::script_file_write, scripts_lib::script_lib_rename, updater::update_check, updater::update_text, updater::update_install, xlsx::xlsx_save,
+            excel::export_inputs, save_settings, bridge_status, bridge_command, request_mail_text, pair_answer, new_pairing_token, set_port,
+            open_path, open_url, pick_folder, pick_file, move_data_dir, data_dir_stats, backup, notify, app_options, set_app_options, set_zoom, ui_ready, quit, open_sticky, sticky_on_top, note_window, note_on_top, note_mode, close_note_windows, show_app, window_ready, window_ctl, set_glass, restart_app, request_attachment, converter::conv_info, converter::conv_run, converter::conv_cancel, converter::conv_exists, converter::conv_export_source, converter::conv_install_ocr_lang, scripts::script_python_info, scripts::script_run, scripts::script_cancel, scripts::script_runner_file, scripts::py_runtime, scripts::py_adopt, scripts::py_install, scripts::py_remove, scripts_lib::script_lib_list, scripts_lib::script_lib_save, scripts_lib::script_lib_delete, scripts_lib::script_file_write, scripts_lib::script_lib_rename, data::ui_state_get, data::ui_state_set, updater::update_check, updater::update_text, updater::update_install, xlsx::xlsx_save,
             addon::addon_info, addon::addon_install, addon::addon_save,
             files::pick_files, files::file_stats, files::scan_folder, files::reveal_path, files::save_text, files::save_b64, files::open_text, files::image_data_url,
             fsx::fs_list, fsx::fs_places, fsx::fs_mkdir, fsx::fs_rename, fsx::fs_paste, fsx::fs_trash, fsx::fs_untrash, fsx::fs_read_text, fsx::fs_read_b64,
@@ -1034,6 +1092,20 @@ fn main() {
                 ai::stop();
             }
         });
+}
+
+#[cfg(test)]
+mod open_tests {
+    use super::runs_code;
+    #[test]
+    fn programs_are_not_opened() {
+        for p in ["C:\\x\\a.EXE", "a.bat", "d/e.ps1", "x.lnk", "a.exe.", "/tmp/a.AppImage", "a.js"] {
+            assert!(runs_code(p), "{p}");
+        }
+        for p in ["C:\\x\\report.pdf", "notes.md", "a.xlsx", "C:\\data", "/tmp"] {
+            assert!(!runs_code(p), "{p}");
+        }
+    }
 }
 
 #[cfg(test)]

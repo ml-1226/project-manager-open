@@ -15,6 +15,27 @@ The app checks the latest Release (Settings → Updates).
   (same prompt, schema and strict validator as "script from a sentence"; the original script is not changed).
 - `ai-pins.json`: `args` split into common / `args_cpu` / `args_gpu`; `scripts/ai-pin.mjs` pins the Windows Vulkan ZIP.
 
+## 1.3.0 – 2026-12-18
+- **Task from an e-mail (✨)** – select a mail in Thunderbird, then Ctrl+K → "Task from the selected e-mail" (or ✨ next to a mail deadline on Today). The add-on (6.2.0) sends the text of that one mail
+  to the app (`/api/mail-text`, only on request, handled in memory, never written to disk); the app opens a task proposal: title, project, due date, note. Without the AI the rules make it; with the
+  optional local AI the model only picks the project from the project list and the deadline from the dates found in the mail (0 = none) and writes a short title + summary (length-limited JSON schema,
+  validated). Nothing is created until you click. `scripts/ai-mail-eval.mjs` + `tests/fixtures/ai-mail-cases.json` measure it.
+- **Ctrl+K search by meaning (✨ / Tab)** – word by word, with word forms, SK ↔ EN synonyms and abbreviations, ranked by fit (works without the AI); the optional AI adds search terms and re-ranks the
+  best 15 hits without ever hiding one. `scripts/ai-search-eval.mjs` measures it. Fixed: the `p:` / `t:` filters of Ctrl+K were never recognised (a lost backslash in the regular expression).
+- **Change history as a timeline.** 🕘 on a project or a task now opens a simple list of what changed and when, grouped by day: field, old value → new value
+  (status, priority, due date, project, milestones added / removed …). Quick successive edits are merged into one entry; long texts only show "edited".
+  Stored locally in `changes.json` (1 year, max 200 entries per record). Restoring older versions works as before, just below the timeline.
+- **Security / privacy pass** (`SECURITY.md` describes what is stored where):
+  - The program keeps nothing outside the data folder except a small `config.json` (data-folder path, bridge pairing code and port, shortcuts).
+    Automatic backups now live in `<data folder>/_backups` (older ones are moved there once; backups are never copied into backups or into a copy of the folder).
+  - What the UI remembers (view modes, box layout, calculator state, last folder …) is stored in `<data folder>/ui-state.json`, not in the web view's localStorage; the web view runs in a private
+    (in-memory) profile – no cookies, cache or history are written to the user profile (`PM_WEBVIEW_PROFILE=1` restores the normal profile for debugging).
+  - Scratch files (script runs, converter jobs, update downloads) go to one private folder `<local app data>/tmp` and are swept on every start (instead of the shared system temp folder).
+  - Updates: the SHA-256 checksum is mandatory (a release without `.sha256` is refused); the GitHub token is no longer passed to `curl` as a command-line argument; the bundled-Python download is checked against a hash pinned in the program.
+  - Opening a program / script (`.exe .bat .ps1 .lnk .msi .js …`) from a link or the file manager is refused; Markdown links other than `http(s)` / `#` are shown as plain text.
+  - CSP: `object-src 'none'; base-uri 'none'; form-action 'none'`. The old Electron `config.json` import was removed.
+  - Dependencies: `serde_json` (3 advisories incl. a stack overflow on untrusted JSON) and yanked `serde` updated; `lodash-es`, `fflate` updated; unused `marked` and `dompurify` removed (`npm audit`: 13 → 5 findings, all in the optional diagram-import chain of Excalidraw, see SECURITY.md).
+
 ## 1.2.1 – 2026-12-17
 - **Local AI: the download is enabled.** The llama.cpp runtime is pinned (b13417, SHA-256 of the Windows ZIP and the Linux tar.gz in `ai-pins.json`; `node scripts/ai-pin.mjs` also works
   where the GitHub API is blocked) and the whole path was run for real on Linux: download + SHA-256 + unpack + `llama-server` + Qwen3-1.7B. A wrong hash is refused and deleted.

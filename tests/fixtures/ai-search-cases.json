@@ -1,0 +1,306 @@
+{
+ "_": "Synthetic search set for Ctrl+K 'by meaning' (generic names). Each query lists the keys of ALL items that are a good answer. Run: node scripts/ai-search-eval.mjs [--url http://127.0.0.1:PORT --key KEY]",
+ "items": [
+  {
+   "key": "t1",
+   "mod": "tasks",
+   "title": "Pripraviť meranie napätia v PoC",
+   "snippet": "Hill Wind Farm – požiadavka DNO"
+  },
+  {
+   "key": "t2",
+   "mod": "tasks",
+   "title": "Send updated fault level data",
+   "snippet": "Hill Wind Farm"
+  },
+  {
+   "key": "t3",
+   "mod": "tasks",
+   "title": "Skontrolovať nastavenie PPC droop",
+   "snippet": "Lake Solar Park"
+  },
+  {
+   "key": "t4",
+   "mod": "tasks",
+   "title": "Fakturovať november",
+   "snippet": "North BESS"
+  },
+  {
+   "key": "t5",
+   "mod": "tasks",
+   "title": "Review inverter datasheet",
+   "snippet": "Lake Solar Park – efficiency curve"
+  },
+  {
+   "key": "t6",
+   "mod": "tasks",
+   "title": "Doplniť uzemnenie do SLD",
+   "snippet": "Harbour Substation"
+  },
+  {
+   "key": "t7",
+   "mod": "tasks",
+   "title": "Reply to RFI about transformer impedance",
+   "snippet": "North BESS"
+  },
+  {
+   "key": "t8",
+   "mod": "tasks",
+   "title": "Naplánovať stretnutie k harmonickým",
+   "snippet": "Harbour Substation"
+  },
+  {
+   "key": "n1",
+   "mod": "notes",
+   "title": "Poznámky z hovoru s DNO",
+   "snippet": "dohodli sme termín odovzdania štúdie na január"
+  },
+  {
+   "key": "n2",
+   "mod": "notes",
+   "title": "Harmonic background levels",
+   "snippet": "THD limits at the point of connection, stage 2 assessment"
+  },
+  {
+   "key": "n3",
+   "mod": "notes",
+   "title": "Zápis zo schôdze",
+   "snippet": "Riešili sme kompenzáciu jalového výkonu a regulátor"
+  },
+  {
+   "key": "n4",
+   "mod": "notes",
+   "title": "Cable sizing assumptions",
+   "snippet": "Collector circuits, ambient temperature 25 °C, burial depth 0.8 m"
+  },
+  {
+   "key": "n5",
+   "mod": "notes",
+   "title": "Nastavenia ochrán",
+   "snippet": "nadprúdová a skratová ochrana, zemný skrat"
+  },
+  {
+   "key": "k1",
+   "mod": "kb",
+   "title": "FRT: pozor na znamienko droopu",
+   "snippet": "Pri Q(U) regulácii skontroluj znamienko pred simuláciou poruchy"
+  },
+  {
+   "key": "k2",
+   "mod": "kb",
+   "title": "PowerFactory: export to Excel",
+   "snippet": "Use the pf_export script, result table per scenario"
+  },
+  {
+   "key": "k3",
+   "mod": "kb",
+   "title": "Short-circuit levels min/max",
+   "snippet": "Always ask the DNO for minimum and maximum fault level and X/R"
+  },
+  {
+   "key": "s1",
+   "mod": "library",
+   "title": "EN 50549-1",
+   "snippet": "Požiadavky na pripojenie výrobní k distribučnej sieti"
+  },
+  {
+   "key": "s2",
+   "mod": "library",
+   "title": "ENTSO-E RfG",
+   "snippet": "Requirements for generators – grid code, fault ride through"
+  },
+  {
+   "key": "s3",
+   "mod": "library",
+   "title": "IEC 60909",
+   "snippet": "Short-circuit currents in three-phase a.c. systems"
+  },
+  {
+   "key": "i1",
+   "mod": "inputs",
+   "title": "Fault level statement",
+   "snippet": "Short-circuit data from the grid operator"
+  },
+  {
+   "key": "i2",
+   "mod": "inputs",
+   "title": "Menič – dátový list",
+   "snippet": "Inverter / PCS datasheet"
+  },
+  {
+   "key": "i3",
+   "mod": "inputs",
+   "title": "Hlavný transformátor – parametre",
+   "snippet": "impedancia, zapojenie vinutí, odbočky"
+  },
+  {
+   "key": "c1",
+   "mod": "comments",
+   "title": "DNO: požaduje dôkaz o FRT schopnosti",
+   "snippet": "Hill Wind Farm – simulácia poruchy v sieti"
+  },
+  {
+   "key": "c2",
+   "mod": "comments",
+   "title": "TSO comment on voltage control",
+   "snippet": "Q(U) characteristic not compliant with the code"
+  },
+  {
+   "key": "m1",
+   "mod": "mail",
+   "title": "Zmluva o pripojení – návrh",
+   "snippet": "North BESS – podpisy do konca roka"
+  },
+  {
+   "key": "m2",
+   "mod": "mail",
+   "title": "Invoice 2026-114",
+   "snippet": "payment due 30 days"
+  },
+  {
+   "key": "h1",
+   "mod": "time",
+   "title": "Štúdia skratových pomerov",
+   "snippet": "4 h"
+  },
+  {
+   "key": "h2",
+   "mod": "time",
+   "title": "Report writing",
+   "snippet": "3.5 h"
+  },
+  {
+   "key": "d1",
+   "mod": "doccontrol",
+   "title": "Single line diagram rev C",
+   "snippet": "SLD – Lake Solar Park"
+  },
+  {
+   "key": "d2",
+   "mod": "doccontrol",
+   "title": "Technická správa – harmonická analýza",
+   "snippet": "Harbour Substation"
+  }
+ ],
+ "queries": [
+  {
+   "q": "napätie merania",
+   "good": [
+    "t1"
+   ]
+  },
+  {
+   "q": "short circuit",
+   "good": [
+    "k3",
+    "i1",
+    "s3"
+   ]
+  },
+  {
+   "q": "záloha dát",
+   "good": []
+  },
+  {
+   "q": "grounding",
+   "good": [
+    "t6"
+   ]
+  },
+  {
+   "q": "kábel",
+   "good": [
+    "n4"
+   ]
+  },
+  {
+   "q": "errors in droop",
+   "good": [
+    "t3",
+    "k1"
+   ]
+  },
+  {
+   "q": "faktúra",
+   "good": [
+    "t4",
+    "m2"
+   ]
+  },
+  {
+   "q": "deadline štúdie",
+   "good": [
+    "n1"
+   ]
+  },
+  {
+   "q": "meeting harmonics",
+   "good": [
+    "t8",
+    "n2"
+   ]
+  },
+  {
+   "q": "protection settings",
+   "good": [
+    "n5"
+   ]
+  },
+  {
+   "q": "transformátor impedancia",
+   "good": [
+    "t7",
+    "i3"
+   ]
+  },
+  {
+   "q": "zmluva",
+   "good": [
+    "m1"
+   ]
+  },
+  {
+   "q": "fault ride through",
+   "good": [
+    "s2",
+    "k1",
+    "c1"
+   ]
+  },
+  {
+   "q": "inverter",
+   "good": [
+    "t5",
+    "i2"
+   ]
+  },
+  {
+   "q": "solárny park",
+   "good": [
+    "t3",
+    "t5",
+    "d1"
+   ]
+  },
+  {
+   "q": "regulácia jalového výkonu",
+   "good": [
+    "n3",
+    "c2"
+   ]
+  },
+  {
+   "q": "distortion",
+   "good": [
+    "n2",
+    "d2"
+   ]
+  },
+  {
+   "q": "excel export",
+   "good": [
+    "k2"
+   ]
+  }
+ ]
+}

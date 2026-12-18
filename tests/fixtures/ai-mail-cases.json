@@ -1,0 +1,339 @@
+{
+ "_": "Synthetic e-mails for 'task from e-mail' (generic names, no customer data). 'project' = what the add-on's own sorting rule says (may be empty or wrong), 'dates' = what its date finder returns, 'expected' = the right proposal. Run: node scripts/ai-mail-eval.mjs [--url http://127.0.0.1:PORT --key KEY]",
+ "today": "2026-12-17",
+ "projects": [
+  "Hill Wind Farm",
+  "Lake Solar Park",
+  "North BESS",
+  "Harbour Substation"
+ ],
+ "mails": [
+  {
+   "subject": "RE: Hill Wind Farm – fault level data",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "Hi, please send the updated fault level data for the Hill Wind Farm connection by 18 December so we can finish the grid code study. Thanks, Alex",
+   "project": "Hill Wind Farm",
+   "dates": [
+    {
+     "date": "2026-12-18",
+     "snippet": "please send the updated fault level data … by 18 December"
+    }
+   ],
+   "expected": {
+    "project": "Hill Wind Farm",
+    "due": "2026-12-18"
+   }
+  },
+  {
+   "subject": "Updated SLD needed",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "Could you share the revised single line diagram for the solar park? We need it before the review meeting on 22 December. Deadline for the study report is 9 January 2027.",
+   "project": "Lake Solar Park",
+   "dates": [
+    {
+     "date": "2026-12-22",
+     "snippet": "before the review meeting on 22 December"
+    },
+    {
+     "date": "2027-01-09",
+     "snippet": "Deadline for the study report is 9 January 2027"
+    }
+   ],
+   "expected": {
+    "project": "Lake Solar Park",
+    "due": "2027-01-09"
+   }
+  },
+  {
+   "subject": "Question on PPC settings",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "Hello, the PPC droop in your model is 4 %, but the connection agreement says 5 %. Which is correct? No rush, answer when you can.",
+   "project": "North BESS",
+   "dates": [],
+   "expected": {
+    "project": "North BESS",
+    "due": ""
+   }
+  },
+  {
+   "subject": "Meeting invitation",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "Let's meet on 15 January to discuss the harmonic study results for the Harbour substation. Please confirm attendance.",
+   "project": "",
+   "dates": [
+    {
+     "date": "2027-01-15",
+     "snippet": "Let's meet on 15 January"
+    }
+   ],
+   "expected": {
+    "project": "Harbour Substation",
+    "due": ""
+   }
+  },
+  {
+   "subject": "FW: invoice 2026-114",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "Please find attached the invoice for November. Payment is due 30 days after receipt.",
+   "project": "",
+   "dates": [],
+   "expected": {
+    "project": "",
+    "due": ""
+   }
+  },
+  {
+   "subject": "Odp: Termín odovzdania štúdie",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "Dobrý deň, štúdiu pre Lake Solar Park potrebujeme najneskôr do 20.12.2026. Ďakujem.",
+   "project": "",
+   "dates": [
+    {
+     "date": "2026-12-20",
+     "snippet": "štúdiu pre Lake Solar Park potrebujeme najneskôr do 20.12.2026"
+    }
+   ],
+   "expected": {
+    "project": "Lake Solar Park",
+    "due": "2026-12-20"
+   }
+  },
+  {
+   "subject": "Chýbajúce dáta o transformátore",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "Posielam otázku k North BESS: chýbajú nám impedancie hlavného transformátora. Vieš ich dodať do konca týždňa? V minulom roku (12.3.2025) sme už posielali staršiu verziu.",
+   "project": "",
+   "dates": [
+    {
+     "date": "2026-12-18",
+     "snippet": "do konca týždňa"
+    }
+   ],
+   "expected": {
+    "project": "North BESS",
+    "due": "2026-12-18"
+   }
+  },
+  {
+   "subject": "Newsletter December",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "Our December newsletter: new webinar on grid codes on 11 February 2027. Unsubscribe at any time.",
+   "project": "",
+   "dates": [
+    {
+     "date": "2027-02-11",
+     "snippet": "webinar on grid codes on 11 February 2027"
+    }
+   ],
+   "expected": {
+    "project": "",
+    "due": ""
+   }
+  },
+  {
+   "subject": "Model review comments",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "Attached are our comments on the RMS model. Please update the model and resubmit by 6 January. Comments concern the Hill Wind Farm turbine controller.",
+   "project": "Lake Solar Park",
+   "dates": [
+    {
+     "date": "2027-01-06",
+     "snippet": "resubmit by 6 January"
+    }
+   ],
+   "expected": {
+    "project": "Hill Wind Farm",
+    "due": "2027-01-06"
+   }
+  },
+  {
+   "subject": "Re: Re: harmonics",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "Thanks for the background distortion data. We will review it and come back to you after Christmas.",
+   "project": "Harbour Substation",
+   "dates": [],
+   "expected": {
+    "project": "Harbour Substation",
+    "due": ""
+   }
+  },
+  {
+   "subject": "Access to site",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "The site visit at the Hill Wind Farm is booked for 8 January 2027. Please bring safety certificates.",
+   "project": "Hill Wind Farm",
+   "dates": [
+    {
+     "date": "2027-01-08",
+     "snippet": "site visit … booked for 8 January 2027"
+    }
+   ],
+   "expected": {
+    "project": "Hill Wind Farm",
+    "due": ""
+   }
+  },
+  {
+   "subject": "Cable data",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "Please confirm the cable lengths for the collector circuits until Friday 19 December. Use the attached template.",
+   "project": "North BESS",
+   "dates": [
+    {
+     "date": "2026-12-19",
+     "snippet": "until Friday 19 December"
+    }
+   ],
+   "expected": {
+    "project": "North BESS",
+    "due": "2026-12-19"
+   }
+  },
+  {
+   "subject": "Out of office",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "I am out of the office until 5 January 2027 with limited access to e-mail.",
+   "project": "",
+   "dates": [
+    {
+     "date": "2027-01-05",
+     "snippet": "out of the office until 5 January 2027"
+    }
+   ],
+   "expected": {
+    "project": "",
+    "due": ""
+   }
+  },
+  {
+   "subject": "Protection settings request",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "For the Harbour substation study we need the protection settings (overcurrent and earth fault). Send them by 17 December if possible, otherwise the following Monday.",
+   "project": "Harbour Substation",
+   "dates": [
+    {
+     "date": "2026-12-17",
+     "snippet": "by 17 December if possible"
+    },
+    {
+     "date": "2026-12-21",
+     "snippet": "the following Monday 21 December"
+    }
+   ],
+   "expected": {
+    "project": "Harbour Substation",
+    "due": "2026-12-17"
+   }
+  },
+  {
+   "subject": "Lunch?",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "Are you free for lunch on Thursday? Maybe at 12:30.",
+   "project": "",
+   "dates": [],
+   "expected": {
+    "project": "",
+    "due": ""
+   }
+  },
+  {
+   "subject": "Request for quotation",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "We would like a quotation for a PV plant compliance study (about 12 MW). Please send the offer before 10 January.",
+   "project": "",
+   "dates": [
+    {
+     "date": "2027-01-10",
+     "snippet": "send the offer before 10 January"
+    }
+   ],
+   "expected": {
+    "project": "",
+    "due": "2027-01-10"
+   }
+  },
+  {
+   "subject": "Re: Lake Solar Park – inverter datasheet",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "The inverter datasheet is attached. Efficiency curve is on page 4. Let me know if you need the EMT model as well.",
+   "project": "Lake Solar Park",
+   "dates": [],
+   "expected": {
+    "project": "Lake Solar Park",
+    "due": ""
+   }
+  },
+  {
+   "subject": "Reminder: RfG compliance questionnaire",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "This is a reminder that the compliance questionnaire for North BESS is still open. Please complete it by 23 December, the DNO will close the window then.",
+   "project": "",
+   "dates": [
+    {
+     "date": "2026-12-23",
+     "snippet": "complete it by 23 December"
+    }
+   ],
+   "expected": {
+    "project": "North BESS",
+    "due": "2026-12-23"
+   }
+  },
+  {
+   "subject": "Revised timeline",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "Following our call, the energisation date moves to 1 March 2027. The study report is now needed by 15 February. Please adjust your plan for Hill Wind Farm.",
+   "project": "Hill Wind Farm",
+   "dates": [
+    {
+     "date": "2027-03-01",
+     "snippet": "energisation date moves to 1 March 2027"
+    },
+    {
+     "date": "2027-02-15",
+     "snippet": "The study report is now needed by 15 February"
+    }
+   ],
+   "expected": {
+    "project": "Hill Wind Farm",
+    "due": "2027-02-15"
+   }
+  },
+  {
+   "subject": "Správa o poruche",
+   "from": "Alex Example <alex@example.test>",
+   "date": "2026-12-14",
+   "text": "Včera nastala porucha v rozvodni Harbour. Prosím pošli mi záznam z ochrán do zajtra, potrebujeme ho pre vyšetrovanie.",
+   "project": "",
+   "dates": [
+    {
+     "date": "2026-12-15",
+     "snippet": "záznam z ochrán do zajtra"
+    }
+   ],
+   "expected": {
+    "project": "Harbour Substation",
+    "due": "2026-12-15"
+   }
+  }
+ ]
+}

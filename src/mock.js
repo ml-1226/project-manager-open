@@ -133,6 +133,18 @@ window.pm = {
     if (cmd === "ai_remove") { (window.__mockAi ||= {}).model = false; return null; }
     if (cmd === "ai_stop" || cmd === "ai_cancel") return null;
     if (cmd === "ai_probe") return (await window.pm.call("ai_status")).compute;
+    if (cmd === "request_mail_text") {
+      const req = "mock" + Date.now();
+      const d = n => { const x = new Date(Date.now() + n * 864e5); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+      setTimeout(() => window.__mockEmit?.("mail-text", { req, hmid: "h-mock", subject: "RE: Hill Wind Farm – fault level data", from: "Alex Example <alex@example.test>", date: d(-2), project: "",
+        text: "Hi, please send the updated fault level data for the Hill Wind Farm connection by Friday so we can finish the grid code study. The review meeting with the DNO is on the 30th. Thanks, Alex",
+        dates: [{ date: d(3), snippet: "send the updated fault level data … by Friday" }, { date: d(13), snippet: "The review meeting with the DNO is on the 30th" }] }), 250);
+      return req;
+    }
+    // stand-in model for the screenshots / UI tests of the AI helpers (answers are canned, shaped like the real schema)
+    if (cmd === "ai_ask" && a.schema?.properties?.title) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 900)); return JSON.stringify({ title: "Send updated fault level data", project: "1", due: "1", summary: "Alex asks for the updated fault level data of the Hill Wind Farm connection; the DNO review meeting is only mentioned.", certainty: "high" }); }
+    if (cmd === "ai_ask" && a.schema?.properties?.terms) { await new Promise(r => setTimeout(r, 500)); return JSON.stringify({ terms: ["fault level", "scl", "short-circuit"] }); }
+    if (cmd === "ai_ask" && a.schema?.properties?.relevant) { await new Promise(r => setTimeout(r, 500)); return JSON.stringify({ relevant: [1, 2, 3] }); }
     if (cmd === "ai_ask") { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 600)); return a.schema ? JSON.stringify({ name: "Filter CSV", steps: [{ type: "folder" }, { type: "find", vals: { pattern: "*.csv" } }, { type: "newtable" }, { type: "each", vals: { list: 2 } }, { type: "readcsv", vals: { file: 4 }, inside: 4 }, { type: "filter", vals: { table: 5, col: "U", op: ">", val: "1.1" }, inside: 4 }, { type: "extend", vals: { target: 3, rows: 6, src: 4 }, inside: 4 }, { type: "writecsv", vals: { table: 3, name: "filtered.csv" } }] }) : "Skript nenašiel súbor. Skontroluj cestu k priečinku vo vstupoch a či súbor naozaj existuje."; }
     if (cmd === "blob_write") return ((blobs[a.id] = a.b64), a.b64.length);
     if (cmd === "blob_read") return blobs[a.id] || "";

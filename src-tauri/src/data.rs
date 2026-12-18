@@ -152,6 +152,38 @@ fn changed(app: &App, w: &Window, col: &str) {
     let _ = app.handle.emit("data-changed", json!({"col": col, "from": w.label()}));
 }
 
+/// what the UI remembers (view modes, sort orders, box layout …): one small JSON in the data folder instead of the
+/// web view's localStorage – nothing stays in the user profile
+const UI_STATE: &str = "ui-state.json";
+#[tauri::command]
+pub fn ui_state_get(app: S) -> Value {
+    app.store.lock().unwrap().read_json(UI_STATE, json!({}))
+}
+/// patch: key → string (set) or null (remove); keys are merged into the file so several windows do not overwrite each other
+#[tauri::command]
+pub fn ui_state_set(app: S, patch: Map<String, Value>) -> Result<(), String> {
+    let mut st = app.store.lock().unwrap();
+    let mut cur = match st.read_json(UI_STATE, json!({})) {
+        Value::Object(o) => o,
+        _ => Map::new(),
+    };
+    for (k, v) in patch {
+        if k.is_empty() || k.len() > 200 {
+            continue;
+        }
+        match v {
+            Value::String(s) if s.len() <= 2 * 1024 * 1024 => {
+                cur.insert(k, Value::String(s));
+            }
+            Value::Null => {
+                cur.remove(&k);
+            }
+            _ => {}
+        }
+    }
+    st.write_json(UI_STATE, Value::Object(cur))
+}
+
 pub fn reopen(app: &App, dir: std::path::PathBuf) {
     *app.store.lock().unwrap() = Store::new(dir);
 }

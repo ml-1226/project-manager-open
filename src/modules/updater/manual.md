@@ -8,5 +8,5 @@ Nastavenia → **Aktualizácie (GitHub)**:
 
 Keď je na GitHube novší **Release**, v Nastaveniach je tlačidlo **⬆ Aktualizovať na vX** a vľavo dole malé **⬆ Aktualizácia x.y.z** (aj Ctrl+K → „Aktualizovať aplikáciu“). V okne vidíš poznámky k verzii:
 
-- **Aktualizovať a reštartovať** – stiahne `.exe` (alebo `.zip`), overí SHA-256, vymení súbory a appku znova spustí. Predošlé exe ostane ako `.bak`. Na **Linuxe** stiahne `Project-Manager-x86_64.AppImage` a prepíše ním spustený AppImage súbor.
+- **Aktualizovať a reštartovať** – stiahne `.exe` (alebo `.zip`), overí SHA-256 (povinné – Release bez súboru `.sha256` sa nenainštaluje), vymení súbory a appku znova spustí. Predošlé exe ostane ako `.bak`. Na **Linuxe** stiahne `Project-Manager-x86_64.AppImage` a prepíše ním spustený AppImage súbor.
 - **Neskôr**, **Preskočiť túto verziu**, **GitHub ↗**.

@@ -27,3 +27,8 @@ The link listens on 127.0.0.1 only and refuses requests from web pages (`Origin`
 - Only **received mail is moved** into a project folder, and only into the **first** matching project. Further projects get their tag only.
 - **Sent mail is not copied** – it stays in Sent and gets the project tag.
 - **Duplicate mails**: right-click a folder → *Project Manager: delete duplicate mails* – the folder with its subfolders or the whole account. It first shows how many and where, then moves them to the **Trash** (one stays, preferably in Sent / Inbox).
+
+### Task from an e-mail (✨)
+- Select an e-mail in Thunderbird and in the app use **Ctrl+K → “Task from the selected e-mail”**, or click **✨** next to a mail deadline on Today. Thunderbird sends the app the text of that one mail (subject, sender, the start of the text, the dates found in it and the project by the add-on's own rules).
+- A **task proposal** opens: title, project, due date and a note (summary). Without the AI the rules make it (subject without “Re:”, project by the add-on's rules, the first date found). With the **AI** on (Settings → AI) the model **only picks from lists** – the project from your projects and the due date from the dates found in the mail (or “none”) – and writes a short title and summary. It cannot invent a project or a date. Every field shows where it comes from (rules / AI / AI = rules / edited); when the AI and the rules disagree on the project, the AI only offers its idea.
+- **Nothing is created automatically** – the task appears only when you click “Create task”. The mail text is handled in memory only (not written to disk or to a log) and is sent nowhere; the task keeps only a link to the mail (id, subject, sender).

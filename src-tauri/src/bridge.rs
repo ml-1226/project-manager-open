@@ -151,6 +151,20 @@ fn sync_projects(app: &App, list: &Value) -> bool {
     changed
 }
 
+/// What the add-on sends for "task from e-mail", cut to sane sizes (the text is untrusted and goes only to the UI event, never to disk).
+fn mail_text_event(body: &Value) -> Value {
+    let cut = |k: &str, n: usize| -> String { str_of(body, k).chars().take(n).collect() };
+    let err = cut("error", 200);
+    if !err.is_empty() {
+        return json!({"req": cut("req", 40), "error": err});
+    }
+    let dates: Vec<Value> = body.get("dates").and_then(|d| d.as_array()).map(|a| {
+        a.iter().take(8).map(|d| json!({"date": str_of(d, "date").chars().take(10).collect::<String>(), "snippet": str_of(d, "snippet").chars().take(160).collect::<String>()})).collect()
+    }).unwrap_or_default();
+    json!({"req": cut("req", 40), "hmid": cut("hmid", 300), "subject": cut("subject", 300), "from": cut("from", 200), "date": cut("date", 40),
+        "project": cut("project", 120), "text": cut("text", 6000), "dates": dates})
+}
+
 fn project_id(app: &App, name: &str) -> String {
     let n = name.to_lowercase();
     app.store.lock().unwrap().list("projects").iter().find(|x| str_of(x, "name").to_lowercase() == n).map(|x| str_of(x, "id")).unwrap_or_default()
@@ -312,6 +326,15 @@ fn handle(app: &App, mut stream: TcpStream) {
                 }
             }
         }
+        // "task from e-mail": the text of one mail the app asked for → straight to the UI (event), not stored
+        ("POST", "/api/mail-text") => {
+            let req = str_of(&body, "req");
+            if app.mail_req.lock().unwrap().remove(&req).is_none() {
+                return respond(&mut stream, 404, &json!({"ok": false, "error": "unknown request"}));
+            }
+            let _ = app.handle.emit("mail-text", mail_text_event(&body));
+            respond(&mut stream, 200, &json!({"ok": true}))
+        }
         // the add-on's settings form (generated from its options page) + current values
         ("POST", "/api/addon-settings") => {
             let mut v = body.clone();
@@ -421,6 +444,21 @@ mod tests {
         // header line without end is cut off
         let long = format!("GET /{} HTTP/1.1\r\n\r\n", "a".repeat(20_000));
         assert!(parse(&long, "tok").is_none());
+    }
+
+    #[test]
+    fn mail_text_is_cut_and_never_keeps_unknown_fields() {
+        let big = "x".repeat(20000);
+        let d: Vec<Value> = (0..20).map(|i| json!({"date": "2026-12-20-and-more", "snippet": big, "n": i})).collect();
+        let e = mail_text_event(&json!({"req": "m1", "text": big, "subject": big, "dates": d, "attachmentData": "secret"}));
+        assert_eq!(e["text"].as_str().unwrap().len(), 6000);
+        assert_eq!(e["subject"].as_str().unwrap().len(), 300);
+        assert_eq!(e["dates"].as_array().unwrap().len(), 8);
+        assert_eq!(e["dates"][0]["date"], "2026-12-20");
+        assert_eq!(e["dates"][0]["snippet"].as_str().unwrap().len(), 160);
+        assert!(e.get("attachmentData").is_none());
+        let e = mail_text_event(&json!({"req": "m1", "error": "no mail", "text": "ignored"}));
+        assert_eq!(e, json!({"req": "m1", "error": "no mail"}));
     }
 
     #[test]

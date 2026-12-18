@@ -15,7 +15,7 @@ function inline(s, key = "") {
       const [, txt, url] = x.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       out.push(/^https?:/.test(url)
         ? <a key={k} href={url} onClick={e => { e.preventDefault(); window.pm?.call?.("open_url", { url }).catch(() => window.open(url)); }}>{txt}</a>
-        : <a key={k} href={url}>{txt}</a>);
+        : /^#/.test(url) ? <a key={k} href={url}>{txt}</a> : <span key={k}>{txt}</span>); // no javascript: / file: links
     } else out.push(<i key={k}>{x.slice(1, -1)}</i>);
     last = m.index + x.length;
   }

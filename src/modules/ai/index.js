@@ -4,6 +4,7 @@ import MANUAL from "./manual.md?raw";
 import { AiSettings } from "./AiSettings.jsx";
 import { aiReady, aiAsk, aiJson, aiStatus, aiEnabled } from "./ai.js";
 import { explainErrorPrompt } from "./prompts.js";
+import { aiTerms, aiRerank } from "./smartsearch.js";
 
 export default {
   id: "ai",
@@ -11,7 +12,9 @@ export default {
   manual: [{ order: 92, id: "ai", title: "AI asistent", md: MANUAL }],
   order: 98,
   settings: [{ order: 96, view: AiSettings }],
-  services: { aiReady, aiAsk, aiJson, aiStatus, aiEnabled, aiExplainError: async o => aiAsk({ ...explainErrorPrompt(o), maxTokens: 300 }) },
+  services: { aiReady, aiAsk, aiJson, aiStatus, aiEnabled, aiExplainError: async o => aiAsk({ ...explainErrorPrompt(o), maxTokens: 300 }),
+    // Ctrl+K "search by meaning": more search terms / the best hits in order of relevance (core/smartsearch.js)
+    aiSearchTerms: q => aiTerms(aiAsk, q), aiSearchRerank: (q, items) => aiRerank(aiAsk, q, items) },
   i18n: {
     sk: {
       aiTitle: "AI asistent (lokálny, voliteľný)", aiDesktopOnly: "Dostupné iba v desktopovej appke.",
