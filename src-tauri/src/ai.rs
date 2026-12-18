@@ -421,10 +421,25 @@ fn run_capture(c: &mut Command, limit: Duration) -> Result<String, String> {
     Ok(format!("{}\n{}", o.join().unwrap_or_default(), e.join().unwrap_or_default()))
 }
 
-fn list_devices(exe: &Path) -> Vec<Dev> {
+/// GPUs + a note for the diagnostics in Settings. `--verbose` makes llama.cpp print which backends it loaded (or why not):
+/// "load_backend: loaded Vulkan backend from …", "ggml_vulkan: Found 1 Vulkan devices" / "No devices found"
+fn list_devices(exe: &Path) -> (Vec<Dev>, String) {
     let mut c = Command::new(exe);
-    c.current_dir(exe.parent().unwrap_or(Path::new("."))).arg("--list-devices");
-    run_capture(&mut c, Duration::from_secs(40)).map(|o| parse_devices(&o)).unwrap_or_default()
+    c.current_dir(exe.parent().unwrap_or(Path::new("."))).args(["--verbose", "--list-devices"]);
+    match run_capture(&mut c, Duration::from_secs(40)) {
+        Ok(o) => (parse_devices(&o), probe_note(&o)),
+        Err(e) => (Vec::new(), format!("{}: {e}", exe.display())),
+    }
+}
+
+/// the useful part of the output (the log lines, not the whole screen), at most ~2 KB
+fn probe_note(out: &str) -> String {
+    let t: String = out.lines().map(|l| l.trim_end()).filter(|l| !l.is_empty()).collect::<Vec<_>>().join("\n");
+    if t.len() <= 2000 {
+        return t;
+    }
+    let cut = t.ceil_char_boundary(t.len() - 2000);
+    format!("…{}", &t[cut..])
 }
 
 #[derive(Default, Clone)]
@@ -433,6 +448,8 @@ struct Compute {
     mode: String,
     /// GPUs seen by the last probe (None = not probed yet)
     devices: Option<Vec<Dev>>,
+    /// output of that probe (diagnostics shown in Settings)
+    probe: Option<String>,
     /// why the GPU was dropped for the CPU (until the setting changes / the app restarts)
     fallback: Option<String>,
     /// speed of the last answer
@@ -454,6 +471,7 @@ fn compute_status() -> Value {
         "gpu": using.as_ref().and_then(|g| g.as_ref()).map(|g| json!({"id": g.id, "name": g.name, "totalMib": g.total_mib})),
         "devices": c.devices.as_ref().map(|d| d.iter().map(|g| json!({"id": g.id, "name": g.name, "totalMib": g.total_mib, "freeMib": g.free_mib})).collect::<Vec<_>>()),
         "fallback": c.fallback,
+        "probe": c.probe,
         "tps": c.tps, "promptTps": c.prompt_tps, "loadSec": c.load_s,
     })
 }
@@ -463,9 +481,10 @@ fn compute_status() -> Value {
 pub async fn ai_probe() -> Value {
     tauri::async_runtime::spawn_blocking(|| {
         if let Some(exe) = runtime_exe() {
-            let d = list_devices(&exe);
+            let (d, note) = list_devices(&exe);
             if let Ok(mut c) = compute().lock() {
                 c.devices = Some(d);
+                c.probe = Some(note);
             }
         }
         compute_status()
@@ -506,10 +525,11 @@ fn ensure_server() -> Result<(u16, String), String> {
     let (mode, failed) = compute().lock().map(|c| (c.mode.clone(), c.fallback.is_some())).unwrap_or(("auto".into(), false));
     let mut gpu = None;
     if mode != "cpu" && !failed {
-        let devs = list_devices(&exe);
+        let (devs, note) = list_devices(&exe);
         gpu = pick_gpu(&devs);
         if let Ok(mut c) = compute().lock() {
             c.devices = Some(devs);
+            c.probe = Some(note);
         }
     }
     let t0 = Instant::now();
@@ -783,6 +803,11 @@ mod tests {
         assert_eq!(d, vec![Dev { id: "Vulkan0".into(), name: "AMD Radeon(TM) 780M Graphics".into(), total_mib: 8192, free_mib: 7900 }]);
         assert!(parse_devices("Available devices:\n  (none)\n").is_empty());
         assert!(parse_devices("").is_empty());
+        // --verbose prints load_backend / ggml_vulkan lines before the list
+        let v = "0.00.030 I ggml_vulkan: Found 1 Vulkan devices:\r\n0.00.031 I load_backend: loaded Vulkan backend from C:\\x\\ggml-vulkan.dll\r\nAvailable devices:\r\n  Vulkan0: AMD Radeon(TM) 780M Graphics (8192 MiB, 7900 MiB free)\r\n";
+        assert_eq!(parse_devices(v).len(), 1);
+        assert!(probe_note(v).contains("loaded Vulkan backend") && !probe_note(v).contains('\r'));
+        assert!(probe_note(&"x".repeat(5000)).len() < 2100);
         assert!(parse_devices("error: unknown argument: --list-devices").is_empty());
         let two = parse_devices("  Vulkan0: Intel(R) UHD (2048 MiB, 2000 MiB free)\n  Vulkan1: NVIDIA RTX (6144 MiB, 5000 MiB free)\n");
         assert_eq!(pick_gpu(&two).unwrap().id, "Vulkan1");
@@ -846,6 +871,7 @@ HTTPServer(("127.0.0.1", port), H).serve_forever()
         assert_eq!(st["gpu"]["name"], "Fake GPU");
         assert_eq!(st["tps"], 21.5);
         assert_eq!(st["devices"][0]["id"], "Vulkan0");
+        assert!(st["probe"].as_str().unwrap().contains("Fake GPU"), "{st}");
 
         // 2. a request that dies on the GPU: once on the CPU, the reason is kept, the GPU is not tried again
         let v = ask("crash please");

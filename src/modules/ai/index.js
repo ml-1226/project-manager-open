@@ -28,7 +28,7 @@ export default {
       aiExplain: "Vysvetli chybu (AI)", aiExplaining: "AI číta chybu…", aiExplainTitle: "AI vysvetlenie", aiExplainNote: "Odpoveď malého lokálneho modelu – môže sa mýliť.", aiErr: "AI neodpovedala: {msg}",
       aiOff: "AI je vypnutá alebo nestiahnutá – Nastavenia → AI.",
       aiCompute: "Výpočet", aiDevice: "Kde sa model počíta", aiDevAuto: "Automaticky (grafická karta, inak procesor)", aiDevCpu: "Iba procesor",
-      aiOnGpu: "grafická karta", aiOnCpu: "procesor", aiWillGpu: "použije sa grafická karta", aiWillCpu: "iba procesor (nastavené)", aiNoGpu: "grafická karta s Vulkanom sa nenašla – použije sa procesor", aiTokS: "tok/s",
+      aiOnGpu: "grafická karta", aiOnCpu: "procesor", aiWillGpu: "použije sa grafická karta", aiWillCpu: "iba procesor (nastavené)", aiNoGpu: "grafická karta s Vulkanom sa nenašla – použije sa procesor", aiTokS: "tok/s", aiDiag: "Diagnostika grafickej karty (výstup llama-server --list-devices)", aiDiagAgain: "Skúsiť znova", aiDiagCopy: "Kopírovať",
       aiFallback: "Grafická karta sa nepodarila, model beží na procesore: {msg} (zmena nastavenia vyššie to skúsi znova).",
     },
     en: {
@@ -43,7 +43,7 @@ export default {
       aiExplain: "Explain the error (AI)", aiExplaining: "AI is reading the error…", aiExplainTitle: "AI explanation", aiExplainNote: "Answer of a small local model – it can be wrong.", aiErr: "The AI did not answer: {msg}",
       aiOff: "AI is off or not downloaded – Settings → AI.",
       aiCompute: "Compute", aiDevice: "Where the model runs", aiDevAuto: "Automatic (graphics card, else processor)", aiDevCpu: "Processor only",
-      aiOnGpu: "graphics card", aiOnCpu: "processor", aiWillGpu: "the graphics card will be used", aiWillCpu: "processor only (setting)", aiNoGpu: "no graphics card with Vulkan found – the processor is used", aiTokS: "tok/s",
+      aiOnGpu: "graphics card", aiOnCpu: "processor", aiWillGpu: "the graphics card will be used", aiWillCpu: "processor only (setting)", aiNoGpu: "no graphics card with Vulkan found – the processor is used", aiTokS: "tok/s", aiDiag: "Graphics card diagnostics (output of llama-server --list-devices)", aiDiagAgain: "Check again", aiDiagCopy: "Copy",
       aiFallback: "The graphics card failed, the model runs on the processor: {msg} (changing the setting above tries again).",
     },
   },
