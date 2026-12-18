@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Project Manager",
-  "version": "6.1.0",
+  "version": "6.2.0",
   "description": "Organizes project e-mail: sorting into folders/tags, threads, reminders, deadlines and Teams meetings; the overviews are in the Project Manager app.",
   "author": "Martin Lukacin",
   "icons": {

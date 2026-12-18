@@ -6,18 +6,79 @@ import { api } from "../../core/api.js";
 import { registry } from "../../core/registry.js";
 
 import { ask } from "../../core/dialog.jsx";
+import { WATCH } from "./changes.js";
 
 const when = ms => new Date(ms).toLocaleString(loc(), { day: "numeric", month: "numeric", year: "2-digit", hour: "2-digit", minute: "2-digit" });
 const useEsc = close => useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
 const short = v => { const s = typeof v === "string" ? v : JSON.stringify(v); return s == null ? "—" : s.length > 90 ? s.slice(0, 90) + "…" : s || "—"; };
 const IGN = new Set(["updated", "created", "id"]);
 
+
+// ------------------------------------------------------------------------------------------- timeline "what changed"
+const LONG = new Set(["notes", "description"]);
+const fieldName = k => { const l = t("chf_" + k); return l === "chf_" + k ? k : l; };
+const dayLabel = ms => {
+  const d = new Date(ms), n = new Date(), s = x => x.toDateString();
+  if (s(d) === s(n)) return t("chToday");
+  if (s(d) === s(new Date(n.getTime() - 864e5))) return t("chYesterday");
+  return d.toLocaleDateString(loc(), { day: "numeric", month: "long", year: d.getFullYear() === n.getFullYear() ? undefined : "numeric" });
+};
+const hhmm = ms => new Date(ms).toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" });
+/** one value as a person reads it: "Hotovo" instead of "done", a project name instead of its id */
+function showVal(col, k, v, data) {
+  if (v === "" || v == null) return "—";
+  if (typeof v === "boolean") return v ? "✓" : "✗";
+  if (k === "status") { const x = t((col === "projects" ? "st_" : "s_") + v); return x.startsWith("st_") || x.startsWith("s_") ? String(v) : x; }
+  if (k === "priority") return t("p" + v);
+  if (k === "projectId") return (data.projects || []).find(p => p.id === v)?.name || "—";
+  if (k === "after") return (data.tasks || []).find(x => x.id === v)?.title || "—";
+  if (k === "repeat") return t("rp_" + v);
+  return String(v);
+}
+export function Timeline({ col, id, list, created, data }) {
+  const days = [];
+  for (const e of list) {
+    const d = dayLabel(e.at);
+    if (!days.length || days[days.length - 1].d !== d) days.push({ d, items: [] });
+    days[days.length - 1].items.push(e);
+  }
+  const Line = ({ c }) => (
+    <div className="ch-line">
+      <span className="ch-k">{fieldName(c.k)}</span>
+      {c.add || c.del ? (
+        <span>{(c.del || []).map(x => <s key={"d" + x}>{x}</s>)}{(c.add || []).map(x => <b key={"a" + x}>+ {x}</b>)}</span>
+      ) : c.edited || LONG.has(c.k) ? <span className="muted">{t("chEdited")}</span> : (
+        <span><s>{showVal(col, c.k, c.from, data)}</s><i>→</i><b>{showVal(col, c.k, c.to, data)}</b></span>
+      )}
+    </div>
+  );
+  return (
+    <div className="ch-tl">
+      {days.map(g => (
+        <div key={g.d} className="ch-day">
+          <h3>{g.d}</h3>
+          {g.items.map(e => (
+            <div key={e.id} className="ch-ev">
+              <time>{hhmm(e.at)}</time>
+              <div>{e.ch.map(c => <Line key={c.k} c={c} />)}</div>
+            </div>
+          ))}
+        </div>
+      ))}
+      {created && <div className="ch-day"><h3>{dayLabel(created)}</h3><div className="ch-ev"><time>{hhmm(created)}</time><div className="ch-line"><span className="muted">{t("chCreated")}</span></div></div></div>}
+    </div>
+  );
+}
+
 export function HistoryModal({ col, id, ext, data, actions, close }) {
   useEsc(close);
   const [list, setList] = useState(null);
   const [cur, setCur] = useState(null);
+  const [changes, setChanges] = useState([]);
+  const tl = !ext && WATCH.includes(col);
   const load = async () => {
-    const d = await window.pm.getData(["history", col], []);
+    const d = await window.pm.getData(tl ? ["history", "changes", col] : ["history", col], []);
+    if (tl) setChanges((d.changes || []).filter(c => c.col === col && c.rid === id && c.ch?.length).sort((a, b) => b.at - a.at));
     setList((d.history || []).filter(h => h.col === col && h.rid === id && (ext ? h.ext === ext : !h.ext)).sort((a, b) => b.at - a.at));
     setCur(ext ? await window.pm.fileRead(col, id, ext).catch(() => "") : (d[col] || []).find(r => r.id === id));
   };
@@ -36,14 +97,17 @@ export function HistoryModal({ col, id, ext, data, actions, close }) {
     <div className="overlay" onMouseDown={close}>
       <div className="modal hi-modal" onMouseDown={e => e.stopPropagation()}>
         <div className="inline"><h2 style={{ margin: 0 }}>🕘 {t("hiTitle")}</h2><span className="sp" /><button className="ghost" onClick={close}>✕</button></div>
-        {list && !list.length && <p className="muted">{t("hiNone")}</p>}
-        <div className="hi-list">
+        {tl && <div className="hi-scroll"><Timeline col={col} id={id} list={changes} created={cur?.created} data={data} />
+          {list && !changes.length && !cur?.created && <p className="muted">{t("chNone")}</p>}</div>}
+        {!tl && list && !list.length && <p className="muted">{t("hiNone")}</p>}
+        <div className={"hi-list" + (tl ? " ch-vers" : "")}>
+          {tl && list && list.length > 0 && <div className="ch-sub">{t("chVersions")}</div>}
           {(list || []).map(h => {
             const ch = diff(h);
             return (
               <div key={h.id} className="hi-row">
                 <div className="hi-h"><b>{when(h.at)}</b><span className="sp" /><button className="sm" onClick={() => restore(h)}>↶ {t("hiRestore")}</button></div>
-                {ext ? <pre className="hi-text">{String(h.text || "").slice(0, 600)}{String(h.text || "").length > 600 ? "…" : ""}</pre> : (
+                {tl ? null : ext ? <pre className="hi-text">{String(h.text || "").slice(0, 600)}{String(h.text || "").length > 600 ? "…" : ""}</pre> : (
                   <div className="hi-diff">
                     {ch.slice(0, 8).map(k => <div key={k}><code>{k}</code> <s>{short(h.rec?.[k])}</s> → <span>{short(cur?.[k])}</span></div>)}
                     {!ch.length && <small className="muted">= {t("cmpSame")}</small>}
