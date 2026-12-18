@@ -7,7 +7,10 @@ const ICON_VS = new RegExp("(" + Object.keys(iconMap.map).map(h => "\\u{" + h + 
 let mo = null, all = false;
 const strip = n => {
   if (n.nodeType === 3) {
-    if (n.nodeValue.includes("\uFE0F") && !n.parentElement?.closest(SKIP)) n.nodeValue = all ? n.nodeValue.replace(/\uFE0F/g, "") : n.nodeValue.replace(ICON_VS, "$1");
+    if (n.nodeValue.includes("\uFE0F") && !n.parentElement?.closest(SKIP)) {
+      const v = all ? n.nodeValue.replace(/\uFE0F/g, "") : n.nodeValue.replace(ICON_VS, "$1");
+      if (v !== n.nodeValue) n.nodeValue = v; // only when it changed – an assignment of the same text would re-trigger the observer forever
+    }
   } else if (n.nodeType === 1) {
     const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
     for (let x = w.nextNode(); x; x = w.nextNode()) strip(x);
