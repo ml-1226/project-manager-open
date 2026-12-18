@@ -8,7 +8,7 @@
     "withGlobalTauri": false,
     "windows": [],
     "security": {
-      "csp": "default-src 'self' ipc: http://ipc.localhost; script-src 'self' 'wasm-unsafe-eval' blob: http://pmmod.localhost pmmod:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: sticker:; font-src 'self' data:; worker-src 'self' blob:; frame-src 'self' blob: http://pmoffice.localhost; connect-src 'self' ipc: http://ipc.localhost blob: data:",
+      "csp": "default-src 'self' ipc: http://ipc.localhost; script-src 'self' 'wasm-unsafe-eval' blob: http://pmmod.localhost pmmod:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: sticker:; font-src 'self' data:; worker-src 'self' blob:; frame-src 'self' blob: http://pmoffice.localhost; connect-src 'self' ipc: http://ipc.localhost blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'",
       "freezePrototype": false
     }
   },

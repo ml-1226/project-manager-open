@@ -9,7 +9,7 @@ Všetko, čo vymažeš (úlohy, poznámky, lístky, projekty, udalosti, dokument
 - Kôš drží záznamy **30 dní** (dá sa zmeniť na 7 – 90 dní), staršie sa pri spustení zmažú natrvalo.
 
 ## Automatické zálohy
-Desktopová aplikácia raz denne pri spustení skopíruje celý priečinok dát do **lokálneho priečinka záloh** (`%APPDATA%\sk.lukacin.projectmanager\backups`, teda mimo OneDrive). Ponechá sa posledných 14 záloh (nastaviteľné).
+Desktopová aplikácia raz denne pri spustení skopíruje celý priečinok dát do jeho podpriečinka **`_backups`** (program nič nedrží mimo priečinka dát; zálohy sa do ďalších záloh ani do kópií priečinka nekopírujú). Zálohy z verzií do 1.0.3 (`%APPDATA%\sk.lukacin.projectmanager\backups`) sa pri prvom spustení presunú sem. Ponechá sa posledných 14 záloh (nastaviteľné).
 
 - **Zálohovať teraz** – okamžitá záloha.
 - **Obnoviť** – dáta sa prepíšu stavom zo zálohy. Aktuálny stav sa predtým uloží ako záloha „pred-obnovou“, takže sa obnova dá vrátiť.
