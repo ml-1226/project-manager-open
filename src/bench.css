@@ -302,6 +302,6 @@ html[data-anim="on"][data-layout="bench"] {
 
 /* ===== one icon set: every emoji in the interface draws as a monochrome line glyph in the text colour (Noto Emoji, last in the stack so letters,
    digits and arrows stay in Inter / Segoe UI). Notes and other user content keep full-colour emoji. ===== */
-html[data-layout="bench"] :is(body, button, input, select, textarea) { font-family: "PM Inter", "Inter", "Segoe UI Variable Text", "Segoe UI", "PM Emoji", system-ui, sans-serif; font-variant-emoji: text; }
+html[data-layout="bench"] :is(body, button, input, select, textarea) { font-family: "PM Icons", "PM Inter", "Inter", "Segoe UI Variable Text", "Segoe UI", "PM Emoji", system-ui, sans-serif; font-variant-emoji: text; }
 html[data-layout="bench"] :is(.md, .note-ed, .note-body, [contenteditable="true"], .std-md, .tl-md) { font-family: "PM Inter", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; font-variant-emoji: normal; }
 html[data-layout="bench"] .panel > h2:first-child { filter: none; }
