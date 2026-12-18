@@ -43,7 +43,7 @@ export function AiSettings() {
     <section className="panel"><h2>🤖 {t("aiTitle")}</h2><p className="muted">{t("aiDesktopOnly")}</p></section>
   );
   const pinsOk = !st.pinsError;
-  const total = (st.runtime?.installed ? 0 : st.runtime?.size || 0) + (st.model?.installed ? 0 : st.model?.size || 0);
+  const total = (st.runtime?.installed && !st.runtime?.update ? 0 : st.runtime?.size || 0) + (st.model?.installed ? 0 : st.model?.size || 0);
   const install = async () => {
     if (!(await ask(t("aiInstallQ", { size: mb(total) })))) return;
     setProg({ step: "runtime", done: 0, total: 1 });
@@ -79,6 +79,7 @@ export function AiSettings() {
       {prog?.error && <p className="warn-note">⚠ {prog.error}</p>}
       <div className="inline">
         {!st.ready && <button className="primary" disabled={!pinsOk || !!prog || st.installing} onClick={install}>⬇ {t("aiDownload", { size: mb(total) })}</button>}
+        {st.ready && st.runtime?.update && <button className="primary" disabled={!pinsOk || !!prog || st.installing} title={t("aiUpdateHint")} onClick={install}>⬆ {t("aiUpdate", { size: mb(total) })}</button>}
         {st.ready && <button disabled={!on || test?.busy} onClick={tryIt}>🧪 {t("aiTry")}</button>}
         {st.running && <button onClick={() => window.pm.call("ai_stop").then(load)}>⏏ {t("aiUnload")}</button>}
         {(st.runtime?.installed || st.model?.installed) && <button className="ghost danger" disabled={!!prog} onClick={remove}>🗑 {t("aiRemove")}</button>}

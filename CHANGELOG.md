@@ -4,6 +4,9 @@ Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `
 The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
+- **Fix: the GPU was never used after an update from 1.2.x.** The update kept the old CPU runtime (no `ggml-vulkan.dll`), so Settings said "no graphics card with Vulkan found".
+  The runtime folder now carries a marker with the SHA-256 of the archive it came from; an older / unmarked runtime is flagged **outdated** and Settings → AI shows
+  **⬆ Update the runtime** (only the ~30 MB runtime is downloaded, the model stays). Found on the real PC: the folder listing had only `ggml-cpu-*.dll`.
 - **Local AI: GPU diagnostics.** Settings → AI → "Graphics card diagnostics" shows the output of `llama-server --verbose --list-devices` (which backends were loaded, whether
   Vulkan found a device, or why not) with Copy / Check again; the GPU search now runs every time the page opens instead of being remembered.
 

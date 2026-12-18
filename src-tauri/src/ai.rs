@@ -88,6 +88,19 @@ fn model_file() -> Option<PathBuf> {
     Some(ai_dir()?.join("model").join(f))
 }
 
+/// `<ai>/runtime/.pm-pin` holds the SHA-256 of the archive the runtime was unpacked from. A runtime without it (1.2.1 CPU build) or with
+/// another hash is OUTDATED: it still works, but Settings offers the update (the new pin may be a different build, e.g. Vulkan instead of CPU).
+fn pin_marker() -> Option<PathBuf> {
+    Some(ai_dir()?.join("runtime").join(".pm-pin"))
+}
+fn marker_matches(marker: Option<&str>, pin_sha: Option<&str>) -> bool {
+    matches!((marker, pin_sha), (Some(m), Some(p)) if m.trim().eq_ignore_ascii_case(p))
+}
+fn runtime_current() -> bool {
+    let want = pin_of(&pins()["runtime"][plat()]).ok().map(|p| p.1);
+    marker_matches(pin_marker().and_then(|m| std::fs::read_to_string(m).ok()).as_deref(), want.as_deref())
+}
+
 /// llama-server executable inside <ai>/runtime (any depth: tar.gz archives have a top folder)
 fn runtime_exe() -> Option<PathBuf> {
     let name = pins()["runtime"][plat()]["exe"].as_str()?.to_string();
@@ -119,7 +132,7 @@ pub fn ai_status() -> Value {
     json!({
         "supported": cfg!(any(windows, target_os = "linux")),
         "ready": model_ok && rt_ok,
-        "runtime": { "installed": rt_ok, "tag": p["runtime"]["tag"], "license": p["runtime"]["license"], "size": p["runtime"][plat()]["size"] },
+        "runtime": { "installed": rt_ok, "update": rt_ok && rt.is_ok() && !runtime_current(), "tag": p["runtime"]["tag"], "license": p["runtime"]["license"], "size": p["runtime"][plat()]["size"] },
         "model": { "installed": model_ok, "name": p["model"]["name"], "file": p["model"]["file"], "license": p["model"]["license"], "size": p["model"]["size"], "source": p["model"]["source"] },
         "pinsError": rt.err().or(md.err()),
         "running": running(),
@@ -216,7 +229,7 @@ fn install_runtime(emit: Emit) -> Result<(), String> {
     let p = pins();
     let dir = ai_dir().ok_or("no data folder")?;
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    if runtime_exe().is_some() {
+    if runtime_exe().is_some() && runtime_current() {
         return Ok(());
     }
     let rt = &p["runtime"][plat()];
@@ -237,10 +250,14 @@ fn install_runtime(emit: Emit) -> Result<(), String> {
         let _ = std::fs::remove_dir_all(&tmp);
         return Err(format!("unpack: {}", String::from_utf8_lossy(&o.stderr).lines().next().unwrap_or("failed")));
     }
+    stop(); // an old llama-server that is still running locks its files
     let _ = std::fs::remove_dir_all(dir.join("runtime"));
     std::fs::rename(&tmp, dir.join("runtime")).map_err(|e| e.to_string())?;
     if runtime_exe().is_none() {
         return Err("runtime: llama-server not found in the archive".into());
+    }
+    if let (Some(m), Ok((_, sha, _))) = (pin_marker(), pin_of(rt)) {
+        std::fs::write(m, sha).map_err(|e| e.to_string())?;
     }
     Ok(())
 }
@@ -797,6 +814,16 @@ mod tests {
     }
 
     #[test]
+    fn old_runtime_is_detected_by_the_marker() {
+        let sha = "ab".repeat(32);
+        assert!(marker_matches(Some(&format!("{sha}\n")), Some(&sha)));
+        assert!(marker_matches(Some(&sha.to_uppercase()), Some(&sha)));
+        assert!(!marker_matches(None, Some(&sha)), "1.2.1 runtime has no marker");
+        assert!(!marker_matches(Some(&"cd".repeat(32)), Some(&sha)), "another build is pinned now");
+        assert!(!marker_matches(Some(&sha), None));
+    }
+
+    #[test]
     fn device_list_parsing() {
         let out = "ggml_vulkan: Found 1 Vulkan devices:\nAvailable devices:\n  Vulkan0: AMD Radeon(TM) 780M Graphics (8192 MiB, 7900 MiB free)\n  CPU: AMD Ryzen 7 8845HS (31000 MiB, 20000 MiB free)\n";
         let d = parse_devices(out);
@@ -923,6 +950,14 @@ HTTPServer(("127.0.0.1", port), H).serve_forever()
         assert!(o.status.success() && out.contains("version"), "{out}");
         // second call is a no-op
         install_runtime(&em).unwrap();
+        assert!(runtime_current());
+        assert_eq!(seen.lock().unwrap().iter().filter(|x| *x == "unpack").count(), 1);
+        // an old runtime (no marker, as after 1.2.1) is replaced on the next install
+        std::fs::remove_file(pin_marker().unwrap()).unwrap();
+        assert!(!runtime_current() && ai_status()["runtime"]["update"] == true);
+        install_runtime(&em).unwrap();
+        assert!(runtime_current() && ai_status()["runtime"]["update"] == false);
+        assert_eq!(seen.lock().unwrap().iter().filter(|x| *x == "unpack").count(), 2);
         // a wrong hash is refused and the file deleted
         let mut bad = pins()["runtime"][plat()].clone();
         bad["sha256"] = json!("0".repeat(64));
