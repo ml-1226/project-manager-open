@@ -128,10 +128,11 @@ window.pm = {
   saveSettings: async s => { Object.assign(db.settings, s); try { sessionStorage.setItem("pm-mock-settings", JSON.stringify(db.settings)); } catch { /* ignore */ } return db.settings; },
   mockAi: true,
   call: async (cmd, a) => {
-    if (cmd === "ai_status") { const m = (window.__mockAi ||= { model: false, run: false }); return { supported: true, ready: m.model, runtime: { installed: m.model, tag: "b0000", license: "MIT", size: 20e6 }, model: { installed: m.model, name: "Qwen3-1.7B (Q4_K_M)", file: "Qwen3-1.7B-Q4_K_M.gguf", license: "Apache-2.0", size: 1107409472 }, pinsError: null, running: m.run, installing: false, idleMin: 2, dir: "C:\\Users\\me\\AppData\\Local\\sk.lukacin.projectmanager\\ai" }; }
+    if (cmd === "ai_status") { const m = (window.__mockAi ||= { model: false, run: false }); return { supported: true, ready: m.model, runtime: { installed: m.model, tag: "b0000", license: "MIT", size: 20e6 }, model: { installed: m.model, name: "Qwen3-1.7B (Q4_K_M)", file: "Qwen3-1.7B-Q4_K_M.gguf", license: "Apache-2.0", size: 1107409472 }, pinsError: null, running: m.run, installing: false, idleMin: 2, compute: { mode: "auto", using: m.run ? "gpu" : null, gpu: m.run ? { id: "Vulkan0", name: "AMD Radeon(TM) 780M Graphics", totalMib: 8192 } : null, devices: [{ id: "Vulkan0", name: "AMD Radeon(TM) 780M Graphics", totalMib: 8192, freeMib: 7900 }], fallback: null, tps: m.run ? 24.3 : null }, dir: "C:\\Users\\me\\AppData\\Local\\sk.lukacin.projectmanager\\ai" }; }
     if (cmd === "ai_install") { const e = window.__mockEmit; [10, 60, 100].forEach((p, i) => setTimeout(() => e?.("ai-progress", { step: "model", done: p, total: 100 }), 200 * (i + 1))); setTimeout(() => { (window.__mockAi ||= {}).model = true; e?.("ai-progress", { step: "done" }); }, 900); return null; }
     if (cmd === "ai_remove") { (window.__mockAi ||= {}).model = false; return null; }
     if (cmd === "ai_stop" || cmd === "ai_cancel") return null;
+    if (cmd === "ai_probe") return (await window.pm.call("ai_status")).compute;
     if (cmd === "request_mail_text") {
       const req = "mock" + Date.now();
       const d = n => { const x = new Date(Date.now() + n * 864e5); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
