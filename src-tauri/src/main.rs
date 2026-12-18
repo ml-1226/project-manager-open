@@ -77,6 +77,8 @@ pub struct App {
     glass_window: AtomicBool,
     /// attachment requests sent to Thunderbird: request id → target folder
     pub downloads: Mutex<std::collections::HashMap<String, String>>,
+    /// "task from e-mail" requests sent to Thunderbird: request id → created ms (the answer is handed to the UI and not stored)
+    pub mail_req: Mutex<std::collections::HashMap<String, u64>>,
     /// secondary windows (sticky board, desktop notes) whose page has rendered (window_ready)
     pub ready_windows: Mutex<std::collections::HashSet<String>>,
 }
@@ -210,6 +212,23 @@ fn request_attachment(app: S, hmid: String, part: String, name: String, key: Str
     app.downloads.lock().unwrap().insert(req.clone(), dir);
     let mut q = app.commands.lock().unwrap();
     q.push(json!({"id": uid("c"), "t": now_ms(), "type": "saveAttachment", "hmid": hmid, "part": part, "name": name, "key": key, "req": req}));
+    Ok(req)
+}
+/// ask Thunderbird for the text of ONE mail (`hmid`, or "" = the mail selected in Thunderbird) for "task from e-mail".
+/// The answer arrives at /api/mail-text and goes to the UI as the event "mail-text"; the app never writes it to disk.
+#[tauri::command]
+fn request_mail_text(app: S, hmid: String) -> Result<String, String> {
+    if now_ms().saturating_sub(app.bridge_seen.load(Ordering::Relaxed)) > 15000 {
+        return Err("Thunderbird is not connected".into());
+    }
+    let req = uid("m");
+    let now = now_ms();
+    {
+        let mut m = app.mail_req.lock().unwrap();
+        m.retain(|_, t| now.saturating_sub(*t) < 60_000);
+        m.insert(req.clone(), now);
+    }
+    app.commands.lock().unwrap().push(json!({"id": uid("c"), "t": now, "type": "mailText", "hmid": hmid.chars().take(300).collect::<String>(), "req": req}));
     Ok(req)
 }
 #[tauri::command]
@@ -823,6 +842,7 @@ fn load_app(handle: &AppHandle, start_hidden: bool) -> Arc<App> {
         start_hidden,
         glass_window: AtomicBool::new(false),
         downloads: Mutex::new(std::collections::HashMap::new()),
+        mail_req: Mutex::new(std::collections::HashMap::new()),
         ready_windows: Mutex::new(Default::default()),
     });
     app.save_cfg();
@@ -1056,7 +1076,7 @@ fn main() {
             data::get_data, data::data_stale, data::col_list, data::col_save, data::col_upsert, data::col_remove, data::col_replace, data::col_where,
             data::file_read, data::file_write, data::file_remove, data::file_search, data::doc_read, data::doc_write,
             data::blob_import, data::blob_write, data::blob_read, data::blob_remove,
-            excel::export_inputs, save_settings, bridge_status, bridge_command, pair_answer, new_pairing_token, set_port,
+            excel::export_inputs, save_settings, bridge_status, bridge_command, request_mail_text, pair_answer, new_pairing_token, set_port,
             open_path, open_url, pick_folder, pick_file, move_data_dir, data_dir_stats, backup, notify, app_options, set_app_options, set_zoom, ui_ready, quit, open_sticky, sticky_on_top, note_window, note_on_top, note_mode, close_note_windows, show_app, window_ready, window_ctl, set_glass, restart_app, request_attachment, converter::conv_info, converter::conv_run, converter::conv_cancel, converter::conv_exists, converter::conv_export_source, converter::conv_install_ocr_lang, scripts::script_python_info, scripts::script_run, scripts::script_cancel, scripts::script_runner_file, scripts::py_runtime, scripts::py_adopt, scripts::py_install, scripts::py_remove, scripts_lib::script_lib_list, scripts_lib::script_lib_save, scripts_lib::script_lib_delete, scripts_lib::script_file_write, scripts_lib::script_lib_rename, data::ui_state_get, data::ui_state_set, updater::update_check, updater::update_text, updater::update_install, xlsx::xlsx_save,
             addon::addon_info, addon::addon_install, addon::addon_save,
             files::pick_files, files::file_stats, files::scan_folder, files::reveal_path, files::save_text, files::save_b64, files::open_text, files::image_data_url,

@@ -7,6 +7,7 @@ import { OwnWaitingRows } from "./Waiting.jsx";
 import { api } from "../../core/api.js";
 import { Cog } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
+import { askMailText } from "./mailreq.js";
 
 // tick off a mail deadline: hidden here at once, removed in Thunderbird too (and never detected again there)
 async function doneDeadline(d, data, actions) {
@@ -62,6 +63,7 @@ export function TodayMeetings({ data, actions }) {
           <DoneBox d={d} data={data} actions={actions} />
           <div className="row-tx"><b>{d.snippet}</b><small>{fmtDate(d.date)} · {d.project}{d.owner === "unknown" ? " · ❔" : ""}{d._ov?.note ? " · 📝 " + d._ov.note : ""}</small></div>
           {actions.saveTask && <button className="sm" title={t("taskFromDeadline")} onClick={() => actions.saveTask(taskFrom(d, byName(data.projects, d.project)?.id || ""))}>＋ {t("meTask")}</button>}
+          {d.hmid && <button className="sm" title={t("mtBtn")} onClick={() => askMailText(actions, d.hmid)}>✨</button>}
           {d.hmid && <button className="sm" title={t("meOpenMail")} onClick={() => actions.tb({ type: "openMail", hmid: d.hmid })}><MailIco /></button>}
         </div>
       )} />
