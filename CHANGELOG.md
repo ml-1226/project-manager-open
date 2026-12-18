@@ -3,6 +3,9 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Fix:** dropdown menus (…) in page headers (Scripts, …) were centered with overlapping hint texts – now left aligned with normal spacing, dark and light.
+
 ## 1.3.0 – 2026-12-18
 - **Task from an e-mail (✨)** – select a mail in Thunderbird, then Ctrl+K → "Task from the selected e-mail" (or ✨ next to a mail deadline on Today). The add-on (6.2.0) sends the text of that one mail
   to the app (`/api/mail-text`, only on request, handled in memory, never written to disk); the app opens a task proposal: title, project, due date, note. Without the AI the rules make it; with the
