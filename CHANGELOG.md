@@ -3,6 +3,13 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **One-click project set-up from a study template.** The built-in templates (G99, RfG / Synergrid, small study) now also bring **required inputs** (SLD, fault levels, inverter / transformer data, PPC settings, protection settings …, status "missing")
+  and a **folder structure** (`01 Inputs/Grid`, `02 Model`, `03 Simulations/RMS`, `04 Report` …). *New project* creates all of it in one click: milestones, tasks, inputs and the project folder `<chosen root>\<name>\…`
+  (root remembered, can be switched off; a folder error never blocks the project). Own templates get a **Project folders** list in the template manager.
+- **✨ Fill from a template** in the project header: adds only what an existing project is missing (same title / input name = already there), suggests the template by the project's grid code, creates missing folders.
+- Rust: `fs_ensure_dirs` (idempotent, relative names only – no `..`, no drive, nothing outside the base) + unit test. Tests: `tests/ptemplates.test.js`. No version bump.
+
 ## 1.4.1 – 2026-12-19
 - **AI-assisted sorting (needs the optional local AI of 1.2.0; every feature also has a rule-based fallback and nothing is applied without a click)**:
   Scan inputs gets **🤖 AI suggestions for unsorted** (file → input, from the name, folder and the first page of the text) and **📚 standard tags** from the designation in the file name (G99, P28, G5/5, RfG …);
