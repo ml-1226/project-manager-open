@@ -111,9 +111,11 @@ export default function Timeline({ data, actions }) {
           <div className="seg">
             {[4, 8, 13].map(w => <button key={w} className={weeks === w ? "on" : ""} onClick={() => setWeeks(w)}>{w} {t("wk")}</button>)}
           </div>
-          <button onClick={() => setShift(s => s - 1)}>‹</button>
-          <button onClick={() => setShift(0)}>{t("today")}</button>
-          <button onClick={() => setShift(s => s + 1)}>›</button>
+          <div className="seg tl-nav">
+            <button onClick={() => setShift(s => s - 1)} aria-label="‹">‹</button>
+            <button onClick={() => setShift(0)}>{t("today")}</button>
+            <button onClick={() => setShift(s => s + 1)} aria-label="›">›</button>
+          </div>
         </div>
       </div>
       <div className="tl" style={{ "--tl-name": nameW + "px" }}>

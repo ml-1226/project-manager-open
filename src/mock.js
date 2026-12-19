@@ -9,11 +9,14 @@ const db = {
     { id: "t1", kind: "req", norm: "pmax", name: "G99 req", color: "#1f3b73", marker: false, labels: {}, units: {}, rows: [{ u: 0.95, qn: 0 }, { u: 0.95, qn: 0.33 }, { u: 1.05, qn: 0.33 }, { u: 1.05, qn: -0.33 }] },
     { id: "t2", kind: "model", norm: "p", name: "Model", color: "#e46c0a", marker: true, labels: { qn: "Qmax/P mine" }, units: {}, rows: [{ u: 1, p: "", q: 15 }, { u: 1.05, p: 18, q: -16 }] }] }],
   version: "0.4.0", dataDir: "C:\\Users\\me\\Documents\\Project Manager Data",
-  settings: { theme: "auto", accent: "#6366f1", lang: "sk" },
+  settings: { theme: "auto", accent: "#6366f1", lang: "sk", userName: "Martin" },
   projects: [
-    { id: "p1", name: "Hill Wind Farm", color: "#5b5fc7", status: "active", phase: "Grid code compliance study", client: "Acme Energy", grid: "DNO / TSO", framework: "G99", description: "PV + BESS, PPC model a RMS simulácie.", folderPath: "D:\\Projects\\Hill Wind Farm", milestones: [{ id: "m1", title: "PPC model rev 3", date: iso(now - 2 * D), done: true }, { id: "m2", title: "Compliance report draft", date: iso(now + 9 * D), done: false }], mailLinked: true },
-    { id: "p2", name: "Example BESS 50 MW", color: "#e8590c", status: "active", phase: "Model validation", client: "—", grid: "TSO 150 kV", framework: "NC RfG Type C / national grid code", description: "", folderPath: "", milestones: [], mailLinked: true },
+    { id: "p1", name: "Hill Wind Farm", color: "#5b5fc7", status: "active", phase: "Grid code compliance study", client: "Acme Energy", grid: "DNO / TSO", framework: "G99", description: "PV + BESS, PPC model a RMS simulácie.", folderPath: "D:\\Projects\\Hill Wind Farm", milestones: [{ id: "m1", title: "PPC model rev 3", date: iso(now - 2 * D), done: true }, { id: "m2", title: "Compliance report draft", date: iso(now + 9 * D), done: false }], mailLinked: true , site: { name: "Elmya", lat: 57.4778, lon: -4.2247 } },
+    { id: "p2", name: "Example BESS 50 MW", color: "#e8590c", status: "active", phase: "Model validation", client: "—", grid: "TSO 150 kV", framework: "NC RfG Type C / national grid code", description: "", folderPath: "", milestones: [], mailLinked: true , site: { name: "Cardiff", lat: 51.4816, lon: -3.1791 } },
     { id: "p3", name: "Harbour Solar", color: "#2f9e44", status: "hold", phase: "Waiting for DNO", client: "", grid: "DNO", framework: "G99", description: "", folderPath: "", milestones: [], mailLinked: true },
+    { id: "p4", name: "Strathruddie Windfarm", color: "#0ea5e9", status: "active", phase: "Connection study", client: "Acme Energy", grid: "DNO 33 kV", framework: "G99", description: "", folderPath: "", milestones: [{ id: "m9", title: "Study report", date: iso(now - 4 * D) }], site: { name: "Aberdeen", lat: 57.1497, lon: -2.0943 }, mailLinked: true },
+    { id: "p5", name: "Plymouth BESS", color: "#a855f7", status: "hold", phase: "Waiting for DNO", client: "", grid: "DNO", framework: "G99", description: "", folderPath: "", milestones: [], site: { name: "Plymouth", lat: 50.3755, lon: -4.1427 }, mailLinked: true },
+    { id: "p6", name: "Cork Solar Park", color: "#14b8a6", status: "active", phase: "Model validation", client: "Acme Energy", grid: "TSO 110 kV", framework: "NC RfG", description: "", folderPath: "", milestones: [], site: { name: "Cork", lat: 51.8985, lon: -8.4756 }, mailLinked: true },
   ],
   tasks: [
     { id: "t1", projectId: "p1", title: "Upraviť PPC Q-control podľa pripomienok", status: "doing", priority: 2, due: iso(now), notes: "", mail: { hmid: "h1", subject: "RE: PPC model rev 3 – comments", from: "Alex Novak" }, order: 1 },
@@ -53,6 +56,7 @@ const db = {
     { id: "std3", code: "National grid code", title: "Specific technical connection requirements", edition: "Ed. 2.2", year: "2023", status: "current", projectIds: ["p2"], files: [] },
     { id: "std4", code: "EN 50160", title: "Voltage characteristics", edition: "+A3:2019", year: "2010", status: "superseded", projectIds: [], files: [] },
   ],
+  time: [{ id: "h1", projectId: "p1", date: iso(now - D), hours: 3.5, kind: "scope", note: "PPC model – Q(U) droop" }, { id: "h2", projectId: "p1", date: iso(now - 2 * D), hours: 2, kind: "extra", crState: "none", note: "FRT plots 5 s case" }, { id: "h3", projectId: "p2", date: iso(now - 3 * D), hours: 1.5, kind: "scope", note: "Grid code review" }],
   notes: [{ id: "n1", projectId: "p1", title: "Weekly sync 25.11.", updated: now - 7 * D }],
   boards: [{ id: "b1", projectId: "p1", title: "PPC architektúra", updated: now - D }],
   mirror: {
@@ -72,6 +76,9 @@ const files = {
 const docs = { "addon-settings": {"version": "5.20.0", "lang": "sk", "received": 0, "values": {"auto": true, "remindDays": 5, "workDays": [1, 2, 3, 4, 5], "weeklyEnabled": true, "weeklyDay": "1", "weeklyHour": 7, "catLang": "auto"}, "groups": [{"title": "Všeobecné", "fields": [{"key": "auto", "type": "bool", "label": "", "after": "Automaticky triediť nové a odoslané maily"}]}, {"title": "Pracovná doba", "hint": "Kedy pracuješ – mačka podľa toho mení náladu.", "fields": [{"key": "workDays", "type": "days", "label": "", "options": [{"value": 1, "label": "po"}, {"value": 2, "label": "ut"}, {"value": 3, "label": "st"}, {"value": 4, "label": "št"}, {"value": 5, "label": "pi"}, {"value": 6, "label": "so"}, {"value": 0, "label": "ne"}]}]}, {"title": "Pripomienky", "fields": [{"key": "remindDays", "type": "number", "label": "po", "after": "dňoch", "min": 1}]}, {"title": "Týždenný prehľad", "fields": [{"key": "weeklyEnabled+weeklyDay+weeklyHour", "type": "row", "parts": [{"field": {"key": "weeklyEnabled", "type": "bool", "label": ""}}, {"text": "Pripraviť prehľad každý"}, {"field": {"key": "weeklyDay", "type": "select", "label": "", "options": [{"value": "1", "label": "pondelok"}, {"value": "5", "label": "piatok"}]}}, {"text": "o"}, {"field": {"key": "weeklyHour", "type": "number", "label": ""}}, {"text": "h"}]}]}], "rules": [{"name": "Hill Wind Farm", "keywords": "hill", "senders": "@example.com"}]}, "input-templates": db.inputTemplates, "media-favs": ["cat:lgtm", "om:1F525", "dog:piatok"], "media-recent": ["cat:shipit"] };
 // small fake file system for the Files module (browser previews)
 const MFS = {};
+const snapN = {};
+MFS["c:\\pf_export\\data"] = { path: "C:\\PF_export\\data", dir: true, size: 0, modified: Date.now() };
+const demoRun = n => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="#fff"/><path d="M60 400 L60 40 M60 400 L760 400" stroke="#333"/><path d="M60 300 C200 100 300 380 450 200 S700 120 760 ${160 + (n % 2) * 70}" fill="none" stroke="${n % 2 ? "#1f77b4" : "#d62728"}" stroke-width="3"/><path d="M60 ${340 - (n % 2) * 20} L760 ${340 + (n % 2) * 30}" stroke="#2ca02c" stroke-width="2" stroke-dasharray="6 5"/><text x="400" y="30" font-size="22" text-anchor="middle" font-family="Arial">Voltage profile</text></svg>`);
 const mfsAdd = (p, o = {}) => (MFS[p.toLowerCase()] = { path: p, dir: !!o.dir, size: o.size ?? (o.dir ? 0 : 20000 + p.length * 991), modified: o.modified ?? now - (p.length % 9) * D, text: o.text });
 const mParent = p => p.replace(/[\\/][^\\/]*$/, "") || p;
 const mName = p => p.split(/[\\/]/).pop();
@@ -147,6 +154,21 @@ window.pm = {
     if (cmd === "ai_ask" && a.schema?.properties?.reply) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 900)); return JSON.stringify({ reply: "Dobrý deň, Alex,\n\nďakujem za správu. K projektu Hill Wind Farm nám stále chýbajú harmonické pozadie a impedančné charakteristiky siete (vyžiadané od DNO), model a nastavenia PPC a káblová tabuľka. Aktualizované skratové údaje ešte skontrolujem a pošlem ich, keď budú potvrdené.\n\nS pozdravom" }); }
     if (cmd === "ai_ask" && a.schema?.properties?.items) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 700)); const KW = [[/maximum/i, 1], [/minimum/i, 2], [/x\/r/i, 4], [/impedance/i, 5], [/nominal voltage/i, 6], [/frequency/i, 7], [/clearing/i, 8]]; return JSON.stringify({ items: [...String(a.user).matchAll(/^(\d+)\. (.*)$/gm)].map(m => { const mk = m[2].match(/\[\[(.*?)\]\]/); const cut = mk ? m[2].slice(0, m[2].indexOf("[[")) : m[2]; const hit = KW.find(([re]) => re.test(cut.slice(-60))); return { n: m[1], q: String(hit ? hit[1] : 0) }; }) }); }
     if (cmd === "ai_ask" && /summarise the output/.test(a.system || "")) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 800)); return "Skript spracoval 4 uzly a zapísal tabuľku napätí. Najvyššie napätie je 1.12 pu (Wind 3), čo je nad limitom 1.1 pu. Ostatné uzly sú v limitoch."; }
+    if (cmd === "ai_ask" && a.schema?.properties?.number) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 500)); const m = /Drawing No:\s*(\S+)/.exec(a.user); const ti = /Drawing title:\s*([^\n]+)/.exec(a.user); return JSON.stringify({ number: m?.[1] || "", title: ti?.[1] || "", certainty: "high" }); }
+    // AI at work (plugins/aiwork): the stand-in model works from the lines it is given, so the screenshots show real data
+    if (cmd === "ai_ask" && a.schema?.properties?.found) {
+      (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 700));
+      const f = [...String(a.user).matchAll(/^(\d+)\. (.+)$/gm)].filter(m => /^(Vstup|Input) .*\[(chýba|vyžiadané|missing|requested)\]/.test(m[2]));
+      return JSON.stringify(f.length ? { found: true, answer: f.map(m => "- " + m[2].replace(/^(Vstup|Input) /, "").replace(/ \[[^\]]+\]/, "")).join("\n"), sources: f.map(m => Number(m[1])) } : { found: false, answer: "Údaje to nehovoria.", sources: [] });
+    }
+    if (cmd === "ai_ask" && a.schema?.properties?.tasks) {
+      (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 900));
+      const ls = String(a.user).split("\n").filter(l => /(pošle|upraví|pripraví)(?=\s|$)/i.test(l));
+      return JSON.stringify({ tasks: ls.map((l, i) => ({ title: l.replace(/^\s*[-•]\s*/, "").replace(/^(\S+) (pošle|upraví|pripraví)\s*/i, (_, w, v) => ({ "pošle": "Poslať ", "upraví": "Upraviť ", "pripraví": "Pripraviť " }[v.toLowerCase()])).replace(/\s+do .*$/i, "").slice(0, 80), who: (l.match(/^\s*[-•]?\s*(\S+) (pošle|upraví|pripraví)/i) || [])[1] || "", due: (() => { const dm = (l.match(/do (\d+\.\d+)/) || [])[1]; const hit = [...String(a.system).matchAll(/^(\d+)\. \d{4}-\d{2}-\d{2} – “(.*)”$/gm)].find(m => dm && m[2].includes(dm)); return hit ? hit[1] : /piatk/.test(l) ? ([...String(a.system).matchAll(/^(\d+)\. (\d{4}-\d{2}-\d{2}) – “(.*)”$/gm)].find(m => /piatk/i.test(m[3])) || [])[1] || "0" : "0"; })(), quote: l.replace(/^\s*[-•]\s*/, "").slice(0, 120) })) });
+    }
+    if (cmd === "ai_ask" && !a.schema && /morning assistant/.test(a.system || "")) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 900)); const l = String(a.user).split("\n").filter(x => x.startsWith("- ")).map(x => x.slice(2)); return `Najurgentnejšie: ${l[0] || "nič"}. Dnes treba ${l[1] || "pohlídať termíny"}. Čaká sa na ${l.find(x => /vstup|mail/i.test(x)) || "odpovede od DNO"}.`; }
+    if (cmd === "ai_ask" && !a.schema && /weekly report/.test(a.system || "")) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 900)); return "Tento týždeň sme pracovali hlavne na projekte Hill Wind Farm, zapísaných je 5,5 h. Dokončila sa kontrola SLD a dodal sa jednopólový plán. Otvorené ostáva zaslanie SCR údajov a odpoveď DNO na skratové pomery."; }
+    if (cmd === "ai_ask" && !a.schema && /tidy up/.test(a.system || "")) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 900)); const l = String(a.user).split("\n").slice(1, -1).flatMap(x => x.split(/[;.]\s+/)).map(x => x.trim()).filter(Boolean); return /Markdown table with a header/.test(a.system) ? "| Položka | Hodnota |\n|---|---|\n" + l.map(x => `| ${x} | |`).join("\n") : "## Poznámky\n" + l.map(x => "- " + x).join("\n"); }
     if (cmd === "ai_ask" && a.schema?.properties?.terms) { await new Promise(r => setTimeout(r, 500)); return JSON.stringify({ terms: ["fault level", "scl", "short-circuit"] }); }
     if (cmd === "ai_ask" && a.schema?.properties?.relevant) { await new Promise(r => setTimeout(r, 500)); return JSON.stringify({ relevant: [1, 2, 3] }); }
     if (cmd === "ai_ask") { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 600)); return a.schema ? JSON.stringify({ name: "Filter CSV", steps: [{ type: "folder" }, { type: "find", vals: { pattern: "*.csv" } }, { type: "newtable" }, { type: "each", vals: { list: 2 } }, { type: "readcsv", vals: { file: 4 }, inside: 4 }, { type: "filter", vals: { table: 5, col: "U", op: ">", val: "1.1" }, inside: 4 }, { type: "extend", vals: { target: 3, rows: 6, src: 4 }, inside: 4 }, { type: "writecsv", vals: { table: 3, name: "filtered.csv" } }] }) : "Skript nenašiel súbor. Skontroluj cestu k priečinku vo vstupoch a či súbor naozaj existuje."; }
@@ -154,12 +176,30 @@ window.pm = {
     if (cmd === "blob_read") return blobs[a.id] || "";
     if (cmd === "blob_remove") return delete blobs[a.id];
     if (cmd === "pick_files") return ["C:\\Projects\\Hill Wind Farm\\SLD rev C.pdf", "C:\\Projects\\Hill Wind Farm\\Layout A1.pdf"];
-    if (cmd === "conv_info") return { found: true, kind: "engine", version: "1.0.0", path: "C:\\PM\\converter\\pm-converter-engine.exe", tools: ["extract", "word2pdf", "pdf2word", "ocr"], langs: { "sk": "slovenčina", "en-US": "English (US)" }, word: true };
+    if (cmd === "conv_info") return { found: true, kind: "engine", version: "1.0.0", path: "C:\\PM\\converter\\pm-converter-engine.exe", tools: ["extract", "word2pdf", "pdf2word", "ocr"], langs: { "sk": "slovenčina", "en-US": "English (US)" }, word: true, features: ["scan", "outs"] };
     if (cmd === "conv_exists") return [];
+    if (cmd === "conv_scan") {
+      // two files of the preview: an A1 drawing with a title block and a 12-page scan
+      const tb = "Drawing title: Single line diagram 33 kV\nDrawing No: HWF-E-102 Rev C";
+      return a.files.map((f, i) => (/layout/i.test(f) ? { file: i, pages: 3, sample: "", items: [1, 2, 3].map(p => ({ p, kind: "drawing", w: 2384, h: 1684, chars: 90, tb: `Drawing title: Layout plan sheet ${p}\nDrawing No: HWF-L-00${p} Rev A`, head: "Hill Wind Farm" })) }
+        : { file: i, pages: 1, sample: "", items: [{ p: 1, kind: "drawing", w: 2384, h: 1684, chars: 83, tb, head: "Hill Wind Farm" }] }));
+    }
     if (cmd === "script_python_info") return { version: "3.12.4", exe: "C:\\Python312\\python.exe", mods: { numpy: true, matplotlib: false } };
     if (cmd === "script_runner_file") return "C:\\Users\\me\\Documents\\Project Manager Data\\scripts\\pm_pf_run.py";
     if (cmd === "script_run" && /PMJSON/.test(a.code || "")) { const id = "sr" + Date.now(); const rows = [["Wind 1", 0.98, "ok"], ["Grid", 1.01, null], ["wind 2", 1.05, "x"], ["Wind 3", 1.12, ""]]; setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "PMJSON" + JSON.stringify({ total: 4, cols: ["bus", "U", "note"], rows }) }), 150); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 200); return id; }
-    if (cmd === "script_run") { const id = "sr" + Date.now(); window.__lastScript = a.code; ["Wind 1: U = 0.98 pu", "Wind 2: U = 1.05 pu", "Wind 3: U = 1.12 pu", "done, 0 files"].forEach((line, i) => setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line }), 200 + i * 40)); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 500); return id; }
+    if (cmd === "script_run") {
+      const id = "sr" + Date.now(), n = (window.__mockRunN = (window.__mockRunN || 0) + 1); window.__lastScript = a.code;
+      if (a.code) { setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "buses: 14" }), 200); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "total losses: " + (1.52 + 0.09 * n).toFixed(2) + " MW" }), 250); }
+      setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "done, 0 files" }), 300); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 500); return id;
+    }
+    // run history: a fake copy of the results of the run (they change with every run so the comparison has something to show)
+    if (cmd === "run_snapshot") {
+      const n = window.__mockRunN || 1, dir = "C:\\Project Manager Data\\script-runs\\" + String(a.key).replace(/\W/g, "_") + "\\" + Date.now();
+      const csv = n % 2 ? "bus;U [pu];P [MW];status\nWind 1;0,98;10,0;ok\nGrid;1,01;5,0;ok\nWind 2;1,05;7,0;ok" : "bus;U [pu];P [MW];status\nWind 1;0,98;10,0;ok\nGrid;1,03;5,4;ok\nWind 3;1,00;3,0;limit";
+      const mk = (rel, text) => { const p = dir + "\\" + rel.replace(/\//g, "\\"); MFS[p.toLowerCase()] = { text, path: p, size: text.length, modified: Date.now(), dir: false }; snapN[p.toLowerCase()] = n; return { rel, size: text.length, ext: rel.split(".").pop(), path: p }; };
+      return { dir, skipped: 0, files: [mk("voltage_profile.png", ""), mk("summary/results.csv", csv), mk("summary/settings.json", JSON.stringify({ model: "A", limit: 1.05 + n * 0.01, cases: [1, 2, n] })), mk("notes.txt", "run " + (n % 2 ? "one" : "two") + "\nbuses: 14\nchecked: yes")] };
+    }
+    if (cmd === "run_snapshot_delete") return null;
     if (cmd === "conv_run") {
       const id = "cv" + Date.now();
       a.job.files.forEach((f, i) => {
@@ -221,7 +261,7 @@ window.pm = {
     if (cmd === "script_lib_save") { const f = a.file.endsWith(".py") ? a.file : a.file + ".py"; mockLib[f] = a.content; return "C:\\lib\\" + f; }
     if (cmd === "script_lib_rename") { const to = a.to.endsWith(".py") ? a.to : a.to + ".py"; if (mockLib[to]) throw "exists"; mockLib[to] = mockLib[a.from]; delete mockLib[a.from]; return "C:\\lib\\" + to; }
     if (cmd === "script_lib_delete") { delete mockLib[a.file]; return null; }
-    if (cmd === "image_data_url") return demoImg(a.path.split("\\").pop());
+    if (cmd === "image_data_url") return snapN[a.path.toLowerCase()] ? demoRun(snapN[a.path.toLowerCase()]) : demoImg(a.path.split("\\").pop());
     if (cmd === "scan_folder" && (a.exts || []).includes("png")) return { truncated: false, files: ["run_1\\plot_1.png", "run_1\\plot_2.png", "run_2\\plot_1.png", "run_2\\plot_2.png", "summary.png"]
       .map(r => ({ path: "C:\\PF_export\\data\\" + r, rel: r, name: r.split("\\").pop(), ext: "png", size: 1e5, modified: now })) };
     if (cmd === "scan_folder") return { truncated: false, files: ["IEC 61000-3-6 Ed2.0 2008.pdf", "IEC 61000-3-6 Ed. 3.0 2024 draft.pdf", "IEC_TR_61000-3-7_2008.pdf", "BS EN 50549-1-2019.pdf",

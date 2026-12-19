@@ -6,6 +6,7 @@ import { lazy } from "react";
 import { PySettings } from "./PySettings.jsx";
 import { scriptTools } from "./lib.js";
 import BK from "./blocks-i18n.js";
+import CMP from "./compare-i18n.js";
 import Jobs from "./Jobs.jsx";
 import { CardScripts } from "./ProjectScripts.jsx";
 import { startScheduler } from "./scheduler.js";
@@ -87,7 +88,7 @@ const mod = {
     },
   },
 };
-// block builder + error hints (blocks-i18n.js)
-mod.i18n.sk = { ...mod.i18n.sk, ...BK.sk };
-mod.i18n.en = { ...mod.i18n.en, ...BK.en };
+// block builder + error hints (blocks-i18n.js), run history + comparison (compare-i18n.js)
+mod.i18n.sk = { ...mod.i18n.sk, ...BK.sk, ...CMP.sk };
+mod.i18n.en = { ...mod.i18n.en, ...BK.en, ...CMP.en };
 export default mod;

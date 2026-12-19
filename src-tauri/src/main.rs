@@ -12,6 +12,7 @@ mod bridge;
 mod converter;
 mod scripts;
 mod scripts_lib;
+mod script_runs;
 mod updater;
 mod xlsx;
 mod office;
@@ -1077,7 +1078,7 @@ fn main() {
             data::file_read, data::file_write, data::file_remove, data::file_search, data::doc_read, data::doc_write,
             data::blob_import, data::blob_write, data::blob_read, data::blob_remove,
             excel::export_inputs, save_settings, bridge_status, bridge_command, request_mail_text, pair_answer, new_pairing_token, set_port,
-            open_path, open_url, pick_folder, pick_file, move_data_dir, data_dir_stats, backup, notify, app_options, set_app_options, set_zoom, ui_ready, quit, open_sticky, sticky_on_top, note_window, note_on_top, note_mode, close_note_windows, show_app, window_ready, window_ctl, set_glass, restart_app, request_attachment, converter::conv_info, converter::conv_run, converter::conv_cancel, converter::conv_exists, converter::conv_export_source, converter::conv_install_ocr_lang, scripts::script_python_info, scripts::script_run, scripts::script_cancel, scripts::script_runner_file, scripts::py_runtime, scripts::py_adopt, scripts::py_install, scripts::py_remove, scripts_lib::script_lib_list, scripts_lib::script_lib_save, scripts_lib::script_lib_delete, scripts_lib::script_file_write, scripts_lib::script_lib_rename, data::ui_state_get, data::ui_state_set, updater::update_check, updater::update_text, updater::update_install, xlsx::xlsx_save,
+            open_path, open_url, pick_folder, pick_file, move_data_dir, data_dir_stats, backup, notify, app_options, set_app_options, set_zoom, ui_ready, quit, open_sticky, sticky_on_top, note_window, note_on_top, note_mode, close_note_windows, show_app, window_ready, window_ctl, set_glass, restart_app, request_attachment, converter::conv_info, converter::conv_run, converter::conv_cancel, converter::conv_exists, converter::conv_scan, converter::conv_export_source, converter::conv_install_ocr_lang, scripts::script_python_info, scripts::script_run, scripts::script_cancel, scripts::script_runner_file, scripts::py_runtime, scripts::py_adopt, scripts::py_install, scripts::py_remove, scripts_lib::script_lib_list, scripts_lib::script_lib_save, scripts_lib::script_lib_delete, scripts_lib::script_file_write, scripts_lib::script_lib_rename, data::ui_state_get, data::ui_state_set, updater::update_check, updater::update_text, updater::update_install, xlsx::xlsx_save, script_runs::run_snapshot, script_runs::run_snapshot_delete,
             addon::addon_info, addon::addon_install, addon::addon_save,
             files::pick_files, files::file_stats, files::scan_folder, files::reveal_path, files::save_text, files::save_b64, files::open_text, files::image_data_url,
             fsx::fs_list, fsx::fs_places, fsx::fs_mkdir, fsx::fs_rename, fsx::fs_paste, fsx::fs_trash, fsx::fs_untrash, fsx::fs_read_text, fsx::fs_read_b64,
