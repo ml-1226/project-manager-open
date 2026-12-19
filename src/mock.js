@@ -24,6 +24,22 @@ const db = {
     { id: "t3", projectId: "p1", title: "Poslať SCR dáta", status: "waiting", priority: 1, due: iso(now - D), notes: "", order: 3 },
     { id: "t4", projectId: "p2", title: "FRT simulácie podľa grid code", tags: "FRT, grid code", status: "todo", priority: 3, due: iso(now + D), notes: "", order: 4 },
     { id: "t5", projectId: "p1", title: "SLD rev C kontrola", status: "done", priority: 1, due: "", notes: "", order: 5 },
+    { id: "hxp30", projectId: "p3", title: "Load flow / reactive capability", status: "done", priority: 1, due: iso(now - 120 * D), est: "3", notes: "", order: 50 },
+    { id: "hxp31", projectId: "p3", title: "Voltage control Q(U), PF", status: "done", priority: 1, due: iso(now - 100 * D), est: "5", notes: "", order: 51 },
+    { id: "hxp32", projectId: "p3", title: "FRT simulácie (LVRT / HVRT)", status: "done", priority: 1, due: iso(now - 80 * D), est: "8", notes: "", order: 52 },
+    { id: "hxp33", projectId: "p3", title: "Harmonická štúdia", status: "done", priority: 1, due: iso(now - 60 * D), est: "6", notes: "", order: 53 },
+    { id: "hxp34", projectId: "p3", title: "Compliance report", status: "done", priority: 1, due: iso(now - 30 * D), est: "12", notes: "", order: 54 },
+    { id: "hxp40", projectId: "p4", title: "Load flow / reactive capability", status: "done", priority: 1, due: iso(now - 120 * D), est: "3", notes: "", order: 50 },
+    { id: "hxp41", projectId: "p4", title: "Voltage control Q(U), PF", status: "done", priority: 1, due: iso(now - 100 * D), est: "5", notes: "", order: 51 },
+    { id: "hxp42", projectId: "p4", title: "FRT simulácie (LVRT / HVRT)", status: "done", priority: 1, due: iso(now - 80 * D), est: "8", notes: "", order: 52 },
+    { id: "hxp43", projectId: "p4", title: "Harmonická štúdia", status: "done", priority: 1, due: iso(now - 60 * D), est: "6", notes: "", order: 53 },
+    { id: "hxp44", projectId: "p4", title: "Compliance report", status: "done", priority: 1, due: iso(now - 30 * D), est: "12", notes: "", order: 54 },
+    { id: "hxp50", projectId: "p5", title: "Load flow / reactive capability", status: "done", priority: 1, due: iso(now - 120 * D), est: "3", notes: "", order: 50 },
+    { id: "hxp51", projectId: "p5", title: "Voltage control Q(U), PF", status: "done", priority: 1, due: iso(now - 100 * D), est: "5", notes: "", order: 51 },
+    { id: "hxp52", projectId: "p5", title: "FRT simulácie (LVRT / HVRT)", status: "done", priority: 1, due: iso(now - 80 * D), est: "8", notes: "", order: 52 },
+    { id: "hxp53", projectId: "p5", title: "Harmonická štúdia", status: "done", priority: 1, due: iso(now - 60 * D), est: "6", notes: "", order: 53 },
+    { id: "hxp54", projectId: "p5", title: "Compliance report", status: "done", priority: 1, due: iso(now - 30 * D), est: "12", notes: "", order: 54 },
+    { id: "hxp1a", projectId: "p1", title: "Load flow / reactive capability", status: "done", priority: 1, due: iso(now - 40 * D), est: "3", notes: "", order: 60 },
   ],
   inputs: [
     { id: "i1", projectId: "p1", category: "Sieť / pripojenie", name: "Skratové pomery v PoC (min/max), X/R", provider: "DNO", status: "received", requested: iso(now - 20 * D), received: iso(now - 9 * D), revision: "A", order: 1,
@@ -68,7 +84,7 @@ const db = {
     { id: "ib1", at: Date.now() - 3 * 3600e3, text: "Ask DNO for the fault level data at the Hill Wind Farm connection point", projectId: "" },
     { id: "ib2", at: Date.now() - 2 * 3600e3, text: "Q(U) droop 4 % gives better damping in the harmonic scan, worth trying on Harbour Solar", projectId: "" },
   ],
-  time: [{ id: "h1", projectId: "p1", date: iso(now - D), hours: 3.5, kind: "scope", note: "PPC model – Q(U) droop" }, { id: "h2", projectId: "p1", date: iso(now - 2 * D), hours: 2, kind: "extra", crState: "none", note: "FRT plots 5 s case" }, { id: "h3", projectId: "p2", date: iso(now - 3 * D), hours: 1.5, kind: "scope", note: "Grid code review" }],
+  time: [{ id: "h1", projectId: "p1", date: iso(now - D), hours: 3.5, kind: "scope", note: "PPC model – Q(U) droop" }, { id: "h2", projectId: "p1", date: iso(now - 2 * D), hours: 2, kind: "extra", crState: "none", note: "FRT plots 5 s case" }, { id: "h3", projectId: "p2", date: iso(now - 3 * D), hours: 1.5, kind: "scope", note: "Grid code review" }, { id: "hx1", projectId: "p3", taskId: "hxp32", date: iso(now - 80 * D), hours: 7, kind: "scope", note: "" }, { id: "hx2", projectId: "p4", taskId: "hxp42", date: iso(now - 80 * D), hours: 9.5, kind: "scope", note: "" }, { id: "hx3", projectId: "p5", taskId: "hxp52", date: iso(now - 80 * D), hours: 8, kind: "scope", note: "" }, { id: "hx4", projectId: "p3", taskId: "hxp31", date: iso(now - 100 * D), hours: 5.5, kind: "scope", note: "" }, { id: "hx5", projectId: "p4", taskId: "hxp41", date: iso(now - 100 * D), hours: 4.5, kind: "scope", note: "" }],
   notes: [{ id: "n1", projectId: "p1", title: "Weekly sync 25.11.", updated: now - 7 * D }],
   boards: [{ id: "b1", projectId: "p1", title: "PPC architektúra", updated: now - D }],
   mirror: {
@@ -205,6 +221,8 @@ window.pm = {
     if (cmd === "ai_ask" && !a.schema && /morning assistant/.test(a.system || "")) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 900)); const l = String(a.user).split("\n").filter(x => x.startsWith("- ")).map(x => x.slice(2)); return `Najurgentnejšie: ${l[0] || "nič"}. Dnes treba ${l[1] || "pohlídať termíny"}. Čaká sa na ${l.find(x => /vstup|mail/i.test(x)) || "odpovede od DNO"}.`; }
     if (cmd === "ai_ask" && !a.schema && /weekly report/.test(a.system || "")) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 900)); return "Tento týždeň sme pracovali hlavne na projekte Hill Wind Farm, zapísaných je 5,5 h. Dokončila sa kontrola SLD a dodal sa jednopólový plán. Otvorené ostáva zaslanie SCR údajov a odpoveď DNO na skratové pomery."; }
     if (cmd === "ai_ask" && !a.schema && /tidy up/.test(a.system || "")) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 900)); const l = String(a.user).split("\n").slice(1, -1).flatMap(x => x.split(/[;.]\s+/)).map(x => x.trim()).filter(Boolean); return /Markdown table with a header/.test(a.system) ? "| Položka | Hodnota |\n|---|---|\n" + l.map(x => `| ${x} | |`).join("\n") : "## Poznámky\n" + l.map(x => "- " + x).join("\n"); }
+    if (cmd === "ai_ask" && a.schema?.properties?.same) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 700)); const n = (String(a.user).match(/^\d+\. /gm) || []).length; return JSON.stringify({ same: Array.from({ length: Math.max(0, n - 1) }, (_, i) => i + 1) }); }
+    if (cmd === "ai_ask" && a.schema?.properties?.pick && a.schema?.properties?.reason) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 800)); return JSON.stringify({ pick: [/waiting/.test(a.user) ? 1 : 1], reason: "Vstupy od DNO ešte chýbajú, preto sedí najlepšie krok, ktorý ich nepotrebuje." }); }
     if (cmd === "ai_ask" && a.schema?.properties?.terms) { await new Promise(r => setTimeout(r, 500)); return JSON.stringify({ terms: ["fault level", "scl", "short-circuit"] }); }
     if (cmd === "ai_ask" && a.schema?.properties?.new) { await new Promise(r => setTimeout(r, 600)); return JSON.stringify({ pick: [1], new: ["voltage control", "sld"] }); }
     if (cmd === "ai_ask" && a.schema?.properties?.relevant) { await new Promise(r => setTimeout(r, 500)); return JSON.stringify({ relevant: [1, 2, 3] }); }

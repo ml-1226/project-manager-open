@@ -3,6 +3,14 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Hours estimate + next step (module `plugins/aiplan`; rules always, the optional local AI only judges a short numbered list; nothing happens without a click).**
+  *Task form (dialog and docked panel):* while you type a title and **Estimate** is empty, a box suggests **≈ 8 h (7,5–9 h) from 3 similar finished tasks** – median of their logged hours (else their estimate), similarity by the Ctrl+K rules (stems, SK ↔ EN synonyms),
+  list of the tasks behind it, **Use 8 h** / ✕; an estimate that is > 2× off from similar tasks gets a note. **✨ AI check**: the model sees titles only (no hours) and picks which tasks are the same kind of work, hours are recomputed from those.
+  *Project overview, card 🧭 Next step:* steps that projects and study templates of the same framework (G99, RfG …) had after the point this project has reached (**→ typically next**), steps they had *earlier* that are missing here (**↩**),
+  inputs waited for ≥ 10 days (**⏳**); each with how many similar projects had it, `≈ h`, **＋ Task** and ✕ (hidden steps come back with ↺). **✨ What fits now**: the model picks ≤ 2 of the candidates for the current state with a short reason (a reason with unknown numbers is dropped).
+  New generic manifest key `taskFields` (extra block in the task form), `services.studyTemplates` (ptemplates). Tests: `tests/aiplan.test.js`. Real Qwen3-1.7B not measured (mock only).
+
 ## 1.4.1 – 2026-12-19
 - **AI-assisted sorting (needs the optional local AI of 1.2.0; every feature also has a rule-based fallback and nothing is applied without a click)**:
   Scan inputs gets **🤖 AI suggestions for unsorted** (file → input, from the name, folder and the first page of the text) and **📚 standard tags** from the designation in the file name (G99, P28, G5/5, RfG …);

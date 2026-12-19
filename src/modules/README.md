@@ -45,6 +45,7 @@ export default {
   projectTab: { order: 60, label: (data, project) => "…", view: Comp, full: false, more: false },  // more: true = karta sa schová pod „Viac ›“
   overview: [{ order, view }],        // panely v Prehľade projektu  – props {data, actions, project, patch, route}
   projectHeader: [{ order, view }],   // tlačidlá v hlavičke projektu
+  taskFields: [{ order, view({ f, set, data, actions, panel }) }], // blok pod poľami úlohy (okno aj panel); f = upravovaná úloha, set(kľúč, hodnota)
   projectCard: [{ order, view }],     // časť karty projektu v zozname
   today: [{ order, view }],           // widget na obrazovke Dnes
   settings: [{ order, view }],        // panel v Nastaveniach
