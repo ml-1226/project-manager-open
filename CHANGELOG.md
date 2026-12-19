@@ -11,6 +11,7 @@ The app checks the latest Release (Settings → Updates).
   - **Weekly report** from hours, done tasks, inputs and the change history – built by rules, the AI adds the summary paragraph; Copy / Save .md / E-mail.
   - **Tidy up a note** into text / list / table as a proposal, with a check of lost / added numbers; replace (old version stays in the history) or save as a new note.
 - `sdk.text` (`queryWords`, `score`, `norm`, `stem` of the Ctrl+K search) for modules; mock stand-in answers for these prompts in `src/mock.js`; `tests/aiwork.test.js`.
+- **UI polish pass (no new features).** Project tabs (Overview, Tasks, Inputs …) now scroll down to the window edge instead of being cut in the middle of a card above an empty 84 px strip (the room for the floating buttons moved inside the scroller; all three looks). Drop-down lists no longer clip their text (Standards library filters, Settings, toolbars). Timeline: the ‹ Today › buttons stay together instead of the "›" wrapping alone. Workload: legend for the green capacity bar and the estimate bar. Knowledge: empty state no longer shows the message twice. Standards library: group "Bez štítku" without the English word.
 
 ## 1.3.2 – 2026-12-18
 - **Fix: the GPU was never used after an update from 1.2.x.** The update kept the old CPU runtime (no `ggml-vulkan.dll`), so Settings said "no graphics card with Vulkan found".
