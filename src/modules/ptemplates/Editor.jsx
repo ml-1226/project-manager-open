@@ -35,7 +35,7 @@ function Rows({ cols, rows, onChange, blank, addLabel, extra }) {
 }
 
 export default function TemplateEditor({ data, actions, close, select }) {
-  const [list, setList] = useState(() => (data.docs?.["project-templates"] || []).map(x => ({ milestones: [], tasks: [], inputs: [], ...x })));
+  const [list, setList] = useState(() => (data.docs?.["project-templates"] || []).map(x => ({ milestones: [], tasks: [], inputs: [], outputs: [], ...x })));
   const builtin = BUILTIN();
   const [sel, setSel] = useState(select || list[0]?.id || builtin[0].id);
   const [dirty, setDirty] = useState(false);
@@ -111,6 +111,10 @@ export default function TemplateEditor({ data, actions, close, select }) {
                     rows={cur.inputs || []} blank={{ category: cats[cats.length - 1] || "", name: "", provider: "", d: "" }} addLabel={t("ptRowAdd")} onChange={inputs => upd({ inputs })}
                     extra={inputTpls.length > 0 && <Menu className="ghost sm" label={"📋 " + t("ptFromInputTpl") + " ▾"} items={() => inputTpls.map(x => ({ label: `${x.name} (${x.rows.length})`, onClick: () => fromInputTpl(x) }))} />} />
                 </>}
+              <h3>📄 {t("ptOutputsT")}</h3>
+              <small className="muted">{t("ptOutputsHint")}</small>
+              {ro ? <div className="pe-ro">{(cur.outputs || []).length ? cur.outputs.map((m, i) => <div key={i}>📄 {m.name}</div>) : <small className="muted">—</small>}</div>
+                : <Rows cols={[{ k: "name", label: t("ptOutName"), w: "1fr" }]} rows={cur.outputs || []} blank={{ name: "" }} addLabel={t("ptRowAdd")} onChange={outputs => upd({ outputs })} />}
             </div>
           )}
         </div>

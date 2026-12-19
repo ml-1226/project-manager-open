@@ -4,6 +4,14 @@ Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `
 The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
+- **Pre-submission completeness check (rule-based, no AI).** When a project is set to **done** or a milestone is **submitted** (project page, Today), the app first lists what is still missing and lets you
+  *go back and fix it* or *continue anyway* (Enter does not confirm; nothing is blocked silently, an item opens its tab). It looks at: inputs not received (and received ones with neither a file nor a note), open tasks
+  (for a milestone only those due until its date), unsubmitted milestones (for a milestone only the earlier ones), open DNO/TSO comments, unanswered questions to the client, compliance requirements neither met nor
+  n/a, simulation cases without *pass*, Document control (document without a revision, last revision not checked / approved, no files attached) and the **expected outputs of the study template**.
+  The same list is the **✅ Completeness check** panel in the project overview, where the expected outputs (documents that must exist in Document control and be submitted) can be edited.
+  Templates got **Expected outputs** (template manager; built-in templates have one; *📋 save as template* takes them from the project and its documents); a project created from a template remembers them
+  (and the names of the template inputs) as `project.expect`. New plugin `plugins/precheck/` (switch off in Settings → Modules); the core got only the generic `gates` manifest key + `core/gates.js` + a list dialog.
+  Tests: `tests/precheck.test.js`.
 - **AI morning summary runs by itself (module aiwork, on by default, Settings → Other → AI at work).** The summary is made at the **first opening of Today** in a day and at the morning-summary hour of the
   reminders, where the **Windows notification** now carries its first sentences instead of the plain counts (plain notification as before when the AI is off / not downloaded / fails; waits max 3 min).
   One generator serves the card and the notification, so the model runs once a day; the result is saved for the day together with "what it is based on". No background service: it works while the app runs

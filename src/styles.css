@@ -2186,3 +2186,11 @@ html.has-ix .sticky-cat, html.has-ix .clc-fab, html.has-ix .rem-stack { margin-r
 .conv-name details label input { flex: 1; min-width: 0; padding: 3px 8px; }
 .conv-tx .conv-expl { white-space: normal; color: var(--text); }
 .conv-tx .conv-explbtn { align-self: flex-start; }
+
+/* dialog with a list of findings (core/gates.js) */
+.modal.dlg.dlg-list { width: min(560px, 94vw); }
+.dlg-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 46vh; overflow: auto; }
+.dlg-items li { padding: 6px 10px; border-radius: 8px; background: var(--card-2); border-left: 3px solid var(--muted); line-height: 1.35; }
+.dlg-items li.lv-warn { border-left-color: var(--late, #d9534f); }
+.dlg-items li button.linklike { all: unset; cursor: pointer; display: block; width: 100%; }
+.dlg-items li button.linklike:hover { text-decoration: underline; }

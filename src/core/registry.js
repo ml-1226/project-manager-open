@@ -44,6 +44,9 @@ function build(list) {
     projectHeader: flat("projectHeader"),
     /** items of the project's export menu: { order, icon, label (i18n key), hint, run(project, data, actions) } */
     projectExports: flat("projectExports"),
+    /** gates before an important step (project → done, milestone → submitted): { order, run({ kind, project, milestone, data }) → [{ level: "warn" | "info", text, tab? }] }.
+     *  The core shows the findings and lets the user go back or continue (core/gates.js) – a gate never blocks silently */
+    gates: flat("gates"),
     today: flat("today"),
     settings: flat("settings"),
     floating: flat("floating"),
