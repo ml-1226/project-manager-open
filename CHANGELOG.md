@@ -8,6 +8,14 @@ The app checks the latest Release (Settings → Updates).
   preparation), with zoom, pan, merging of close points and a project card. The site is set in the project overview (new *Site* panel), in the map's dialog – place search from a built-in list
   (Britain + Ireland in detail, big cities of the world), coordinates (`57.15, -2.09`, `57.15N 2.09W`) or a click on the map. **Offline:** the base map is a simplified Natural Earth outline
   bundled with the app (≈200 kB, loaded only when the map opens) – no tiles, no network. SDK module `plugins/map/`, data from `scripts/gen-map-data.mjs`, tests in `tests/map.test.js`.
+- **New module "AI at work" (`plugins/aiwork`, needs the AI module)** – five helpers on the local model, nothing is ever applied without a click, everything is also shown as plain records the model was given:
+  - **Morning summary** card on Today (button, not automatic): late / due soon / waiting for / meetings / what changed since yesterday, in a few sentences + "What it is based on".
+  - **Ask the project** (page *Tools → AI at work*, Ctrl+K, tab ✨ in every project): the records are ranked by the Ctrl+K search rules (new `sdk.text`) and the best ~3 200 characters go to the model; the answer lists its source records (click opens them); works as a plain search without the AI.
+  - **Meeting notes → tasks**: dates by rules, the model only picks a date number; invented tasks are dropped; other people's tasks unticked and created as "waiting"; confirm before creating.
+  - **Weekly report** from hours, done tasks, inputs and the change history – built by rules, the AI adds the summary paragraph; Copy / Save .md / E-mail.
+  - **Tidy up a note** into text / list / table as a proposal, with a check of lost / added numbers; replace (old version stays in the history) or save as a new note.
+- `sdk.text` (`queryWords`, `score`, `norm`, `stem` of the Ctrl+K search) for modules; mock stand-in answers for these prompts in `src/mock.js`; `tests/aiwork.test.js`.
+- **UI polish pass (no new features).** Project tabs (Overview, Tasks, Inputs …) now scroll down to the window edge instead of being cut in the middle of a card above an empty 84 px strip (the room for the floating buttons moved inside the scroller; all three looks). Drop-down lists no longer clip their text (Standards library filters, Settings, toolbars). Timeline: the ‹ Today › buttons stay together instead of the "›" wrapping alone. Workload: legend for the green capacity bar and the estimate bar. Knowledge: empty state no longer shows the message twice. Standards library: group "Bez štítku" without the English word.
 
 ## 1.3.2 – 2026-12-18
 - **Fix: the GPU was never used after an update from 1.2.x.** The update kept the old CPU runtime (no `ggml-vulkan.dll`), so Settings said "no graphics card with Vulkan found".

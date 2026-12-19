@@ -30,6 +30,7 @@ export default sdk => {
         <select value=${weeks} onChange=${e => setWeeks(Number(e.target.value))}>${[4, 8, 12, 16].map(n => html`<option key=${n} value=${n}>${n} ${t("wlWeeks")}</option>`)}</select>
       </div>
       <p className="muted" style=${{ marginTop: 0 }}>${t("wlHelp")}</p>
+      <p className="muted wl-legend"><i className="wl-k cap"></i>${t("wlLegCap")}<i className="wl-k est"></i>${t("wlLegEst")}</p>
       <div className="wl">${rows.map((r, i) => html`<div key=${i} className=${"wl-row" + (r.est > r.capW ? " over" : "") + (r.ms.length > 1 ? " clash" : "")}>
         <div className="wl-w"><b>${fmtDate(isoDay(r.a))} – ${fmtDate(isoDay(r.b))}</b><small className="muted">${t("wlCapShort", { h: Math.round(r.capW) })}${r.off ? " · 🏖 " + r.off : ""}</small></div>
         <div className="wl-bar"><i className="wl-cap" style=${{ width: (100 * r.capW) / max + "%" }}></i><i className="wl-est" style=${{ width: (100 * r.est) / max + "%" }}></i>
@@ -46,8 +47,8 @@ export default sdk => {
     order: 57.5,
     requires: ["tasks"],
     i18n: {
-      sk: { workload: "Vyťaženie", wlCap: "Kapacita / týždeň", wlWeeks: "týždňov", wlCapShort: "kapacita {h} h", wlNoEst: "bez odhadu", wlClash: "viac míľnikov v týždni", wlHelp: "Odhad hodín úloh (pole „Odhad“ v úlohe) podľa termínu oproti kapacite – dovolenka a sviatky sa odpočítajú. Prvý týždeň obsahuje aj úlohy po termíne.", wlNoDate: "{n} úloh s odhadom ({h} h) nemá termín." },
-      en: { workload: "Workload", wlCap: "Capacity / week", wlWeeks: "weeks", wlCapShort: "capacity {h} h", wlNoEst: "without estimate", wlClash: "several milestones in the week", wlHelp: "Estimated hours of tasks (field “Estimate” in the task) by due date against your capacity – leave and holidays are subtracted. The first week also holds overdue tasks.", wlNoDate: "{n} tasks with an estimate ({h} h) have no due date." },
+      sk: { workload: "Vyťaženie", wlLegCap: "kapacita týždňa", wlLegEst: "odhad úloh", wlCap: "Kapacita / týždeň", wlWeeks: "týždňov", wlCapShort: "kapacita {h} h", wlNoEst: "bez odhadu", wlClash: "viac míľnikov v týždni", wlHelp: "Odhad hodín úloh (pole „Odhad“ v úlohe) podľa termínu oproti kapacite – dovolenka a sviatky sa odpočítajú. Prvý týždeň obsahuje aj úlohy po termíne.", wlNoDate: "{n} úloh s odhadom ({h} h) nemá termín." },
+      en: { workload: "Workload", wlLegCap: "weekly capacity", wlLegEst: "task estimate", wlCap: "Capacity / week", wlWeeks: "weeks", wlCapShort: "capacity {h} h", wlNoEst: "without estimate", wlClash: "several milestones in the week", wlHelp: "Estimated hours of tasks (field “Estimate” in the task) by due date against your capacity – leave and holidays are subtracted. The first week also holds overdue tasks.", wlNoDate: "{n} tasks with an estimate ({h} h) have no due date." },
     },
     nav: { hub: "plan", order: 42, icon: "M4 20V10M10 20V4M16 20v-7M22 20H2", label: "workload", view: Workload },
     css: `
@@ -55,6 +56,7 @@ export default sdk => {
 .wl-row { display: grid; grid-template-columns: 170px 1fr minmax(160px, 1fr); gap: 12px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); }
 .wl-row.over { border-color: var(--late); } .wl-row.clash .wl-ms { color: var(--late); }
 .wl-w { display: flex; flex-direction: column; }
+.wl-legend { display: flex; align-items: center; gap: 6px; margin: -4px 0 10px; } .wl-k { display: inline-block; width: 18px; height: 8px; border-radius: 4px; margin-left: 8px; } .wl-k:first-child { margin-left: 0; } .wl-k.cap { background: color-mix(in srgb, var(--ok) 45%, transparent); } .wl-k.est { background: color-mix(in srgb, var(--accent) 70%, transparent); }
 .wl-bar { position: relative; height: 22px; border-radius: 6px; background: var(--card-2); overflow: hidden; }
 .wl-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; }
 .wl-cap { background: color-mix(in srgb, var(--ok) 25%, transparent); } .wl-est { background: color-mix(in srgb, var(--accent) 70%, transparent); height: 10px; top: 6px !important; }

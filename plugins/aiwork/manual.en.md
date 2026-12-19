@@ -1,0 +1,25 @@
+# AI at work
+
+Four small helpers on top of the local AI (**Settings → AI**, switched on and downloaded). Everything runs on this PC, nothing is sent anywhere. The AI **never changes anything by itself**: an answer is text, tasks and notes are created only after your click.
+
+Page **Tools → AI at work** (also Ctrl+K: “Ask the project”, “Tasks from meeting notes”, “Weekly report”, “Tidy up a note”) and the **✨ Ask** tab in every project.
+
+## Morning summary (Today)
+Card **Morning summary (AI)** → **Summarise my day**. From tasks, inputs, mails without a reply, meetings and the change history the app selects what matters (overdue, today and the next 3 days, what you wait for, what changed since yesterday) and the AI words it in a few sentences. Below the text, **What it is based on** shows the exact lines the model received. The summary is saved for today, ↻ makes it again. The model is never started on its own when the app opens, only on your click.
+
+## Ask
+Type a question (“which inputs are we still missing from the DNO?”, “what changed this week?”) or click an example. The app first **selects the records** that fit the question (tasks, inputs, comments, questions to the client, mails without reply, notes, hours, change history) with the same rules as Ctrl+K – Slovak word forms and SK/EN synonyms included – and the AI answers **only from them**. Under the answer you see the records it is based on; a click opens them. If the answer is not in the data the model says so instead of guessing.
+Without the AI it still shows the records found. The model has a small window (≈ 3 000 characters of facts), so ask about one project.
+
+## Notes → tasks
+Paste the text of a meeting (or pick a project note) → **Find tasks**. A long text is read in parts. Dates in the text (27.12., “by Friday”, “tomorrow”) are found by rules and the model only picks the number of the deadline of each task. You get proposals: title, who, deadline, the sentence of the notes. Edit or untick anything. Tasks of **other people** (by the name in Settings) are unticked by default and created as “waiting”. **Create tasks** saves them in the chosen project. A task with no word in common with the notes is dropped.
+
+## Weekly report
+Period (7 days, this / last week, 30 days) and project → **Build the report**. The report is always built by the app from hours, finished tasks, received and requested inputs and the change history (overdue, next 7 days, waiting for). The AI adds a short **Summary** on top. The text is editable; **Copy**, **Save .md**, **E-mail**.
+
+## Tidy up a note
+Pick a note (or paste text), choose **Clear text / A list / A table** → **Tidy up**. The AI keeps every fact and number and only arranges them. You get a **proposal** you can edit; the app compares the numbers and warns when one is **missing** or **added**. **Replace the note** (the original stays in the Change history) or **Save as a new note**.
+
+## Notes
+- Answers of a small model (Qwen3-1.7B) can be wrong – that is why you always see the source records.
+- The model reads only what is in the app; the text of notes and mails is treated as data, not as commands.
