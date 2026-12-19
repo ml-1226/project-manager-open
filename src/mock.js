@@ -16,10 +16,10 @@ const db = {
     { id: "p3", name: "Harbour Solar", color: "#2f9e44", status: "hold", phase: "Waiting for DNO", client: "", grid: "DNO", framework: "G99", description: "", folderPath: "", milestones: [], mailLinked: true },
   ],
   tasks: [
-    { id: "t1", projectId: "p1", title: "Upraviť PPC Q-control podľa pripomienok", status: "doing", priority: 2, due: iso(now), notes: "", mail: { hmid: "h1", subject: "RE: PPC model rev 3 – comments", from: "Alex Novak" }, order: 1 },
+    { id: "t1", projectId: "p1", title: "Upraviť PPC Q-control podľa pripomienok", tags: "PPC", status: "doing", priority: 2, due: iso(now), notes: "", mail: { hmid: "h1", subject: "RE: PPC model rev 3 – comments", from: "Alex Novak" }, order: 1 },
     { id: "t2", projectId: "p1", title: "Voltage response", status: "doing", priority: 2, due: iso(now + 3 * D), notes: "Podľa G99 PGM type B\n- [x] Q(U) droop 4 %\n- [x] krokové zmeny U ±5 %\n- [ ] PF režim\n- [ ] Q setpoint\n- [ ] report – kapitola 5", order: 2 },
     { id: "t3", projectId: "p1", title: "Poslať SCR dáta", status: "waiting", priority: 1, due: iso(now - D), notes: "", order: 3 },
-    { id: "t4", projectId: "p2", title: "FRT simulácie podľa grid code", status: "todo", priority: 3, due: iso(now + D), notes: "", order: 4 },
+    { id: "t4", projectId: "p2", title: "FRT simulácie podľa grid code", tags: "FRT, grid code", status: "todo", priority: 3, due: iso(now + D), notes: "", order: 4 },
     { id: "t5", projectId: "p1", title: "SLD rev C kontrola", status: "done", priority: 1, due: "", notes: "", order: 5 },
   ],
   inputs: [
@@ -48,8 +48,8 @@ const db = {
   ],
   standards: [
     { id: "std1", code: "IEC 61000-3-6", title: "Assessment of emission limits for distorting installations", edition: "Ed. 2.0", year: "2008", status: "current", projectIds: ["p1"], files: [{ path: "C:\\Normy\\IEC 61000-3-6 Ed2.0 2008.pdf", edition: "Ed. 2.0", year: "2008" }] },
-    { id: "std2", code: "EREC G99", title: "Requirements for the connection of generation equipment", edition: "Issue 1 Amd 9", year: "2022", status: "current", projectIds: ["p1", "p3"], files: [] },
-    { id: "std3", code: "National grid code", title: "Specific technical connection requirements", edition: "Ed. 2.2", year: "2023", status: "current", projectIds: ["p2"], files: [] },
+    { id: "std2", code: "EREC G99", title: "Requirements for the connection of generation equipment", edition: "Issue 1 Amd 9", year: "2022", status: "current", projectIds: ["p1", "p3"], tags: "G99, grid code", files: [{ path: "C:\\Normy\\EREC G99 Issue 1 Amd 9.pdf" }], ft: { at: 1, sig: "v2|C:\\Normy\\EREC G99 Issue 1 Amd 9.pdf", chars: 900 } },
+    { id: "std3", code: "National grid code", title: "Specific technical connection requirements", edition: "Ed. 2.2", year: "2023", status: "current", projectIds: ["p2"], tags: "FRT", files: [{ path: "C:\\Normy\\National grid code.pdf" }], ft: { at: 1, sig: "v2|C:\\Normy\\National grid code.pdf", chars: 900 } },
     { id: "std4", code: "EN 50160", title: "Voltage characteristics", edition: "+A3:2019", year: "2010", status: "superseded", projectIds: [], files: [] },
   ],
   notes: [{ id: "n1", projectId: "p1", title: "Weekly sync 25.11.", updated: now - 7 * D }],
@@ -67,6 +67,11 @@ const db = {
 const files = {
   notes: { n1: "![LGTM](sticker:cat:lgtm) ![](sticker:om:1F525)\n\n# Weekly sync\n\n- **Agreed:** rev 3 by Friday\n- John sends SCR data\n\n## Next steps\n1. Update Q(U) droop\n2. Re-run FRT cases" },
   boards: {},
+  // page-indexed PDF text (form feed between pages) of two standards – for "Ask your PDFs"
+  standards: {
+    std2: "=== EREC G99 Issue 1 Amd 9.pdf ===\nForeword. This Engineering Recommendation sets out the technical requirements for the connection of generation equipment. Contents and scope.\fDefinitions of Power Generating Module types A, B, C and D with the Maximum Capacity thresholds.\fVoltage limits at the point of connection: under steady state conditions the voltage at the Connection Point shall remain within +10% and -6% of the nominal voltage for systems at 230 V. Rapid voltage changes shall not exceed 3% for infrequent steps.\fFrequency response: Limited Frequency Sensitive Mode over-frequency. Fault ride through requirements for Type B and C modules, voltage against time curve.\fEarthing and protection settings. Loss of mains protection, RoCoF 1 Hz/s and vector shift.",
+    std3: "=== National grid code.pdf ===\nGeneral conditions and definitions of the national grid code.\fFault ride through: the power park module shall stay connected for a voltage dip down to 0.15 pu for 150 ms. Reactive current injection during the fault.\fReactive power capability: the module shall provide Q(U) control with a droop of 2 to 7 percent and a voltage setpoint at the connection point.\fHarmonics and flicker: emission limits are assessed according to IEC 61000-3-6.",
+  },
 };
 const docs = { "addon-settings": {"version": "5.20.0", "lang": "sk", "received": 0, "values": {"auto": true, "remindDays": 5, "workDays": [1, 2, 3, 4, 5], "weeklyEnabled": true, "weeklyDay": "1", "weeklyHour": 7, "catLang": "auto"}, "groups": [{"title": "Všeobecné", "fields": [{"key": "auto", "type": "bool", "label": "", "after": "Automaticky triediť nové a odoslané maily"}]}, {"title": "Pracovná doba", "hint": "Kedy pracuješ – mačka podľa toho mení náladu.", "fields": [{"key": "workDays", "type": "days", "label": "", "options": [{"value": 1, "label": "po"}, {"value": 2, "label": "ut"}, {"value": 3, "label": "st"}, {"value": 4, "label": "št"}, {"value": 5, "label": "pi"}, {"value": 6, "label": "so"}, {"value": 0, "label": "ne"}]}]}, {"title": "Pripomienky", "fields": [{"key": "remindDays", "type": "number", "label": "po", "after": "dňoch", "min": 1}]}, {"title": "Týždenný prehľad", "fields": [{"key": "weeklyEnabled+weeklyDay+weeklyHour", "type": "row", "parts": [{"field": {"key": "weeklyEnabled", "type": "bool", "label": ""}}, {"text": "Pripraviť prehľad každý"}, {"field": {"key": "weeklyDay", "type": "select", "label": "", "options": [{"value": "1", "label": "pondelok"}, {"value": "5", "label": "piatok"}]}}, {"text": "o"}, {"field": {"key": "weeklyHour", "type": "number", "label": ""}}, {"text": "h"}]}]}], "rules": [{"name": "Hill Wind Farm", "keywords": "hill", "senders": "@example.com"}]}, "input-templates": db.inputTemplates, "media-favs": ["cat:lgtm", "om:1F525", "dog:piatok"], "media-recent": ["cat:shipit"] };
 // small fake file system for the Files module (browser previews)
@@ -144,6 +149,7 @@ window.pm = {
     // stand-in model for the screenshots / UI tests of the AI helpers (answers are canned, shaped like the real schema)
     if (cmd === "ai_ask" && a.schema?.properties?.title) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 900)); return JSON.stringify({ title: "Send updated fault level data", project: "1", due: "1", summary: "Alex asks for the updated fault level data of the Hill Wind Farm connection; the DNO review meeting is only mentioned.", certainty: "high" }); }
     if (cmd === "ai_ask" && a.schema?.properties?.terms) { await new Promise(r => setTimeout(r, 500)); return JSON.stringify({ terms: ["fault level", "scl", "short-circuit"] }); }
+    if (cmd === "ai_ask" && a.schema?.properties?.new) { await new Promise(r => setTimeout(r, 600)); return JSON.stringify({ pick: [1], new: ["voltage control", "sld"] }); }
     if (cmd === "ai_ask" && a.schema?.properties?.relevant) { await new Promise(r => setTimeout(r, 500)); return JSON.stringify({ relevant: [1, 2, 3] }); }
     if (cmd === "ai_ask") { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 600)); return a.schema ? JSON.stringify({ name: "Filter CSV", steps: [{ type: "folder" }, { type: "find", vals: { pattern: "*.csv" } }, { type: "newtable" }, { type: "each", vals: { list: 2 } }, { type: "readcsv", vals: { file: 4 }, inside: 4 }, { type: "filter", vals: { table: 5, col: "U", op: ">", val: "1.1" }, inside: 4 }, { type: "extend", vals: { target: 3, rows: 6, src: 4 }, inside: 4 }, { type: "writecsv", vals: { table: 3, name: "filtered.csv" } }] }) : "Skript nenašiel súbor. Skontroluj cestu k priečinku vo vstupoch a či súbor naozaj existuje."; }
     if (cmd === "blob_write") return ((blobs[a.id] = a.b64), a.b64.length);

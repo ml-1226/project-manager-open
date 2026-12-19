@@ -16,7 +16,10 @@ const loadLib = () => (libP ||= (async () => {
 })());
 
 /** plain text of a PDF (for full-text indexes); onPage(i, n) reports progress */
-export async function pdfText(path, onPage) {
+export const pdfText = async (path, onPage) => (await pdfPages(path, onPage)).join("\n");
+
+/** text of a PDF page by page (array, page 1 first) – the index of "where in my PDFs is …?" needs the page numbers */
+export async function pdfPages(path, onPage) {
   const [{ lib }, r] = await Promise.all([loadLib(), window.pm.call("fs_read_b64", { path })]);
   const bytes = new Uint8Array(await (await fetch("data:application/pdf;base64," + r.b64)).arrayBuffer());
   const task = lib.getDocument({ data: bytes });
@@ -30,7 +33,7 @@ export async function pdfText(path, onPage) {
       pg.cleanup();
       onPage?.(i, doc.numPages);
     }
-    return out.join("\n");
+    return out;
   } finally {
     task.destroy();
   }

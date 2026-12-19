@@ -3,6 +3,18 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Ask your PDFs (✨, Library).** Type a question – "kde je limit napätia v G99?" – and the library answers with the **pages** that fit, each with a short excerpt (hits highlighted); a click opens
+  the PDF at that page. Rules, no AI needed (`core/pdfsearch.js`): the question is split like Ctrl+K does (stems, SK ↔ EN synonyms: *napätie* finds *voltage*), question words are dropped, a word
+  with a digit that names a document ("G99") limits the search to it, pages are ranked BM25-style per word-with-synonyms, higher when the words stand close together. With the optional local AI the model
+  adds a few search words and says which of the best 8 pages really answer the question – only a bonus, it can not bury a clear hit. Text stays in this window's memory (≤ 60 M characters).
+  **The PDF text index now stores pages** (form feed between pages): the "Index PDF text" button offers a one-time re-index of the standards indexed before; Ctrl+K full-text search is unchanged.
+- **Tags with suggestions (tasks, standards, findings).** Tasks have tags now (chips on the card, `#frt` in the task filter / Ctrl+K), standards and findings keep theirs – one shared field
+  (`core/TagField.jsx`) with remove ×, autocomplete from the tags you already use and **dashed suggestion chips** you click to accept (or dismiss ×, or "Add all"): tags already used whose word
+  or synonym is in the text, abbreviations in capitals (PPC, FRT, G99). The quick-add dialog (Ctrl+N) shows them while you type. **✨ AI tags** (local AI on): the model picks from your tags (numbered
+  list, ≤ 5) and may propose ≤ 3 new short ones; for a standard it also reads the first ≈ 1 200 characters of the indexed PDF. Nothing is ever added by itself.
+- Tests: `tests/pdfsearch.test.js`, `tests/tags.test.js`; ADR-0006. No version bump.
+
 ## 1.3.1 – 2026-12-18
 - **One line-icon set instead of emoji (all looks).** The symbols the interface uses (✉ ☑ 🕘 🗑 📋 📅 📁 ⚠ ✓ ▶ … ~140 code points, see `scripts/icon-map.json`) now draw as Lucide line icons in the text colour,
   so they match the sidebar icons in both themes and in the Classic, Calm and Workbench looks. Done with one small font (`src/fonts/pm-icons.woff2`, 24 kB) in front of the emoji font – no text or layout changed; arrows, stickers and

@@ -4,6 +4,8 @@ import { isoDay, DAY } from "../../core/util.js";
 export const EMPTY = { q: "", prios: [], due: "", mail: false, myDay: false, hideDone: false };
 export const DUES = ["late", "today", "week", "none"];
 
+/** "PPC, FRT" → "#PPC #FRT" (searchable as #frt) */
+const tagList = s => String(s || "").split(/[,;#]/).map(x => x.trim()).filter(Boolean).map(x => "#" + x).join(" ");
 const norm = s => String(s || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 export const isActive = f => !!f && (!!(f.q || "").trim() || (f.prios || []).length > 0 || !!f.due || !!f.mail || !!f.myDay || !!f.hideDone);
@@ -30,7 +32,7 @@ export function applyFilter(tasks, f, { today = isoDay(Date.now()), projects = [
       if (f.due === "week" && !(x.due && x.due >= today && x.due <= week)) return false;
     }
     if (words.length) {
-      const hay = norm(`${x.title} ${x.notes || ""} ${x.mail?.subject || ""} ${pname(x.projectId)}`);
+      const hay = norm(`${x.title} ${x.notes || ""} ${x.mail?.subject || ""} ${pname(x.projectId)} ${tagList(x.tags)}`);
       if (!words.every(w => hay.includes(w))) return false;
     }
     return true;

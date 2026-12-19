@@ -2,10 +2,12 @@ import React, { useMemo, useState } from "react";
 import { t } from "../../core/i18n.js";
 import { parseQuick } from "./quick.js";
 import { dueLabel, PCOL } from "../../core/util.js";
+import { TagField } from "../../core/TagField.jsx";
 
 export default function QuickAdd({ data, actions, close, defaultProject }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [tags, setTags] = useState("");
   const projects = useMemo(() => data.projects.filter(p => p.status !== "done"), [data.projects]);
   const q = parseQuick(text, projects);
   const projectId = q.projectId || defaultProject || "";
@@ -13,10 +15,10 @@ export default function QuickAdd({ data, actions, close, defaultProject }) {
   const save = async keepOpen => {
     if (!q.title.trim() || busy) return;
     setBusy(true);
-    await actions.saveTask({ title: q.title.trim(), projectId, priority: q.priority, due: q.due, status: "todo", notes: "", order: Date.now() });
+    await actions.saveTask({ title: q.title.trim(), projectId, priority: q.priority, due: q.due, status: "todo", notes: "", tags, order: Date.now() });
     setBusy(false);
     actions.toast(`✓ ${t("qaSaved")}: ${q.title.trim()}`);
-    if (keepOpen) setText("");
+    if (keepOpen) (setText(""), setTags(""));
     else close();
   };
   const dl = dueLabel(q.due);
@@ -37,6 +39,7 @@ export default function QuickAdd({ data, actions, close, defaultProject }) {
           <span className={"chip" + (q.due ? " on " + dl.cls : "")}>📅 {q.due ? dl.text : t("due")}</span>
           <span className="chip on"><i style={{ background: PCOL[q.priority] }} />{t("p" + q.priority)}</span>
         </div>
+        {q.title.trim().length > 2 && <TagField compact value={tags} onChange={setTags} data={data} kind="task" text={q.title} />}
         <div className="qa-help">{t("qaHelp")}</div>
       </div>
     </div>
