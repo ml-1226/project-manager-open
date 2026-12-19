@@ -168,7 +168,7 @@ const T = {
     mailOnly: "iba z Thunderbirdu",
     all_projects: "Všetky projekty",
     tgLabel: "Štítky", tgPh: "pridať štítok…", tgSuggest: "Návrh", tgAddAll: "Pridať všetky", tgAi: "AI štítky", tgAiBusy: "AI číta…", tgDismiss: "Nenavrhovať", tgRemove: "Odstrániť štítok",
-    tgWhyWord: "štítok, ktorý už používaš, a jeho slovo je v texte", tgWhySyn: "význam sedí s tvojím štítkom", tgWhyAbbr: "skratka v texte", tgWhyAi: "návrh lokálnej AI – skontroluj", tgNew: "nový štítok", tgAiNone: "AI nenavrhla nič nové", tgAiErr: "AI neodpovedala: {msg}",
+    tgWhyWord: "štítok, ktorý už používaš, a jeho slovo je v texte", tgWhySyn: "význam sedí s tvojím štítkom", tgWhyAbbr: "skratka v texte", tgWhyAi: "návrh lokálnej AI – skontroluj", tgWhyWeak: "tip AI, v texte som k nemu nenašiel oporu – skontroluj", tgNew: "nový štítok", tgAiNone: "AI nenavrhla nič nové", tgAiErr: "AI neodpovedala: {msg}",
   },
   en: {
     winMin: "Minimize", winMax: "Maximize", winRestore: "Restore", back: "Back", expSave: "Save {f}", expCharts: "Charts are only in the Excel file – the preview and the PDF show the data.", expPdfErr: "The PDF could not be made: {e}", prOpen: "Not done", prNone: "No projects in this filter.",
@@ -338,7 +338,7 @@ const T = {
     mailOnly: "from Thunderbird only",
     all_projects: "All projects",
     tgLabel: "Tags", tgPh: "add a tag…", tgSuggest: "Suggested", tgAddAll: "Add all", tgAi: "AI tags", tgAiBusy: "AI is reading…", tgDismiss: "Do not suggest", tgRemove: "Remove tag",
-    tgWhyWord: "a tag you already use, and its word is in the text", tgWhySyn: "means the same as one of your tags", tgWhyAbbr: "abbreviation in the text", tgWhyAi: "suggested by the local AI – check it", tgNew: "new tag", tgAiNone: "the AI found nothing new", tgAiErr: "The AI did not answer: {msg}",
+    tgWhyWord: "a tag you already use, and its word is in the text", tgWhySyn: "means the same as one of your tags", tgWhyAbbr: "abbreviation in the text", tgWhyAi: "suggested by the local AI – check it", tgWhyWeak: "AI guess with no support in the text – check it", tgNew: "new tag", tgAiNone: "the AI found nothing new", tgAiErr: "The AI did not answer: {msg}",
   },
 };
 let lang = "sk";

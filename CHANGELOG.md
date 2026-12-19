@@ -8,6 +8,13 @@ The app checks the latest Release (Settings → Updates).
   reminders, where the **Windows notification** now carries its first sentences instead of the plain counts (plain notification as before when the AI is off / not downloaded / fails; waits max 3 min).
   One generator serves the card and the notification, so the model runs once a day; the result is saved for the day together with "what it is based on". No background service: it works while the app runs
   (tray + start with Windows recommended); opened after the morning hour, it runs right after start. New generic manifest key `morningAsync` (`async data => text|null`) in the registry / `core/reminders.js`.
+- **AI can file standards into folders and create a new folder when none fits.** Library → folders → **✨ Sort automatically** now opens a review of all standards without a folder:
+  rules first (designation → UK / EU / IEC …, 💡), the optional local AI for the rest (🤖). The model picks a folder from the numbered list or – only when none fits – proposes ONE new folder
+  (validated: 1–3 words, no catch-alls like "Other", never a duplicate of an existing folder, the same name from several standards = one folder). New folders are listed with an editable name / short label / colour
+  and are created only when you press **File them** and at least one ticked standard uses them; the model alone is never ●●● and low-confidence rows start unticked. The standard editor has **🤖 AI folder** for one standard.
+  `services.aiFolder`, `ai/folders.js`, `library/foldersort.js`, `library/FolderSort.jsx`. AI off = the rules still work (same dialog).
+- **Fix: wrong AI tags** (a cable standard got "power quality" and "G99"). The tag prompt no longer contains example designations the small model copied; a designation tag (G99, PPC, EN 50549 …) that is not
+  written in the text is dropped, any other AI tag without support in the text is shown last as "?" (max 1) and is left out of "Add all".
 
 ## 1.4.1 – 2026-12-19
 - **AI-assisted sorting (needs the optional local AI of 1.2.0; every feature also has a rule-based fallback and nothing is applied without a click)**:
