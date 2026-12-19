@@ -31,3 +31,5 @@ So zapnutou AI model navyše navrhne pár ďalších hľadaných slov a z najlep
 ### Hľadanie v PDF a štítky
 - **Knižnica noriem → ✨ Opýtať sa v PDF**: model k hľadaným slovám pridá synonymá a z 8 najlepších strán vyberie tie, čo odpovedajú (len bonus v poradí).
 - **✨ AI štítky** pri úlohe, norme a poznatku: model vyberie z tvojich štítkov (číslovaný zoznam) a môže pridať ≤ 3 nové krátke. Návrh sa pridá až tvojím klikom.
+### Ďalšie pomocníci
+- **Návrh odpovede na mail**, **Výťah hodnôt z PDF** a **Čo vyšlo** po behu skriptu – pozri kapitoly Thunderbird a maily, Vstupy a Skripty. Spoločné pravidlo: čísla a fakty pochádzajú z dokumentu / logu / projektu, AI ich iba zaraďuje alebo formuluje, a nič sa neuloží ani neodošle bez tvojho kliknutia.

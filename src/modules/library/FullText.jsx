@@ -25,7 +25,7 @@ export function FullTextBar({ data, actions }) {
         setRun(r => r && { ...r, i: i + 1, name: s.code || s.title, page: "" });
         try {
           const { pdfPages } = await import("../../core/PdfView.jsx");
-          parts.push(`=== ${f.path.split(/[\\/]/).pop()} ===\n` + joinPages(await pdfPages(f.path, (p, n) => setRun(r => r && { ...r, page: `${p}/${n}` }))));
+          parts.push(`=== ${f.path.split(/[\\/]/).pop()} ===\n` + joinPages((await pdfPages(f.path, (p, n) => setRun(r => r && { ...r, page: `${p}/${n}` }), Infinity)).map(x => x.text)));
         } catch (e) {
           fail++;
           console.warn("index", f.path, e);

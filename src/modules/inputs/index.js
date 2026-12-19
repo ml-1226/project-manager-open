@@ -8,6 +8,7 @@ import i18n from "./i18n.js";
 import { inputStats } from "./stats.js";
 import { TodayInputs, CardInputs, lateInputs } from "./widgets.jsx";
 
+const InputExtract = lazy(() => import("./Extract.jsx").then(m => ({ default: m.InputExtract })));
 const InputsPane = lazy(() => import("./Inputs.jsx").then(m => ({ default: m.InputsPane })));
 
 export default {
@@ -17,6 +18,7 @@ export default {
   manual: [{ order: 12, id: "inputs", title: "Vstupy", md: MANUAL }],
   order: 30,
   collections: ["inputs"],
+  overlays: { inputExtract: InputExtract },
   docs: ["input-templates"],
   i18n: {
     sk: { ...i18n.sk, remInputs: "vstupy po termíne: {n}" },
