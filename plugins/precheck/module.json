@@ -1,0 +1,13 @@
+{
+  "id": "precheck",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Kontrola úplnosti pred odovzdaním",
+    "en": "Pre-submission completeness check"
+  },
+  "desc": {
+    "sk": "Pri uzavretí projektu / odovzdaní míľnika ukáže, čo ešte chýba (vstupy, úlohy, pripomienky, dokumenty, výstupy zo šablóny)",
+    "en": "When a project is closed or a milestone submitted, lists what is still missing (inputs, tasks, comments, documents, outputs from the template)"
+  }
+}

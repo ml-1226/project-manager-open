@@ -3,6 +3,16 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Pre-submission completeness check (rule-based, no AI).** When a project is set to **done** or a milestone is **submitted** (project page, Today), the app first lists what is still missing and lets you
+  *go back and fix it* or *continue anyway* (Enter does not confirm; nothing is blocked silently, an item opens its tab). It looks at: inputs not received (and received ones with neither a file nor a note), open tasks
+  (for a milestone only those due until its date), unsubmitted milestones (for a milestone only the earlier ones), open DNO/TSO comments, unanswered questions to the client, compliance requirements neither met nor
+  n/a, simulation cases without *pass*, Document control (document without a revision, last revision not checked / approved, no files attached) and the **expected outputs of the study template**.
+  The same list is the **✅ Completeness check** panel in the project overview, where the expected outputs (documents that must exist in Document control and be submitted) can be edited.
+  Templates got **Expected outputs** (template manager; built-in templates have one; *📋 save as template* takes them from the project and its documents); a project created from a template remembers them
+  (and the names of the template inputs) as `project.expect`. New plugin `plugins/precheck/` (switch off in Settings → Modules); the core got only the generic `gates` manifest key + `core/gates.js` + a list dialog.
+  Tests: `tests/precheck.test.js`.
+
 ## 1.4.1 – 2026-12-19
 - **AI-assisted sorting (needs the optional local AI of 1.2.0; every feature also has a rule-based fallback and nothing is applied without a click)**:
   Scan inputs gets **🤖 AI suggestions for unsorted** (file → input, from the name, folder and the first page of the text) and **📚 standard tags** from the designation in the file name (G99, P28, G5/5, RfG …);
