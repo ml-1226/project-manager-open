@@ -32,4 +32,6 @@ With the AI on, the model also proposes a few more search words and, from the be
 - **Standards library → ✨ Ask your PDFs**: the model adds synonyms to the search words and picks which of the best 8 pages answer (only a bonus in the order).
 - **✨ AI tags** on a task, standard or finding: the model picks from your tags (numbered list) and may add ≤ 3 new short ones. A suggestion is added only when you click it.
 
+
+### More helpers
 - **Reply draft for a mail**, **Key values from a PDF** and **What came out** after a script run – see the chapters Thunderbird and mail, Inputs and Scripts. The common rule: the numbers and facts come from the document / log / project, the AI only files or words them, and nothing is saved or sent without your click.
