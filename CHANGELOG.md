@@ -4,6 +4,10 @@ Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `
 The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
+- **Comparison of two script runs.** Every run of a script (by hand, scheduler or project card) is now kept: inputs, output and the result files from the output folder (PNG/SVG plots, CSV / Excel / JSON tables,
+  small text files) are copied to `<data>/script-runs/` by the new Rust command `run_snapshot` (8 MB per file, 24 MB / 60 files per run, last 10 unpinned runs per script; runs can be named, pinned, deleted).
+  The new box "Runs and comparison" on the script page opens a side-by-side comparison A ↔ B: tables with changed cells, Δ and Δ %, added / removed rows and columns (rows matched by key column, tolerance, own
+  .xlsx reader – no dependency), plots side by side / slider / difference, changed inputs, output line diff. Logic in `compare.js` + `xlsxread.js` (tests/compare.test.js), UI in `Runs.jsx` / `Compare.jsx`.
 - **Converter: smarter adding of files.** The engine (1.1.0, `--scan`) only looks into a new PDF / image: which pages are a drawing, a scan or text, and the sheet size. Under the file
   list the app suggests the tool ("2× drawing A1 → Drawing from PDF", one click); files dropped on a tool that does not take them switch to one that does. Rules only, no AI needed.
 - **Converter: names from the content (✨).** Reads the title block (bottom-right corner) or the header and proposes `HWF-E-102 Single line diagram` instead of `…_page3`; a PDF with
