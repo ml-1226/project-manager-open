@@ -3,7 +3,7 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
-## Unreleased
+## 1.4.0 – 2026-12-19
 - **Ask your PDFs (✨, Library).** Type a question – "kde je limit napätia v G99?" – and the library answers with the **pages** that fit, each with a short excerpt (hits highlighted); a click opens
   the PDF at that page. Rules, no AI needed (`core/pdfsearch.js`): the question is split like Ctrl+K does (stems, SK ↔ EN synonyms: *napätie* finds *voltage*), question words are dropped, a word
   with a digit that names a document ("G99") limits the search to it, pages are ranked BM25-style per word-with-synonyms, higher when the words stand close together. With the optional local AI the model
