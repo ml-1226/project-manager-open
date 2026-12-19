@@ -355,7 +355,7 @@ const SET_CATS = [
   { id: "files", icon: "📁" }, { id: "data", icon: "💾" }, { id: "mail", icon: "✉️" }, { id: "calendar", icon: "📅" },
   { id: "sticky", icon: "🗒" }, { id: "python", icon: "🐍" }, { id: "updates", icon: "⬆" }, { id: "other", icon: "⋯" },
 ];
-const MOD_CAT = { mail: "mail", calendar: "calendar", sticky: "sticky", scripts: "python", updater: "updates", files: "files", trash: "data", docreport: "exports", inbox: "general" };
+const MOD_CAT = { mail: "mail", calendar: "calendar", sticky: "sticky", scripts: "python", updater: "updates", files: "files", trash: "data", docreport: "exports", inbox: "general", inputs: "files" };
 function catOf(key) {
   if (["modules", "exports", "data", "look"].includes(key)) return key;
   if (key === "extmods") return "modules";

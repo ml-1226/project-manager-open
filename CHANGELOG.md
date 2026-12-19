@@ -3,6 +3,12 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **🛡 Check of new input files (duplicates, suspicious changes).** When a file is added to an input (input detail, Scan inputs, drop on a project) the app checks it in the background – **rules only, no AI model, files are only read and nothing is changed**; the result is a warning (✕ to dismiss) in the Inputs tab and the project Overview, the tab label shows `⚠n`.
+  **Duplicates:** same path in another input, same PDF text (fingerprint), same size + name, same size, same name apart from the revision mark (`rev B`, `v2`, `(1)`, `copy`) = new version / changed without a new revision.
+  **Suspicious change:** fault level max / min, X/R and impedance found in the PDF (`findCandidates`) against earlier files of the project and the saved key values – ×2 notable, ×10 strong, ≈ ×1000 "possible unit slip MVA ↔ GVA"; units are converted, a value close to any earlier one (several busbars) is fine; voltage / frequency / clearing time are not compared.
+  **Contradiction:** minimum fault level above the maximum in one document. Warnings and the values of checked files live in the document `input-checks` (≤ 200 warnings, ≤ 300 files); Settings → Files switches it off. `inputs/checks.js` (pure, `tests/checks.test.js`), `guard.js` (runner), `Checks.jsx`.
+
 ## 1.4.1 – 2026-12-19
 - **AI-assisted sorting (needs the optional local AI of 1.2.0; every feature also has a rule-based fallback and nothing is applied without a click)**:
   Scan inputs gets **🤖 AI suggestions for unsorted** (file → input, from the name, folder and the first page of the text) and **📚 standard tags** from the designation in the file name (G99, P28, G5/5, RfG …);

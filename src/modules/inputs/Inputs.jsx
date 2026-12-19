@@ -10,6 +10,7 @@ import UK_TPL from "./uk-templates.json"; // built-in UK checklists (currently e
 import { ListText, ListView, ViewSort, usePref, cmpText } from "../../core/ui.jsx";
 import TemplateManager from "./Templates.jsx";
 import ScanInputs from "./Scan.jsx";
+import { InputChecks } from "./Checks.jsx";
 import { inputsSpec } from "./preview.js";
 import { exportSheets } from "../../core/exporter.jsx";
 import { ask } from "../../core/dialog.jsx";
@@ -90,6 +91,8 @@ function Row({ it, cats, actions, onMove, onDelete, open, setOpen }) {
   const files = filesOf(v);
   const setFiles = list => {
     const seen = new Set();
+    const added = list.filter(f => !files.some(x => x.path === f.path)).map(f => f.path);
+    if (added.length) actions.guardInputFiles?.(added, { projectId: v.projectId, inputId: v.id });      // duplicates / jumps: only a warning, after the file is saved
     patch({ files: list.filter(f => !seen.has(f.path) && seen.add(f.path)).map(f => ({ path: f.path, added: f.added || Date.now() })), file: "" }, true);
   };
   // write a pending edit first, otherwise it would bring the deleted input back
@@ -375,6 +378,7 @@ export function InputsPane({ data, actions, project }) {
         ]} />
       </div>
 
+      <InputChecks data={data} project={project} actions={actions} onOpen={id => { setView("list"); setOpen(id); }} />
       {scan && <ScanInputs project={project} inputs={all} cats={[...new Set(all.map(i => i.category).filter(Boolean))]} actions={actions} close={() => setScan(false)} />}
       {tm && <TemplateManager builtin={[...UK_TPL.map(x => ({ ...x, name: "UK " + x.name })), { name: t("inGeneric"), rows: GENERIC[lang] }]} own={tpls} actions={actions} close={() => setTm(null)} startWith={tm.start} />}
       {view === "files" ? <InputFiles list={all} onDelete={del} onExtract={(path, inputId) => actions.open("inputExtract", { path, inputId })} /> : view === "grid" && all.length ? (
