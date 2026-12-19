@@ -34,3 +34,6 @@ A click on a card opens the task in the **panel on the right** (window wider tha
 
 ## Filter and saved views
 Above the board (Tasks and the Tasks tab of a project): search (title, description, mail subject, project name – diacritics ignored, all words must match), due date (**overdue · today · 7 days · no date**), priority (several at once), **☀ My day**, **✉️ From e-mail**, **Hide done**. “n of m” and **✕ Clear filter** appear while a filter is on. The filter is not remembered between visits (so nothing disappears on you); save frequent combinations with **📁 Saved** (save, rename, delete, history – like calculations).
+
+## Tags
+A task has **tags** (e.g. PPC, FRT) – in the dialog / panel under the fields, on the card as `#PPC`. The task search and Ctrl+K take them into account (`#frt`). Under the field **suggestions** appear (dashed tags) from the tags you already use and abbreviations in the title; in quick-add (Ctrl+N) while you type. Click = add, × = do not suggest, **Add all**. **✨ AI tags** (AI on) picks from your tags and may propose a few new ones. Nothing is added by itself.

@@ -9,6 +9,8 @@ import { ask } from "../../core/dialog.jsx";
 import { applyFilter, activeCount, isActive, EMPTY, DUES, loggedHours, estHours } from "./filter.js";
 import { openInspector, useInspected, setInspectorOrder, panelOn } from "./inspector.js";
 import Presets from "../../core/Presets.jsx";
+import { TagField } from "../../core/TagField.jsx";
+import { tagsOf } from "../../core/tags.js";
 
 // description on the card: plain lines + "- [ ]" checklist items you can tick right on the card
 function TaskNotes({ task, actions }) {
@@ -113,6 +115,7 @@ export function TaskCard({ task, data, actions, showProject }) {
         {showProject && p && <span className="chip"><i style={{ background: p.color }} />{p.name}</span>}
         {due.text && <span className={"due " + due.cls}>📅 {due.text}</span>}
         {task.mail && <span className="chip" title={task.mail.subject}>✉️</span>}
+        {tagsOf(task.tags).slice(0, 3).map(g => <span key={g} className="tag mini">#{g}</span>)}
         {task.repeat && <span className="chip" title={t("rp_" + task.repeat)}>🔁</span>}
         {(task.links || []).length > 0 && <span className="chip" title={t("lkTitle")}>🔗 {task.links.length}</span>}
         {est > 0 && task.status !== "done" && <span className={"chip" + (logged > est ? " over" : "")} title={t("ixLogged")}>⏱ {logged}/{est} h</span>}
@@ -305,6 +308,7 @@ export function TaskFields({ f, set, data, actions, panel }) {
           {REPEATS.map(r => <option key={r} value={r}>{t("rp_" + (r || "none"))}</option>)}
         </select></label>
       </div>
+      <TagField value={f.tags} onChange={v => set("tags", v)} data={data} kind="task" text={`${f.title || ""}\n${f.notes || ""}`} />
       <textarea placeholder={t("taskNotesHint")} rows={6} value={f.notes || ""} onChange={e => set("notes", e.target.value)} />
       <LinkChips value={f.links || []} onChange={v => set("links", v)} data={data} actions={actions} self={{ type: "tasks", id: f.id }} />
       {f.mail && (

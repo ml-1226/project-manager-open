@@ -3,9 +3,11 @@
 import React, { useEffect, useState } from "react";
 import { t } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
+import { joinPages } from "../../core/pdfsearch.js";
 
 const pdfs = s => (s.files || []).filter(f => /\.pdf$/i.test(f.path));
-const sigOf = s => pdfs(s).map(f => f.path).sort().join("|");
+// "v2" = the text is stored page by page (form feed between pages) – older indexes are rebuilt once
+const sigOf = s => "v2|" + pdfs(s).map(f => f.path).sort().join("|");
 export const needsIndex = s => pdfs(s).length > 0 && s.ft?.sig !== sigOf(s);
 
 export function FullTextBar({ data, actions }) {
@@ -22,8 +24,8 @@ export function FullTextBar({ data, actions }) {
       for (const f of pdfs(s)) {
         setRun(r => r && { ...r, i: i + 1, name: s.code || s.title, page: "" });
         try {
-          const { pdfText } = await import("../../core/PdfView.jsx");
-          parts.push(`=== ${f.path.split(/[\\/]/).pop()} ===\n` + await pdfText(f.path, (p, n) => setRun(r => r && { ...r, page: `${p}/${n}` })));
+          const { pdfPages } = await import("../../core/PdfView.jsx");
+          parts.push(`=== ${f.path.split(/[\\/]/).pop()} ===\n` + joinPages((await pdfPages(f.path, (p, n) => setRun(r => r && { ...r, page: `${p}/${n}` }), Infinity)).map(x => x.text)));
         } catch (e) {
           fail++;
           console.warn("index", f.path, e);

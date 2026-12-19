@@ -34,3 +34,6 @@ Klik na kartu otvorí úlohu v **paneli vpravo** (okno širšie ako 1240 px; už
 
 ## Filter a uložené pohľady
 Nad tabuľou (Úlohy aj záložka Úlohy v projekte): hľadanie (názov, popis, predmet mailu, názov projektu – bez ohľadu na diakritiku, všetky slová musia sedieť), termín (**po termíne · dnes · 7 dní · bez termínu**), priorita (viac naraz), **☀ Môj deň**, **✉️ Z e-mailu**, **Skryť hotové**. Počet „n z m“ a **✕ Zrušiť filter** sa ukážu, keď je filter zapnutý. Filter sa medzi návštevami nepamätá (aby ti nič nezmizlo); časté kombinácie uložíš cez **📁 Uložené** (ukladanie, premenovanie, mazanie, história – ako pri výpočtoch).
+
+## Štítky
+Úloha má **štítky** (napr. PPC, FRT) – v dialógu / paneli pod poľami, na karte ako `#PPC`. Hľadanie v úlohách aj Ctrl+K ich berie do úvahy (`#frt`). Pod poľom sa objavujú **návrhy** (bodkované štítky) z tvojich už používaných štítkov a skratiek v názve; pri rýchlej úlohe (Ctrl+N) aj počas písania. Klik = pridať, × = nenavrhovať, **Pridať všetky**. **✨ AI štítky** (zapnutá AI) vyberie z tvojich štítkov a môže navrhnúť pár nových. Nič sa nepridá samo.

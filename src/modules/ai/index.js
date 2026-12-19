@@ -5,6 +5,8 @@ import { AiSettings } from "./AiSettings.jsx";
 import { aiReady, aiAsk, aiJson, aiStatus, aiEnabled } from "./ai.js";
 import { explainErrorPrompt } from "./prompts.js";
 import { aiTerms, aiRerank } from "./smartsearch.js";
+import { aiTags } from "./tags.js";
+import { aiPickPages } from "./pdfask.js";
 
 export default {
   id: "ai",
@@ -14,7 +16,11 @@ export default {
   settings: [{ order: 96, view: AiSettings }],
   services: { aiReady, aiAsk, aiJson, aiStatus, aiEnabled, aiExplainError: async o => aiAsk({ ...explainErrorPrompt(o), maxTokens: 300 }),
     // Ctrl+K "search by meaning": more search terms / the best hits in order of relevance (core/smartsearch.js)
-    aiSearchTerms: q => aiTerms(aiAsk, q), aiSearchRerank: (q, items) => aiRerank(aiAsk, q, items) },
+    aiSearchTerms: q => aiTerms(aiAsk, q), aiSearchRerank: (q, items) => aiRerank(aiAsk, q, items),
+    // tag suggestions (core/TagField.jsx): picks from the tags in use + a few new ones, a proposal only
+    aiSuggestTags: spec => aiTags(aiAsk, spec),
+    // "where in my PDFs is …?" (modules/library/PdfAsk.jsx): which of the best pages really answer the question
+    aiPickPages: (q, hits) => aiPickPages(aiAsk, q, hits) },
   i18n: {
     sk: {
       aiTitle: "AI asistent (lokálny, voliteľný)", aiDesktopOnly: "Dostupné iba v desktopovej appke.",
