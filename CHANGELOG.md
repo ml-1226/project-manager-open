@@ -3,6 +3,12 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **AI morning summary runs by itself (module aiwork, on by default, Settings → Other → AI at work).** The summary is made at the **first opening of Today** in a day and at the morning-summary hour of the
+  reminders, where the **Windows notification** now carries its first sentences instead of the plain counts (plain notification as before when the AI is off / not downloaded / fails; waits max 3 min).
+  One generator serves the card and the notification, so the model runs once a day; the result is saved for the day together with "what it is based on". No background service: it works while the app runs
+  (tray + start with Windows recommended); opened after the morning hour, it runs right after start. New generic manifest key `morningAsync` (`async data => text|null`) in the registry / `core/reminders.js`.
+
 ## 1.4.1 – 2026-12-19
 - **AI-assisted sorting (needs the optional local AI of 1.2.0; every feature also has a rule-based fallback and nothing is applied without a click)**:
   Scan inputs gets **🤖 AI suggestions for unsorted** (file → input, from the name, folder and the first page of the text) and **📚 standard tags** from the designation in the file name (G99, P28, G5/5, RfG …);

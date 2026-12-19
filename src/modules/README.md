@@ -57,6 +57,7 @@ export default {
   timelineKinds: { k: { sym: "●", label: "…", order } },
   timeline: data => [{ k, date | at, title, projectId, label?, route | run(actions) }],
   morning: data => ["text do ranného prehľadu"],
+  morningAsync: async data => "text do ranného oznámenia (napr. AI súhrn) alebo null",
   remind: (data, now) => [{ key, title, body }],
   onProjectDelete: (projectId, ctx) => Promise,
   sideFoot: [{ order, view }],        // ľavý panel dole (stav Thunderbirdu, tlačidlo aktualizácie)
