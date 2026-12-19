@@ -245,6 +245,18 @@ export function cleanText(s, max = 900) {
   return String(s ?? "").replace(/<\/?think>[\s\S]*?(<\/think>|$)/g, "").replace(/\r/g, "").replace(/^\s*#{1,4}\s+.*\n/, "").replace(/\*\*/g, "").replace(/^\s*[-*]\s+/gm, "• ").trim().slice(0, max);
 }
 
+/** the brief for a Windows notification (the toast shows ~200 characters): whole sentences while they fit, else a cut at a word + "…" */
+export function notifyText(text, max = 230) {
+  const s = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (s.length <= max) return s;
+  const sentences = s.match(/[^.!?]+[.!?]+(\s|$)/g) || [];
+  let out = "";
+  for (const x of sentences) { if ((out + x).trim().length > max) break; out += x; }
+  if (out.trim().length >= 60) return out.trim();
+  const cut = s.slice(0, max - 1), sp = cut.lastIndexOf(" ");
+  return (sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,;:.\-–]+$/, "") + "…";
+}
+
 // ---------- meeting notes → tasks ----------
 
 const WD = Object.fromEntries(Object.entries({ 1: "pondelok pondelka pondelku monday", 2: "utorok utorka utorku tuesday", 3: "streda stredu stredy wednesday", 4: "stvrtok stvrtka stvrtku thursday", 5: "piatok piatka piatku friday", 6: "sobota sobotu soboty saturday", 0: "nedela nedelu nedele sunday" })

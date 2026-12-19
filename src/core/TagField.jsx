@@ -21,7 +21,8 @@ export function TagField({ value, onChange, data, text = "", getText, kind = "ta
   useEffect(() => { let on = true; registry.services.aiSuggestTags && registry.services.aiReady?.().then(r => on && setAiOk(!!r)).catch(() => {}); return () => { on = false; }; }, []);
   useEffect(() => { const h = setTimeout(() => setLazy(text), 350); return () => clearTimeout(h); }, [text]); // rules run on the text after you stop typing
   const rules = useMemo(() => (auto ? suggestByRules({ text: lazy, vocab, have }) : []), [lazy, vocab, value, auto]); // eslint-disable-line
-  const shown = mergeProposals([ai?.tags || [], rules], have, dismissed, 6);
+  const aiTags = ai?.tags || [];
+  const shown = mergeProposals([aiTags.filter(x => !x.weak), rules, aiTags.filter(x => x.weak)], have, dismissed, 6);
   const add = tag => onChange(addTags(value, tag));
   const commit = () => { if (draft.trim()) { onChange(addTags(value, draft)); setDraft(""); } };
   const seq = useRef(0);
@@ -35,7 +36,7 @@ export function TagField({ value, onChange, data, text = "", getText, kind = "ta
       if (n === seq.current) setAi(tags.length ? { tags } : { none: true });
     } catch (e) { if (n === seq.current) setAi({ err: String(e?.message || e) }); }
   };
-  const why = p => (p.src === "ai" ? t("tgWhyAi") : p.why === "word" ? t("tgWhyWord") : p.why === "synonym" ? t("tgWhySyn") : t("tgWhyAbbr"));
+  const why = p => (p.weak ? t("tgWhyWeak") : p.src === "ai" ? t("tgWhyAi") : p.why === "word" ? t("tgWhyWord") : p.why === "synonym" ? t("tgWhySyn") : t("tgWhyAbbr"));
   const input = (
     <>
       <input className="tagf-in" value={draft} list={listId} placeholder={t("tgPh")} aria-label={t("tgLabel")} onChange={e => setDraft(e.target.value)} onBlur={commit}
@@ -55,13 +56,13 @@ export function TagField({ value, onChange, data, text = "", getText, kind = "ta
         <div className="tagf-sug" role="group" aria-label={t("tgSuggest")}>
           {shown.length > 0 && <span className="muted tagf-lab">{t("tgSuggest")}:</span>}
           {shown.map(p => (
-            <span key={p.tag} className="tag sug" title={why(p)}>
-              <button type="button" className="tag-add" onClick={() => add(p.tag)}>＋ {p.tag}{p.src === "ai" ? " ✨" : ""}{p.fresh ? <em>{t("tgNew")}</em> : null}</button>
+            <span key={p.tag} className={"tag sug" + (p.weak ? " weak" : "")} title={why(p)}>
+              <button type="button" className="tag-add" onClick={() => add(p.tag)}>＋ {p.tag}{p.src === "ai" ? (p.weak ? " ?" : " ✨") : ""}{p.fresh ? <em>{t("tgNew")}</em> : null}</button>
               <button type="button" className="tag-x" title={t("tgDismiss")} aria-label={t("tgDismiss") + " " + p.tag} onClick={() => setDismissed(d => [...d, p.tag])}>×</button>
             </span>
           ))}
           {compact && aiOk && aiBtn}
-          {shown.length > 1 && <button type="button" className="ghost sm" onClick={() => onChange(addTags(value, shown.map(p => p.tag)))}>{t("tgAddAll")}</button>}
+          {shown.filter(p => !p.weak).length > 1 && <button type="button" className="ghost sm" onClick={() => onChange(addTags(value, shown.filter(p => !p.weak).map(p => p.tag)))}>{t("tgAddAll")}</button>}
           {ai?.none && !shown.length && <span className="muted">{t("tgAiNone")}</span>}
           {ai?.err && <span className="late">{t("tgAiErr", { msg: ai.err })}</span>}
         </div>

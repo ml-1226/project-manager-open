@@ -44,6 +44,9 @@ function build(list) {
     projectHeader: flat("projectHeader"),
     /** items of the project's export menu: { order, icon, label (i18n key), hint, run(project, data, actions) } */
     projectExports: flat("projectExports"),
+    /** gates before an important step (project → done, milestone → submitted): { order, run({ kind, project, milestone, data }) → [{ level: "warn" | "info", text, tab? }] }.
+     *  The core shows the findings and lets the user go back or continue (core/gates.js) – a gate never blocks silently */
+    gates: flat("gates"),
     today: flat("today"),
     settings: flat("settings"),
     floating: flat("floating"),
@@ -73,6 +76,8 @@ function build(list) {
     },
     timeline: data => list.flatMap(m => (m.timeline ? m.timeline(data) : [])),
     morning: data => list.flatMap(m => (m.morning ? m.morning(data) : [])),
+    /** async part of the morning summary: data => Promise<string|null> – text (e.g. an AI summary) that replaces the plain morning lines in the notification; null = nothing */
+    morningAsync: data => list.filter(m => m.morningAsync).map(m => Promise.resolve().then(() => m.morningAsync(data)).catch(() => null)),
     remind: (data, now) => list.flatMap(m => (m.remind ? m.remind(data, now) : [])),
     /** module start-up hooks in the main window: init(ctx) may return a cleanup function */
     init: ctx => list.filter(m => m.init).map(m => m.init(ctx)).filter(f => typeof f === "function"),
