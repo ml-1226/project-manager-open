@@ -259,6 +259,12 @@ fn install_runtime(emit: Emit) -> Result<(), String> {
     if let (Some(m), Ok((_, sha, _))) = (pin_marker(), pin_of(rt)) {
         std::fs::write(m, sha).map_err(|e| e.to_string())?;
     }
+    // a new runtime = a new look at the GPUs: the earlier probe (made with the old CPU build) must not survive the update
+    if let Ok(mut c) = compute().lock() {
+        c.devices = None;
+        c.probe = None;
+        c.fallback = None;
+    }
     Ok(())
 }
 

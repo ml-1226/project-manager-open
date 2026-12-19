@@ -3,6 +3,10 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## 1.4.2 – 2026-12-19
+- **Fix: "no graphics card found" stayed in Settings → AI after updating the runtime.** The GPU probe made with the old CPU runtime was kept, and the page only probed when it was opened.
+  Now an update clears the old probe result and the page probes again as soon as the update finishes. If the card is still not found, Settings → AI → Diagnostics shows the output of `llama-server --list-devices`.
+
 ## 1.4.1 – 2026-12-19
 - **AI-assisted sorting (needs the optional local AI of 1.2.0; every feature also has a rule-based fallback and nothing is applied without a click)**:
   Scan inputs gets **🤖 AI suggestions for unsorted** (file → input, from the name, folder and the first page of the text) and **📚 standard tags** from the designation in the file name (G99, P28, G5/5, RfG …);

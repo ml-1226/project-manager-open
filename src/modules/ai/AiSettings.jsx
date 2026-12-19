@@ -36,7 +36,7 @@ export function AiSettings() {
   useEffect(() => { if (st?.runtime?.installed && !st.running) probe(); }, [st?.runtime?.installed]); // eslint-disable-line
   useEffect(() => window.pm.on?.("ai-progress", ev => {
     if (ev.step === "error") setProg({ error: ev.msg });
-    else if (ev.step === "done") { setProg(null); load(); }
+    else if (ev.step === "done") { setProg(null); load().then(() => probe()); }
     else setProg(ev);
   }), []); // eslint-disable-line
   if (!hasNative() || st === null) return st === null && hasNative() ? null : (
