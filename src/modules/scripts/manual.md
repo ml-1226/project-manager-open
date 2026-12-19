@@ -120,3 +120,7 @@ Pri behu môžeš dať **názov**, **📌 pripnúť** (nezmaže sa) alebo ho zma
 
 ### Keď niečo nejde
 Pod výstupom sa ukáže **💡 Čo sa stalo** – chyba po ľudsky (chýbajúci balíček, zlá cesta, súbor otvorený v Exceli, chýbajúci stĺpec …). Pri chýbajúcom balíčku je tlačidlo **📦 Doinštalovať**; balíčky, ktoré skript potrebuje (`# @pm needs`), doinštaluješ jedným klikom aj pred spustením. Cesta k Pythonu je schovaná pod **⚙ Nastavenie Pythonu** – bežne ju netreba.
+
+### Čo vyšlo (📊)
+Po **úspešnom** behu je pod výstupom box **Čo vyšlo**. Do **Limitov** (nepovinné) napíš jeden limit na riadok, napr. `U 0.9 .. 1.1`, `I_line <= 100`, `THD < 5`. Program nájde v logu riadky `názov = číslo` (napr. `U_bus1 = 1.07`) a **hneď** ukáže hodnoty mimo limitu (⚠). Limit, ktorý sa v logu nenašiel, je označený **?** – nie je to „OK“, nič sa nekontrolovalo. Kontrolu robí kód, nie AI, a funguje aj bez nej.
+S AI je tlačidlo **🤖 Zhrň výsledok**: model z konca logu napíše 3–5 viet (čo sa počítalo, najdôležitejšie čísla, čo si žiada pozornosť) a **zopakuje** kontrolu limitov. Limity sa pamätajú pri skripte.

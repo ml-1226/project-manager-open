@@ -3,8 +3,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { t } from "../../core/i18n.js";
 import { registry } from "../../core/registry.js";
-import { fmtDate } from "../../core/util.js";
+import { fmtDate, todayIso } from "../../core/util.js";
 import { normalizeMail, ruleMailTask, combineMailTask, aiMailTask } from "./mailtask.js";
+import { projectState, detectLang, ruleReply, aiReply } from "./reply.js";
 
 const SRC = { rules: "mtSrcRules", ai: "mtSrcAi", both: "mtSrcBoth", you: "mtSrcYou" };
 const Src = ({ s }) => (s ? <small className={"mt-src " + s}>{s === "ai" ? "✨ " : s === "both" ? "✓ " : ""}{t(SRC[s])}</small> : null);
@@ -18,6 +19,11 @@ export function MailTask({ data, actions, close, ...payload }) {
   const [alt, setAlt] = useState("");
   const [ai, setAi] = useState({ st: "check" }); // check | busy | done | off | err
   const touched = useRef({});
+  // reply draft (never sent – the user edits it and copies it into Thunderbird): { text, src, st: "busy"|"done"|"off"|"err", msg }
+  const [mode, setMode] = useState(payload.mode === "reply" ? "reply" : "task");   // reply = only the reply draft is shown first, "task" button switches
+  const [rep, setRep] = useState(null);
+  const repEdited = useRef(false);
+  const repRun = useRef(0);
   const set = (k, x) => { touched.current[k] = true; setV(s => ({ ...s, [k]: x })); setSrc(s => ({ ...s, [k === "projectId" ? "project" : k]: "you" })); };
 
   useEffect(() => {
@@ -27,6 +33,7 @@ export function MailTask({ data, actions, close, ...payload }) {
   }, [close]);
 
   useEffect(() => {
+    if (mode === "reply") return undefined;
     let live = true;
     (async () => {
       const ready = await registry.services.aiReady?.().catch(() => false);
@@ -48,7 +55,26 @@ export function MailTask({ data, actions, close, ...payload }) {
       } catch (e) { if (live) setAi({ st: "err", msg: String(e?.message || e) }); }
     })();
     return () => { live = false; };
-  }, []); // eslint-disable-line
+  }, [mode]); // eslint-disable-line
+
+  const draft = async (pid = v.projectId) => {
+    const run = ++repRun.current;
+    const state = projectState(data, pid, todayIso());
+    const lang = detectLang(mail.subject + " " + mail.text);
+    repEdited.current = false;
+    const ready = await registry.services.aiReady?.().catch(() => false);
+    if (run !== repRun.current) return;
+    setRep({ text: ruleReply(state, lang), src: "rules", st: ready ? "busy" : "off" });
+    if (!ready) return;
+    try {
+      const text = await aiReply(registry.services.aiAsk, mail, state, lang);
+      if (run !== repRun.current) return;
+      if (!text) return setRep(r => ({ ...r, st: "err", msg: t("mtAiNone") }));
+      setRep(r => (repEdited.current ? { ...r, st: "done" } : { text, src: "ai", st: "done" }));
+    } catch (e) { if (run === repRun.current) setRep(r => ({ ...r, st: "err", msg: String(e?.message || e) })); }
+  };
+  useEffect(() => { if (payload.mode === "reply") draft(); }, []); // eslint-disable-line
+  const copyReply = () => { navigator.clipboard?.writeText(rep.text); actions.toast("✓ " + t("mrCopied")); };
 
   const create = async () => {
     if (!v.title.trim()) return;
@@ -57,12 +83,43 @@ export function MailTask({ data, actions, close, ...payload }) {
     actions.toast("✓ " + t("qaSaved") + ": " + v.title.trim());
     close();
   };
+  const replyFirst = mode === "reply";
+  const replyBlock = (
+        <div className="mt-reply">
+          {!rep ? <button className="ghost" onClick={() => draft()}>✉ {t("mrBtn")}</button> : <>
+            <div className={"mt-ai " + (rep.st === "off" ? "off" : rep.st)}>
+              {rep.st === "busy" && <>⏳ {t("mrBusy")}</>}
+              {rep.st === "done" && <>✨ {t("mrDone")}</>}
+              {rep.st === "off" && <>{t("mrOff")}</>}
+              {rep.st === "err" && <>⚠ {t("aiErr", { msg: rep.msg || "" })} · {t("mrTemplate")}</>}
+            </div>
+            {replyFirst && (
+              <label>{t("project")}
+                <select value={v.projectId} onChange={e => { set("projectId", e.target.value); draft(e.target.value); }}>
+                  <option value="">{t("noProject")}</option>
+                  {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              </label>
+            )}
+            <label>{t("mrTitle")} <Src s={repEdited.current ? "you" : rep.src} />
+              <textarea rows={8} value={rep.text} onChange={e => { repEdited.current = true; setRep(r => ({ ...r, text: e.target.value })); }} />
+            </label>
+            <div className="inline">
+              <button className="primary sm" onClick={copyReply}>⧉ {t("mrCopy")}</button>
+              <button className="ghost sm" disabled={rep.st === "busy"} title={t("mrAgainHint")} onClick={() => draft()}>↻ {t("mrAgain")}</button>
+              <small className="muted">{t("mrNotSent")}</small>
+            </div>
+          </>}
+        </div>
+  );
   const altName = projects.find(p => p.id === alt)?.name;
   return (
     <div className="overlay" onMouseDown={close}>
       <div className="modal mt-modal" onMouseDown={e => e.stopPropagation()}>
-        <h2 style={{ margin: 0 }}>✉️ → ☑️ {t("mtTitle")}</h2>
+        <h2 style={{ margin: 0 }}>{replyFirst ? <>✉️ {t("mrTitle")}</> : <>✉️ → ☑️ {t("mtTitle")}</>}</h2>
         <small className="muted mt-from">{mail.subject}{mail.from ? " · " + mail.from : ""}</small>
+        {replyFirst && replyBlock}
+        {!replyFirst && <>
         <div className={"mt-ai " + ai.st}>
           {ai.st === "busy" && <>⏳ {t("mtAiBusy")}</>}
           {ai.st === "done" && <>✨ {t("mtAiDone")}</>}
@@ -87,11 +144,15 @@ export function MailTask({ data, actions, close, ...payload }) {
           </div>
         )}
         <label>{t("mtSummary")} <Src s={src.summary} /><textarea rows={3} value={v.summary} onChange={e => set("summary", e.target.value)} /></label>
+        </>}
+        {!replyFirst && replyBlock}
         <small className="muted">{t("mtLocal")}</small>
         <div className="modal-foot">
           <span className="sp" />
           <button onClick={close}>{t("cancel")}</button>
-          <button className="primary" disabled={!v.title.trim()} onClick={create}>＋ {t("mtCreate")}</button>
+          {replyFirst
+            ? <button onClick={() => setMode("task")}>☑ {t("mrToTask")}</button>
+            : <button className="primary" disabled={!v.title.trim()} onClick={create}>＋ {t("mtCreate")}</button>}
         </div>
       </div>
     </div>
