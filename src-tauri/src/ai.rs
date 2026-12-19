@@ -88,6 +88,19 @@ fn model_file() -> Option<PathBuf> {
     Some(ai_dir()?.join("model").join(f))
 }
 
+/// `<ai>/runtime/.pm-pin` holds the SHA-256 of the archive the runtime was unpacked from. A runtime without it (1.2.1 CPU build) or with
+/// another hash is OUTDATED: it still works, but Settings offers the update (the new pin may be a different build, e.g. Vulkan instead of CPU).
+fn pin_marker() -> Option<PathBuf> {
+    Some(ai_dir()?.join("runtime").join(".pm-pin"))
+}
+fn marker_matches(marker: Option<&str>, pin_sha: Option<&str>) -> bool {
+    matches!((marker, pin_sha), (Some(m), Some(p)) if m.trim().eq_ignore_ascii_case(p))
+}
+fn runtime_current() -> bool {
+    let want = pin_of(&pins()["runtime"][plat()]).ok().map(|p| p.1);
+    marker_matches(pin_marker().and_then(|m| std::fs::read_to_string(m).ok()).as_deref(), want.as_deref())
+}
+
 /// llama-server executable inside <ai>/runtime (any depth: tar.gz archives have a top folder)
 fn runtime_exe() -> Option<PathBuf> {
     let name = pins()["runtime"][plat()]["exe"].as_str()?.to_string();
@@ -119,7 +132,7 @@ pub fn ai_status() -> Value {
     json!({
         "supported": cfg!(any(windows, target_os = "linux")),
         "ready": model_ok && rt_ok,
-        "runtime": { "installed": rt_ok, "tag": p["runtime"]["tag"], "license": p["runtime"]["license"], "size": p["runtime"][plat()]["size"] },
+        "runtime": { "installed": rt_ok, "update": rt_ok && rt.is_ok() && !runtime_current(), "tag": p["runtime"]["tag"], "license": p["runtime"]["license"], "size": p["runtime"][plat()]["size"] },
         "model": { "installed": model_ok, "name": p["model"]["name"], "file": p["model"]["file"], "license": p["model"]["license"], "size": p["model"]["size"], "source": p["model"]["source"] },
         "pinsError": rt.err().or(md.err()),
         "running": running(),
@@ -216,7 +229,7 @@ fn install_runtime(emit: Emit) -> Result<(), String> {
     let p = pins();
     let dir = ai_dir().ok_or("no data folder")?;
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    if runtime_exe().is_some() {
+    if runtime_exe().is_some() && runtime_current() {
         return Ok(());
     }
     let rt = &p["runtime"][plat()];
@@ -237,10 +250,14 @@ fn install_runtime(emit: Emit) -> Result<(), String> {
         let _ = std::fs::remove_dir_all(&tmp);
         return Err(format!("unpack: {}", String::from_utf8_lossy(&o.stderr).lines().next().unwrap_or("failed")));
     }
+    stop(); // an old llama-server that is still running locks its files
     let _ = std::fs::remove_dir_all(dir.join("runtime"));
     std::fs::rename(&tmp, dir.join("runtime")).map_err(|e| e.to_string())?;
     if runtime_exe().is_none() {
         return Err("runtime: llama-server not found in the archive".into());
+    }
+    if let (Some(m), Ok((_, sha, _))) = (pin_marker(), pin_of(rt)) {
+        std::fs::write(m, sha).map_err(|e| e.to_string())?;
     }
     Ok(())
 }
@@ -421,10 +438,25 @@ fn run_capture(c: &mut Command, limit: Duration) -> Result<String, String> {
     Ok(format!("{}\n{}", o.join().unwrap_or_default(), e.join().unwrap_or_default()))
 }
 
-fn list_devices(exe: &Path) -> Vec<Dev> {
+/// GPUs + a note for the diagnostics in Settings. `--verbose` makes llama.cpp print which backends it loaded (or why not):
+/// "load_backend: loaded Vulkan backend from …", "ggml_vulkan: Found 1 Vulkan devices" / "No devices found"
+fn list_devices(exe: &Path) -> (Vec<Dev>, String) {
     let mut c = Command::new(exe);
-    c.current_dir(exe.parent().unwrap_or(Path::new("."))).arg("--list-devices");
-    run_capture(&mut c, Duration::from_secs(40)).map(|o| parse_devices(&o)).unwrap_or_default()
+    c.current_dir(exe.parent().unwrap_or(Path::new("."))).args(["--verbose", "--list-devices"]);
+    match run_capture(&mut c, Duration::from_secs(40)) {
+        Ok(o) => (parse_devices(&o), probe_note(&o)),
+        Err(e) => (Vec::new(), format!("{}: {e}", exe.display())),
+    }
+}
+
+/// the useful part of the output (the log lines, not the whole screen), at most ~2 KB
+fn probe_note(out: &str) -> String {
+    let t: String = out.lines().map(|l| l.trim_end()).filter(|l| !l.is_empty()).collect::<Vec<_>>().join("\n");
+    if t.len() <= 2000 {
+        return t;
+    }
+    let cut = t.ceil_char_boundary(t.len() - 2000);
+    format!("…{}", &t[cut..])
 }
 
 #[derive(Default, Clone)]
@@ -433,6 +465,8 @@ struct Compute {
     mode: String,
     /// GPUs seen by the last probe (None = not probed yet)
     devices: Option<Vec<Dev>>,
+    /// output of that probe (diagnostics shown in Settings)
+    probe: Option<String>,
     /// why the GPU was dropped for the CPU (until the setting changes / the app restarts)
     fallback: Option<String>,
     /// speed of the last answer
@@ -454,6 +488,7 @@ fn compute_status() -> Value {
         "gpu": using.as_ref().and_then(|g| g.as_ref()).map(|g| json!({"id": g.id, "name": g.name, "totalMib": g.total_mib})),
         "devices": c.devices.as_ref().map(|d| d.iter().map(|g| json!({"id": g.id, "name": g.name, "totalMib": g.total_mib, "freeMib": g.free_mib})).collect::<Vec<_>>()),
         "fallback": c.fallback,
+        "probe": c.probe,
         "tps": c.tps, "promptTps": c.prompt_tps, "loadSec": c.load_s,
     })
 }
@@ -463,9 +498,10 @@ fn compute_status() -> Value {
 pub async fn ai_probe() -> Value {
     tauri::async_runtime::spawn_blocking(|| {
         if let Some(exe) = runtime_exe() {
-            let d = list_devices(&exe);
+            let (d, note) = list_devices(&exe);
             if let Ok(mut c) = compute().lock() {
                 c.devices = Some(d);
+                c.probe = Some(note);
             }
         }
         compute_status()
@@ -506,10 +542,11 @@ fn ensure_server() -> Result<(u16, String), String> {
     let (mode, failed) = compute().lock().map(|c| (c.mode.clone(), c.fallback.is_some())).unwrap_or(("auto".into(), false));
     let mut gpu = None;
     if mode != "cpu" && !failed {
-        let devs = list_devices(&exe);
+        let (devs, note) = list_devices(&exe);
         gpu = pick_gpu(&devs);
         if let Ok(mut c) = compute().lock() {
             c.devices = Some(devs);
+            c.probe = Some(note);
         }
     }
     let t0 = Instant::now();
@@ -777,12 +814,27 @@ mod tests {
     }
 
     #[test]
+    fn old_runtime_is_detected_by_the_marker() {
+        let sha = "ab".repeat(32);
+        assert!(marker_matches(Some(&format!("{sha}\n")), Some(&sha)));
+        assert!(marker_matches(Some(&sha.to_uppercase()), Some(&sha)));
+        assert!(!marker_matches(None, Some(&sha)), "1.2.1 runtime has no marker");
+        assert!(!marker_matches(Some(&"cd".repeat(32)), Some(&sha)), "another build is pinned now");
+        assert!(!marker_matches(Some(&sha), None));
+    }
+
+    #[test]
     fn device_list_parsing() {
         let out = "ggml_vulkan: Found 1 Vulkan devices:\nAvailable devices:\n  Vulkan0: AMD Radeon(TM) 780M Graphics (8192 MiB, 7900 MiB free)\n  CPU: AMD Ryzen 7 8845HS (31000 MiB, 20000 MiB free)\n";
         let d = parse_devices(out);
         assert_eq!(d, vec![Dev { id: "Vulkan0".into(), name: "AMD Radeon(TM) 780M Graphics".into(), total_mib: 8192, free_mib: 7900 }]);
         assert!(parse_devices("Available devices:\n  (none)\n").is_empty());
         assert!(parse_devices("").is_empty());
+        // --verbose prints load_backend / ggml_vulkan lines before the list
+        let v = "0.00.030 I ggml_vulkan: Found 1 Vulkan devices:\r\n0.00.031 I load_backend: loaded Vulkan backend from C:\\x\\ggml-vulkan.dll\r\nAvailable devices:\r\n  Vulkan0: AMD Radeon(TM) 780M Graphics (8192 MiB, 7900 MiB free)\r\n";
+        assert_eq!(parse_devices(v).len(), 1);
+        assert!(probe_note(v).contains("loaded Vulkan backend") && !probe_note(v).contains('\r'));
+        assert!(probe_note(&"x".repeat(5000)).len() < 2100);
         assert!(parse_devices("error: unknown argument: --list-devices").is_empty());
         let two = parse_devices("  Vulkan0: Intel(R) UHD (2048 MiB, 2000 MiB free)\n  Vulkan1: NVIDIA RTX (6144 MiB, 5000 MiB free)\n");
         assert_eq!(pick_gpu(&two).unwrap().id, "Vulkan1");
@@ -846,6 +898,7 @@ HTTPServer(("127.0.0.1", port), H).serve_forever()
         assert_eq!(st["gpu"]["name"], "Fake GPU");
         assert_eq!(st["tps"], 21.5);
         assert_eq!(st["devices"][0]["id"], "Vulkan0");
+        assert!(st["probe"].as_str().unwrap().contains("Fake GPU"), "{st}");
 
         // 2. a request that dies on the GPU: once on the CPU, the reason is kept, the GPU is not tried again
         let v = ask("crash please");
@@ -897,6 +950,14 @@ HTTPServer(("127.0.0.1", port), H).serve_forever()
         assert!(o.status.success() && out.contains("version"), "{out}");
         // second call is a no-op
         install_runtime(&em).unwrap();
+        assert!(runtime_current());
+        assert_eq!(seen.lock().unwrap().iter().filter(|x| *x == "unpack").count(), 1);
+        // an old runtime (no marker, as after 1.2.1) is replaced on the next install
+        std::fs::remove_file(pin_marker().unwrap()).unwrap();
+        assert!(!runtime_current() && ai_status()["runtime"]["update"] == true);
+        install_runtime(&em).unwrap();
+        assert!(runtime_current() && ai_status()["runtime"]["update"] == false);
+        assert_eq!(seen.lock().unwrap().iter().filter(|x| *x == "unpack").count(), 2);
         // a wrong hash is refused and the file deleted
         let mut bad = pins()["runtime"][plat()].clone();
         bad["sha256"] = json!("0".repeat(64));
