@@ -3,6 +3,15 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **New module "AI at work" (`plugins/aiwork`, needs the AI module)** – five helpers on the local model, nothing is ever applied without a click, everything is also shown as plain records the model was given:
+  - **Morning summary** card on Today (button, not automatic): late / due soon / waiting for / meetings / what changed since yesterday, in a few sentences + "What it is based on".
+  - **Ask the project** (page *Tools → AI at work*, Ctrl+K, tab ✨ in every project): the records are ranked by the Ctrl+K search rules (new `sdk.text`) and the best ~3 200 characters go to the model; the answer lists its source records (click opens them); works as a plain search without the AI.
+  - **Meeting notes → tasks**: dates by rules, the model only picks a date number; invented tasks are dropped; other people's tasks unticked and created as "waiting"; confirm before creating.
+  - **Weekly report** from hours, done tasks, inputs and the change history – built by rules, the AI adds the summary paragraph; Copy / Save .md / E-mail.
+  - **Tidy up a note** into text / list / table as a proposal, with a check of lost / added numbers; replace (old version stays in the history) or save as a new note.
+- `sdk.text` (`queryWords`, `score`, `norm`, `stem` of the Ctrl+K search) for modules; mock stand-in answers for these prompts in `src/mock.js`; `tests/aiwork.test.js`.
+
 ## 1.3.1 – 2026-12-18
 - **One line-icon set instead of emoji (all looks).** The symbols the interface uses (✉ ☑ 🕘 🗑 📋 📅 📁 ⚠ ✓ ▶ … ~140 code points, see `scripts/icon-map.json`) now draw as Lucide line icons in the text colour,
   so they match the sidebar icons in both themes and in the Classic, Calm and Workbench looks. Done with one small font (`src/fonts/pm-icons.woff2`, 24 kB) in front of the emoji font – no text or layout changed; arrows, stickers and

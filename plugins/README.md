@@ -72,6 +72,7 @@ Pravidlá htm: atribúty `className`, `onClick=${fn}`, komponent `<${Komponent} 
 | `ui.Icon, Cog, Pen, Menu, Boxes, BoxesBar, ColorField, LinkChips, Backlinks, Presets, PdfView, usePref, ViewSort` | stavebné bloky |
 | `dialog.ask(text)`, `dialog.askText(text, predvolené)` | vlastné dialógy |
 | `services.healthOf, projectHours, fh, nextDue, mainFile, workDays, rangeDays, holidays, sendStatusMail, timerOf` | funkcie iných modulov |
+| `text.queryWords(q)`, `text.score({ title, snippet }, words)`, `text.norm`, `text.stem` | slovenské tvary + SK/EN synonymá z vyhľadávania Ctrl+K (poradie nájdených záznamov) |
 | `xlsx(meno, hárky)` | Excel vo firemných farbách |
 | `saveText(meno, prípona, text)`, `saveBinary(meno, prípona, Uint8Array)`, `readBinary(cesta)` | súbory |
 | `zip.zipSync / unzipSync / strToU8 / strFromU8` | zip (fflate) |
