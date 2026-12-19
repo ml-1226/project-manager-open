@@ -32,6 +32,13 @@ function hasTag(tag, tokens) {
   const tw = wordsOf(tag);
   return tw.length > 0 && tw.every(w => tokens.some(x => x === w || (w.length > 3 && stem(w).length >= 4 && x.startsWith(stem(w)))));
 }
+/** is there evidence for this tag in the text? a word of the tag (same stem) or a synonym of it is in the text. Used to check the AI's picks. */
+export function tagInText(tag, text) {
+  const tokens = wordsOf(text);
+  return hasTag(tag, tokens) || groupsOfTag(tag).some(g => groupsOfText(text).has(g));
+}
+/** designation-like tag (G99, EN 50549, PPC, FRT): it is only right when it is written in the text – a model likes to repeat what it saw in the list */
+export const isDesignation = tag => /\d/.test(tag) || /^[A-Z]{2,6}$/.test(tag);
 const groupsOfText = text => {
   const out = new Set();
   for (const w of queryWords(text)) {

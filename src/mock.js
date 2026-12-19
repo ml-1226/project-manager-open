@@ -55,6 +55,9 @@ const db = {
     { id: "std2", code: "EREC G99", title: "Requirements for the connection of generation equipment", edition: "Issue 1 Amd 9", year: "2022", status: "current", projectIds: ["p1", "p3"], tags: "G99, grid code", files: [{ path: "C:\\Normy\\EREC G99 Issue 1 Amd 9.pdf" }], ft: { at: 1, sig: "v2|C:\\Normy\\EREC G99 Issue 1 Amd 9.pdf", chars: 900 } },
     { id: "std3", code: "National grid code", title: "Specific technical connection requirements", edition: "Ed. 2.2", year: "2023", status: "current", projectIds: ["p2"], tags: "FRT", files: [{ path: "C:\\Normy\\National grid code.pdf" }], ft: { at: 1, sig: "v2|C:\\Normy\\National grid code.pdf", chars: 900 } },
     { id: "std4", code: "EN 50160", title: "Voltage characteristics", edition: "+A3:2019", year: "2010", status: "superseded", projectIds: [], files: [] },
+    { id: "std5", code: "CIGRE TB 880", title: "Cable systems – installation and testing", edition: "2022", year: "2022", status: "current", projectIds: [], files: [] },
+    { id: "std6", code: "CIGRE TB 903", title: "HV cable accessories (kábel, spojky)", year: "2023", status: "current", projectIds: [], files: [] },
+    { id: "std7", code: "TAEV", title: "Austria – technical rules for generators", year: "2021", status: "current", projectIds: [], files: [] },
   ],
   compliance: [
     { id: "cs1", projectId: "p1", group: "Frekvencia", code: "F1", title: "Frekvenčné rozsahy a doba prevádzky", ref: "RfG Art. 13(1)", status: "open", order: 1 },
@@ -157,6 +160,16 @@ window.pm = {
     if (cmd === "ai_install") { const e = window.__mockEmit; [10, 60, 100].forEach((p, i) => setTimeout(() => e?.("ai-progress", { step: "model", done: p, total: 100 }), 200 * (i + 1))); setTimeout(() => { (window.__mockAi ||= {}).model = true; e?.("ai-progress", { step: "done" }); }, 900); return null; }
     if (cmd === "ai_remove") { (window.__mockAi ||= {}).model = false; return null; }
     if (cmd === "ai_stop" || cmd === "ai_cancel") return null;
+    if (cmd === "ai_ask" && a.schema?.properties?.folder) {
+      // stand-in for the folder choice: a word in the item that matches a folder name → its number, cables / Austria etc. → a NEW folder, else 0
+      (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 350));
+      const nz = x => String(x || "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+      const u = nz(a.user), fl = [...String(a.system).matchAll(/^(\d+)\. ([^\n]+?)(?: – e\.g\..*)?$/gm)].map(m => [m[1], nz(m[2])]);
+      const hit = fl.find(([, n]) => n.length > 2 && u.includes(n));
+      const NEW = [[/kabl|cable/, "Cables"], [/austria|rakusk|tor\b/, "Austria"], [/cigre|brochure/, "CIGRE"]].find(([re]) => re.test(u));
+      const fresh = NEW && fl.find(([, n]) => nz(NEW[1]) === n);
+      return JSON.stringify({ folder: hit ? hit[0] : fresh ? fresh[0] : "0", new: hit || fresh || !NEW ? "" : NEW[1], certainty: "medium" });
+    }
     if (cmd === "ai_ask" && a.schema?.properties?.certainty) {
       // AI sorting (constrained choice from a numbered list): a crude stand-in – word overlap with a few synonyms, "0" when nothing fits
       (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 350));
