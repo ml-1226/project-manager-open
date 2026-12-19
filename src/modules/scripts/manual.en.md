@@ -111,3 +111,7 @@ In the inputs panel of a script pick **📁 Project**: folders are filled with t
 
 ### When something fails
 Under the output a **💡 What happened** card explains the error in plain words (missing package, wrong path, file open in Excel, missing column …). For a missing package there is a **📦 Install** button; the packages a script needs (`# @pm needs`) can be installed with one click before the run, too. The Python path is hidden under **⚙ Python settings** – normally not needed.
+
+### What came out (📊)
+After a **successful** run there is a **What came out** box under the output. Write one limit per line into **Limits** (optional), e.g. `U 0.9 .. 1.1`, `I_line <= 100`, `THD < 5`. The program finds lines `name = number` in the log (e.g. `U_bus1 = 1.07`) and **at once** shows the values outside the limit (⚠). A limit that was not found in the log is marked **?** – this is not “OK”, nothing was checked. The check is plain code, not the AI, and works without it.
+With the AI there is a **🤖 Summarise the result** button: the model writes 3–5 sentences from the end of the log (what was computed, the key numbers, what needs attention) and **repeats** the limit check. The limits are remembered per script.

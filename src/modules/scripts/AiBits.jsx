@@ -1,12 +1,13 @@
 // Buttons that use the optional local AI (module "ai") – shown only when it is switched on and downloaded.
 // The model is reached only through registry.services (so the Scripts keep working when the AI module is off).
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { t, getLang } from "../../core/i18n.js";
 import { registry } from "../../core/registry.js";
 import { aiPrompt, programFromAnswer } from "./ai-blocks.js";
 import { defsMap } from "./blocks.js";
 import { usePref } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
+import { parseLimits, scanLog, summaryPrompt } from "./summary.js";
 
 export function useAiReady() {
   const [ready, setReady] = useState(false);
@@ -76,4 +77,47 @@ export function AiScriptBlocks({ code, name, actions }) {
     <button className="ghost sm" title={t("aiS2bHint")} disabled={!!st?.busy} onClick={go}>🤖 {st?.busy ? t("aiS2bBusy") : t("aiS2b")}</button>
     {st?.error && <small className="warn-note">⚠ {st.error}</small>}
   </>;
+}
+
+/** after a SUCCESSFUL run: optional limits (one per line) → the program checks the values in the log (no AI needed, shown at once);
+ *  with the local AI the button "What came out" adds a short summary that repeats that check. Plain text, never executed. */
+export function RunSummary({ log, name, keyId }) {
+  const ready = useAiReady();
+  const [text, setText] = usePref("script-limits-" + keyId, "");
+  const [st, setSt] = useState(null);
+  const parsed = useMemo(() => parseLimits(text), [text]);
+  const res = useMemo(() => (parsed.limits.length ? scanLog(log, parsed.limits) : null), [log, parsed]);
+  useEffect(() => setSt(null), [log.length > 0 && log[0]?.line]);
+  const bad = res ? res.findings.filter(f => !f.ok) : [];
+  const go = async () => {
+    setSt({ busy: true });
+    try {
+      const { system, user } = summaryPrompt({ log, name, lang: getLang(), res });
+      const out = String(await registry.services.aiAsk({ system, user, maxTokens: 300 }) || "").trim();
+      setSt(out ? { text: out } : { error: t("rsNone") });
+    } catch (e) { setSt({ error: t("aiErr", { msg: String(e?.message || e) }) }); }
+  };
+  return (
+    <div className="sc-hint sc-sum">
+      <b>📊 {t("rsTitle")}</b>
+      {res && (
+        <div className={"sc-check " + (bad.length || res.missing.length ? "bad" : "ok")}>
+          {bad.length === 0 && res.checked > 0 && <p>✓ {t("rsAllOk", { n: res.checked })}</p>}
+          {bad.slice(0, 12).map((f, i) => <p key={i} className="warn-note">⚠ {f.label} = <b>{f.value}</b> <small className="muted">({f.limit.text})</small></p>)}
+          {bad.length > 12 && <small className="muted">+ {bad.length - 12}</small>}
+          {res.missing.map((l, i) => <p key={"m" + i} className="muted">? {t("rsNoValue", { l: l.text })}</p>)}
+          {res.flags.length > 0 && <p className="muted">⚠ {t("rsFlags")}: {res.flags.slice(0, 3).join(" · ")}</p>}
+        </div>
+      )}
+      <details open={!!text}>
+        <summary>{t("rsLimits")}</summary>
+        <textarea rows={3} value={text} placeholder={t("rsLimitsPh")} onChange={e => setText(e.target.value)} />
+        {parsed.bad.length > 0 && <small className="warn-note">⚠ {t("rsBadLine")}: {parsed.bad.slice(0, 2).join(" | ")}</small>}
+        <small className="muted">{t("rsLimitsHelp")}</small>
+      </details>
+      {ready && !st?.text && <div><button className="primary sm" disabled={!!st?.busy} onClick={go}>🤖 {t("rsBtn")}</button>{st?.busy && <small className="muted"> ⏳ {t("rsBusy")}</small>}</div>}
+      {st?.error && <p className="warn-note">⚠ {st.error}</p>}
+      {st?.text && <><p style={{ whiteSpace: "pre-wrap" }}>🤖 {st.text}</p><small className="muted">{t("aiExplainNote")}</small></>}
+    </div>
+  );
 }

@@ -23,7 +23,8 @@ const db = {
     { id: "t5", projectId: "p1", title: "SLD rev C kontrola", status: "done", priority: 1, due: "", notes: "", order: 5 },
   ],
   inputs: [
-    { id: "i1", projectId: "p1", category: "Sieť / pripojenie", name: "Skratové pomery v PoC (min/max), X/R", provider: "DNO", status: "received", requested: iso(now - 20 * D), received: iso(now - 9 * D), revision: "A", order: 1 },
+    { id: "i1", projectId: "p1", category: "Sieť / pripojenie", name: "Skratové pomery v PoC (min/max), X/R", provider: "DNO", status: "received", requested: iso(now - 20 * D), received: iso(now - 9 * D), revision: "A", order: 1,
+      files: [{ path: "D:\\Projects\\Hill Wind Farm\\Inputs\\DNO fault level statement.pdf" }] },
     { id: "i2", projectId: "p1", category: "Sieť / pripojenie", name: "Harmonické pozadie a impedančné charakteristiky", provider: "DNO", status: "requested", requested: iso(now - 12 * D), due: iso(now - 2 * D), order: 2 },
     { id: "i3", projectId: "p1", category: "Elektráreň", name: "Jednopólová schéma (SLD)", provider: "Acme Energy", status: "received", received: iso(now - 30 * D), revision: "C", file: "D:\\Projects\\Hill Wind Farm\\SLD rev C.pdf", order: 3 },
     { id: "i6", projectId: "p1", category: "Zariadenia a modely", name: "Harmonická špecifikácia meniča", provider: "Inverter vendor", status: "received", received: iso(now - 5 * D), revision: "1.2", order: 6,
@@ -143,6 +144,9 @@ window.pm = {
     }
     // stand-in model for the screenshots / UI tests of the AI helpers (answers are canned, shaped like the real schema)
     if (cmd === "ai_ask" && a.schema?.properties?.title) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 900)); return JSON.stringify({ title: "Send updated fault level data", project: "1", due: "1", summary: "Alex asks for the updated fault level data of the Hill Wind Farm connection; the DNO review meeting is only mentioned.", certainty: "high" }); }
+    if (cmd === "ai_ask" && a.schema?.properties?.reply) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 900)); return JSON.stringify({ reply: "Dobrý deň, Alex,\n\nďakujem za správu. K projektu Hill Wind Farm nám stále chýbajú harmonické pozadie a impedančné charakteristiky siete (vyžiadané od DNO), model a nastavenia PPC a káblová tabuľka. Aktualizované skratové údaje ešte skontrolujem a pošlem ich, keď budú potvrdené.\n\nS pozdravom" }); }
+    if (cmd === "ai_ask" && a.schema?.properties?.items) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 700)); const KW = [[/maximum/i, 1], [/minimum/i, 2], [/x\/r/i, 4], [/impedance/i, 5], [/nominal voltage/i, 6], [/frequency/i, 7], [/clearing/i, 8]]; return JSON.stringify({ items: [...String(a.user).matchAll(/^(\d+)\. (.*)$/gm)].map(m => { const mk = m[2].match(/\[\[(.*?)\]\]/); const cut = mk ? m[2].slice(0, m[2].indexOf("[[")) : m[2]; const hit = KW.find(([re]) => re.test(cut.slice(-60))); return { n: m[1], q: String(hit ? hit[1] : 0) }; }) }); }
+    if (cmd === "ai_ask" && /summarise the output/.test(a.system || "")) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 800)); return "Skript spracoval 4 uzly a zapísal tabuľku napätí. Najvyššie napätie je 1.12 pu (Wind 3), čo je nad limitom 1.1 pu. Ostatné uzly sú v limitoch."; }
     if (cmd === "ai_ask" && a.schema?.properties?.terms) { await new Promise(r => setTimeout(r, 500)); return JSON.stringify({ terms: ["fault level", "scl", "short-circuit"] }); }
     if (cmd === "ai_ask" && a.schema?.properties?.relevant) { await new Promise(r => setTimeout(r, 500)); return JSON.stringify({ relevant: [1, 2, 3] }); }
     if (cmd === "ai_ask") { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 600)); return a.schema ? JSON.stringify({ name: "Filter CSV", steps: [{ type: "folder" }, { type: "find", vals: { pattern: "*.csv" } }, { type: "newtable" }, { type: "each", vals: { list: 2 } }, { type: "readcsv", vals: { file: 4 }, inside: 4 }, { type: "filter", vals: { table: 5, col: "U", op: ">", val: "1.1" }, inside: 4 }, { type: "extend", vals: { target: 3, rows: 6, src: 4 }, inside: 4 }, { type: "writecsv", vals: { table: 3, name: "filtered.csv" } }] }) : "Skript nenašiel súbor. Skontroluj cestu k priečinku vo vstupoch a či súbor naozaj existuje."; }
@@ -155,7 +159,7 @@ window.pm = {
     if (cmd === "script_python_info") return { version: "3.12.4", exe: "C:\\Python312\\python.exe", mods: { numpy: true, matplotlib: false } };
     if (cmd === "script_runner_file") return "C:\\Users\\me\\Documents\\Project Manager Data\\scripts\\pm_pf_run.py";
     if (cmd === "script_run" && /PMJSON/.test(a.code || "")) { const id = "sr" + Date.now(); const rows = [["Wind 1", 0.98, "ok"], ["Grid", 1.01, null], ["wind 2", 1.05, "x"], ["Wind 3", 1.12, ""]]; setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "PMJSON" + JSON.stringify({ total: 4, cols: ["bus", "U", "note"], rows }) }), 150); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 200); return id; }
-    if (cmd === "script_run") { const id = "sr" + Date.now(); window.__lastScript = a.code; setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "done, 0 files" }), 300); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 500); return id; }
+    if (cmd === "script_run") { const id = "sr" + Date.now(); window.__lastScript = a.code; ["Wind 1: U = 0.98 pu", "Wind 2: U = 1.05 pu", "Wind 3: U = 1.12 pu", "done, 0 files"].forEach((line, i) => setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line }), 200 + i * 40)); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 500); return id; }
     if (cmd === "conv_run") {
       const id = "cv" + Date.now();
       a.job.files.forEach((f, i) => {
@@ -197,7 +201,10 @@ window.pm = {
     if (cmd === "fs_read_b64") {
       // tiny 2-page PDF so the viewer can be tried in the browser preview
       const page = (n, txt) => `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents ${n} 0 R /Resources << /Font << /F1 7 0 R >> >> >>`;
-      const stream = txt => { const s = `BT /F1 20 Tf 72 760 Td (${txt}) Tj ET\nBT /F1 12 Tf 72 730 Td (Conductors of insulated cables - Class 2 stranded, 630 mm2: 0.0283 ohm/km) Tj ET`; return `<< /Length ${s.length} >>\nstream\n${s}\nendstream`; };
+      const dno = /fault level/i.test(a.path || "");   // a DNO statement for the "key values" dialog
+      const stream = txt => { const s = `BT /F1 20 Tf 72 760 Td (${txt}) Tj ET\n` + (dno
+        ? ["Connection point: Hill 33 kV busbar. Maximum fault level 1,250 MVA (X/R ratio 8.5).", "Minimum fault level 620 MVA, X/R = 6.2. Nominal voltage 33 kV, frequency 50 Hz.", "Source impedance Z1 = 0.87 ohm. Fault clearing time 120 ms. Main transformer rated 40 MVA."].map((l, i) => `BT /F1 10 Tf 72 ${730 - i * 18} Td (${l}) Tj ET`).join("\n")
+        : "BT /F1 12 Tf 72 730 Td (Conductors of insulated cables - Class 2 stranded, 630 mm2: 0.0283 ohm/km) Tj ET"); return `<< /Length ${s.length} >>\nstream\n${s}\nendstream`; };
       const objs = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>", page(5), page(6), stream("IEC 60228 - page 1"), stream("IEC 60228 - page 2"), "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"];
       let pdf = "%PDF-1.4\n"; const offs = [];
       objs.forEach((o, i) => { offs.push(pdf.length); pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; });

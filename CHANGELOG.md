@@ -3,6 +3,16 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **✉ Reply draft for a mail.** Ctrl+K → "Reply draft for the selected e-mail" (or *Draft a reply* in the task dialog): pick the project and get a short reply from the project state (inputs missing / requested, language of the
+  mail). Without the AI a template, with the local AI a model text that may use only those facts (fenced as data, bounded JSON). Shown in an editable field, *Copy* → paste into Thunderbird; **never sent or stored**.
+- **🔎 Key values from a PDF.** A PDF in an input (DNO / TSO report) → fault level max/min, X/R, impedance, voltage, frequency, clearing time with the **page** and the **sentence** (page viewer in the dialog). Numbers are found
+  by regular expressions in the PDF text (never invented), rules say which quantity, the optional AI only files each number under a quantity (0 = none; a quantity whose unit does not fit is refused). Rules + AI agree = "AI = rules";
+  only ticked rows are saved (input detail → *Key values*, chips in the Files view). `core/PdfView.jsx`: new `pdfPages()`.
+- **📊 What came out.** After a successful script run (Scripts and the builder's Run tab): optional limits (`U 0.9 .. 1.1`, `I <= 100`) are checked against `name = number` lines of the log by plain code – outside values shown at once,
+  a limit with no value in the log is marked "?" (not OK). With the AI the button *Summarise the result* writes 3–5 sentences that repeat that check.
+- Tests: `tests/mailreply.test.js`, `tests/extract.test.js`, `tests/summary.test.js`. ADR-0006.
+
 ## 1.3.1 – 2026-12-18
 - **One line-icon set instead of emoji (all looks).** The symbols the interface uses (✉ ☑ 🕘 🗑 📋 📅 📁 ⚠ ✓ ▶ … ~140 code points, see `scripts/icon-map.json`) now draw as Lucide line icons in the text colour,
   so they match the sidebar icons in both themes and in the Classic, Calm and Workbench looks. Done with one small font (`src/fonts/pm-icons.woff2`, 24 kB) in front of the emoji font – no text or layout changed; arrows, stickers and
