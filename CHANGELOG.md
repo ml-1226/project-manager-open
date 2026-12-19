@@ -3,6 +3,9 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **UI polish pass (no new features).** Project tabs (Overview, Tasks, Inputs …) now scroll down to the window edge instead of being cut in the middle of a card above an empty 84 px strip (the room for the floating buttons moved inside the scroller; all three looks). Drop-down lists no longer clip their text (Standards library filters, Settings, toolbars). Timeline: the ‹ Today › buttons stay together instead of the "›" wrapping alone. Workload: legend for the green capacity bar and the estimate bar. Knowledge: empty state no longer shows the message twice. Standards library: group "Bez štítku" without the English word.
+
 ## 1.3.1 – 2026-12-18
 - **One line-icon set instead of emoji (all looks).** The symbols the interface uses (✉ ☑ 🕘 🗑 📋 📅 📁 ⚠ ✓ ▶ … ~140 code points, see `scripts/icon-map.json`) now draw as Lucide line icons in the text colour,
   so they match the sidebar icons in both themes and in the Classic, Calm and Workbench looks. Done with one small font (`src/fonts/pm-icons.woff2`, 24 kB) in front of the emoji font – no text or layout changed; arrows, stickers and
