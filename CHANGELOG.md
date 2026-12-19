@@ -3,6 +3,12 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Comparison of two script runs.** Every run of a script (by hand, scheduler or project card) is now kept: inputs, output and the result files from the output folder (PNG/SVG plots, CSV / Excel / JSON tables,
+  small text files) are copied to `<data>/script-runs/` by the new Rust command `run_snapshot` (8 MB per file, 24 MB / 60 files per run, last 10 unpinned runs per script; runs can be named, pinned, deleted).
+  The new box "Runs and comparison" on the script page opens a side-by-side comparison A ↔ B: tables with changed cells, Δ and Δ %, added / removed rows and columns (rows matched by key column, tolerance, own
+  .xlsx reader – no dependency), plots side by side / slider / difference, changed inputs, output line diff. Logic in `compare.js` + `xlsxread.js` (tests/compare.test.js), UI in `Runs.jsx` / `Compare.jsx`.
+
 ## 1.3.1 – 2026-12-18
 - **One line-icon set instead of emoji (all looks).** The symbols the interface uses (✉ ☑ 🕘 🗑 📋 📅 📁 ⚠ ✓ ▶ … ~140 code points, see `scripts/icon-map.json`) now draw as Lucide line icons in the text colour,
   so they match the sidebar icons in both themes and in the Classic, Calm and Workbench looks. Done with one small font (`src/fonts/pm-icons.woff2`, 24 kB) in front of the emoji font – no text or layout changed; arrows, stickers and

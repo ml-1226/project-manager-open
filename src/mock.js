@@ -71,6 +71,9 @@ const files = {
 const docs = { "addon-settings": {"version": "5.20.0", "lang": "sk", "received": 0, "values": {"auto": true, "remindDays": 5, "workDays": [1, 2, 3, 4, 5], "weeklyEnabled": true, "weeklyDay": "1", "weeklyHour": 7, "catLang": "auto"}, "groups": [{"title": "Všeobecné", "fields": [{"key": "auto", "type": "bool", "label": "", "after": "Automaticky triediť nové a odoslané maily"}]}, {"title": "Pracovná doba", "hint": "Kedy pracuješ – mačka podľa toho mení náladu.", "fields": [{"key": "workDays", "type": "days", "label": "", "options": [{"value": 1, "label": "po"}, {"value": 2, "label": "ut"}, {"value": 3, "label": "st"}, {"value": 4, "label": "št"}, {"value": 5, "label": "pi"}, {"value": 6, "label": "so"}, {"value": 0, "label": "ne"}]}]}, {"title": "Pripomienky", "fields": [{"key": "remindDays", "type": "number", "label": "po", "after": "dňoch", "min": 1}]}, {"title": "Týždenný prehľad", "fields": [{"key": "weeklyEnabled+weeklyDay+weeklyHour", "type": "row", "parts": [{"field": {"key": "weeklyEnabled", "type": "bool", "label": ""}}, {"text": "Pripraviť prehľad každý"}, {"field": {"key": "weeklyDay", "type": "select", "label": "", "options": [{"value": "1", "label": "pondelok"}, {"value": "5", "label": "piatok"}]}}, {"text": "o"}, {"field": {"key": "weeklyHour", "type": "number", "label": ""}}, {"text": "h"}]}]}], "rules": [{"name": "Hill Wind Farm", "keywords": "hill", "senders": "@example.com"}]}, "input-templates": db.inputTemplates, "media-favs": ["cat:lgtm", "om:1F525", "dog:piatok"], "media-recent": ["cat:shipit"] };
 // small fake file system for the Files module (browser previews)
 const MFS = {};
+const snapN = {};
+MFS["c:\\pf_export\\data"] = { path: "C:\\PF_export\\data", dir: true, size: 0, modified: Date.now() };
+const demoRun = n => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="#fff"/><path d="M60 400 L60 40 M60 400 L760 400" stroke="#333"/><path d="M60 300 C200 100 300 380 450 200 S700 120 760 ${160 + (n % 2) * 70}" fill="none" stroke="${n % 2 ? "#1f77b4" : "#d62728"}" stroke-width="3"/><path d="M60 ${340 - (n % 2) * 20} L760 ${340 + (n % 2) * 30}" stroke="#2ca02c" stroke-width="2" stroke-dasharray="6 5"/><text x="400" y="30" font-size="22" text-anchor="middle" font-family="Arial">Voltage profile</text></svg>`);
 const mfsAdd = (p, o = {}) => (MFS[p.toLowerCase()] = { path: p, dir: !!o.dir, size: o.size ?? (o.dir ? 0 : 20000 + p.length * 991), modified: o.modified ?? now - (p.length % 9) * D, text: o.text });
 const mParent = p => p.replace(/[\\/][^\\/]*$/, "") || p;
 const mName = p => p.split(/[\\/]/).pop();
@@ -155,7 +158,19 @@ window.pm = {
     if (cmd === "script_python_info") return { version: "3.12.4", exe: "C:\\Python312\\python.exe", mods: { numpy: true, matplotlib: false } };
     if (cmd === "script_runner_file") return "C:\\Users\\me\\Documents\\Project Manager Data\\scripts\\pm_pf_run.py";
     if (cmd === "script_run" && /PMJSON/.test(a.code || "")) { const id = "sr" + Date.now(); const rows = [["Wind 1", 0.98, "ok"], ["Grid", 1.01, null], ["wind 2", 1.05, "x"], ["Wind 3", 1.12, ""]]; setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "PMJSON" + JSON.stringify({ total: 4, cols: ["bus", "U", "note"], rows }) }), 150); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 200); return id; }
-    if (cmd === "script_run") { const id = "sr" + Date.now(); window.__lastScript = a.code; setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "done, 0 files" }), 300); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 500); return id; }
+    if (cmd === "script_run") {
+      const id = "sr" + Date.now(), n = (window.__mockRunN = (window.__mockRunN || 0) + 1); window.__lastScript = a.code;
+      if (a.code) { setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "buses: 14" }), 200); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "total losses: " + (1.52 + 0.09 * n).toFixed(2) + " MW" }), 250); }
+      setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "done, 0 files" }), 300); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 500); return id;
+    }
+    // run history: a fake copy of the results of the run (they change with every run so the comparison has something to show)
+    if (cmd === "run_snapshot") {
+      const n = window.__mockRunN || 1, dir = "C:\\Project Manager Data\\script-runs\\" + String(a.key).replace(/\W/g, "_") + "\\" + Date.now();
+      const csv = n % 2 ? "bus;U [pu];P [MW];status\nWind 1;0,98;10,0;ok\nGrid;1,01;5,0;ok\nWind 2;1,05;7,0;ok" : "bus;U [pu];P [MW];status\nWind 1;0,98;10,0;ok\nGrid;1,03;5,4;ok\nWind 3;1,00;3,0;limit";
+      const mk = (rel, text) => { const p = dir + "\\" + rel.replace(/\//g, "\\"); MFS[p.toLowerCase()] = { text, path: p, size: text.length, modified: Date.now(), dir: false }; snapN[p.toLowerCase()] = n; return { rel, size: text.length, ext: rel.split(".").pop(), path: p }; };
+      return { dir, skipped: 0, files: [mk("voltage_profile.png", ""), mk("summary/results.csv", csv), mk("summary/settings.json", JSON.stringify({ model: "A", limit: 1.05 + n * 0.01, cases: [1, 2, n] })), mk("notes.txt", "run " + (n % 2 ? "one" : "two") + "\nbuses: 14\nchecked: yes")] };
+    }
+    if (cmd === "run_snapshot_delete") return null;
     if (cmd === "conv_run") {
       const id = "cv" + Date.now();
       a.job.files.forEach((f, i) => {
@@ -214,7 +229,7 @@ window.pm = {
     if (cmd === "script_lib_save") { const f = a.file.endsWith(".py") ? a.file : a.file + ".py"; mockLib[f] = a.content; return "C:\\lib\\" + f; }
     if (cmd === "script_lib_rename") { const to = a.to.endsWith(".py") ? a.to : a.to + ".py"; if (mockLib[to]) throw "exists"; mockLib[to] = mockLib[a.from]; delete mockLib[a.from]; return "C:\\lib\\" + to; }
     if (cmd === "script_lib_delete") { delete mockLib[a.file]; return null; }
-    if (cmd === "image_data_url") return demoImg(a.path.split("\\").pop());
+    if (cmd === "image_data_url") return snapN[a.path.toLowerCase()] ? demoRun(snapN[a.path.toLowerCase()]) : demoImg(a.path.split("\\").pop());
     if (cmd === "scan_folder" && (a.exts || []).includes("png")) return { truncated: false, files: ["run_1\\plot_1.png", "run_1\\plot_2.png", "run_2\\plot_1.png", "run_2\\plot_2.png", "summary.png"]
       .map(r => ({ path: "C:\\PF_export\\data\\" + r, rel: r, name: r.split("\\").pop(), ext: "png", size: 1e5, modified: now })) };
     if (cmd === "scan_folder") return { truncated: false, files: ["IEC 61000-3-6 Ed2.0 2008.pdf", "IEC 61000-3-6 Ed. 3.0 2024 draft.pdf", "IEC_TR_61000-3-7_2008.pdf", "BS EN 50549-1-2019.pdf",

@@ -109,5 +109,14 @@ In the inputs panel of a script pick **📁 Project**: folders are filled with t
 #### Shared block library
 **⭐ My blocks → 🔗 Shared library → Folder with shared blocks** – pick a folder (e.g. on OneDrive) used by the whole team. Each block is one `*.pmblock.json` file. The folder's blocks show up in the block picker marked 🔗 *shared*; **↗ Share** writes your block to the folder, editing a shared block overwrites its file, 🗑 removes it from the shared folder (to the trash). A script carries a copy of the blocks it uses, so it works without the folder.
 
+### Comparing two runs
+After every run the app keeps the **inputs, the output and the result files** (plots PNG/SVG, tables CSV/Excel, JSON, small text files from the `# @pm output` folder). The runs are listed in **⇄ Runs and comparison** (started by hand, by the scheduler or from the project card).
+**⇄ Compare the last two runs** (or **⋯ on a run → Compare with the previous / the newest**) opens the A ↔ B comparison – both runs can be changed in the top bar. Tabs:
+- **📊 Tables** – every file (every sheet of an Excel file) separately; rows are matched by the first column (or by position, or by a column you choose). A changed cell shows the new value, the difference and the percentage; added and removed rows / columns are marked. **Tolerance** (0.01 – 5 %) hides insignificant changes, **Changes only** hides identical rows.
+- **🖼 Plots** – *Side by side*, *Slider* (drag the border between A and B) or *Difference* (white = the same, coloured spots differ).
+- **🎛 Inputs** – which form values were different.
+- **🖥 Output** – lines of the script output and text files: what was added (+) and what disappeared (−).
+A run can be **named**, **📌 pinned** (never deleted) or deleted. The app keeps the last 10 unpinned runs of a script; the copies of the results live in the data folder (`script-runs`), at most 24 MB per run, nothing is sent anywhere.
+
 ### When something fails
 Under the output a **💡 What happened** card explains the error in plain words (missing package, wrong path, file open in Excel, missing column …). For a missing package there is a **📦 Install** button; the packages a script needs (`# @pm needs`) can be installed with one click before the run, too. The Python path is hidden under **⚙ Python settings** – normally not needed.

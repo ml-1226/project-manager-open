@@ -62,7 +62,7 @@ export async function runJob(job, ctx, data) {
     const vals = { ...(bound || {}), ...(job.vals || {}) };
     const miss = missingInputs(s.content, s.file, vals);
     if (miss.length) return done(false, "missing input: " + miss.join(", "), day);
-    const r = await runScript({ content: s.content, file: s.file, vals });
+    const r = await runScript({ content: s.content, file: s.file, vals, id: s.id, src: "job" });
     const extra = { ...day };
     if (job.kind === "watch" && job.folder) extra.seen = Object.fromEntries((await scan(job).catch(() => [])).map(f => [f.path, f.modified])); // the run's own output is not a new input
     return done(r.ok, r.ok ? lastLine(r.lines) || "OK" : lastLine(r.lines) || "exit " + r.code, extra);
