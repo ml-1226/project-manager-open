@@ -54,6 +54,12 @@ Opakovanie merania na PC s modelom: `llama-server -m Qwen3-1.7B-Q4_K_M.gguf -c 3
 Skript použije tie isté prompty, schému a pravidlá istoty ako appka a vypíše presnosť podľa úrovne istoty. **Kritérium:** návrhy so ●●● musia mať v praxi ≥ 95 % správnosť, inak sa „Prijať istejšie“ musí vypnúť.
 Rýchlosť triedenia priečinka: neodmeraná (model všeobecne ~15 tok/s, s JSON gramatikou ~6,5 tok/s); prvý prompt s 30 položkami ~600–900 tokenov, ďalšie súbory sa riadia cache prefixu – ráta sa s jednotkami sekúnd na súbor, minútami na priečinok.
 
+## Dodatok: zložky knižnice noriem (2026-12-19)
+
+Rovnaký princíp (číslo zo zoznamu, `0` = nič, návrh potvrdzuje človek) sa použil pre **zložky** noriem v knižnici (`ai/folders.js`, `library/foldersort.js`). Navyše smie model, **iba keď odpovie `0`**, navrhnúť jeden názov novej zložky: 1–3 slová, bez „Other / Ostatné“, duplicity (veľkosť písmen, diakritika, množné číslo) sa mapujú na existujúcu zložku. Nová zložka vzniká až po potvrdení a len ak ju niektorá zaškrtnutá norma používa. Model sám je najviac ●●○, pri `certainty: low` je riadok predvolene odškrtnutý. Nemerané s reálnym Qwen3-1.7B (iba mock).
+
+Oprava štítkov: označenie (G99, PPC …), ktoré text neobsahuje, sa z AI návrhu zahodí; tip bez opory v texte je „slabý“ (max 1, nepridáva sa cez „Pridať všetky“).
+
 ## Čo nie je urobené
 
 - Sken bez textovej vrstvy a Word/Excel obsah sa nečítajú (iba názov/priečinok); OCR cez Converter nie je napojené na sken.
