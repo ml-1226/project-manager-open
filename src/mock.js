@@ -33,6 +33,7 @@ const db = {
     { id: "i6", projectId: "p1", category: "Zariadenia a modely", name: "Harmonická špecifikácia meniča", provider: "Inverter vendor", status: "received", received: iso(now - 5 * D), revision: "1.2", order: 6,
       files: [{ path: "D:\\Projects\\Hill Wind Farm\\Inputs\\Inverter_Harmonics.xlsx" }, { path: "D:\\Projects\\Hill Wind Farm\\Inputs\\Harmonic emission 2-50.pdf" },
         { path: "D:\\Projects\\Hill Wind Farm\\Inputs\\Impedance scan.csv" }, { path: "D:\\Projects\\Hill Wind Farm\\Inputs\\Test report.pdf" }] },
+    { id: "i9", projectId: "p1", category: "Sieť / pripojenie", name: "Požiadavky na kompenzáciu jalového výkonu", description: "podľa G99 / lokálny kódex", provider: "dno@grid.example", status: "missing", due: iso(now - 8 * D), order: 9 },
     { id: "i4", projectId: "p1", category: "Elektráreň", name: "Káblová tabuľka", description: "typy, prierezy, dĺžky", provider: "Acme Energy", status: "partial", notes: "chýbajú MV káble medzi blokmi", order: 4 },
     { id: "i5", projectId: "p1", category: "Zariadenia a modely", name: "Model a nastavenia PPC", provider: "Acme Energy", status: "missing", due: iso(now + 5 * D), order: 5 },
   ],
@@ -252,6 +253,14 @@ window.pm = {
     if (cmd === "save_b64") { const b = new Blob([Uint8Array.from(atob(a.b64), c => c.charCodeAt(0))]); const u = URL.createObjectURL(b); const l = document.createElement("a"); l.href = u; l.download = a.name + "." + a.ext; l.click(); return a.name + "." + a.ext; }
     if (cmd === "save_text") { const b = new Blob([a.content], { type: "text/plain" }); const u = URL.createObjectURL(b); const l = document.createElement("a"); l.href = u; l.download = a.name + "." + a.ext; l.click(); return a.name + "." + a.ext; }
     if (cmd === "open_text") return await new Promise(res => { const i = document.createElement("input"); i.type = "file"; i.accept = a.exts.map(e => "." + e).join(","); i.onchange = async () => { const f = i.files[0]; res(f ? { name: f.name, path: f.name, text: (await f.text()).replace(/^\ufeff/, "") } : null); }; i.click(); });
+    if (cmd === "backup_list") {
+      const mk = (n, mb) => ({ name: n, path: "C:\\Data\\_backups\\" + n, size: mb * 1048576 });
+      const items = [mk("2026-12-19-07-30", 41.2), mk("2026-12-18-07-32", 41.0), mk("2026-12-17-08-01 pred-obnovou", 40.8)];
+      return { dir: "C:\\Data\\_backups", items, ...(a?.mirror ? { mirror: { dir: a.mirror, connected: !/offline/i.test(a.mirror), items: /offline/i.test(a.mirror) ? [] : [{ name: "2026-12-19-07-30", size: 41.2 * 1048576 }, { name: "2026-12-18-07-32", size: 41 * 1048576 }] } } : {}) };
+    }
+    if (cmd === "backup_auto" || cmd === "backup_now") return { made: null, mirrored: null };
+    if (cmd === "backup_restore") return "C:\\Data\\_backups\\2026-12-19-09-00 pred-obnovou";
+    if (cmd === "backup_delete") return null;
     if (cmd === "export_inputs") return "C:\\Users\\me\\Downloads\\vstupy.xlsx";
     if (cmd === "fs_places") return { known: ["home", "desktop", "documents", "downloads"].map(id => ({ id, path: "C:\\Users\\me" + (id === "home" ? "" : "\\" + { desktop: "Desktop", documents: "Documents", downloads: "Downloads" }[id]) })), drives: [{ id: "C:\\", path: "C:\\" }, { id: "D:\\", path: "D:\\" }] };
     if (cmd === "fs_list") {

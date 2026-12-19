@@ -3,6 +3,17 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Automatic backup – your schedule, status, restore from the second place.** Settings → Data → Automatic backups: **Back up** every hour / 6 / 12 h / once a day (default, as before) / every 3 days /
+  weekly – checked at start and then every hour while the app runs. A **status** shows the last backup (and how long ago) and the second place; ⚠ when the backup is late, the last attempt failed
+  (with the reason) or the second place is not connected. The **second place** (USB drive or a folder that OneDrive syncs – the app only copies into the folder, nothing goes to a cloud API) is now
+  copied through a `.partial` folder, must not lie inside the data folder, is reported when it fails, and **backups on it can be restored** (list "On the second place"). Only one backup runs at a time;
+  rotation of the second place only deletes folders named `yyyy-mm-dd-hh-mm`. Rust: `autobackup.rs` (`backup_auto(everyHours)`, `backup_list(mirror)`, `backup_restore(from)`), tests for the schedule.
+- **Input reminders (module `chaser`, SDK).** An input that is overdue by N days (default 3) gets a **reminder e-mail draft ready on Today**, one per project + provider: the list of inputs is written by the
+  app, the tone gets firmer with each reminder, optional **✨ AI rewrites only the opening** (facts-only prompt, bounded JSON). The draft opens in Thunderbird (or goes to the clipboard) – **never sent by
+  itself**; taking it marks the inputs (date + count, "missing" → "requested") with **Undo**, and a reminded input rests for N days (default 7); 💤 snoozes for 3 days. Settings → Input reminders:
+  threshold, repeat interval, provider filter (e.g. `DNO, TSO`); the morning summary mentions the count. Tests: `tests/chaser.test.js`. No version bump.
+
 ## 1.4.1 – 2026-12-19
 - **AI-assisted sorting (needs the optional local AI of 1.2.0; every feature also has a rule-based fallback and nothing is applied without a click)**:
   Scan inputs gets **🤖 AI suggestions for unsorted** (file → input, from the name, folder and the first page of the text) and **📚 standard tags** from the designation in the file name (G99, P28, G5/5, RfG …);
