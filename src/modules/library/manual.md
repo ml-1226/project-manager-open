@@ -25,3 +25,7 @@ Pole nad zoznamom noriem: napíš otázku („kde je limit napätia v G99?“) a
 
 ## Štítky
 Pri norme sú **štítky** (označ ich čiarkou). Pod poľom sa objavujú **návrhy** (bodkované štítky): tvoje už používané štítky, ktoré sedia na text, a skratky z názvu (PPC, FRT, G99). Klikni na návrh, ak ho chceš; × ho zahodí; **Pridať všetky** pridá všetky. Tlačidlo **✨ AI štítky** (zapnutá AI) navrhne štítky aj podľa začiatku textu indexovaného PDF.
+
+## Vysvetliť článok normy (📜)
+Pod políčkom „Opýtať sa v PDF“ je rozbaľovacie **Vysvetliť článok normy**. Napíš odkaz, napr. `RfG čl. 20`, `Art. 13(2)` alebo `G99 clause 10.4` (označenie normy v texte vyberie normu z knižnice; číslo článku je povinné). Program nájde článok v texte PDF (preskočí obsah, skončí na ďalšom článku, odsek `(2)` vyreže) a ukáže ho s odkazom na stranu – to funguje aj bez AI. S **AI** (Nastavenia → AI) pribudne krátke vysvetlenie **toho textu**: čo článok požaduje, koho sa týka a čo treba v štúdii ukázať. Vety s číslom, ktoré v článku nie je, sa vypustia.
+Ak článok v knižnici nie je (norma nie je zaindexovaná alebo číslo sa nenašlo), AI dá len **všeobecné vysvetlenie** označené ako „nie z tvojej kópie normy“, bez čísel; ak nevie, povie to. V Compliance má každá požiadavka tlačidlo ❔, ktoré vysvetlí článok z jej stĺpca „Článok / odkaz“.

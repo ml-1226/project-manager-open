@@ -50,6 +50,7 @@ export default {
     // beginner guidance
     bkHintFill: "Ešte treba doplniť:", bkHintShow: "Ukázať", bkHintReady: "Môžeš spustiť.", bkHintDone: "Skript prebehol.", bkHintSteps: "Pod blokmi vidíš, čo z nich vzišlo.", bkHintFail: "Skript sa nepodaril.", bkHintWhy: "Ukázať dôvod",
     bkNext: "Čo ďalej?", bkStartWith: "Začni blokom:", bkOther: "Iný blok", bkCommon: "Najčastejšie", bkAskBtn: "pýtať sa pri spustení", bkAskedBtn: "pýta sa pri spustení",
+    bkWhat: "Čo to robí?", bkWhatDoes: "Na čo je:", bkWhatAsk: "pýta sa pri spustení", bkWhatMakes: "Vytvorí:", bkWhatCode: "Python tohto bloku", bkWhatAi: "Vysvetli jednoducho", bkWhatNone: "AI nenapísala nič použiteľné – skús znova.", bkWhatCut: "Vynechané {n} vety s číslom, ktoré nie je v nastaveniach bloku.",
   },
   en: {
     bkPv: "Data preview", bkPvHint: "Pick the file the script will read – you see it as a table. The blocks highlight their columns and rows in it, and a click on a column or cell fills their fields.", bkPvSample: "Sample file (CSV / Excel, preview only)", bkPvBusy: "Reading the file…", bkPvErr: "The file could not be read", bkPvRows: "Showing {n} of {total} rows", bkPvMatch: "{n} of {m} match the condition", bkPvClick: "A click on a column or cell fills the block \"{name}\"", bkPvPick: "Click into the block you want to fill first (filter, column, sort …)", bkPvCopied: "{x} copied – paste it into the formula",
@@ -101,5 +102,6 @@ export default {
     // beginner guidance
     bkHintFill: "Still to fill in:", bkHintShow: "Show", bkHintReady: "You can run it.", bkHintDone: "The script ran.", bkHintSteps: "Below the blocks you see what each produced.", bkHintFail: "The script failed.", bkHintWhy: "Show why",
     bkNext: "What next?", bkStartWith: "Start with:", bkOther: "Other block", bkCommon: "Most used", bkAskBtn: "ask at run", bkAskedBtn: "asks at run",
+    bkWhat: "What does it do?", bkWhatDoes: "What it is for:", bkWhatAsk: "asked when the script runs", bkWhatMakes: "Creates:", bkWhatCode: "Python of this block", bkWhatAi: "Explain it simply", bkWhatNone: "The AI wrote nothing usable – try again.", bkWhatCut: "{n} sentence(s) left out: they had a number that is not in the block's settings.",
   },
 };

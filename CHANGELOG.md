@@ -3,6 +3,11 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **📜 Explain a clause of a standard (Library, Compliance).** Type a reference – "RfG čl. 20", "G99 clause 10.4", "Art. 13(2)" – in *Explain a clause of a standard* (Library) or press **❔** on a compliance requirement (its reference is used). The program finds the clause in the page-indexed text of your library (rules, no AI: skips the table of contents, ends at the next article, continues over page breaks, cuts out paragraph (2) / point (b) when asked) and shows the text with a link to the page. With the optional local AI a short explanation **of that text** follows; sentences with a number that is not in the clause are dropped (`ai/ground.js`). When the clause is not in the library only a **general explanation** is offered, marked as *not from your copy* and without numbers (the model may answer "not sure"). New: `library/explain.js`, `library/ExplainRef.jsx`.
+- **❔ "What does it do?" on every block of the script builder.** Shows what the block is for, its settings in words, the variables it creates and its **Python** – without AI; with the local AI a button writes a short explanation of exactly this block with these settings (numbers not in the facts are dropped). New: `scripts/explain.js`, `scripts/ExplainBlock.jsx`, `blockCode()` in `blocks.js`.
+- Tests: `tests/explain.test.js`. No version bump.
+
 ## 1.4.1 – 2026-12-19
 - **AI-assisted sorting (needs the optional local AI of 1.2.0; every feature also has a rule-based fallback and nothing is applied without a click)**:
   Scan inputs gets **🤖 AI suggestions for unsorted** (file → input, from the name, folder and the first page of the text) and **📚 standard tags** from the designation in the file name (G99, P28, G5/5, RfG …);

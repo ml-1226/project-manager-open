@@ -699,6 +699,32 @@ const MARK = /^# @blocks v1 ([0-9a-f]{8}) (\S+)\s*$/;
 
 const askType = p => ({ text: "str", num: p.int ? "int" : "float", bool: "bool", choice: "choice", folder: "folder", file: "file" }[p.type]);
 
+/** the value of a block parameter as Python source */
+const literal = (p, raw) => {
+  switch (p.type) {
+    case "text": case "choice": return pyText(raw);
+    case "folder": case "file": return pyStr(String(raw ?? "").replace(/[\\/]+$/, ""));
+    case "num": { const n = Number(raw); return raw === "" || raw == null || Number.isNaN(n) ? (p.def != null && p.def !== "" ? String(Number(p.def)) : "0") : String(n); }
+    case "bool": return raw ? "True" : "False";
+    case "var": case "out": return raw ? ident(raw) : "None";
+    case "expr": return String(raw ?? "").trim() || "None";
+    default: return String(raw ?? "");
+  }
+};
+
+/** the Python of ONE block (a container without its inner blocks) – what "What does it do?" shows; parameters asked at run show as their NAME */
+export function blockCode(def, b, lang = "sk") {
+  if (!def?.gen) return "";
+  const ctx = { lang, m: (sk, en) => (lang === "sk" ? sk : en) };
+  const v = {}, r = {};
+  for (const p of def.params || []) {
+    const raw = b.vals?.[p.k] ?? p.def ?? (p.type === "bool" ? false : "");
+    r[p.k] = p.type === "out" || p.type === "var" ? ident(raw, "") : raw;
+    v[p.k] = ASKABLE.includes(p.type) && b.ask?.[p.k] ? ident(p.k, "x").toUpperCase() : literal(p, raw);
+  }
+  try { return String(def.gen(v, r, ctx)).trim(); } catch { return ""; }
+}
+
 /** Python source of the program + warnings. o.lang = "sk" | "en", o.custom = the user's custom blocks */
 export function generate(program, defs, o = {}) {
   const lang = o.lang === "en" ? "en" : "sk";
@@ -714,17 +740,6 @@ export function generate(program, defs, o = {}) {
     while (used.has(n)) n = base + "_" + i++;
     used.add(n);
     return n;
-  };
-  const literal = (p, raw) => {
-    switch (p.type) {
-      case "text": case "choice": return pyText(raw);
-      case "folder": case "file": return pyStr(String(raw ?? "").replace(/[\\/]+$/, ""));
-      case "num": { const n = Number(raw); return raw === "" || raw == null || Number.isNaN(n) ? (p.def != null && p.def !== "" ? String(Number(p.def)) : "0") : String(n); }
-      case "bool": return raw ? "True" : "False";
-      case "var": case "out": return raw ? ident(raw) : "None";
-      case "expr": return String(raw ?? "").trim() || "None";
-      default: return String(raw ?? "");
-    }
   };
   const inputLine = (name, p, raw, def) => {
     const opts = [];

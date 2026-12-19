@@ -17,6 +17,7 @@ import { ask } from "../../core/dialog.jsx";
 import { TagField } from "../../core/TagField.jsx";
 import { headText } from "./pdfask.js";
 import { PdfAsk } from "./PdfAsk.jsx";
+import { ExplainRef } from "./ExplainRef.jsx";
 
 export const STD_ST = ["current", "superseded", "draft"];
 const EXTS = ["pdf", "doc", "docx", "xls", "xlsx", "xlsm", "ppt", "pptx", "zip", "txt", "htm", "html", "epub", "rtf"];
@@ -383,6 +384,7 @@ export default function Library({ data, actions, route }) {
         sort={sort} setSort={setSort} dir={dir} setDir={setDir} />
     </div>
     <PdfAsk data={data} actions={actions} initial={route?.pdfAsk || ""} />
+    <details className="xr-det" open={!!route?.explain}><summary>📜 {t("xrTitle")}</summary><ExplainRef data={data} actions={actions} initial={route?.explain || ""} auto={!!route?.explain} /></details>
     <FullTextBar data={data} actions={actions} />
     {(data.bookmarks || []).length > 0 && <details className="bm-box"><summary>🔖 {t("bmTitle")} ({data.bookmarks.length})</summary><BookmarkList data={data} actions={actions} /></details>}
     <FullTextHits data={data} q={q} onOpen={setEditId} />
