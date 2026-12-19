@@ -1,0 +1,1 @@
+{ "id": "map", "version": "1.0.0", "sdk": 1, "title": { "sk": "Mapa projektov", "en": "Project map" }, "desc": { "sk": "Lokality projektov na mape (offline), farba podľa stavu", "en": "Project sites on a map (offline), coloured by status" } }

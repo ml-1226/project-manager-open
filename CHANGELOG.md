@@ -4,6 +4,10 @@ Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `
 The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
+- **Map of projects (Plan → Project map).** Every project can have a site (place or coordinates); the map shows them coloured by project health (green / orange / red / grey, hollow = on hold or
+  preparation), with zoom, pan, merging of close points and a project card. The site is set in the project overview (new *Site* panel), in the map's dialog – place search from a built-in list
+  (Britain + Ireland in detail, big cities of the world), coordinates (`57.15, -2.09`, `57.15N 2.09W`) or a click on the map. **Offline:** the base map is a simplified Natural Earth outline
+  bundled with the app (≈200 kB, loaded only when the map opens) – no tiles, no network. SDK module `plugins/map/`, data from `scripts/gen-map-data.mjs`, tests in `tests/map.test.js`.
 - **New module "AI at work" (`plugins/aiwork`, needs the AI module)** – five helpers on the local model, nothing is ever applied without a click, everything is also shown as plain records the model was given:
   - **Morning summary** card on Today (button, not automatic): late / due soon / waiting for / meetings / what changed since yesterday, in a few sentences + "What it is based on".
   - **Ask the project** (page *Tools → AI at work*, Ctrl+K, tab ✨ in every project): the records are ranked by the Ctrl+K search rules (new `sdk.text`) and the best ~3 200 characters go to the model; the answer lists its source records (click opens them); works as a plain search without the AI.
