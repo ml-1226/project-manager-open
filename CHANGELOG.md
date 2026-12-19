@@ -12,6 +12,13 @@ The app checks the latest Release (Settings → Updates).
   - **Tidy up a note** into text / list / table as a proposal, with a check of lost / added numbers; replace (old version stays in the history) or save as a new note.
 - `sdk.text` (`queryWords`, `score`, `norm`, `stem` of the Ctrl+K search) for modules; mock stand-in answers for these prompts in `src/mock.js`; `tests/aiwork.test.js`.
 
+## 1.3.2 – 2026-12-18
+- **Fix: the GPU was never used after an update from 1.2.x.** The update kept the old CPU runtime (no `ggml-vulkan.dll`), so Settings said "no graphics card with Vulkan found".
+  The runtime folder now carries a marker with the SHA-256 of the archive it came from; an older / unmarked runtime is flagged **outdated** and Settings → AI shows
+  **⬆ Update the runtime** (only the ~30 MB runtime is downloaded, the model stays). Found on the real PC: the folder listing had only `ggml-cpu-*.dll`.
+- **Local AI: GPU diagnostics.** Settings → AI → "Graphics card diagnostics" shows the output of `llama-server --verbose --list-devices` (which backends were loaded, whether
+  Vulkan found a device, or why not) with Copy / Check again; the GPU search now runs every time the page opens instead of being remembered.
+
 ## 1.3.1 – 2026-12-18
 - **One line-icon set instead of emoji (all looks).** The symbols the interface uses (✉ ☑ 🕘 🗑 📋 📅 📁 ⚠ ✓ ▶ … ~140 code points, see `scripts/icon-map.json`) now draw as Lucide line icons in the text colour,
   so they match the sidebar icons in both themes and in the Classic, Calm and Workbench looks. Done with one small font (`src/fonts/pm-icons.woff2`, 24 kB) in front of the emoji font – no text or layout changed; arrows, stickers and
