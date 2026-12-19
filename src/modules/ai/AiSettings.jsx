@@ -31,7 +31,9 @@ export function AiSettings() {
   const alive = useRef(true);
   const load = () => aiStatus().then(s => alive.current && setSt(s));
   useEffect(() => { alive.current = true; load(); return () => { alive.current = false; }; }, []); // eslint-disable-line
-  useEffect(() => { if (st?.runtime?.installed && !st.compute?.devices) window.pm.call("ai_probe").then(c => alive.current && c && setSt(s => ({ ...s, compute: c }))).catch(() => {}); }, [st?.runtime?.installed]); // eslint-disable-line
+  // look for GPUs every time the page opens (not cached: a driver may have been installed since) – not while the model is loaded
+  const probe = () => window.pm.call("ai_probe").then(c => alive.current && c && setSt(s => ({ ...s, compute: c }))).catch(() => {});
+  useEffect(() => { if (st?.runtime?.installed && !st.running) probe(); }, [st?.runtime?.installed]); // eslint-disable-line
   useEffect(() => window.pm.on?.("ai-progress", ev => {
     if (ev.step === "error") setProg({ error: ev.msg });
     else if (ev.step === "done") { setProg(null); load(); }
@@ -41,7 +43,7 @@ export function AiSettings() {
     <section className="panel"><h2>🤖 {t("aiTitle")}</h2><p className="muted">{t("aiDesktopOnly")}</p></section>
   );
   const pinsOk = !st.pinsError;
-  const total = (st.runtime?.installed ? 0 : st.runtime?.size || 0) + (st.model?.installed ? 0 : st.model?.size || 0);
+  const total = (st.runtime?.installed && !st.runtime?.update ? 0 : st.runtime?.size || 0) + (st.model?.installed ? 0 : st.model?.size || 0);
   const install = async () => {
     if (!(await ask(t("aiInstallQ", { size: mb(total) })))) return;
     setProg({ step: "runtime", done: 0, total: 1 });
@@ -77,6 +79,7 @@ export function AiSettings() {
       {prog?.error && <p className="warn-note">⚠ {prog.error}</p>}
       <div className="inline">
         {!st.ready && <button className="primary" disabled={!pinsOk || !!prog || st.installing} onClick={install}>⬇ {t("aiDownload", { size: mb(total) })}</button>}
+        {st.ready && st.runtime?.update && <button className="primary" disabled={!pinsOk || !!prog || st.installing} title={t("aiUpdateHint")} onClick={install}>⬆ {t("aiUpdate", { size: mb(total) })}</button>}
         {st.ready && <button disabled={!on || test?.busy} onClick={tryIt}>🧪 {t("aiTry")}</button>}
         {st.running && <button onClick={() => window.pm.call("ai_stop").then(load)}>⏏ {t("aiUnload")}</button>}
         {(st.runtime?.installed || st.model?.installed) && <button className="ghost danger" disabled={!!prog} onClick={remove}>🗑 {t("aiRemove")}</button>}
@@ -88,6 +91,13 @@ export function AiSettings() {
             <option value="cpu">{t("aiDevCpu")}</option>
           </select>
         </label>
+      )}
+      {st.runtime?.installed && st.compute?.probe && (
+        <details className="muted">
+          <summary>{t("aiDiag")}</summary>
+          <pre className="sc-code" style={{ whiteSpace: "pre-wrap", userSelect: "text" }}>{st.compute.probe}</pre>
+          <div className="inline"><button className="ghost sm" disabled={!!st.running} onClick={probe}>↻ {t("aiDiagAgain")}</button><button className="ghost sm" onClick={() => navigator.clipboard?.writeText(st.compute.probe)}>⧉ {t("aiDiagCopy")}</button></div>
+        </details>
       )}
       {st.compute?.fallback && <p className="warn-note">⚠ {t("aiFallback", { msg: st.compute.fallback })}</p>}
       {st.ready && <label className="inl">{t("aiIdle")} <input type="number" min="1" max="60" style={{ width: 70 }} value={idle} onChange={e => setIdle(Math.max(1, Math.min(60, Number(e.target.value) || 2)))} /></label>}
