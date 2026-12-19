@@ -25,7 +25,7 @@ export default {
   },
   docs: ["library-folders", "library-flags"],
   i18n: {
-    sk: { lbFtState: "Text PDF: {a}/{b} noriem", lbFtIndex: "Indexovať text PDF ({n})", lbFtHint: "Načíta text zo všetkých PDF noriem (raz) – potom vyhľadávanie hľadá aj v obsahu noriem", lbFtRun: "Indexujem {i}/{n}", lbFtDone: "Zaindexované normy: {n}", lbFtFail: "nepodarilo sa: {n}", lbFtHits: "V texte noriem: {n}", lbUntagged: "Bez štítku (Untagged)", library: "Knižnica noriem", lbCount: "noriem", lbAdd: "Norma", lbNewStd: "Nová norma", lbSweep: "Prehľadať priečinok…", lbCode: "Označenie", lbEdition: "Vydanie / revízia",
+    sk: { lbFtState: "Text PDF: {a}/{b} noriem", lbFtIndex: "Indexovať text PDF ({n})", lbFtHint: "Načíta text zo všetkých PDF noriem (raz) – potom vyhľadávanie hľadá aj v obsahu noriem", lbFtRun: "Indexujem {i}/{n}", lbFtDone: "Zaindexované normy: {n}", lbFtFail: "nepodarilo sa: {n}", lbFtHits: "V texte noriem: {n}", lbUntagged: "Bez štítku", library: "Knižnica noriem", lbCount: "noriem", lbAdd: "Norma", lbNewStd: "Nová norma", lbSweep: "Prehľadať priečinok…", lbCode: "Označenie", lbEdition: "Vydanie / revízia",
       lbYear: "Rok", lbTags: "Štítky", lb_current: "platná", lb_superseded: "nahradená", lb_draft: "návrh", lbEmpty: "Knižnica je prázdna. Prehľadaj priečinok s normami – súbory jednej normy (vydania, zmeny, časti) sa zoskupia pod jednu položku.",
       lbSweepTitle: "Nájdené normy", lbFound: "{n} noriem v {f} súboroch", lbAll: "Všetky", lbNone: "Žiadne", lbSweepHelp: "Označenie aj názov môžeš pred importom opraviť; rovnaké označenie = jedna norma.",
       lbExisting: "existujúca", lbKnown: "už v knižnici", lbNew: "nová", lbChosen: "Vybraté: {n}", lbImport: "Importovať", lbImported: "{n} noriem, {f} súborov",

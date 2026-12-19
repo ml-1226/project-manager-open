@@ -19,7 +19,7 @@ export function CardScripts({ data, project, actions }) {
     if (miss.length) { actions.toast("⚠ " + t("scMissing", { x: miss.join(", ") })); return actions.go({ view: "scripts", script: x.id }); }
     setBusy(b => ({ ...b, [x.id]: true }));
     let last;
-    try { const r = await runScript({ content: x.s.content, file: x.s.file, vals: x.b.vals || {} }); last = { at: Date.now(), ok: r.ok, msg: lastLine(r.lines) || (r.ok ? "OK" : "exit " + r.code) }; }
+    try { const r = await runScript({ content: x.s.content, file: x.s.file, vals: x.b.vals || {}, id: x.id, src: "project" }); last = { at: Date.now(), ok: r.ok, msg: lastLine(r.lines) || (r.ok ? "OK" : "exit " + r.code) }; }
     catch (err) { last = { at: Date.now(), ok: false, msg: String(err?.message || err) }; }
     await saveBind(project.id, x.id, { last }).catch(() => {});
     actions.toast((last.ok ? "✓ " : "⚠ ") + x.s.parsed.meta.name + ": " + last.msg.slice(0, 100));

@@ -102,3 +102,9 @@ html[data-anim="on"][data-layout="bench"] {
   & .overlay { animation: fade .18s ease backwards; }
   & .toast { animation: benchRise .25s var(--ease) backwards; }
 }
+
+/* polish pass: project tabs scroll to the window edge (the 84px reserve for the floating buttons moves inside the scroller,
+   so content is no longer cut in the middle of a card above an empty strip); drop-downs keep their text uncut */
+html .page.project:has(> .tab-body:not(.full)) { padding-bottom: 0 !important; }
+html .page.project > .tab-body:not(.full) { padding-bottom: 84px; }
+.page select:not(.badge-select) { min-height: 34px; padding-top: 5px; padding-bottom: 5px; }

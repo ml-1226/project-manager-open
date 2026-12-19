@@ -27,6 +27,7 @@ import { exportSheets } from "./exporter.jsx";
 import { toB64 } from "./util.js";
 import SheetView from "./SheetView.jsx";
 import * as expr from "./expr.js";
+import { queryWords, score as textScore, norm as textNorm, stem as textStem } from "./smartsearch.js";
 import { zipSync, unzipSync, strToU8, strFromU8 } from "fflate";
 
 const fromB64 = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
@@ -44,6 +45,8 @@ export const sdk = Object.freeze({
   links: { openLink, LINK_TYPES },
   charts: { refLinesSvg, refValues, newRefLine },
   dialog: { ask, askText },
+  /** text matching of the Ctrl+K search (Slovak stems + SK/EN synonyms): words = text.queryWords(q); text.score({ title, snippet }, words) → 0 … 1+ */
+  text: { queryWords, score: textScore, norm: textNorm, stem: textStem },
   /** functions other modules offer: healthOf, projectHours, nextDue, mainFile, workDays … */
   get services() { return registry.services; },
   useFileDrop, composeMail, useRecord, openPreset, brandOf, pickLogo,

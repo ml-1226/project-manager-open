@@ -50,7 +50,7 @@ export default function KBPage({ data, actions, route }) {
               <small>{tagsOf(x.tags).map(g => "#" + g).join(" ")}{x.projectId ? " · " + (pname(x.projectId) || "") : ""} · {new Date(x.updated || x.created).toLocaleDateString(loc())}</small>
             </button>
           ))}
-          {!list.length && <div className="empty">{all.length ? t("search_none") : t("kbEmpty")}</div>}
+          {!list.length && all.length > 0 && <div className="empty">{t("search_none")}</div>}
         </div>
         {cur ? <Editor key={cur.id} rec={cur} data={data} actions={actions} onDelete={async () => { if (await ask(t("deleteConfirm"))) { await api.remove("kb", cur.id); setSel(""); } }} />
           : <div className="kb-ed empty-big"><img src="./cat.svg" alt="" /><p>{t("kbHint")}</p><button className="primary" onClick={add}>＋ {t("kbNew")}</button></div>}

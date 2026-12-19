@@ -289,6 +289,36 @@ pub fn conv_cancel(id: String) {
     }
 }
 
+/// look into PDFs / images (page kinds, title-block text) for the app's suggestions – one engine process for all files.
+/// Result: array in the order of `files`, each `{pages, items, sample}` or `{error}`; `[]` when the engine cannot do it.
+#[tauri::command]
+pub async fn conv_scan(app: S<'_>, files: Vec<String>) -> Result<Value, String> {
+    let Some(p) = find(&app) else {
+        return Ok(json!([]));
+    };
+    if files.is_empty() || files.len() > 200 || kind_of(&p) == Kind::Legacy {
+        return Ok(json!([]));
+    }
+    let jf = crate::tmpdir::sub("converter").join(format!("{}.scan.json", crate::store::uid("sc")));
+    let job = json!({"files": files.iter().map(|f| json!({"in": f})).collect::<Vec<_>>()});
+    std::fs::write(&jf, serde_json::to_vec(&job).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    let jf2 = jf.clone();
+    let out = tauri::async_runtime::spawn_blocking(move || command(&p, &["--scan", &jf2.to_string_lossy()]).output()).await.map_err(|e| e.to_string())?;
+    let _ = std::fs::remove_file(&jf);
+    let o = out.map_err(|e| e.to_string())?;
+    let mut res: Vec<Value> = vec![json!({"error": "engine has no scan"}); files.len()];
+    for line in String::from_utf8_lossy(&o.stdout).lines() {
+        if let Ok(v) = serde_json::from_str::<Value>(line) {
+            if v.get("t").and_then(|t| t.as_str()) == Some("scan") {
+                if let Some(i) = v.get("file").and_then(|i| i.as_u64()).map(|i| i as usize).filter(|i| *i < res.len()) {
+                    res[i] = v;
+                }
+            }
+        }
+    }
+    Ok(Value::Array(res))
+}
+
 /// existing output files (to warn before overwriting)
 #[tauri::command]
 pub fn conv_exists(paths: Vec<String>) -> Vec<String> {

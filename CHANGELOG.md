@@ -14,6 +14,30 @@ The app checks the latest Release (Settings → Updates).
   or synonym is in the text, abbreviations in capitals (PPC, FRT, G99). The quick-add dialog (Ctrl+N) shows them while you type. **✨ AI tags** (local AI on): the model picks from your tags (numbered
   list, ≤ 5) and may propose ≤ 3 new short ones; for a standard it also reads the first ≈ 1 200 characters of the indexed PDF. Nothing is ever added by itself.
 - Tests: `tests/pdfsearch.test.js`, `tests/tags.test.js`; ADR-0006. No version bump.
+- **Comparison of two script runs.** Every run of a script (by hand, scheduler or project card) is now kept: inputs, output and the result files from the output folder (PNG/SVG plots, CSV / Excel / JSON tables,
+  small text files) are copied to `<data>/script-runs/` by the new Rust command `run_snapshot` (8 MB per file, 24 MB / 60 files per run, last 10 unpinned runs per script; runs can be named, pinned, deleted).
+  The new box "Runs and comparison" on the script page opens a side-by-side comparison A ↔ B: tables with changed cells, Δ and Δ %, added / removed rows and columns (rows matched by key column, tolerance, own
+  .xlsx reader – no dependency), plots side by side / slider / difference, changed inputs, output line diff. Logic in `compare.js` + `xlsxread.js` (tests/compare.test.js), UI in `Runs.jsx` / `Compare.jsx`.
+- **Converter: smarter adding of files.** The engine (1.1.0, `--scan`) only looks into a new PDF / image: which pages are a drawing, a scan or text, and the sheet size. Under the file
+  list the app suggests the tool ("2× drawing A1 → Drawing from PDF", one click); files dropped on a tool that does not take them switch to one that does. Rules only, no AI needed.
+- **Converter: names from the content (✨).** Reads the title block (bottom-right corner) or the header and proposes `HWF-E-102 Single line diagram` instead of `…_page3`; a PDF with
+  several drawings gets a name per page (`outs` in the job file). Printed labels (Drawing No / Číslo výkresu / Title / Názov) first, the local AI fills the gaps; its answer is used
+  only when the number is in the text letter for letter (grounded) – it cannot invent a name. The suggestion is editable, ↺ restores the original name, duplicate outputs block the run.
+- **Converter: an error explained.** Known engine messages (password, no OCR language, output file open, memory, Word, sheet too large for Word, page range, missing / damaged file) are
+  explained at once by rules; for any other and with the AI on, "Explain (AI)".
+- Code: `src/modules/converter/smart.js` (pure, `tests/converter-smart.test.js`), `conv_scan` command, `converter-engine/pm_engine.py` (AGPL part) `--scan` and per-page `outs`.
+- **Map of projects (Plan → Project map).** Every project can have a site (place or coordinates); the map shows them coloured by project health (green / orange / red / grey, hollow = on hold or
+  preparation), with zoom, pan, merging of close points and a project card. The site is set in the project overview (new *Site* panel), in the map's dialog – place search from a built-in list
+  (Britain + Ireland in detail, big cities of the world), coordinates (`57.15, -2.09`, `57.15N 2.09W`) or a click on the map. **Offline:** the base map is a simplified Natural Earth outline
+  bundled with the app (≈200 kB, loaded only when the map opens) – no tiles, no network. SDK module `plugins/map/`, data from `scripts/gen-map-data.mjs`, tests in `tests/map.test.js`.
+- **New module "AI at work" (`plugins/aiwork`, needs the AI module)** – five helpers on the local model, nothing is ever applied without a click, everything is also shown as plain records the model was given:
+  - **Morning summary** card on Today (button, not automatic): late / due soon / waiting for / meetings / what changed since yesterday, in a few sentences + "What it is based on".
+  - **Ask the project** (page *Tools → AI at work*, Ctrl+K, tab ✨ in every project): the records are ranked by the Ctrl+K search rules (new `sdk.text`) and the best ~3 200 characters go to the model; the answer lists its source records (click opens them); works as a plain search without the AI.
+  - **Meeting notes → tasks**: dates by rules, the model only picks a date number; invented tasks are dropped; other people's tasks unticked and created as "waiting"; confirm before creating.
+  - **Weekly report** from hours, done tasks, inputs and the change history – built by rules, the AI adds the summary paragraph; Copy / Save .md / E-mail.
+  - **Tidy up a note** into text / list / table as a proposal, with a check of lost / added numbers; replace (old version stays in the history) or save as a new note.
+- `sdk.text` (`queryWords`, `score`, `norm`, `stem` of the Ctrl+K search) for modules; mock stand-in answers for these prompts in `src/mock.js`; `tests/aiwork.test.js`.
+- **UI polish pass (no new features).** Project tabs (Overview, Tasks, Inputs …) now scroll down to the window edge instead of being cut in the middle of a card above an empty 84 px strip (the room for the floating buttons moved inside the scroller; all three looks). Drop-down lists no longer clip their text (Standards library filters, Settings, toolbars). Timeline: the ‹ Today › buttons stay together instead of the "›" wrapping alone. Workload: legend for the green capacity bar and the estimate bar. Knowledge: empty state no longer shows the message twice. Standards library: group "Bez štítku" without the English word.
 
 ## 1.3.2 – 2026-12-18
 - **Fix: the GPU was never used after an update from 1.2.x.** The update kept the old CPU runtime (no `ggml-vulkan.dll`), so Settings said "no graphics card with Vulkan found".

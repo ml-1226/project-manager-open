@@ -2128,3 +2128,16 @@ html.has-ix .sticky-cat, html.has-ix .clc-fab, html.has-ix .rem-stack { margin-r
 .mt-src { margin-left: 6px; font-weight: 600; color: var(--muted); }
 .mt-src.ai, .mt-src.both { color: var(--accent-text); }
 .mt-dates { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+/* Converter: recommendation, names from the content, explanation of an error */
+.conv-rec { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 12px; border-radius: 11px; background: var(--soft); }
+.conv-rec-tx { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
+.conv-rec-tx small { color: var(--muted); font-size: 12px; }
+.conv-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.conv-name input { flex: 1; min-width: 0; padding: 3px 8px; }
+.conv-name details { flex: 1; min-width: 0; }
+.conv-name summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+.conv-name details label { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.conv-name details label i { flex: none; width: 64px; font-style: normal; font-size: 12px; color: var(--muted); }
+.conv-name details label input { flex: 1; min-width: 0; padding: 3px 8px; }
+.conv-tx .conv-expl { white-space: normal; color: var(--text); }
+.conv-tx .conv-explbtn { align-self: flex-start; }
