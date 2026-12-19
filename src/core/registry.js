@@ -73,6 +73,8 @@ function build(list) {
     },
     timeline: data => list.flatMap(m => (m.timeline ? m.timeline(data) : [])),
     morning: data => list.flatMap(m => (m.morning ? m.morning(data) : [])),
+    /** async part of the morning summary: data => Promise<string|null> – text (e.g. an AI summary) that replaces the plain morning lines in the notification; null = nothing */
+    morningAsync: data => list.filter(m => m.morningAsync).map(m => Promise.resolve().then(() => m.morningAsync(data)).catch(() => null)),
     remind: (data, now) => list.flatMap(m => (m.remind ? m.remind(data, now) : [])),
     /** module start-up hooks in the main window: init(ctx) may return a cleanup function */
     init: ctx => list.filter(m => m.init).map(m => m.init(ctx)).filter(f => typeof f === "function"),
