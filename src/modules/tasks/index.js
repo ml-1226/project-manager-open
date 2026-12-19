@@ -78,7 +78,7 @@ export default {
   search: (d, q) => {
     const l = q.toLowerCase();
     return d.tasks
-      .filter(x => `${x.title} ${x.notes || ""} ${x.mail?.subject || ""}`.toLowerCase().includes(l))
+      .filter(x => `${x.title} ${x.notes || ""} ${x.mail?.subject || ""} ${x.tags || ""}`.toLowerCase().includes(l))
       .map(x => ({ key: "t" + x.id, icon: "☑️", title: x.title, projectId: x.projectId, route: { view: "project", projectId: x.projectId, tab: "tasks", taskId: x.id } }));
   },
   timelineKinds: { task: { sym: "●", label: "tasks", order: 20 } },

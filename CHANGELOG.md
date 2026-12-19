@@ -3,6 +3,94 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Ask your PDFs (✨, Library).** Type a question – "kde je limit napätia v G99?" – and the library answers with the **pages** that fit, each with a short excerpt (hits highlighted); a click opens
+  the PDF at that page. Rules, no AI needed (`core/pdfsearch.js`): the question is split like Ctrl+K does (stems, SK ↔ EN synonyms: *napätie* finds *voltage*), question words are dropped, a word
+  with a digit that names a document ("G99") limits the search to it, pages are ranked BM25-style per word-with-synonyms, higher when the words stand close together. With the optional local AI the model
+  adds a few search words and says which of the best 8 pages really answer the question – only a bonus, it can not bury a clear hit. Text stays in this window's memory (≤ 60 M characters).
+  **The PDF text index now stores pages** (form feed between pages): the "Index PDF text" button offers a one-time re-index of the standards indexed before; Ctrl+K full-text search is unchanged.
+- **Tags with suggestions (tasks, standards, findings).** Tasks have tags now (chips on the card, `#frt` in the task filter / Ctrl+K), standards and findings keep theirs – one shared field
+  (`core/TagField.jsx`) with remove ×, autocomplete from the tags you already use and **dashed suggestion chips** you click to accept (or dismiss ×, or "Add all"): tags already used whose word
+  or synonym is in the text, abbreviations in capitals (PPC, FRT, G99). The quick-add dialog (Ctrl+N) shows them while you type. **✨ AI tags** (local AI on): the model picks from your tags (numbered
+  list, ≤ 5) and may propose ≤ 3 new short ones; for a standard it also reads the first ≈ 1 200 characters of the indexed PDF. Nothing is ever added by itself.
+- Tests: `tests/pdfsearch.test.js`, `tests/tags.test.js`; ADR-0006. No version bump.
+- **✉ Reply draft for a mail.** Ctrl+K → "Reply draft for the selected e-mail" (or *Draft a reply* in the task dialog): pick the project and get a short reply from the project state (inputs missing / requested, language of the
+  mail). Without the AI a template, with the local AI a model text that may use only those facts (fenced as data, bounded JSON). Shown in an editable field, *Copy* → paste into Thunderbird; **never sent or stored**.
+- **🔎 Key values from a PDF.** A PDF in an input (DNO / TSO report) → fault level max/min, X/R, impedance, voltage, frequency, clearing time with the **page** and the **sentence** (page viewer in the dialog). Numbers are found
+  by regular expressions in the PDF text (never invented), rules say which quantity, the optional AI only files each number under a quantity (0 = none; a quantity whose unit does not fit is refused). Rules + AI agree = "AI = rules";
+  only ticked rows are saved (input detail → *Key values*, chips in the Files view). `core/PdfView.jsx`: new `pdfPages()`.
+- **📊 What came out.** After a successful script run (Scripts and the builder's Run tab): optional limits (`U 0.9 .. 1.1`, `I <= 100`) are checked against `name = number` lines of the log by plain code – outside values shown at once,
+  a limit with no value in the log is marked "?" (not OK). With the AI the button *Summarise the result* writes 3–5 sentences that repeat that check.
+- Tests: `tests/mailreply.test.js`, `tests/extract.test.js`, `tests/summary.test.js`. ADR-0006.
+- **Comparison of two script runs.** Every run of a script (by hand, scheduler or project card) is now kept: inputs, output and the result files from the output folder (PNG/SVG plots, CSV / Excel / JSON tables,
+  small text files) are copied to `<data>/script-runs/` by the new Rust command `run_snapshot` (8 MB per file, 24 MB / 60 files per run, last 10 unpinned runs per script; runs can be named, pinned, deleted).
+  The new box "Runs and comparison" on the script page opens a side-by-side comparison A ↔ B: tables with changed cells, Δ and Δ %, added / removed rows and columns (rows matched by key column, tolerance, own
+  .xlsx reader – no dependency), plots side by side / slider / difference, changed inputs, output line diff. Logic in `compare.js` + `xlsxread.js` (tests/compare.test.js), UI in `Runs.jsx` / `Compare.jsx`.
+- **Converter: smarter adding of files.** The engine (1.1.0, `--scan`) only looks into a new PDF / image: which pages are a drawing, a scan or text, and the sheet size. Under the file
+  list the app suggests the tool ("2× drawing A1 → Drawing from PDF", one click); files dropped on a tool that does not take them switch to one that does. Rules only, no AI needed.
+- **Converter: names from the content (✨).** Reads the title block (bottom-right corner) or the header and proposes `HWF-E-102 Single line diagram` instead of `…_page3`; a PDF with
+  several drawings gets a name per page (`outs` in the job file). Printed labels (Drawing No / Číslo výkresu / Title / Názov) first, the local AI fills the gaps; its answer is used
+  only when the number is in the text letter for letter (grounded) – it cannot invent a name. The suggestion is editable, ↺ restores the original name, duplicate outputs block the run.
+- **Converter: an error explained.** Known engine messages (password, no OCR language, output file open, memory, Word, sheet too large for Word, page range, missing / damaged file) are
+  explained at once by rules; for any other and with the AI on, "Explain (AI)".
+- Code: `src/modules/converter/smart.js` (pure, `tests/converter-smart.test.js`), `conv_scan` command, `converter-engine/pm_engine.py` (AGPL part) `--scan` and per-page `outs`.
+- **Map of projects (Plan → Project map).** Every project can have a site (place or coordinates); the map shows them coloured by project health (green / orange / red / grey, hollow = on hold or
+  preparation), with zoom, pan, merging of close points and a project card. The site is set in the project overview (new *Site* panel), in the map's dialog – place search from a built-in list
+  (Britain + Ireland in detail, big cities of the world), coordinates (`57.15, -2.09`, `57.15N 2.09W`) or a click on the map. **Offline:** the base map is a simplified Natural Earth outline
+  bundled with the app (≈200 kB, loaded only when the map opens) – no tiles, no network. SDK module `plugins/map/`, data from `scripts/gen-map-data.mjs`, tests in `tests/map.test.js`.
+- **New module "AI at work" (`plugins/aiwork`, needs the AI module)** – five helpers on the local model, nothing is ever applied without a click, everything is also shown as plain records the model was given:
+  - **Morning summary** card on Today (button, not automatic): late / due soon / waiting for / meetings / what changed since yesterday, in a few sentences + "What it is based on".
+  - **Ask the project** (page *Tools → AI at work*, Ctrl+K, tab ✨ in every project): the records are ranked by the Ctrl+K search rules (new `sdk.text`) and the best ~3 200 characters go to the model; the answer lists its source records (click opens them); works as a plain search without the AI.
+  - **Meeting notes → tasks**: dates by rules, the model only picks a date number; invented tasks are dropped; other people's tasks unticked and created as "waiting"; confirm before creating.
+  - **Weekly report** from hours, done tasks, inputs and the change history – built by rules, the AI adds the summary paragraph; Copy / Save .md / E-mail.
+  - **Tidy up a note** into text / list / table as a proposal, with a check of lost / added numbers; replace (old version stays in the history) or save as a new note.
+- `sdk.text` (`queryWords`, `score`, `norm`, `stem` of the Ctrl+K search) for modules; mock stand-in answers for these prompts in `src/mock.js`; `tests/aiwork.test.js`.
+- **UI polish pass (no new features).** Project tabs (Overview, Tasks, Inputs …) now scroll down to the window edge instead of being cut in the middle of a card above an empty 84 px strip (the room for the floating buttons moved inside the scroller; all three looks). Drop-down lists no longer clip their text (Standards library filters, Settings, toolbars). Timeline: the ‹ Today › buttons stay together instead of the "›" wrapping alone. Workload: legend for the green capacity bar and the estimate bar. Knowledge: empty state no longer shows the message twice. Standards library: group "Bez štítku" without the English word.
+
+## 1.3.2 – 2026-12-18
+- **Fix: the GPU was never used after an update from 1.2.x.** The update kept the old CPU runtime (no `ggml-vulkan.dll`), so Settings said "no graphics card with Vulkan found".
+  The runtime folder now carries a marker with the SHA-256 of the archive it came from; an older / unmarked runtime is flagged **outdated** and Settings → AI shows
+  **⬆ Update the runtime** (only the ~30 MB runtime is downloaded, the model stays). Found on the real PC: the folder listing had only `ggml-cpu-*.dll`.
+- **Local AI: GPU diagnostics.** Settings → AI → "Graphics card diagnostics" shows the output of `llama-server --verbose --list-devices` (which backends were loaded, whether
+  Vulkan found a device, or why not) with Copy / Check again; the GPU search now runs every time the page opens instead of being remembered.
+
+## 1.3.1 – 2026-12-18
+- **One line-icon set instead of emoji (all looks).** The symbols the interface uses (✉ ☑ 🕘 🗑 📋 📅 📁 ⚠ ✓ ▶ … ~140 code points, see `scripts/icon-map.json`) now draw as Lucide line icons in the text colour,
+  so they match the sidebar icons in both themes and in the Classic, Calm and Workbench looks. Done with one small font (`src/fonts/pm-icons.woff2`, 24 kB) in front of the emoji font – no text or layout changed; arrows, stickers and
+  emoji you type into notes stay as they are. Rebuild: `python3 scripts/build-icon-font.py <lucide-static>/font`.
+- **Local AI on the graphics card (Windows).** The runtime is now the llama.cpp **Vulkan** build (`llama-b13417-bin-win-vulkan-x64.zip`, SHA-256 pinned; one ZIP with the GPU backend and
+  the CPU backends). Settings → AI → "Where the model runs": *Automatic* (default) puts the whole model on the GPU with the most memory that `llama-server --list-devices` reports
+  (AMD, Intel, NVIDIA – Radeon 780M included), *Processor only* never does. No GPU, a GPU start that fails or hangs (120 s) or a request that dies on the GPU = the same question runs on
+  the CPU, the reason is shown in Settings and the GPU is not retried until the setting changes. The "Compute" row shows the device and the speed (tok/s) of the last answer.
+  **Not verified on a real GPU** (no GPU in the build container) – see ADR-0005.
+- **NPU: not used.** AMD's LLM runtime does not support the NPU of Ryzen 7000/8000 (Phoenix, Hawk Point), only Ryzen AI 300; llama.cpp has no XDNA backend. Newer Qwen3.5-2B was measured against
+  Qwen3-1.7B on the app's real prompts: no clear gain, worse Slovak error explanations, +0.17 GB – the model stays (ADR-0005, `node scripts/ai-bench.mjs`).
+- **🤖 Show as blocks (AI)** in the code bar of a script that is not made of blocks: the local model reads it (first 1 800 characters) and the Builder opens with an unsaved draft in blocks
+  (same prompt, schema and strict validator as "script from a sentence"; the original script is not changed).
+- `ai-pins.json`: `args` split into common / `args_cpu` / `args_gpu`; `scripts/ai-pin.mjs` pins the Windows Vulkan ZIP.
+- **Fix:** dropdown menus (…) in page headers (Scripts, …) were centered with overlapping hint texts – now left aligned with normal spacing, dark and light.
+
+## 1.3.0 – 2026-12-18
+- **Task from an e-mail (✨)** – select a mail in Thunderbird, then Ctrl+K → "Task from the selected e-mail" (or ✨ next to a mail deadline on Today). The add-on (6.2.0) sends the text of that one mail
+  to the app (`/api/mail-text`, only on request, handled in memory, never written to disk); the app opens a task proposal: title, project, due date, note. Without the AI the rules make it; with the
+  optional local AI the model only picks the project from the project list and the deadline from the dates found in the mail (0 = none) and writes a short title + summary (length-limited JSON schema,
+  validated). Nothing is created until you click. `scripts/ai-mail-eval.mjs` + `tests/fixtures/ai-mail-cases.json` measure it.
+- **Ctrl+K search by meaning (✨ / Tab)** – word by word, with word forms, SK ↔ EN synonyms and abbreviations, ranked by fit (works without the AI); the optional AI adds search terms and re-ranks the
+  best 15 hits without ever hiding one. `scripts/ai-search-eval.mjs` measures it. Fixed: the `p:` / `t:` filters of Ctrl+K were never recognised (a lost backslash in the regular expression).
+- **Change history as a timeline.** 🕘 on a project or a task now opens a simple list of what changed and when, grouped by day: field, old value → new value
+  (status, priority, due date, project, milestones added / removed …). Quick successive edits are merged into one entry; long texts only show "edited".
+  Stored locally in `changes.json` (1 year, max 200 entries per record). Restoring older versions works as before, just below the timeline.
+- **Security / privacy pass** (`SECURITY.md` describes what is stored where):
+  - The program keeps nothing outside the data folder except a small `config.json` (data-folder path, bridge pairing code and port, shortcuts).
+    Automatic backups now live in `<data folder>/_backups` (older ones are moved there once; backups are never copied into backups or into a copy of the folder).
+  - What the UI remembers (view modes, box layout, calculator state, last folder …) is stored in `<data folder>/ui-state.json`, not in the web view's localStorage; the web view runs in a private
+    (in-memory) profile – no cookies, cache or history are written to the user profile (`PM_WEBVIEW_PROFILE=1` restores the normal profile for debugging).
+  - Scratch files (script runs, converter jobs, update downloads) go to one private folder `<local app data>/tmp` and are swept on every start (instead of the shared system temp folder).
+  - Updates: the SHA-256 checksum is mandatory (a release without `.sha256` is refused); the GitHub token is no longer passed to `curl` as a command-line argument; the bundled-Python download is checked against a hash pinned in the program.
+  - Opening a program / script (`.exe .bat .ps1 .lnk .msi .js …`) from a link or the file manager is refused; Markdown links other than `http(s)` / `#` are shown as plain text.
+  - CSP: `object-src 'none'; base-uri 'none'; form-action 'none'`. The old Electron `config.json` import was removed.
+  - Dependencies: `serde_json` (3 advisories incl. a stack overflow on untrusted JSON) and yanked `serde` updated; `lodash-es`, `fflate` updated; unused `marked` and `dompurify` removed (`npm audit`: 13 → 5 findings, all in the optional diagram-import chain of Excalidraw, see SECURITY.md).
+
 ## 1.2.1 – 2026-12-17
 - **Local AI: the download is enabled.** The llama.cpp runtime is pinned (b13417, SHA-256 of the Windows ZIP and the Linux tar.gz in `ai-pins.json`; `node scripts/ai-pin.mjs` also works
   where the GitHub API is blocked) and the whole path was run for real on Linux: download + SHA-256 + unpack + `llama-server` + Qwen3-1.7B. A wrong hash is refused and deleted.

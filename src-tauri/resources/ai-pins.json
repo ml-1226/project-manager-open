@@ -10,7 +10,11 @@
       "--no-webui",
       "--jinja",
       "--cache-ram",
-      "0",
+      "0"
+    ],
+    "args_cpu": [
+      "--device",
+      "none",
       "--no-repack",
       "-fa",
       "on",
@@ -18,17 +22,21 @@
       "q8_0",
       "-ctv",
       "q8_0"
+    ],
+    "args_gpu": [
+      "-fa",
+      "auto"
     ]
   },
   "runtime": {
-    "name": "llama.cpp (llama-server)",
+    "name": "llama.cpp (llama-server, Vulkan build with CPU fallback)",
     "license": "MIT",
     "source": "https://github.com/ggml-org/llama.cpp",
     "tag": "b13417",
     "win": {
-      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13417/llama-b13417-bin-win-cpu-x64.zip",
-      "sha256": "75e8c8553094893006328b7d8c2153c074ebb0ee122c4fa48d3144085e8f0a81",
-      "size": 27602102,
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13417/llama-b13417-bin-win-vulkan-x64.zip",
+      "sha256": "78a22d3fa72204bdba05a22a4c9a7ed9f9a2d53d6d8b4cfa5a17d5c940553d12",
+      "size": 30913454,
       "exe": "llama-server.exe"
     },
     "linux": {

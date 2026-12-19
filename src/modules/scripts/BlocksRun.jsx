@@ -7,7 +7,7 @@ import { usePref } from "../../core/ui.jsx";
 import { parseScript, defaultOf, applyValues, pick, globRe } from "./spec.js";
 import { explainLog } from "./hints.js";
 import { Form, PlotView } from "./Scripts.jsx";
-import { AiExplain } from "./AiBits.jsx";
+import { AiExplain, RunSummary } from "./AiBits.jsx";
 
 const isAbs = x => /^([A-Za-z]:[\\/]|\\\\|\/)/.test(String(x || "").trim());
 
@@ -128,6 +128,7 @@ export default function BlocksRun({ code, name, env, setEnv, actions, empty, blo
                 </div>
               ))}
               {!run && log.some(l => l.t === "err") && <AiExplain key={runAt} code={final} log={log} line={hints[0]?.line} />}
+              {!run && log.some(l => l.t === "ok") && !String(runningArgs.current || "").includes("pip") && <RunSummary key={"s" + runAt} log={log} name={name} keyId="builder" />}
               <pre className="sc-log" ref={logRef}>{log.map((l, i) => <div key={i} className={"l-" + l.t}>{l.line}</div>)}</pre>
             </div>
           )}

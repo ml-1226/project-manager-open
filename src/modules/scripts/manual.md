@@ -109,5 +109,18 @@ V paneli vstupov skriptu vyber **📁 Projekt**: priečinky sa vyplnia priečink
 #### Zdieľaná knižnica blokov
 **⭐ Moje bloky → 🔗 Zdieľaná knižnica → Priečinok so zdieľanými blokmi** – vyber priečinok (napr. na OneDrive), ktorý používa celý tím. Každý blok je jeden súbor `*.pmblock.json`. Bloky z priečinka sa ukážu vo výbere blokov so značkou 🔗 *zdieľaný*; **↗ Zdieľať** zapíše tvoj blok do priečinka, úprava zdieľaného bloku prepíše jeho súbor, 🗑 ho zo zdieľaného priečinka odstráni (do koša). Skript má kópiu použitých blokov v sebe, takže funguje aj bez priečinka.
 
+### Porovnanie dvoch behov
+Po každom behu skriptu appka uloží **vstupy, výstup a výsledné súbory** (grafy PNG/SVG, tabuľky CSV/Excel, JSON, malé textové súbory z výstupného priečinka `# @pm output`). Beh sa ukáže v okne **⇄ Behy a porovnanie** (spustené ručne, plánovačom aj z karty projektu).
+Tlačidlo **⇄ Porovnať posledné dva behy** (alebo **⋯ pri behu → Porovnať s predošlým / s najnovším**) otvorí porovnanie A ↔ B – behy A aj B môžeš v hornej lište zmeniť. Karty:
+- **📊 Tabuľky** – každý súbor (pri Exceli každý hárok) zvlášť; riadky sa spárujú podľa prvého stĺpca (alebo podľa poradia, alebo podľa stĺpca, ktorý vyberieš). Zmenená bunka ukáže novú hodnotu, rozdiel a percentá; pridané a odstránené riadky/stĺpce sú označené. **Tolerancia** (0,01 – 5 %) skryje nepodstatné zmeny, **Len zmeny** skryje rovnaké riadky.
+- **🖼 Grafy** – *Vedľa seba*, *Posuvník* (ťaháš hranicu medzi A a B) alebo *Rozdiel* (biela = rovnaké, farebné miesta sa líšia).
+- **🎛 Vstupy** – ktoré hodnoty vo formulári boli iné.
+- **🖥 Výstup** – riadky výstupu skriptu a textové súbory, čo pribudlo (+) a čo zmizlo (−).
+Pri behu môžeš dať **názov**, **📌 pripnúť** (nezmaže sa) alebo ho zmazať. Appka drží posledných 10 nepripnutých behov skriptu; kópie výsledkov sú v dátovom priečinku (`script-runs`), max. 24 MB na beh, nič sa neposiela von.
+
 ### Keď niečo nejde
 Pod výstupom sa ukáže **💡 Čo sa stalo** – chyba po ľudsky (chýbajúci balíček, zlá cesta, súbor otvorený v Exceli, chýbajúci stĺpec …). Pri chýbajúcom balíčku je tlačidlo **📦 Doinštalovať**; balíčky, ktoré skript potrebuje (`# @pm needs`), doinštaluješ jedným klikom aj pred spustením. Cesta k Pythonu je schovaná pod **⚙ Nastavenie Pythonu** – bežne ju netreba.
+
+### Čo vyšlo (📊)
+Po **úspešnom** behu je pod výstupom box **Čo vyšlo**. Do **Limitov** (nepovinné) napíš jeden limit na riadok, napr. `U 0.9 .. 1.1`, `I_line <= 100`, `THD < 5`. Program nájde v logu riadky `názov = číslo` (napr. `U_bus1 = 1.07`) a **hneď** ukáže hodnoty mimo limitu (⚠). Limit, ktorý sa v logu nenašiel, je označený **?** – nie je to „OK“, nič sa nekontrolovalo. Kontrolu robí kód, nie AI, a funguje aj bez nej.
+S AI je tlačidlo **🤖 Zhrň výsledok**: model z konca logu napíše 3–5 viet (čo sa počítalo, najdôležitejšie čísla, čo si žiada pozornosť) a **zopakuje** kontrolu limitov. Limity sa pamätajú pri skripte.

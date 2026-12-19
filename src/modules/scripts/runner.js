@@ -1,6 +1,7 @@
 // Headless run of a script from the library (scheduler, project card): values → code → script_run → { ok, lines }.
 import { parseScript, defaultOf, applyValues, pick } from "./spec.js";
 import { mergeLib } from "./lib.js";
+import { recordRun } from "./history.js";
 
 const isAbs = x => /^([A-Za-z]:[\\/]|\\\\|\/)/.test(String(x || "").trim());
 const pref = (k, d) => { try { const v = localStorage.getItem("pm-pref-" + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -25,13 +26,15 @@ export function missingInputs(content, file, vals) {
   return params.filter(p => (p.type === "folder" || p.type === "file") && !p.optional && !String(v[p.key] ?? "").trim()).map(p => p.label || p.key);
 }
 
-/** runs the script; resolves { ok, code, lines:[{t,line}] }, rejects when it cannot start (PowerFactory scripts, no Python …) */
-export async function runScript({ content, file, vals = {}, python = pref("scripts-env", { python: "" }).python || "", onDone }) {
+/** runs the script; resolves { ok, code, lines:[{t,line}] }, rejects when it cannot start (PowerFactory scripts, no Python …).
+ *  With `id` (script id) the run is written to the run history (results copied for the comparison), `src` = "job" | "project". */
+export async function runScript({ content, file, vals = {}, python = pref("scripts-env", { python: "" }).python || "", onDone, id: scriptId, src = "manual" }) {
   const { meta, params, v } = valuesOf(content, file, vals);
   if (pick(meta.runtime, v) === "pf") throw new Error("pf");
   const outKey = meta.output ? pick(meta.output, v) : "";
   const cwd = isAbs(v[outKey]) ? String(v[outKey]).trim() : null;
   const code = applyValues(content, params, v);
+  const startedAt = Date.now();
   return new Promise((resolve, reject) => {
     const evs = [];
     let id = null, done = false, off = () => {};
@@ -42,6 +45,7 @@ export async function runScript({ content, file, vals = {}, python = pref("scrip
       if (!ex) return;
       done = true; off();
       const res = { ok: ex.code === 0, code: ex.code, lines: mine.filter(e => e.t !== "exit").map(e => ({ t: e.t, line: e.line })).slice(-400) };
+      if (scriptId) recordRun({ scriptId, vals: v, outDir: cwd || "", startedAt, ok: res.ok, code: res.code, lines: res.lines, src });
       onDone?.(res);
       resolve(res);
     };

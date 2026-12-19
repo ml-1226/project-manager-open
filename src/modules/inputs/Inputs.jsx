@@ -4,6 +4,7 @@ import { todayIso, dueLabel, fmtDate } from "../../core/util.js";
 import { api } from "../../core/api.js";
 import { useRecord } from "../../core/useRecord.js";
 import { IN_ST, inputStats, filesOf, baseName, fileIcon } from "./stats.js";
+import { keyLabel } from "./extract.js";
 import { InputFiles } from "./Files.jsx";
 import UK_TPL from "./uk-templates.json"; // built-in UK checklists (currently empty in the public edition – add your own in Template manager)
 import { ListText, ListView, ViewSort, usePref, cmpText } from "../../core/ui.jsx";
@@ -129,12 +130,26 @@ function Row({ it, cats, actions, onMove, onDelete, open, setOpen }) {
           <label>{t("inReceivedOn")}<input type="date" value={v.received || ""} onChange={e => patch({ received: e.target.value })} /></label>
           <label className="wide">{t("inDesc")}<ListText value={v.description} onChange={x => patch({ description: x })} placeholder={t("inDescHint")} /></label>
           <label className="wide">{t("inNotes")}<ListText value={v.notes} onChange={x => patch({ notes: x })} /></label>
+          {(v.facts || []).length > 0 && (
+            <div className="wide in-facts">
+              <span className="in-files-h">{t("exFacts")} <em>{v.facts.length}</em></span>
+              {v.facts.map((f, i) => (
+                <div className="in-fact" key={i}>
+                  <span>{keyLabel(f.key, getLang() === "en" ? "en" : "sk")}</span>
+                  <b>{f.value} {f.unit}</b>
+                  <small className="muted">{f.file}{f.page ? ` · ${t("exPage", { p: f.page })}` : ""}</small>
+                  <button className="ghost sm" title={t("exFactDel")} onClick={() => patch({ facts: v.facts.filter((_, j) => j !== i) }, true)}>✕</button>
+                </div>
+              ))}
+            </div>
+          )}
           <div className="wide in-files">
             <span className="in-files-h">{t("inFiles")} <em>{files.length}</em></span>
             {files.map(f => (
               <div className="in-file" key={f.path}>
                 <span className="fx">{fileIcon(f.path)}</span>
                 <button className="link" title={f.path} onClick={() => api.sys.openPath(f.path)}>{baseName(f.path)}</button>
+                {/\.pdf$/i.test(f.path) && <button className="ghost sm" title={t("exBtnHint")} onClick={() => actions.open("inputExtract", { path: f.path, inputId: v.id })}>🔎 {t("exBtn")}</button>}
                 <button className="ghost sm" title={t("inReveal")} onClick={() => api.call("reveal_path", { p: f.path })}>📂</button>
                 <button className="ghost sm" title={t("delete")} onClick={() => setFiles(files.filter(x => x.path !== f.path))}>✕</button>
               </div>
@@ -362,7 +377,7 @@ export function InputsPane({ data, actions, project }) {
 
       {scan && <ScanInputs project={project} inputs={all} cats={[...new Set(all.map(i => i.category).filter(Boolean))]} actions={actions} close={() => setScan(false)} />}
       {tm && <TemplateManager builtin={[...UK_TPL.map(x => ({ ...x, name: "UK " + x.name })), { name: t("inGeneric"), rows: GENERIC[lang] }]} own={tpls} actions={actions} close={() => setTm(null)} startWith={tm.start} />}
-      {view === "files" ? <InputFiles list={all} onDelete={del} /> : view === "grid" && all.length ? (
+      {view === "files" ? <InputFiles list={all} onDelete={del} onExtract={(path, inputId) => actions.open("inputExtract", { path, inputId })} /> : view === "grid" && all.length ? (
         <div className="in-grid">
           {groups.map(g => {
             const gs = inputStats(all.filter(i => (i.category || t("inOther")) === g.c));

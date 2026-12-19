@@ -15,25 +15,30 @@ const loadLib = () => (libP ||= (async () => {
   return { lib, v };
 })());
 
-/** plain text of a PDF (for full-text indexes); onPage(i, n) reports progress; maxPages = only the first pages (a quick look for the AI sorting) */
-export async function pdfText(path, onPage, maxPages = Infinity) {
+/** text of every page: [{ n, text }]; onPage(i, n) reports progress; max = the first pages only (large documents) */
+export async function pdfPages(path, onPage, max = 120) {
   const [{ lib }, r] = await Promise.all([loadLib(), window.pm.call("fs_read_b64", { path })]);
   const bytes = new Uint8Array(await (await fetch("data:application/pdf;base64," + r.b64)).arrayBuffer());
   const task = lib.getDocument({ data: bytes });
   try {
     const doc = await task.promise;
-    const out = [];
-    for (let i = 1; i <= Math.min(doc.numPages, maxPages); i++) {
+    const out = [], n = Math.min(doc.numPages, max);
+    for (let i = 1; i <= n; i++) {
       const pg = await doc.getPage(i);
       const tc = await pg.getTextContent();
-      out.push(tc.items.map(x => x.str + (x.hasEOL ? "\n" : " ")).join("").replace(/[ \t]+/g, " "));
+      out.push({ n: i, text: tc.items.map(x => x.str + (x.hasEOL ? "\n" : " ")).join("").replace(/[ \t]+/g, " ") });
       pg.cleanup();
       onPage?.(i, doc.numPages);
     }
-    return out.join("\n");
+    return out;
   } finally {
     task.destroy();
   }
+}
+
+/** plain text of a PDF (for full-text indexes); onPage(i, n) reports progress; maxPages = only the first pages (a quick look for the AI sorting) */
+export async function pdfText(path, onPage, maxPages = Infinity) {
+  return (await pdfPages(path, onPage, maxPages)).map(p => p.text).join("\n");
 }
 
 /** bare pages of a PDF that exists only in memory (live preview of an export) */

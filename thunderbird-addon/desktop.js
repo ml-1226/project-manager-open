@@ -92,6 +92,8 @@ async function deskRunCommand(c) {
         return await openSearch(c.query || "");
       case "saveAttachment":
         return await deskSendAttachment(c);
+      case "mailText":
+        return await deskSendMailText(c);
       case "getSettings":
         return await deskSendSettings(c.req);
       case "setSettings":
@@ -135,6 +137,39 @@ async function deskSendAttachment(c) {
     return reply({ name: c.name || file.name || "attachment", data: await blobToBase64(file) });
   } catch (e) {
     return reply({ error: String(e?.message || e) });
+  }
+}
+
+// "Task from e-mail": the app asked for the text of ONE mail (the given one, or the mail selected in Thunderbird). It gets the subject, the sender,
+// the start of the text, the project by this add-on's own rules and the dates found in the text – only over 127.0.0.1, in memory in the app.
+async function mailForTask(hmid) {
+  if (hmid) return (await findByHmid(hmid))[0] || null;
+  let list = [];
+  try { list = await messenger.mailTabs.getSelectedMessages(); } catch (e) { /* not a mail tab */ }
+  let msg = list.messages?.[0];
+  if (!msg) {
+    try {
+      const [tab] = await messenger.tabs.query({ active: true, lastFocusedWindow: true });
+      msg = tab ? (await messenger.messageDisplay.getDisplayedMessages(tab.id)).messages?.[0] : null;
+    } catch (e) { /* no message tab */ }
+  }
+  return msg || null;
+}
+async function deskSendMailText(c) {
+  const reply = body => deskFetch("/api/mail-text", { body: { req: c.req, ...body }, timeout: 15000 }).catch(e => console.warn("Project Manager: mail text", e));
+  try {
+    const msg = await mailForTask(c.hmid);
+    if (!msg) return reply({ error: "no mail" });
+    const cfg = await getConfig();
+    const cache = new Map();
+    const text = await rawBodyText(msg, cache);
+    return reply({
+      hmid: msg.headerMessageId || "", subject: msg.subject || "", from: msg.author || "", date: msg.date ? isoDate(new Date(msg.date)) : "",
+      project: await projectForMessage(msg, cfg), text: text.slice(0, 8000),
+      dates: findDeadlines(text, msg.date ? new Date(msg.date) : new Date()).slice(0, 8),
+    });
+  } catch (e) {
+    return reply({ error: String(e?.message || e).slice(0, 200) });
   }
 }
 

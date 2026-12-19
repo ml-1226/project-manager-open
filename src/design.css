@@ -38,3 +38,40 @@
 html[data-anim="on"] .skel { animation: skelMove 1.4s linear infinite; }
 @keyframes skelMove { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .skel { animation: none !important; } }
+
+/* ---------- tags (core/TagField.jsx): chips with a ×, a quiet field, dashed chips for suggestions ---------- */
+.tagf-wrap { display: grid; gap: var(--sp-1); }
+.tagf-title { font-size: var(--fs-sm); color: var(--muted); }
+.tagf { display: grid; gap: var(--sp-2); min-width: 0; }
+.tagf-row, .tagf-sug { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) 6px; min-width: 0; }
+.tag { display: inline-flex; align-items: center; gap: 2px; padding: 1px 4px 1px 9px; border-radius: 99px; background: var(--soft); color: var(--accent-text); font-size: var(--fs-xs); font-weight: 600; line-height: 20px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag-h { opacity: .55; margin-right: 1px; }
+.tag-x, .tag-add { all: unset; cursor: pointer; border-radius: 99px; padding: 0 5px; color: inherit; font: inherit; }
+.tag-x { opacity: .6; }
+.tag-x:hover, .tag-add:hover { opacity: 1; background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.tag-x:focus-visible, .tag-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tag.sug { background: transparent; border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent); padding-left: 2px; }
+.tag.sug em { font-style: normal; font-weight: 500; opacity: .65; margin-left: 5px; font-size: 10.5px; }
+.tagf-lab { font-size: var(--fs-xs); }
+.tagf-in { flex: 1 1 130px; min-width: 110px; max-width: 240px; height: 28px; padding: 2px 8px; }
+.tagf.compact { padding: 6px 16px 4px; }
+.tagf.compact:not(:has(.tag, .tagf-ai)) { display: none; }
+.card .tag-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag.mini { padding: 0 8px; line-height: 18px; font-weight: 500; }
+
+/* ---------- "where in my PDFs is …?" (modules/library/PdfAsk.jsx) ---------- */
+.pdfask { display: grid; gap: var(--sp-2); padding: var(--sp-3); margin: 0 0 var(--sp-3); border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.pdfask-in { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.pdfask-in input { flex: 1 1 auto; min-width: 0; max-width: none; }
+.pdfask-ic { font-size: var(--fs-lg); }
+.pdfask-note, .pdfask-stat { margin: 0; font-size: var(--fs-sm); }
+.pdfask-res { display: grid; gap: 6px; }
+.pdfask-hit { all: unset; box-sizing: border-box; display: grid; gap: 3px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); cursor: pointer; min-width: 0; }
+.pdfask-hit:hover:not(:disabled) { border-color: var(--accent); background: var(--soft); }
+.pdfask-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pdfask-hit:disabled { opacity: .6; cursor: default; }
+.pdfask-h { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.pdfask-t { color: var(--muted); font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 auto; }
+.pdfask-best { color: var(--accent-text); font-size: var(--fs-xs); font-weight: 600; }
+.pdfask-hit small { color: var(--text); font-size: var(--fs-sm); line-height: 1.45; overflow-wrap: anywhere; }
+.pdfask-hit mark { background: color-mix(in srgb, var(--accent) 24%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }

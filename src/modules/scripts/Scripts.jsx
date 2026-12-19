@@ -18,7 +18,9 @@ import { Pen } from "../../core/ui.jsx";
 import PathField from "../../core/PathField.jsx";
 import { ask, askText } from "../../core/dialog.jsx";
 import ProjectBind from "./ProjectBind.jsx";
-import { AiExplain } from "./AiBits.jsx";
+import { AiExplain, AiScriptBlocks, RunSummary } from "./AiBits.jsx";
+import RunsBox from "./Runs.jsx";
+import { trackRun } from "./history.js";
 
 const Blocks = lazy(() => import("./Blocks.jsx"));
 const isAbs = x => /^([A-Za-z]:[\\/]|\\\\|\/)/.test(String(x || "").trim());
@@ -295,8 +297,12 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
   const start = async (python, src, args = []) => {
     setLog([{ t: "info", line: `▶ ${s.file}  (${python || "python"})` }]);
     setRunAt(Date.now() - 2000);
-    try { setRun(await window.pm.call("script_run", { python, code: src, name: s.file.replace(/\.py$/i, ""), args, cwd: outDir || null })); }
-    catch (e) { setLog(l => [...l, { t: "err", line: String(e) }]); }
+    const t0 = Date.now();
+    try {
+      const id = await window.pm.call("script_run", { python, code: src, name: s.file.replace(/\.py$/i, ""), args, cwd: outDir || null });
+      if (src) trackRun(id, { scriptId: s.id, vals: v, outDir, startedAt: t0, src: "manual" });   // → run history (comparison of runs)
+      setRun(id);
+    } catch (e) { setLog(l => [...l, { t: "err", line: String(e) }]); }
   };
   const missing = (meta.needs || []).filter(m => py?.mods && !py.mods[m]);
   const needDir = outKey && !outDir;
@@ -358,6 +364,7 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
           <button className="ghost sm" title={t("scCopyRun")} onClick={() => { navigator.clipboard?.writeText(code); actions.toast("✓ " + t("scCopied")); }}>⧉ {t("scCopy")}</button>
           <button className="ghost sm" title={t("scSave")} onClick={async () => { const p = await window.pm.call("save_text", { name: s.file.replace(/\.py$/i, ""), ext: "py", content: code }); if (p) actions.toast("✓ " + p); }}>⬇ .py</button>
           {s.source === "library" && !s.override && isBlockScript(content) && <button className="ghost sm" onClick={() => actions.go({ view: "scripts", builder: true, script: s.id })}>🧩 {t("bkEditBlocks")}</button>}
+          {!isBlockScript(content) && content.trim() && <AiScriptBlocks code={content} name={s.name || s.file?.replace(/\.py$/i, "")} actions={actions} />}
           {s.override && !dirty && <button className="ghost sm" title={t("scResetBuiltinHint")} onClick={resetBuiltin}>↺ {t("scResetBuiltin")}</button>}
           {s.source === "library" && !s.override && <button className="ghost sm danger" title={t("delete")} onClick={remove}>🗑</button>}
         </div>
@@ -381,8 +388,13 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
           </div>
         ))}
         {!run && log.some(l => l.t === "err") && <AiExplain key={runAt} code={code} log={log} line={hints[0]?.line} />}
+        {!run && log.some(l => l.t === "ok") && <RunSummary key={"s" + runAt} log={log} name={s.file} keyId={s.id} />}
         <pre className="sc-log" ref={logRef}>{log.length ? log.map((l, i) => <div key={i} className={"l-" + l.t}>{l.line}</div>) : <span className="muted">{t("scLogEmpty")}</span>}</pre>
       </>,
+    },
+    {
+      id: "runs", title: <>⇄ {t("cmpRuns")}</>, className: "sc-runsp",
+      children: <RunsBox s={s} parsed={parsed} actions={actions} />,
     },
   ];
   // the same boxes as every other page: List / Grid, max. columns, drag to reorder, width in Grid (BoxesBar in the head)

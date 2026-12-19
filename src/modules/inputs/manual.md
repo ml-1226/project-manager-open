@@ -25,3 +25,8 @@ Karta **Vstupy** v projekte eviduje podklady, ktoré potrebuješ (SLD, parametre
 - **●●○** vybralo len jedno z nich,
 - **●○○** AI a pravidlá sa líšia alebo si je model sám nie je istý – skontroluj.
 Návrh sa **nikdy nepoužije sám**: klikni na štítok (alebo „Prijať istejšie návrhy“ pre všetky ●●●) a až potom **Priradiť**. Model vidí len názvy vstupov, nič nechodí von z PC.
+### Kľúčové hodnoty z PDF (🔎)
+Pri PDF súbore vstupu (správa od DNO / TSO) je tlačidlo **🔎 Výťah hodnôt**. Appka prečíta text PDF (do 120 strán; sken bez textovej vrstvy najprv prever cez OCR v Konvertore) a nájde čísla s jednotkou: **skratový výkon / prúd (max, min), pomer X/R, impedanciu, menovité napätie, frekvenciu, čas vypnutia poruchy**. Pri každom je **strana** (📄 ju otvorí pod zoznamom) a **veta**, v ktorej číslo stojí.
+- Číslo vždy **prepisuje dokument** – nič sa nevymýšľa ani nepočíta. Veličinu určia pravidlá (slová pred číslom); s AI model každé číslo ešte zaradí zo zoznamu veličín (alebo „nič“). Zhoda = **AI = pravidlá**; nezhoda: platí pravidlo a AI návrh sa ukáže s tlačidlom *Použiť*; len od AI = nezaškrtnuté.
+- **Nič sa neuloží samo** – zaškrtni riadky, skontroluj so zdrojom a klikni **Uložiť vybrané**. Hodnoty sa ukážu v detaile vstupu (**Kľúčové hodnoty**, s ✕ na zmazanie) a ako štítky na karte v pohľade *Súbory*.
+- Funguje aj **bez AI** (len pravidlá).

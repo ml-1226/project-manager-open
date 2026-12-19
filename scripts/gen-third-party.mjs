@@ -84,6 +84,7 @@ const fonts = [
   ["Cascadia Code", "SIL OFL 1.1", "© 2020 Microsoft Corporation – github.com/microsoft/cascadia-code (used by Excalidraw)"],
   ["Comic Shanns", "MIT", "© 2018 Shannon Miwa and contributors – github.com/shannpersand/comic-shanns (used by Excalidraw)"],
   ["Excalifont", "SIL OFL 1.1 (as published by Excalidraw)", "© 2024 Excalidraw – github.com/excalidraw/excalidraw (used by Excalidraw)"],
+  ["Lucide icons (font pm-icons.woff2)", "ISC (+ MIT for the Feather parts)", "© Lucide Contributors, © 2013-2023 Cole Bemis – lucide.dev. Line icons drawn in place of emoji in the Workbench layout; license text: LICENSES/ISC-Lucide.txt"],
   ["Liberation Sans 1.x", "GPL-2.0 with the Liberation font exception", "© 2007 Ascender Corporation (Red Hat) – github.com/liberationfonts. Only the font files are shipped; the exception lets documents that embed the fonts stay under any license."],
   ["Lilita One", "SIL OFL 1.1", "© 2011 Juan Montoreano – fonts.google.com/specimen/Lilita+One (used by Excalidraw)"],
   ["Nunito", "SIL OFL 1.1", "© 2014 The Nunito Project Authors – github.com/googlefonts/nunito (used by Excalidraw)"],
@@ -173,7 +174,7 @@ commercial license from Artifex). **\`converter-engine/ocr.py\` and \`pm_engine.
 
 | Component | License | Source |
 |---|---|---|
-| llama.cpp (\`llama-server\`, CPU build) | MIT | © The ggml authors – github.com/ggml-org/llama.cpp (release assets, pinned by tag + SHA-256 in \`src-tauri/resources/ai-pins.json\`) |
+| llama.cpp (\`llama-server\`, Windows: Vulkan build with CPU backends; Linux: CPU build) | MIT (the Windows ZIP also carries LLVM OpenMP, see its LICENSE-LLVM-OpenMP) | © The ggml authors – github.com/ggml-org/llama.cpp (release assets, pinned by tag + SHA-256 in \`src-tauri/resources/ai-pins.json\`) |
 | Qwen3-1.7B (weights, GGUF Q4_K_M) | Apache-2.0 | © Alibaba Cloud / Qwen team – huggingface.co/Qwen/Qwen3-1.7B; the GGUF quantisation is the \`unsloth/Qwen3-1.7B-GGUF\` repository (Apache-2.0), pinned by commit + SHA-256 |
 
 The files are downloaded directly from their publishers to the user's computer; this repository and the installers contain neither the runtime nor the model. The licence texts

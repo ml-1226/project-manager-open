@@ -14,6 +14,9 @@ import { DEFAULT_FLAGS, suggestFlags } from "./flags.js";
 import { baseName, fileIcon, fmtSize } from "../inputs/stats.js";
 import { Pen } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
+import { TagField } from "../../core/TagField.jsx";
+import { headText } from "./pdfask.js";
+import { PdfAsk } from "./PdfAsk.jsx";
 
 export const STD_ST = ["current", "superseded", "draft"];
 const EXTS = ["pdf", "doc", "docx", "xls", "xlsx", "xlsm", "ppt", "pptx", "zip", "txt", "htm", "html", "epub", "rtf"];
@@ -78,8 +81,8 @@ function StdEditor({ std, data, actions, close }) {
         <div className="form-grid">
           <label>{t("lbEdition")}<input value={v.edition || ""} placeholder="Ed. 2.0 / Issue 6 Rev 18" onChange={e => patch({ edition: e.target.value })} /></label>
           <label>{t("lbYear")}<input value={v.year || ""} onChange={e => patch({ year: e.target.value })} /></label>
-          <label>{t("lbTags")}<input value={v.tags || ""} placeholder="harmonics, FRT" onChange={e => patch({ tags: e.target.value })} /></label>
         </div>
+        <TagField value={v.tags} onChange={x => patch({ tags: x }, true)} data={data} kind="standard" text={`${v.code || ""} ${v.title || ""}\n${v.notes || ""}`} getText={() => headText(v)} />
         <div className="std-projects">
           <span className="muted">{t("lbFolders")}:</span>
           {flags.map(f => {
@@ -379,6 +382,7 @@ export default function Library({ data, actions, route }) {
         sorts={[{ id: "code", label: t("lbCode") }, { id: "title", label: t("sName") }, { id: "year", label: t("lbYear") }, { id: "new", label: t("lbNewest") }, { id: "files", label: t("sFiles") }, { id: "status", label: t("status") }]}
         sort={sort} setSort={setSort} dir={dir} setDir={setDir} />
     </div>
+    <PdfAsk data={data} actions={actions} initial={route?.pdfAsk || ""} />
     <FullTextBar data={data} actions={actions} />
     {(data.bookmarks || []).length > 0 && <details className="bm-box"><summary>🔖 {t("bmTitle")} ({data.bookmarks.length})</summary><BookmarkList data={data} actions={actions} /></details>}
     <FullTextHits data={data} q={q} onOpen={setEditId} />

@@ -1,13 +1,15 @@
 // Dashboard of the files attached to the inputs of a project: what has arrived, which revision, size, date, missing files.
 import React, { useEffect, useMemo, useState } from "react";
-import { t, loc } from "../../core/i18n.js";
+import { t, loc, getLang } from "../../core/i18n.js";
 import { fmtDate } from "../../core/util.js";
 import { api } from "../../core/api.js";
 import { inputStats, filesOf, baseName, fileIcon, extOf, fmtSize } from "./stats.js";
+import { keyLabel } from "./extract.js";
 
 const IN_ICON = { missing: "○", requested: "✉", partial: "◐", received: "●", na: "–" };
 
-export function InputFiles({ list, onDelete }) {
+export function InputFiles({ list, onDelete, onExtract }) {
+  const lang = getLang() === "en" ? "en" : "sk";
   const [onlyRec, setOnlyRec] = useState(false);
   const [stats, setStats] = useState({});
   const withFiles = list.filter(i => filesOf(i).length && (!onlyRec || i.status === "received" || i.status === "partial"));
@@ -60,6 +62,11 @@ export function InputFiles({ list, onDelete }) {
                 </div>
                 <b>{i.name}</b>
                 <small className="muted">{[i.provider, i.received && `${t("in_received").toLowerCase()} ${fmtDate(i.received)}`].filter(Boolean).join(" · ")}</small>
+                {(i.facts || []).length > 0 && (
+                  <div className="dash-facts">
+                    {i.facts.slice(0, 6).map((f, k) => <span key={k} className="chip" title={`${keyLabel(f.key, lang)} · ${f.file}${f.page ? " · " + t("exPage", { p: f.page }) : ""}`}>{keyLabel(f.key, lang).replace(/ – .*| \(.*/, "")} {f.value} {f.unit}</span>)}
+                  </div>
+                )}
                 <div className="dash-files">
                   {filesOf(i).map(f => {
                     const st = stats[f.path];
@@ -68,6 +75,7 @@ export function InputFiles({ list, onDelete }) {
                         <span className="fx">{fileIcon(f.path)}</span>
                         <button className="link" onClick={() => api.sys.openPath(f.path)}>{baseName(f.path)}</button>
                         <small>{st ? (st.exists ? `${fmtSize(st.size)} · ${new Date(st.modified).toLocaleDateString(loc())}` : "⚠ " + t("inFileGone")) : ""}</small>
+                        {onExtract && /\.pdf$/i.test(f.path) && <button className="ghost sm" title={t("exBtnHint")} onClick={() => onExtract(f.path, i.id)}>🔎</button>}
                         <button className="ghost sm" title={t("inReveal")} onClick={() => api.call("reveal_path", { p: f.path })}>📂</button>
                       </div>
                     );

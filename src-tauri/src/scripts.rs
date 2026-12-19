@@ -92,8 +92,7 @@ pub fn script_run(app: S, python: String, code: Option<String>, name: String, ar
     let mut c = command(&python);
     let mut tmp_file: Option<PathBuf> = None;
     if let Some(code) = code.filter(|c| !c.is_empty()) {
-        let dir = std::env::temp_dir().join("project-manager-scripts");
-        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        let dir = crate::tmpdir::sub("scripts");
         let safe: String = name.chars().map(|c| if c.is_ascii_alphanumeric() || c == '_' || c == '-' { c } else { '_' }).collect();
         let f = dir.join(format!("{safe}_{id}.py"));
         std::fs::write(&f, code).map_err(|e| e.to_string())?;
@@ -250,6 +249,8 @@ pub async fn py_adopt(app: tauri::AppHandle, path: String) -> Result<(), String>
 }
 
 const PBS_TAG: &str = "20241219";
+/// SHA-256 of that archive, pinned here (checked against the download, not against a file from the same server)
+const PBS_SHA256: &str = "de7e417d1abc46f187790a06a1a691532793f509e0b7f8be79cec25c5fb5f108";
 const PBS_FILE: &str = "cpython-3.12.8%2B20241219-x86_64-pc-windows-msvc-install_only.tar.gz"; // python-build-standalone (astral-sh)
 
 /// download Python 3.12 (python-build-standalone, SHA-256 checked) and the libraries of the converter and scripts
@@ -270,11 +271,8 @@ pub async fn py_install(app: tauri::AppHandle) -> Result<(), String> {
             let url = format!("https://github.com/astral-sh/python-build-standalone/releases/download/{PBS_TAG}/{PBS_FILE}");
             let file = tmp.join("python.tar.gz");
             crate::updater::http(&url, "", "application/octet-stream", Some(&file))?;
-            let sum = tmp.join("python.sha256");
-            crate::updater::http(&format!("{url}.sha256"), "", "application/octet-stream", Some(&sum))?;
-            let want = std::fs::read_to_string(&sum).map_err(|e| e.to_string())?.split_whitespace().next().unwrap_or("").to_lowercase();
             let data = std::fs::read(&file).map_err(|e| e.to_string())?;
-            if want.len() != 64 || crate::updater::sha256_hex(&data) != want {
+            if crate::updater::sha256_hex(&data) != PBS_SHA256 {
                 return Err("SHA-256 of the downloaded Python does not match – not installed".to_string());
             }
             py_event(&app, "step", "extract");

@@ -6,6 +6,7 @@ import { api } from "../../core/api.js";
 import { ask } from "../../core/dialog.jsx";
 import { useRecord } from "../../core/useRecord.js";
 import { LinkChips } from "../../core/Links.jsx";
+import { TagField } from "../../core/TagField.jsx";
 
 const tagsOf = s => String(s || "").split(/[,#]/).map(x => x.trim()).filter(Boolean);
 
@@ -15,10 +16,10 @@ function Editor({ rec, data, actions, onDelete }) {
     <div className="kb-ed">
       <input className="kb-title" value={v.title || ""} placeholder={t("kbTitlePh")} onChange={e => patch({ title: e.target.value })} />
       <div className="inline">
-        <input className="grow" value={v.tags || ""} placeholder={t("kbTagsPh")} onChange={e => patch({ tags: e.target.value })} />
         <select value={v.projectId || ""} onChange={e => patch({ projectId: e.target.value }, true)}><option value="">{t("noProject")}</option>{data.projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
         <button className="ghost danger" title={t("delete")} onClick={onDelete}>🗑</button>
       </div>
+      <TagField value={v.tags} onChange={x => patch({ tags: x }, true)} data={data} kind="note" text={`${v.title || ""}\n${v.body || ""}`} />
       <textarea className="kb-body" value={v.body || ""} placeholder={t("kbBodyPh")} onChange={e => patch({ body: e.target.value })} />
       <LinkChips value={v.links || []} onChange={l => patch({ links: l }, true)} data={data} actions={actions} self={{ type: "kb", id: v.id }} />
     </div>
@@ -49,7 +50,7 @@ export default function KBPage({ data, actions, route }) {
               <small>{tagsOf(x.tags).map(g => "#" + g).join(" ")}{x.projectId ? " · " + (pname(x.projectId) || "") : ""} · {new Date(x.updated || x.created).toLocaleDateString(loc())}</small>
             </button>
           ))}
-          {!list.length && <div className="empty">{all.length ? t("search_none") : t("kbEmpty")}</div>}
+          {!list.length && all.length > 0 && <div className="empty">{t("search_none")}</div>}
         </div>
         {cur ? <Editor key={cur.id} rec={cur} data={data} actions={actions} onDelete={async () => { if (await ask(t("deleteConfirm"))) { await api.remove("kb", cur.id); setSel(""); } }} />
           : <div className="kb-ed empty-big"><img src="./cat.svg" alt="" /><p>{t("kbHint")}</p><button className="primary" onClick={add}>＋ {t("kbNew")}</button></div>}

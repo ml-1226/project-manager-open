@@ -1,3 +1,9 @@
 /* Monochrome emoji (Noto Emoji, SIL OFL 1.1, package @fontsource/noto-emoji) – used only in the Workbench layout, as the last font of the stack,
    so every emoji in the interface draws as one line-icon set in the text colour. One file (not subsets): a sequence such as ☑ + U+FE0F must sit in one font. */
 @font-face { font-family: "PM Emoji"; font-weight: 400; font-display: swap; src: url("../node_modules/@fontsource/noto-emoji/files/noto-emoji-emoji-400-normal.woff2") format("woff2"); }
+
+/* Line icons (Lucide, ISC) re-mapped onto the emoji / symbols the interface uses – first in the Workbench font stack, so ✉ ☑ 🕘 🗑 📋 … draw as one
+   icon set. Only the code points listed in scripts/icon-map.json are in the file (build: scripts/build-icon-font.py). */
+@font-face { font-family: "PM Icons"; font-weight: 400; font-display: swap; src: url("./fonts/pm-icons.woff2") format("woff2"); }
+/* notes and other user content keep their own emoji in every look (the Workbench rule in bench.css does the same for its font stack) */
+:is(.md, .note-ed, .note-body, [contenteditable="true"], .std-md, .tl-md) { font-family: "PM Inter", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
