@@ -36,9 +36,9 @@ export async function pdfPages(path, onPage, max = 120) {
   }
 }
 
-/** plain text of a PDF (for full-text indexes); onPage(i, n) reports progress */
-export async function pdfText(path, onPage) {
-  return (await pdfPages(path, onPage, Infinity)).map(p => p.text).join("\n");
+/** plain text of a PDF (for full-text indexes); onPage(i, n) reports progress; maxPages = only the first pages (a quick look for the AI sorting) */
+export async function pdfText(path, onPage, maxPages = Infinity) {
+  return (await pdfPages(path, onPage, maxPages)).map(p => p.text).join("\n");
 }
 
 /** bare pages of a PDF that exists only in memory (live preview of an export) */

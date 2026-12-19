@@ -5,6 +5,7 @@ import { api } from "../../core/api.js";
 import { t } from "../../core/i18n.js";
 import { PdfAt } from "./Bookmarks.jsx";
 import { ProjectStandards, mainFile } from "./Library.jsx";
+import { detectStandards, standardOf } from "./stdnames.js";
 
 export default {
   id: "library",
@@ -14,7 +15,7 @@ export default {
   order: 55,
   collections: ["standards", "bookmarks"],
   overlays: { pdfAt: PdfAt },
-  services: { mainFile },
+  services: { mainFile, detectStandards, standardOf },
   commands: a => [{ id: "bm-list", icon: "🔖", label: t("bmTitle"), keys: "bookmark záložka norma standard pdf page strana", run: () => a.go({ view: "library" }) }],
   // full text of the PDFs (indexed in the library) – also found by Ctrl+K
   searchAsync: async (d, q) => {

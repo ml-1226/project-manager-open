@@ -18,6 +18,13 @@ Karta **Vstupy** v projekte eviduje podklady, ktoré potrebuješ (SLD, parametre
 
 **🔎 Scan inputs** prehľadá priečinok `.inputs` v priečinku projektu (alebo iný, ktorý nastavíš cez tlačidlo v okne skenu). Nájdené súbory (PDF, Excel, …) priradíš k existujúcim vstupom alebo z nich vytvoríš nové vstupy v skupine; appka navrhne priradenie podľa názvu a podpriečinka. Voliteľne ich rovno označíš ako prijaté.
 
+**Tagy noriem** – ak názov súboru obsahuje označenie normy (G99, P28, G5/5, RfG, IEC 61000-3-6 …), pri súbore sa zobrazí štítok 📚 a po priradení sa uloží k vstupu. Funguje aj bez AI (len rozpoznanie označenia v názve, žiadny text normy sa nečíta).
+
+**🤖 AI návrh pre nezaradené** (iba keď je zapnutý lokálny AI asistent, Nastavenia → AI) – pre súbory bez jasnej zhody podľa slov pošle modelu názov, podpriečinok a prvých ~600 znakov textu (text/CSV/e-mail a prvá strana PDF s textovou vrstvou; skeny bez textu cez Converter → OCR) a model **vyberie zo zoznamu tvojich vstupov** (alebo povie „nič nesedí“). Pri súbore sa ukáže návrh s istotou ●●● / ●●○ / ●○○:
+- **●●●** AI aj pravidlá (zhoda slov) vybrali to isté,
+- **●●○** vybralo len jedno z nich,
+- **●○○** AI a pravidlá sa líšia alebo si je model sám nie je istý – skontroluj.
+Návrh sa **nikdy nepoužije sám**: klikni na štítok (alebo „Prijať istejšie návrhy“ pre všetky ●●●) a až potom **Priradiť**. Model vidí len názvy vstupov, nič nechodí von z PC.
 ### Kľúčové hodnoty z PDF (🔎)
 Pri PDF súbore vstupu (správa od DNO / TSO) je tlačidlo **🔎 Výťah hodnôt**. Appka prečíta text PDF (do 120 strán; sken bez textovej vrstvy najprv prever cez OCR v Konvertore) a nájde čísla s jednotkou: **skratový výkon / prúd (max, min), pomer X/R, impedanciu, menovité napätie, frekvenciu, čas vypnutia poruchy**. Pri každom je **strana** (📄 ju otvorí pod zoznamom) a **veta**, v ktorej číslo stojí.
 - Číslo vždy **prepisuje dokument** – nič sa nevymýšľa ani nepočíta. Veličinu určia pravidlá (slová pred číslom); s AI model každé číslo ešte zaradí zo zoznamu veličín (alebo „nič“). Zhoda = **AI = pravidlá**; nezhoda: platí pravidlo a AI návrh sa ukáže s tlačidlom *Použiť*; len od AI = nezaškrtnuté.

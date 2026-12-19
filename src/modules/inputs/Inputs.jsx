@@ -103,6 +103,7 @@ function Row({ it, cats, actions, onMove, onDelete, open, setOpen }) {
         </select>
         <div className="in-name">
           <input value={v.name || ""} title={v.name || ""} placeholder={t("inName")} onChange={e => patch({ name: e.target.value })} />
+          {v.stds?.length > 0 && <span className="in-stds" title={t("isStds")}>{v.stds.map(x => <span key={x} className="badge">📚 {x}</span>)}</span>}
           {v.description && <ListView className="in-desc" text={v.description} max={open ? 0 : 8} onClick={() => setOpen(!open)} />}
         </div>
         <input value={v.provider || ""} placeholder="—" list="in-providers" onChange={e => patch({ provider: e.target.value })} />

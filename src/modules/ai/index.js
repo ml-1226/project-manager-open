@@ -4,6 +4,8 @@ import MANUAL from "./manual.md?raw";
 import { AiSettings } from "./AiSettings.jsx";
 import { aiReady, aiAsk, aiJson, aiStatus, aiEnabled } from "./ai.js";
 import { explainErrorPrompt } from "./prompts.js";
+import { sortOne, sortAll } from "./sort.js";
+import { combine } from "../../core/suggest.js";
 import { aiTerms, aiRerank } from "./smartsearch.js";
 import { aiTags } from "./tags.js";
 import { aiPickPages } from "./pdfask.js";
@@ -15,6 +17,8 @@ export default {
   order: 98,
   settings: [{ order: 96, view: AiSettings }],
   services: { aiReady, aiAsk, aiJson, aiStatus, aiEnabled, aiExplainError: async o => aiAsk({ ...explainErrorPrompt(o), maxTokens: 300 }),
+    // AI-assisted sorting (constrained choice from a short list, see sort.js): other modules never see prompts, only suggestions
+    sugCombine: combine, aiSortOne: spec => sortOne(aiAsk, spec), aiSortAll: (items, build, o) => sortAll(aiAsk, items, build, o),
     // Ctrl+K "search by meaning": more search terms / the best hits in order of relevance (core/smartsearch.js)
     aiSearchTerms: q => aiTerms(aiAsk, q), aiSearchRerank: (q, items) => aiRerank(aiAsk, q, items),
     // tag suggestions (core/TagField.jsx): picks from the tags in use + a few new ones, a proposal only
@@ -33,6 +37,8 @@ export default {
       aiIdle: "Uvoľniť z pamäte po nečinnosti (min)", aiNote: "Odpovede malého modelu môžu byť nepresné – ber ich ako nápovedu a skontroluj. Z AI sa nikdy nespúšťa kód sám: bloky vidíš a kontroluješ ty.",
       aiExplain: "Vysvetli chybu (AI)", aiExplaining: "AI číta chybu…", aiExplainTitle: "AI vysvetlenie", aiExplainNote: "Odpoveď malého lokálneho modelu – môže sa mýliť.", aiErr: "AI neodpovedala: {msg}",
       aiOff: "AI je vypnutá alebo nestiahnutá – Nastavenia → AI.",
+      sgSrcRules: "z pravidiel (zhoda slov / označenia normy)", sgSrcAi: "navrhla AI", sgSrcBoth: "AI aj pravidlá sa zhodujú", sgDisagree: "pravidlá tipujú: {x}",
+      sgConf_high: "istota: vysoká", sgConf_medium: "istota: stredná", sgConf_low: "istota: nízka – skontroluj", sgRun: "AI triedi {i}/{n}…",
       aiCompute: "Výpočet", aiDevice: "Kde sa model počíta", aiDevAuto: "Automaticky (grafická karta, inak procesor)", aiDevCpu: "Iba procesor",
       aiOnGpu: "grafická karta", aiOnCpu: "procesor", aiWillGpu: "použije sa grafická karta", aiWillCpu: "iba procesor (nastavené)", aiNoGpu: "grafická karta s Vulkanom sa nenašla – použije sa procesor", aiTokS: "tok/s", aiDiag: "Diagnostika grafickej karty (výstup llama-server --list-devices)", aiDiagAgain: "Skúsiť znova", aiDiagCopy: "Kopírovať", aiUpdate: "Aktualizovať spúšťač ({size})", aiUpdateHint: "Nainštalovaný spúšťač je starší (iba procesor). Nová verzia vie používať grafickú kartu; model sa nesťahuje znova.",
       aiFallback: "Grafická karta sa nepodarila, model beží na procesore: {msg} (zmena nastavenia vyššie to skúsi znova).",
@@ -48,6 +54,8 @@ export default {
       aiIdle: "Release from memory after idle (min)", aiNote: "A small model can be wrong – treat answers as a hint and check them. The AI never runs code by itself: you see and check the blocks.",
       aiExplain: "Explain the error (AI)", aiExplaining: "AI is reading the error…", aiExplainTitle: "AI explanation", aiExplainNote: "Answer of a small local model – it can be wrong.", aiErr: "The AI did not answer: {msg}",
       aiOff: "AI is off or not downloaded – Settings → AI.",
+      sgSrcRules: "from the rules (word match / standard designation)", sgSrcAi: "suggested by the AI", sgSrcBoth: "AI and rules agree", sgDisagree: "rules guess: {x}",
+      sgConf_high: "confidence: high", sgConf_medium: "confidence: medium", sgConf_low: "confidence: low – check it", sgRun: "AI is sorting {i}/{n}…",
       aiCompute: "Compute", aiDevice: "Where the model runs", aiDevAuto: "Automatic (graphics card, else processor)", aiDevCpu: "Processor only",
       aiOnGpu: "graphics card", aiOnCpu: "processor", aiWillGpu: "the graphics card will be used", aiWillCpu: "processor only (setting)", aiNoGpu: "no graphics card with Vulkan found – the processor is used", aiTokS: "tok/s", aiDiag: "Graphics card diagnostics (output of llama-server --list-devices)", aiDiagAgain: "Check again", aiDiagCopy: "Copy", aiUpdate: "Update the runtime ({size})", aiUpdateHint: "The installed runtime is older (processor only). The new one can use the graphics card; the model is not downloaded again.",
       aiFallback: "The graphics card failed, the model runs on the processor: {msg} (changing the setting above tries again).",
