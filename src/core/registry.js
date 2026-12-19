@@ -45,6 +45,8 @@ function build(list) {
     /** items of the project's export menu: { order, icon, label (i18n key), hint, run(project, data, actions) } */
     projectExports: flat("projectExports"),
     today: flat("today"),
+    /** tools under a text the user is reading: { order, slot: "note" | "mail", view({ kind, id, title, text, projectId, data, actions }) } (translate, summary …) */
+    textTools: flat("textTools"),
     settings: flat("settings"),
     floating: flat("floating"),
     sideFoot: flat("sideFoot"),

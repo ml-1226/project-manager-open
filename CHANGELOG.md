@@ -3,6 +3,13 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Translate (SK ⇄ EN) and automatic summary of long notes / e-mails** (module "AI at work", needs the local AI; nothing is stored except the summaries of notes, nothing is applied by itself).
+  Under every note and in the "Task from an e-mail" window: **🌐 Translate** (language recognised by rules, ⇄ turns the direction, long text in parts with the original paragraphs / Markdown, a glossary of grid-code terms in the prompt,
+  numbers compared with the original, result next to the original – copy or save as a new note) and a **3–4 sentence summary** that appears by itself under a long text (notes ≥ 1 500 characters, e-mails ≥ 750; after you stop typing;
+  a sentence with a number that is not in the text is dropped; kept per note, redone after a > 30 % change; off / threshold in Settings → Other). Also a "Translate and summarise" tab on the AI at work page.
+  New generic manifest key `textTools` (`slot: "note" | "mail"`), `plugins/aiwork/text.js` (pure), `tests/aitext.test.js`; the e-mail dialog now also gets the whole body with line breaks (`bodyKeepLines`). Not verified with the real Qwen3-1.7B (quality / speed of Slovak ⇄ English).
+
 ## 1.4.1 – 2026-12-19
 - **AI-assisted sorting (needs the optional local AI of 1.2.0; every feature also has a rule-based fallback and nothing is applied without a click)**:
   Scan inputs gets **🤖 AI suggestions for unsorted** (file → input, from the name, folder and the first page of the text) and **📚 standard tags** from the designation in the file name (G99, P28, G5/5, RfG …);
