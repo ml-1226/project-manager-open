@@ -3,6 +3,16 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Converter: smarter adding of files.** The engine (1.1.0, `--scan`) only looks into a new PDF / image: which pages are a drawing, a scan or text, and the sheet size. Under the file
+  list the app suggests the tool ("2× drawing A1 → Drawing from PDF", one click); files dropped on a tool that does not take them switch to one that does. Rules only, no AI needed.
+- **Converter: names from the content (✨).** Reads the title block (bottom-right corner) or the header and proposes `HWF-E-102 Single line diagram` instead of `…_page3`; a PDF with
+  several drawings gets a name per page (`outs` in the job file). Printed labels (Drawing No / Číslo výkresu / Title / Názov) first, the local AI fills the gaps; its answer is used
+  only when the number is in the text letter for letter (grounded) – it cannot invent a name. The suggestion is editable, ↺ restores the original name, duplicate outputs block the run.
+- **Converter: an error explained.** Known engine messages (password, no OCR language, output file open, memory, Word, sheet too large for Word, page range, missing / damaged file) are
+  explained at once by rules; for any other and with the AI on, "Explain (AI)".
+- Code: `src/modules/converter/smart.js` (pure, `tests/converter-smart.test.js`), `conv_scan` command, `converter-engine/pm_engine.py` (AGPL part) `--scan` and per-page `outs`.
+
 ## 1.3.1 – 2026-12-18
 - **One line-icon set instead of emoji (all looks).** The symbols the interface uses (✉ ☑ 🕘 🗑 📋 📅 📁 ⚠ ✓ ▶ … ~140 code points, see `scripts/icon-map.json`) now draw as Lucide line icons in the text colour,
   so they match the sidebar icons in both themes and in the Classic, Calm and Workbench looks. Done with one small font (`src/fonts/pm-icons.woff2`, 24 kB) in front of the emoji font – no text or layout changed; arrows, stickers and

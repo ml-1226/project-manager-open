@@ -6,12 +6,14 @@ Project Manager app over a JSON protocol; no window of its own.
 
     pm-converter-engine.exe --info                 -> one JSON line: version, tools, OCR languages, Word
     pm-converter-engine.exe --job JOB.json         -> JSON lines on stdout (progress / done / error / end)
+    pm-converter-engine.exe --scan JOB.json        -> JSON lines "scan" (page kinds + text of the title block), then "end"
 
 Job file:
     {"tool": "extract" | "word2pdf" | "pdf2word" | "ocr",
      "files": [{"in": "C:/a.pdf", "out": "C:/a_EXTRACTED.svg"}, ...],
      "options": {...},                     # see TOOLS below
      "cancel": "C:/.../job.cancel"}        # the app creates this file to stop after the current page
+    ("extract" only) a file may carry "outs": {"1": "C:/a/E-102.svg", ...} = output path of each page (page number from 1)
 
 Reliability:
   * every file is converted on its own – one bad file never stops the batch
@@ -31,7 +33,7 @@ import tempfile
 import time
 import traceback
 
-ENGINE_VERSION = "1.0.0"
+ENGINE_VERSION = "1.1.0"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # ocr.py next to this file (also in -I mode)
 
 # --------------------------------------------------------------------------- protocol
@@ -145,7 +147,7 @@ def page_list(spec: str, count: int) -> list[int]:
     return pages
 
 
-def run_extract(fin, fout, o, progress, check):
+def run_extract(fin, fout, o, progress, check, outs=None):
     import pymupdf
     from PIL import Image
 
@@ -160,6 +162,10 @@ def run_extract(fin, fout, o, progress, check):
         for n, i in enumerate(pages):
             check()
             target = f"{base}_page{i + 1}{ext}" if multi else fout
+            custom = (outs or {}).get(str(i + 1))
+            if custom and os.path.splitext(custom)[1].lower() == ext:  # a name chosen in the app (from the title block)
+                target = custom
+                os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
             progress(f"Page {i + 1}/{doc.page_count}", (n + 0.5) / len(pages))
             page = doc[i]
             tmp = tmp_target(target)
@@ -377,7 +383,7 @@ def run_job(job: dict) -> int:
                 os.makedirs(os.path.dirname(os.path.abspath(fout)), exist_ok=True)
                 emit("start", file=i, name=os.path.basename(fin))
                 if tool == "extract":
-                    r = run_extract(fin, fout, o, progress, check)
+                    r = run_extract(fin, fout, o, progress, check, f.get("outs"))
                 elif tool == "word2pdf":
                     r = run_word2pdf(word, fin, fout, o, progress, check)
                 elif tool == "pdf2word":
@@ -411,6 +417,80 @@ def run_job(job: dict) -> int:
     return 0 if failed == 0 else 1
 
 
+# --------------------------------------------------------------------------- scan: what is in the file (for the app's suggestions)
+SCAN_MAX_PAGES = 60          # pages that are inspected in detail (the page count is always the real one)
+SCAN_MIN_TEXT = 20           # fewer characters of real text = a scanned page (same limit as ocr.MIN_TEXT_CHARS)
+SCAN_A3_LONG = 1191 * 1.05   # pt; larger sheets are drawings (same rule as ocr.is_drawing)
+SCAN_TB_CHARS = 700
+SCAN_HEAD_CHARS = 500
+IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp")
+
+
+def _lines(words):
+    """words (x0, y0, x1, y1, text, ...) -> text lines in reading order"""
+    rows = []
+    for w in sorted(words, key=lambda w: ((w[1] + w[3]) / 2, w[0])):
+        h = max(w[3] - w[1], 1)
+        if rows and abs((w[1] + w[3]) / 2 - rows[-1][0]) < h * 0.6:
+            rows[-1][1].append(w)
+        else:
+            rows.append([(w[1] + w[3]) / 2, [w]])
+    return "\n".join(" ".join(x[4] for x in sorted(r[1], key=lambda x: x[0])) for r in rows)
+
+
+def scan_page(page, n: int) -> dict:
+    import pymupdf
+
+    w, h = page.rect.width, page.rect.height
+    text = page.get_text().strip()
+    kind = "scan" if len(text) < SCAN_MIN_TEXT else "text"
+    if kind == "text" and max(w, h) > SCAN_A3_LONG:
+        kind = "drawing"
+    elif kind == "text" and len(text) < 2500:
+        try:
+            if len(page.get_cdrawings()) > 400:
+                kind = "drawing"
+        except Exception:
+            pass
+    item = {"p": n, "kind": kind, "w": round(w), "h": round(h), "chars": len(text), "tb": "", "head": ""}
+    if kind != "scan":
+        # title block of a drawing = bottom-right corner of the sheet, as it is displayed (page rotation applied)
+        m = page.rotation_matrix
+        words = []
+        for x in page.get_text("words"):
+            r = pymupdf.Rect(*x[:4]) * m
+            words.append((r.x0, r.y0, r.x1, r.y1, x[4]))
+        tb = [x for x in words if (x[0] + x[2]) / 2 > w * 0.55 and (x[1] + x[3]) / 2 > h * 0.72]
+        item["tb"] = _lines(tb)[:SCAN_TB_CHARS]
+        item["head"] = _lines([x for x in words if (x[1] + x[3]) / 2 < h * 0.3])[:SCAN_HEAD_CHARS]
+    return item
+
+
+def scan_file(path: str) -> dict:
+    ext = os.path.splitext(path)[1].lower()
+    if ext in IMAGE_EXTS:
+        if not os.path.isfile(path):
+            raise UserError(f"File not found: {path}")
+        return {"pages": 1, "items": [{"p": 1, "kind": "scan", "w": 0, "h": 0, "chars": 0, "tb": "", "head": ""}], "sample": ""}
+    with open_pdf(path) as doc:
+        items = [scan_page(doc[i], i + 1) for i in range(min(doc.page_count, SCAN_MAX_PAGES))]
+        # text for the language guess: the first digital pages
+        sample = " ".join(doc[it["p"] - 1].get_text()[:1500] for it in items if it["kind"] != "scan")[:3000]
+        return {"pages": doc.page_count, "items": items, "sample": " ".join(sample.split())}
+
+
+def run_scan(job: dict) -> int:
+    for i, f in enumerate(job.get("files") or []):
+        try:
+            emit("scan", file=i, **scan_file(f.get("in", "")))
+        except UserError as e:
+            emit("scan", file=i, error=str(e))
+        except Exception as e:
+            emit("scan", file=i, error=f"{type(e).__name__}: {e}")
+    emit("end", ok=0, failed=0)
+    return 0
+
+
 def info() -> dict:
     langs = {}
     try:
@@ -428,7 +508,7 @@ def info() -> dict:
     except Exception:
         pass
     return {"engine": "pm-converter", "version": ENGINE_VERSION, "tools": ["extract", "word2pdf", "pdf2word", "ocr"],
-            "langs": langs, "word": has_word}
+            "langs": langs, "word": has_word, "features": ["scan", "outs"]}
 
 
 def main(argv) -> int:
@@ -440,7 +520,10 @@ def main(argv) -> int:
         with open(path, encoding="utf-8") as f:
             job = json.load(f)
         return run_job(job)
-    emit("error", file=-1, msg="usage: --info | --job JOB.json")
+    if "--scan" in argv:
+        with open(argv[argv.index("--scan") + 1], encoding="utf-8") as f:
+            return run_scan(json.load(f))
+    emit("error", file=-1, msg="usage: --info | --job JOB.json | --scan JOB.json")
     return 2
 
 
