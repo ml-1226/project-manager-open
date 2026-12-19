@@ -3,6 +3,11 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Automatic summary of every script run.** After a successful run the **limit check** (plain code, when you wrote limits) and – with the local AI switched on – a short **🤖 summary** are made **by themselves**, no click;
+  they are stored with the run (history of runs shows "⚠ outside limits: n" and the summary text), also for runs from the scheduler / project card. Numbers in the AI text that are not in the log get a warning.
+  One question at a time; switch in the box "What came out" (**Summarise automatically after every run**, on by default – turn it off if you do not want the model loaded after each run). The log box grows with the summary instead of clipping it.
+
 ## 1.4.1 – 2026-12-19
 - **AI-assisted sorting (needs the optional local AI of 1.2.0; every feature also has a rule-based fallback and nothing is applied without a click)**:
   Scan inputs gets **🤖 AI suggestions for unsorted** (file → input, from the name, folder and the first page of the text) and **📚 standard tags** from the designation in the file name (G99, P28, G5/5, RfG …);
