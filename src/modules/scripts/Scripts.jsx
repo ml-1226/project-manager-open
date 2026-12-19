@@ -18,7 +18,7 @@ import { Pen } from "../../core/ui.jsx";
 import PathField from "../../core/PathField.jsx";
 import { ask, askText } from "../../core/dialog.jsx";
 import ProjectBind from "./ProjectBind.jsx";
-import { AiExplain, AiScriptBlocks } from "./AiBits.jsx";
+import { AiExplain, AiScriptBlocks, RunSummary } from "./AiBits.jsx";
 import RunsBox from "./Runs.jsx";
 import { trackRun } from "./history.js";
 
@@ -388,6 +388,7 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
           </div>
         ))}
         {!run && log.some(l => l.t === "err") && <AiExplain key={runAt} code={code} log={log} line={hints[0]?.line} />}
+        {!run && log.some(l => l.t === "ok") && <RunSummary key={"s" + runAt} log={log} name={s.file} keyId={s.id} />}
         <pre className="sc-log" ref={logRef}>{log.length ? log.map((l, i) => <div key={i} className={"l-" + l.t}>{l.line}</div>) : <span className="muted">{t("scLogEmpty")}</span>}</pre>
       </>,
     },

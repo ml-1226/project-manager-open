@@ -27,3 +27,5 @@ Model má 1,7 miliardy parametrov – je to pomocník, nie expert. Slovenčinu r
 ### Ctrl+K – hľadanie podľa zmyslu (✨)
 Hľadanie v Ctrl+K berie napísaný text ako celok („napätie merania“ nenájde „meranie napätia“). Tlačidlo **✨ Podľa zmyslu** (alebo **Tab**) hľadá po slovách, aj podľa tvarov slov („merania ~ meranie“), prekladov a synonym (SK ↔ EN, skratky ako SCR, FRT, PPC) a zoradí výsledky podľa toho, koľko slov z otázky obsahujú. To funguje aj **bez AI**.
 So zapnutou AI model navyše navrhne pár ďalších hľadaných slov a z najlepších 15 nálezov vyberie tie, ktoré odpovedajú na otázku (poradie). **Nikdy nič neskryje** – čo nevyberie, zostane nižšie v poradí. Nové nálezy majú ✨. Model sa načíta až po kliknutí na ✨.
+
+- **Návrh odpovede na mail**, **Výťah hodnôt z PDF** a **Čo vyšlo** po behu skriptu – pozri kapitoly Thunderbird a maily, Vstupy a Skripty. Spoločné pravidlo: čísla a fakty pochádzajú z dokumentu / logu / projektu, AI ich iba zaraďuje alebo formuluje, a nič sa neuloží ani neodošle bez tvojho kliknutia.

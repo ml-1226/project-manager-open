@@ -4,6 +4,14 @@ Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `
 The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
+- **✉ Reply draft for a mail.** Ctrl+K → "Reply draft for the selected e-mail" (or *Draft a reply* in the task dialog): pick the project and get a short reply from the project state (inputs missing / requested, language of the
+  mail). Without the AI a template, with the local AI a model text that may use only those facts (fenced as data, bounded JSON). Shown in an editable field, *Copy* → paste into Thunderbird; **never sent or stored**.
+- **🔎 Key values from a PDF.** A PDF in an input (DNO / TSO report) → fault level max/min, X/R, impedance, voltage, frequency, clearing time with the **page** and the **sentence** (page viewer in the dialog). Numbers are found
+  by regular expressions in the PDF text (never invented), rules say which quantity, the optional AI only files each number under a quantity (0 = none; a quantity whose unit does not fit is refused). Rules + AI agree = "AI = rules";
+  only ticked rows are saved (input detail → *Key values*, chips in the Files view). `core/PdfView.jsx`: new `pdfPages()`.
+- **📊 What came out.** After a successful script run (Scripts and the builder's Run tab): optional limits (`U 0.9 .. 1.1`, `I <= 100`) are checked against `name = number` lines of the log by plain code – outside values shown at once,
+  a limit with no value in the log is marked "?" (not OK). With the AI the button *Summarise the result* writes 3–5 sentences that repeat that check.
+- Tests: `tests/mailreply.test.js`, `tests/extract.test.js`, `tests/summary.test.js`. ADR-0006.
 - **Comparison of two script runs.** Every run of a script (by hand, scheduler or project card) is now kept: inputs, output and the result files from the output folder (PNG/SVG plots, CSV / Excel / JSON tables,
   small text files) are copied to `<data>/script-runs/` by the new Rust command `run_snapshot` (8 MB per file, 24 MB / 60 files per run, last 10 unpinned runs per script; runs can be named, pinned, deleted).
   The new box "Runs and comparison" on the script page opens a side-by-side comparison A ↔ B: tables with changed cells, Δ and Δ %, added / removed rows and columns (rows matched by key column, tolerance, own

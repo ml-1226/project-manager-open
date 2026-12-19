@@ -27,3 +27,5 @@ The model has 1.7 billion parameters – a helper, not an expert. It understands
 ### Ctrl+K – search by meaning (✨)
 The Ctrl+K search takes the typed text as a whole (“voltage measurement” does not find “measurement of voltage”). The **✨ By meaning** button (or **Tab**) searches word by word, also by word forms (“merania ~ meranie”), translations and synonyms (SK ↔ EN, abbreviations such as SCR, FRT, PPC) and ranks the results by how many words of the question they contain. That works **without the AI** too.
 With the AI on, the model also proposes a few more search words and, from the best 15 hits, picks the ones that answer the question (the order). It **never hides anything** – what it does not pick stays lower in the list. New hits are marked ✨. The model loads only after you click ✨.
+
+- **Reply draft for a mail**, **Key values from a PDF** and **What came out** after a script run – see the chapters Thunderbird and mail, Inputs and Scripts. The common rule: the numbers and facts come from the document / log / project, the AI only files or words them, and nothing is saved or sent without your click.
