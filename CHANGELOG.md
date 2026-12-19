@@ -4,6 +4,14 @@ Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `
 The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
+- **Converter: smarter adding of files.** The engine (1.1.0, `--scan`) only looks into a new PDF / image: which pages are a drawing, a scan or text, and the sheet size. Under the file
+  list the app suggests the tool ("2× drawing A1 → Drawing from PDF", one click); files dropped on a tool that does not take them switch to one that does. Rules only, no AI needed.
+- **Converter: names from the content (✨).** Reads the title block (bottom-right corner) or the header and proposes `HWF-E-102 Single line diagram` instead of `…_page3`; a PDF with
+  several drawings gets a name per page (`outs` in the job file). Printed labels (Drawing No / Číslo výkresu / Title / Názov) first, the local AI fills the gaps; its answer is used
+  only when the number is in the text letter for letter (grounded) – it cannot invent a name. The suggestion is editable, ↺ restores the original name, duplicate outputs block the run.
+- **Converter: an error explained.** Known engine messages (password, no OCR language, output file open, memory, Word, sheet too large for Word, page range, missing / damaged file) are
+  explained at once by rules; for any other and with the AI on, "Explain (AI)".
+- Code: `src/modules/converter/smart.js` (pure, `tests/converter-smart.test.js`), `conv_scan` command, `converter-engine/pm_engine.py` (AGPL part) `--scan` and per-page `outs`.
 - **Map of projects (Plan → Project map).** Every project can have a site (place or coordinates); the map shows them coloured by project health (green / orange / red / grey, hollow = on hold or
   preparation), with zoom, pan, merging of close points and a project card. The site is set in the project overview (new *Site* panel), in the map's dialog – place search from a built-in list
   (Britain + Ireland in detail, big cities of the world), coordinates (`57.15, -2.09`, `57.15N 2.09W`) or a click on the map. **Offline:** the base map is a simplified Natural Earth outline

@@ -147,6 +147,7 @@ window.pm = {
     }
     // stand-in model for the screenshots / UI tests of the AI helpers (answers are canned, shaped like the real schema)
     if (cmd === "ai_ask" && a.schema?.properties?.title) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 900)); return JSON.stringify({ title: "Send updated fault level data", project: "1", due: "1", summary: "Alex asks for the updated fault level data of the Hill Wind Farm connection; the DNO review meeting is only mentioned.", certainty: "high" }); }
+    if (cmd === "ai_ask" && a.schema?.properties?.number) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 500)); const m = /Drawing No:\s*(\S+)/.exec(a.user); const ti = /Drawing title:\s*([^\n]+)/.exec(a.user); return JSON.stringify({ number: m?.[1] || "", title: ti?.[1] || "", certainty: "high" }); }
     // AI at work (plugins/aiwork): the stand-in model works from the lines it is given, so the screenshots show real data
     if (cmd === "ai_ask" && a.schema?.properties?.found) {
       (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 700));
@@ -168,8 +169,14 @@ window.pm = {
     if (cmd === "blob_read") return blobs[a.id] || "";
     if (cmd === "blob_remove") return delete blobs[a.id];
     if (cmd === "pick_files") return ["C:\\Projects\\Hill Wind Farm\\SLD rev C.pdf", "C:\\Projects\\Hill Wind Farm\\Layout A1.pdf"];
-    if (cmd === "conv_info") return { found: true, kind: "engine", version: "1.0.0", path: "C:\\PM\\converter\\pm-converter-engine.exe", tools: ["extract", "word2pdf", "pdf2word", "ocr"], langs: { "sk": "slovenčina", "en-US": "English (US)" }, word: true };
+    if (cmd === "conv_info") return { found: true, kind: "engine", version: "1.0.0", path: "C:\\PM\\converter\\pm-converter-engine.exe", tools: ["extract", "word2pdf", "pdf2word", "ocr"], langs: { "sk": "slovenčina", "en-US": "English (US)" }, word: true, features: ["scan", "outs"] };
     if (cmd === "conv_exists") return [];
+    if (cmd === "conv_scan") {
+      // two files of the preview: an A1 drawing with a title block and a 12-page scan
+      const tb = "Drawing title: Single line diagram 33 kV\nDrawing No: HWF-E-102 Rev C";
+      return a.files.map((f, i) => (/layout/i.test(f) ? { file: i, pages: 3, sample: "", items: [1, 2, 3].map(p => ({ p, kind: "drawing", w: 2384, h: 1684, chars: 90, tb: `Drawing title: Layout plan sheet ${p}\nDrawing No: HWF-L-00${p} Rev A`, head: "Hill Wind Farm" })) }
+        : { file: i, pages: 1, sample: "", items: [{ p: 1, kind: "drawing", w: 2384, h: 1684, chars: 83, tb, head: "Hill Wind Farm" }] }));
+    }
     if (cmd === "script_python_info") return { version: "3.12.4", exe: "C:\\Python312\\python.exe", mods: { numpy: true, matplotlib: false } };
     if (cmd === "script_runner_file") return "C:\\Users\\me\\Documents\\Project Manager Data\\scripts\\pm_pf_run.py";
     if (cmd === "script_run" && /PMJSON/.test(a.code || "")) { const id = "sr" + Date.now(); const rows = [["Wind 1", 0.98, "ok"], ["Grid", 1.01, null], ["wind 2", 1.05, "x"], ["Wind 3", 1.12, ""]]; setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "PMJSON" + JSON.stringify({ total: 4, cols: ["bus", "U", "note"], rows }) }), 150); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 200); return id; }
