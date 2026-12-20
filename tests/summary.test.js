@@ -41,3 +41,30 @@ test("summaryPrompt: log tail and check fenced as data, language, no limits text
   const long = summaryPrompt({ log: Array.from({ length: 2000 }, (_, i) => ({ t: "out", line: "line " + i })), lang: "en" });
   assert.ok(long.user.length < 2600);
 });
+
+import { compactCheck, unknownNumbers, summariseRun } from "../src/modules/scripts/summary.js";
+
+test("compactCheck keeps what is needed to show a run later", () => {
+  const r = compactCheck(scanLog(log, parseLimits("U 0.9 .. 1.1\nTHD < 5\nP >= 0").limits));
+  assert.equal(r.checked, 3); assert.equal(r.nBad, 2);
+  assert.deepEqual(r.bad.map(b => [b.label, b.value]), [["U_bus1", 1.12], ["THD", 6.2]]);
+  assert.deepEqual(r.missing, ["P >= 0"]);
+  assert.equal(compactCheck(null), null);
+});
+
+test("unknownNumbers: numbers that are neither in the log nor in the check are reported (small whole numbers are ignored)", () => {
+  const res = scanLog(log, parseLimits("U 0.9 .. 1.1").limits);
+  assert.deepEqual(unknownNumbers("U_bus1 je 1,12, THD 6.2, ale Wind 3 má 1.31 pu a 4 uzly.", log, res), ["1.31"]);
+  assert.deepEqual(unknownNumbers("nič", log, res), []);
+});
+
+test("summariseRun: check without AI, text with AI, the limits stay code", async () => {
+  const a = await summariseRun({ log, limitsText: "THD < 5" });
+  assert.equal(a.text, ""); assert.equal(a.check.nBad, 1);
+  let asked = null;
+  const b = await summariseRun({ ask: async o => { asked = o; return "THD je 6.2 a 9.99 je vymyslené."; }, log, limitsText: "THD < 5", lang: "sk" });
+  assert.match(asked.user, /OUTSIDE: THD = 6.2/);
+  assert.deepEqual(b.unknown, ["9.99"]);
+  const c = await summariseRun({ ask: async () => "ok", log, limitsText: "" });
+  assert.equal(c.check, null);
+});

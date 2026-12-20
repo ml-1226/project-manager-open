@@ -8,6 +8,7 @@ import { sortOne, sortAll } from "./sort.js";
 import { combine } from "../../core/suggest.js";
 import { aiTerms, aiRerank } from "./smartsearch.js";
 import { aiTags } from "./tags.js";
+import { aiFolder } from "./folders.js";
 import { aiPickPages } from "./pdfask.js";
 
 export default {
@@ -23,6 +24,8 @@ export default {
     aiSearchTerms: q => aiTerms(aiAsk, q), aiSearchRerank: (q, items) => aiRerank(aiAsk, q, items),
     // tag suggestions (core/TagField.jsx): picks from the tags in use + a few new ones, a proposal only
     aiSuggestTags: spec => aiTags(aiAsk, spec),
+    // library folders for standards: picks a folder or proposes ONE new folder (modules/library/FolderSort.jsx), a proposal only
+    aiFolder: spec => aiFolder(aiAsk, spec),
     // "where in my PDFs is …?" (modules/library/PdfAsk.jsx): which of the best pages really answer the question
     aiPickPages: (q, hits) => aiPickPages(aiAsk, q, hits) },
   i18n: {

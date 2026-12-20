@@ -36,7 +36,7 @@ export function NewProject({ data, actions, close }) {
       catch (e) { folderMsg = " · ⚠ " + t("ptFoldersFail") + ": " + String(e?.message || e); }
     }
     const p = await actions.saveProject({ name: pname, color: COLORS[n % COLORS.length], status: "active", phase: tp.phase || "", client: "", grid: tp.grid || "",
-      framework: tp.framework || "", description: tp.description || "", folderPath, milestones: made.milestones });
+      framework: tp.framework || "", description: tp.description || "", folderPath, milestones: made.milestones, ...(made.expect ? { expect: made.expect } : {}) });
     if (made.tasks.length) await api.upsert("tasks", made.tasks.map(x => ({ ...x, projectId: p.id })));
     // required inputs only when the Inputs module is on (its collection is then loaded)
     const inputs = data.inputs ? made.inputs.map(x => ({ ...x, projectId: p.id })) : [];
@@ -66,6 +66,7 @@ export function NewProject({ data, actions, close }) {
             {(tp.milestones || []).map((m, i) => <div key={"m" + i}>◆ {m.title} <small className="muted">· {new Date(plus(start, m.d) + "T12:00").toLocaleDateString(loc())}</small></div>)}
             {(tp.tasks || []).slice(0, 12).map((x, i) => <div key={"t" + i} className="muted">☐ {x.title} <small>· {t("ptDay")} {x.d}</small></div>)}
             {(tp.inputs || []).slice(0, 8).map((x, i) => <div key={"i" + i} className="muted">📥 {x.name} <small>{x.provider ? "· " + x.provider : ""}</small></div>)}
+            {(tp.outputs || []).map((x, i) => <div key={"o" + i} className="muted">📄 {x.name}</div>)}
             {(tp.inputs || []).length > 8 && <div className="muted">… +{tp.inputs.length - 8} {t("ptInputs")}</div>}
             {(tp.folders || []).length > 0 && <div className="muted">📁 {tp.folders.slice(0, 6).join(" · ")}{tp.folders.length > 6 ? " …" : ""}</div>}
           </div>
@@ -95,7 +96,7 @@ export function SaveAsTemplate({ data, actions, project }) {
     if (!name?.trim()) return;
     const tasks = (data.tasks || []).filter(x => x.projectId === project.id);
     const inputs = (data.inputs || []).filter(x => x.projectId === project.id && x.status !== "na");
-    const tpl = captureTemplate(project, tasks, inputs, name.trim(), todayIso());
+    const tpl = captureTemplate(project, tasks, inputs, name.trim(), todayIso(), (data.docctl || []).filter(x => x.projectId === project.id));
     await api.writeDoc("project-templates", [...own.filter(x => x.name !== tpl.name), tpl]);
     await actions.refresh();
     actions.toast("✓ " + t("ptSaved", { n: tpl.name }), { label: "✎ " + t("ptEdit"), fn: () => actions.open("ptManage", { select: tpl.id }) });

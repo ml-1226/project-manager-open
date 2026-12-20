@@ -23,6 +23,7 @@ export function builtinTemplates(sk = false) {
         [inMo, L("Nastavenia regulátora elektrárne (PPC)", "Power plant controller (PPC) settings"), "", L("Dodávateľ", "Supplier"), 14], [inPr, L("Nastavenia ochrán (U, f, ROCOF / vector shift)", "Protection settings (U, f, ROCOF / vector shift)"), "", L("Klient", "Client"), 14],
         [inG, L("Formulár G99 (žiadosť o pripojenie)", "G99 application form"), "", L("Klient", "Client"), 5],
       ],
+      outputs: ["Compliance report"],
       folders: STUDY_FOLDERS,
     },
     {
@@ -36,6 +37,7 @@ export function builtinTemplates(sk = false) {
         [inMo, L("Nastavenia regulátora elektrárne (PPC)", "Power plant controller (PPC) settings"), "", L("Dodávateľ", "Supplier"), 14], [inPr, L("Nastavenia ochrán", "Protection settings"), "", L("Klient", "Client"), 14],
         [inMo, L("Meranie / FAT protokoly na validáciu", "Measurements / FAT records for validation"), "", L("Dodávateľ", "Supplier"), 35],
       ],
+      outputs: [L("Záverečná správa", "Final report")],
       folders: STUDY_FOLDERS,
     },
     {
@@ -43,6 +45,7 @@ export function builtinTemplates(sk = false) {
       milestones: [[L("Odovzdanie", "Delivery"), 14]],
       tasks: [[L("Podklady", "Inputs"), 2, 2], [L("Výpočet", "Calculation"), 9, 1], [L("Správa", "Report"), 14, 1]],
       inputs: [[inG, L("Podklady od klienta", "Inputs from the client"), "", L("Klient", "Client"), 3]],
+      outputs: [L("Správa", "Report")],
       folders: ["01 Inputs", "02 Calculation", "03 Report"],
     },
   ];

@@ -26,3 +26,7 @@ The field above the list of standards: type a question ("where is the voltage li
 
 ## Tags
 A standard has **tags** (separate with commas). Under the field **suggestions** appear (dashed tags): your tags already in use that fit the text, and abbreviations from the title (PPC, FRT, G99). Click a suggestion to accept it; × dismisses it; **Add all** adds them all. **✨ AI tags** (AI on) also proposes tags from the beginning of the indexed PDF text.
+
+## Explain a clause of a standard (📜)
+Below “Ask your PDFs” there is a folding box **Explain a clause of a standard**. Type a reference such as `RfG Art. 20`, `Art. 13(2)` or `G99 clause 10.4` (the designation of the standard picks the library entry; the clause number is required). The program finds the clause in the PDF text (skips the table of contents, ends at the next article, cuts out paragraph `(2)`) and shows it with a link to the page – this works without AI too. With the **AI** (Settings → AI) a short explanation **of that text** follows: what the clause requires, who it applies to and what the study has to show. Sentences with a number that is not in the clause are dropped.
+When the clause is not in the library (the standard is not indexed or the number is not found) the AI gives only a **general explanation**, marked “not from your copy of the standard” and without numbers; if it does not know, it says so. In Compliance each requirement has a ❔ button that explains the clause from its “Clause / reference” column.
