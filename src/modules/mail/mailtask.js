@@ -27,6 +27,18 @@ export function bodyForModel(text, max = BODY_MAX) {
   return clip(out.join(" "), max);
 }
 
+/** the whole body for reading / translating: like bodyForModel, but the line breaks stay (the text is shown, not fed to a classifier) */
+export function bodyKeepLines(text, max = 6000) {
+  const lines = String(text || "").replace(/\r/g, "").split("\n");
+  const out = [];
+  for (const l of lines) {
+    if (/^\s*>/.test(l)) continue;
+    if (/^\s*(on .{5,80} wrote:|dňa .{5,80} napísal|-{2,}\s*(original message|pôvodná správa)|from:\s.+@)/i.test(l) && out.length > 2) break;
+    out.push(l.replace(/[\u0000-\u0008\u000b-\u001f\u007f]+/g, " ").replace(/[ \t]+/g, " ").trimEnd());
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
+}
+
 /** what the dialog gets from the add-on → clean, bounded object (everything else is dropped) */
 export function normalizeMail(p) {
   const dates = (Array.isArray(p?.dates) ? p.dates : [])
@@ -36,7 +48,7 @@ export function normalizeMail(p) {
     .slice(0, 8);
   return {
     req: String(p?.req || ""), hmid: clip(p?.hmid, 300), subject: clip(p?.subject, 300), from: clip(p?.from, 200), date: String(p?.date || "").slice(0, 10),
-    text: bodyForModel(p?.text), project: clip(p?.project, 120), dates,
+    text: bodyForModel(p?.text), full: bodyKeepLines(p?.text), project: clip(p?.project, 120), dates,
   };
 }
 

@@ -18,3 +18,5 @@
 - **▦ Tabuľka** vloží tabuľku 3×3; keď je kurzor v tabuľke, v lište pribudne pridanie / zmazanie riadku a stĺpca.
 - **{ } Kód** – blok kódu so zvýraznením (Python, JSON, SQL, …).
 - **∑ Vzorec** – LaTeX, napr. `Z_k = \frac{c U^2}{S_k}`; klik na vzorec ho upraví. V súbore .md sa uloží ako `$…$`.
+
+> S lokálnou AI (Nastavenia → AI) je pod textom poznámky lišta **✨ AI**: **🌐 Preložiť** (SK ⇄ EN) a automatické **zhrnutie** dlhej poznámky – pozri kapitolu *AI v práci*.

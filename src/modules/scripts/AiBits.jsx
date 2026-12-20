@@ -1,13 +1,15 @@
 // Buttons that use the optional local AI (module "ai") – shown only when it is switched on and downloaded.
 // The model is reached only through registry.services (so the Scripts keep working when the AI module is off).
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { t, getLang } from "../../core/i18n.js";
 import { registry } from "../../core/registry.js";
 import { aiPrompt, programFromAnswer } from "./ai-blocks.js";
 import { defsMap } from "./blocks.js";
 import { usePref } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
-import { parseLimits, scanLog, summaryPrompt } from "./summary.js";
+import { parseLimits, scanLog, summariseRun } from "./summary.js";
+import { useRuns } from "./Runs.jsx";
+import { SUM_AUTO } from "./history.js";
 
 export function useAiReady() {
   const [ready, setReady] = useState(false);
@@ -80,23 +82,34 @@ export function AiScriptBlocks({ code, name, actions }) {
 }
 
 /** after a SUCCESSFUL run: optional limits (one per line) → the program checks the values in the log (no AI needed, shown at once);
- *  with the local AI the button "What came out" adds a short summary that repeats that check. Plain text, never executed. */
-export function RunSummary({ log, name, keyId }) {
+ *  the short summary of the local AI is made AUTOMATICALLY (switch below): for scripts of the library the run history makes it and stores it
+ *  with the run (runAt = start of the run), the builder asks here. The button stays for a missing / switched-off one. Plain text, never executed. */
+export function RunSummary({ log, name, keyId, runAt = 0 }) {
   const ready = useAiReady();
   const [text, setText] = usePref("script-limits-" + keyId, "");
+  const [auto, setAuto] = usePref(SUM_AUTO, true);
   const [st, setSt] = useState(null);
+  const runs = useRuns(keyId);
+  const rec = useMemo(() => (runs || []).find(r => r.ok && r.at >= runAt), [runs, runAt]);
+  const stored = rec?.sum?.text ? rec.sum : null;
+  const stRef = useRef({ busy: false });
   const parsed = useMemo(() => parseLimits(text), [text]);
   const res = useMemo(() => (parsed.limits.length ? scanLog(log, parsed.limits) : null), [log, parsed]);
-  useEffect(() => setSt(null), [log.length > 0 && log[0]?.line]);
   const bad = res ? res.findings.filter(f => !f.ok) : [];
   const go = async () => {
+    if (stRef.busy) return;
+    stRef.busy = true;
     setSt({ busy: true });
     try {
-      const { system, user } = summaryPrompt({ log, name, lang: getLang(), res });
-      const out = String(await registry.services.aiAsk({ system, user, maxTokens: 300 }) || "").trim();
-      setSt(out ? { text: out } : { error: t("rsNone") });
+      const r = await summariseRun({ ask: registry.services.aiAsk, log, name, lang: getLang(), limitsText: text });
+      setSt(r.text ? { text: r.text, unknown: r.unknown } : { error: t("rsNone") });
     } catch (e) { setSt({ error: t("aiErr", { msg: String(e?.message || e) }) }); }
+    stRef.busy = false;
   };
+  const isBuilder = keyId === "builder";
+  useEffect(() => { if (isBuilder && auto !== false && ready && !st) go(); }, [ready, isBuilder, auto]); // eslint-disable-line
+  const pending = !!(rec && !stored && rec.sumBusy && Date.now() - rec.sumBusy < 180000);
+  const shown = st?.text ? st : stored;
   return (
     <div className="sc-hint sc-sum">
       <b>📊 {t("rsTitle")}</b>
@@ -115,9 +128,17 @@ export function RunSummary({ log, name, keyId }) {
         {parsed.bad.length > 0 && <small className="warn-note">⚠ {t("rsBadLine")}: {parsed.bad.slice(0, 2).join(" | ")}</small>}
         <small className="muted">{t("rsLimitsHelp")}</small>
       </details>
-      {ready && !st?.text && <div><button className="primary sm" disabled={!!st?.busy} onClick={go}>🤖 {t("rsBtn")}</button>{st?.busy && <small className="muted"> ⏳ {t("rsBusy")}</small>}</div>}
+      {ready && (
+        <label className="sc-auto"><input type="checkbox" checked={auto !== false} onChange={e => setAuto(e.target.checked)} /> <small>{t("rsAuto")}</small></label>
+      )}
+      {ready && !shown && !pending && !st?.busy && <div><button className="primary sm" onClick={go}>🤖 {t("rsBtn")}</button></div>}
+      {(st?.busy || pending) && <small className="muted">⏳ {t("rsBusy")}</small>}
       {st?.error && <p className="warn-note">⚠ {st.error}</p>}
-      {st?.text && <><p style={{ whiteSpace: "pre-wrap" }}>🤖 {st.text}</p><small className="muted">{t("aiExplainNote")}</small></>}
+      {shown?.text && <>
+        <p style={{ whiteSpace: "pre-wrap" }}>🤖 {shown.text}</p>
+        {shown.unknown?.length > 0 && <small className="warn-note">⚠ {t("rsUnknown", { n: shown.unknown.slice(0, 5).join(", ") })}</small>}
+        <small className="muted">{t("aiExplainNote")}</small>
+      </>}
     </div>
   );
 }

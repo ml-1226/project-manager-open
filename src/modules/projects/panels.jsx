@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from "react";
 const RichText = lazy(() => import("../media/RichText.jsx"));
 import { t } from "../../core/i18n.js";
 import { COLORS, isoDay, todayIso, fmtDate } from "../../core/util.js";
+import { passGates } from "../../core/gates.js";
 
 export function InfoPanel({ project: p, patch, data, actions }) {
   return (
@@ -47,22 +48,25 @@ export function MsDelta({ m }) {
   return <span className={"badge" + (left < 0 ? " late" : left <= 7 ? " soon" : "")}>{left < 0 ? t("msOverdue", { n: -left }) : left === 0 ? t("today") : t("msLeft", { n: left })}</span>;
 }
 
-export function MilestonesPanel({ project: p, patch }) {
+export function MilestonesPanel({ project: p, patch, data, actions }) {
   const ms = (p.milestones || []).slice().sort((a, b) => (a.date || "9").localeCompare(b.date || "9"));
   const setMs = list => patch({ milestones: list });
   const upd = (id, o) => setMs(ms.map(x => (x.id === id ? { ...x, ...o } : x)));
+  // submitting a milestone: the modules' gates (e.g. the completeness check) may warn first
+  const submitting = (m, o) => !(m.done || m.submitted) && !!(o.done || o.submitted);
+  const updGated = async (m, o) => { if (submitting(m, o) && !(await passGates("milestone", { project: p, milestone: m, data }, actions))) return; upd(m.id, o); };
   return (
     <section className="panel">
       <h2>🏁 {t("milestones")}</h2>
       <div className="ms">
         {ms.map(m => (
           <div key={m.id} className={"ms-row" + (m.done || m.submitted ? " done" : "")}>
-            <input type="checkbox" title={t("msDone")} checked={!!(m.done || m.submitted)} onChange={e => upd(m.id, e.target.checked ? { done: true, submitted: m.submitted || todayIso() } : { done: false, submitted: "" })} />
+            <input type="checkbox" title={t("msDone")} checked={!!(m.done || m.submitted)} onChange={e => updGated(m, e.target.checked ? { done: true, submitted: m.submitted || todayIso() } : { done: false, submitted: "" })} />
             <input className="ms-title" value={m.title} onChange={e => upd(m.id, { title: e.target.value })} />
             <MsDelta m={m} />
             <button className="ghost ms-del" onClick={() => setMs(ms.filter(x => x.id !== m.id))}>✕</button>
             <label className="ms-dl"><small>{t("msDeadline")}</small><input type="date" value={m.date || ""} onChange={e => upd(m.id, { date: e.target.value })} /></label>
-            <label className="ms-sub"><small>{t("msSubmitted")}</small><input type="date" value={m.submitted || ""} onChange={e => upd(m.id, { submitted: e.target.value, done: !!e.target.value })} /></label>
+            <label className="ms-sub"><small>{t("msSubmitted")}</small><input type="date" value={m.submitted || ""} onChange={e => updGated(m, { submitted: e.target.value, done: !!e.target.value })} /></label>
           </div>
         ))}
       </div>
@@ -101,6 +105,7 @@ export function TodayMilestones({ data, actions }) {
     .flatMap(p => (p.milestones || []).filter(m => !m.done && !m.submitted).map(m => ({ p, m })))
     .sort((a, b) => (a.m.date || "9").localeCompare(b.m.date || "9"));
   const tick = async (p, m) => {
+    if (!(await passGates("milestone", { project: p, milestone: m, data }, actions))) return;
     await actions.saveProject({ ...p, milestones: (p.milestones || []).map(x => (x.id === m.id ? { ...x, done: true, submitted: x.submitted || todayIso() } : x)) });
   };
   return (
