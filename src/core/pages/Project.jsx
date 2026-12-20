@@ -5,6 +5,7 @@ import { registry } from "../registry.js";
 import { PageLoading } from "../ui.jsx";
 import { PSTAT } from "./Projects.jsx";
 import { ask } from "../dialog.jsx";
+import { passGates } from "../gates.js";
 import { useFileDrop } from "../drop.js";
 import ProjectGlance from "../layouts/ProjectGlance.jsx";
 import { initials } from "../util.js";
@@ -68,7 +69,7 @@ export default function Project({ data, actions, route }) {
       <div className="page-head project-head">
         <span className="pdot" style={{ background: p.color }}>{bench && <b className="pdot-ini">{initials(p.name)}</b>}</span>
         <input ref={nameRef} className="h1-input" value={p.name} onChange={e => patch({ name: e.target.value })} />
-        <select className={"badge-select st-" + p.status} value={p.status} onChange={e => patch({ status: e.target.value })}>
+        <select className={"badge-select st-" + p.status} value={p.status} onChange={async e => { const v = e.target.value; if (v === "done" && p.status !== "done" && !(await passGates("project-done", { project: p, data }, actions))) return; patch({ status: v }); }}>
           {PSTAT.map(s => <option key={s} value={s}>{t("st_" + s)}</option>)}
         </select>
         <span className="sp" />

@@ -10,6 +10,32 @@ The app checks the latest Release (Settings → Updates).
   *Project overview, card 🧭 Next step:* steps that projects and study templates of the same framework (G99, RfG …) had after the point this project has reached (**→ typically next**), steps they had *earlier* that are missing here (**↩**),
   inputs waited for ≥ 10 days (**⏳**); each with how many similar projects had it, `≈ h`, **＋ Task** and ✕ (hidden steps come back with ↺). **✨ What fits now**: the model picks ≤ 2 of the candidates for the current state with a short reason (a reason with unknown numbers is dropped).
   New generic manifest key `taskFields` (extra block in the task form), `services.studyTemplates` (ptemplates). Tests: `tests/aiplan.test.js`. Real Qwen3-1.7B not measured (mock only).
+- **📜 Explain a clause of a standard (Library, Compliance).** Type a reference – "RfG čl. 20", "G99 clause 10.4", "Art. 13(2)" – in *Explain a clause of a standard* (Library) or press **❔** on a compliance requirement (its reference is used). The program finds the clause in the page-indexed text of your library (rules, no AI: skips the table of contents, ends at the next article, continues over page breaks, cuts out paragraph (2) / point (b) when asked) and shows the text with a link to the page. With the optional local AI a short explanation **of that text** follows; sentences with a number that is not in the clause are dropped (`ai/ground.js`). When the clause is not in the library only a **general explanation** is offered, marked as *not from your copy* and without numbers (the model may answer "not sure"). New: `library/explain.js`, `library/ExplainRef.jsx`.
+- **❔ "What does it do?" on every block of the script builder.** Shows what the block is for, its settings in words, the variables it creates and its **Python** – without AI; with the local AI a button writes a short explanation of exactly this block with these settings (numbers not in the facts are dropped). New: `scripts/explain.js`, `scripts/ExplainBlock.jsx`, `blockCode()` in `blocks.js`.
+- Tests: `tests/explain.test.js`. No version bump.
+
+- **Automatic summary of every script run.** After a successful run the **limit check** (plain code, when you wrote limits) and – with the local AI switched on – a short **🤖 summary** are made **by themselves**, no click;
+  they are stored with the run (history of runs shows "⚠ outside limits: n" and the summary text), also for runs from the scheduler / project card. Numbers in the AI text that are not in the log get a warning.
+  One question at a time; switch in the box "What came out" (**Summarise automatically after every run**, on by default – turn it off if you do not want the model loaded after each run). The log box grows with the summary instead of clipping it.
+- **Pre-submission completeness check (rule-based, no AI).** When a project is set to **done** or a milestone is **submitted** (project page, Today), the app first lists what is still missing and lets you
+  *go back and fix it* or *continue anyway* (Enter does not confirm; nothing is blocked silently, an item opens its tab). It looks at: inputs not received (and received ones with neither a file nor a note), open tasks
+  (for a milestone only those due until its date), unsubmitted milestones (for a milestone only the earlier ones), open DNO/TSO comments, unanswered questions to the client, compliance requirements neither met nor
+  n/a, simulation cases without *pass*, Document control (document without a revision, last revision not checked / approved, no files attached) and the **expected outputs of the study template**.
+  The same list is the **✅ Completeness check** panel in the project overview, where the expected outputs (documents that must exist in Document control and be submitted) can be edited.
+  Templates got **Expected outputs** (template manager; built-in templates have one; *📋 save as template* takes them from the project and its documents); a project created from a template remembers them
+  (and the names of the template inputs) as `project.expect`. New plugin `plugins/precheck/` (switch off in Settings → Modules); the core got only the generic `gates` manifest key + `core/gates.js` + a list dialog.
+  Tests: `tests/precheck.test.js`.
+- **AI morning summary runs by itself (module aiwork, on by default, Settings → Other → AI at work).** The summary is made at the **first opening of Today** in a day and at the morning-summary hour of the
+  reminders, where the **Windows notification** now carries its first sentences instead of the plain counts (plain notification as before when the AI is off / not downloaded / fails; waits max 3 min).
+  One generator serves the card and the notification, so the model runs once a day; the result is saved for the day together with "what it is based on". No background service: it works while the app runs
+  (tray + start with Windows recommended); opened after the morning hour, it runs right after start. New generic manifest key `morningAsync` (`async data => text|null`) in the registry / `core/reminders.js`.
+- **AI can file standards into folders and create a new folder when none fits.** Library → folders → **✨ Sort automatically** now opens a review of all standards without a folder:
+  rules first (designation → UK / EU / IEC …, 💡), the optional local AI for the rest (🤖). The model picks a folder from the numbered list or – only when none fits – proposes ONE new folder
+  (validated: 1–3 words, no catch-alls like "Other", never a duplicate of an existing folder, the same name from several standards = one folder). New folders are listed with an editable name / short label / colour
+  and are created only when you press **File them** and at least one ticked standard uses them; the model alone is never ●●● and low-confidence rows start unticked. The standard editor has **🤖 AI folder** for one standard.
+  `services.aiFolder`, `ai/folders.js`, `library/foldersort.js`, `library/FolderSort.jsx`. AI off = the rules still work (same dialog).
+- **Fix: wrong AI tags** (a cable standard got "power quality" and "G99"). The tag prompt no longer contains example designations the small model copied; a designation tag (G99, PPC, EN 50549 …) that is not
+  written in the text is dropped, any other AI tag without support in the text is shown last as "?" (max 1) and is left out of "Add all".
 
 ## 1.4.1 – 2026-12-19
 - **AI-assisted sorting (needs the optional local AI of 1.2.0; every feature also has a rule-based fallback and nothing is applied without a click)**:

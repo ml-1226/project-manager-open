@@ -13,6 +13,7 @@ import { api } from "../../core/api.js";
 import { mergeLib } from "./lib.js";
 import BlocksRun from "./BlocksRun.jsx";
 import { useAiReady, aiBlocksFor } from "./AiBits.jsx";
+import ExplainBlock from "./ExplainBlock.jsx";
 import { flowSvg } from "./flow.js";
 import { listShared, publishBlock, unpublishBlock } from "./shared.js";
 import {
@@ -431,6 +432,7 @@ function Gap({ parent, index }) {
 function BlockCard({ b, parent, i, n, num }) {
   const c = useContext(Ctx);
   const def = c.defs.get(b.type);
+  const [what, setWhat] = useState(false);          // ❔ "What does it do?"
   const cat = catOf(def?.cat);
   const warns = c.warns[b.uid] || [];
   const scope = useMemo(() => scopeAt(c.program, c.defs, b.uid), [c.program, c.defs, b.uid]);
@@ -463,6 +465,7 @@ function BlockCard({ b, parent, i, n, num }) {
         </button>
         {warns.length > 0 && <span className="bk-wm" title={warns.join("\n")}>⚠</span>}
         <span className="sp" />
+        <button className={"ghost sm bk-whatb" + (what ? " on" : "")} title={t("bkWhat")} aria-label={t("bkWhat")} aria-pressed={what} onClick={() => setWhat(w => !w)}>❔</button>
         <Menu className="ghost sm bk-more" label="⋯" title={t("bkMore")} align="right" items={() => [
           { label: "↑ " + t("bkUp"), onClick: () => c.step(b, -1), disabled: i === 0 },
           { label: "↓ " + t("bkDown"), onClick: () => c.step(b, 1), disabled: i === n - 1 },
@@ -474,7 +477,8 @@ function BlockCard({ b, parent, i, n, num }) {
         ]} />
         {(ins.length > 0 || def.container) && <button className="ghost sm bk-chev" title={closed ? t("bkUnfold") : t("bkFold")} onClick={() => c.fold(b.uid, !closed)}>{closed ? "▸" : "▾"}</button>}
       </header>
-      {!closed && (ins.length > 0 || def.container) && def.desc && <p className="bk-what">{L(def.desc, c.lang)}</p>}
+      {what && <ExplainBlock def={def} b={b} lang={c.lang} />}
+      {!closed && !what && (ins.length > 0 || def.container) && def.desc && <p className="bk-what">{L(def.desc, c.lang)}</p>}
       {!closed && ins.length > 0 && (
         <div className="bk-params">
           {ins.map(p => <ParamField key={p.k} p={p} b={b} def={def} scope={scope} />)}

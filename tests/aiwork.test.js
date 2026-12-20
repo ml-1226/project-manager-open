@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { queryWords, score, norm, stem } from "../src/core/smartsearch.js";
 import { parseJson } from "../src/modules/ai/ai.js";
-import { buildFacts, pickFacts, askPrompt, parseAsk, dayFacts, briefPrompt, cleanText, chunkText, findDates, tasksPrompt, parseTasks, dedupeTasks, isMine, reportData, reportMarkdown, reportPrompt, tidyPrompt, cleanTidy, tableHeader, checkTidy, daysBetween, FACT_CHARS } from "../plugins/aiwork/logic.js";
+import { buildFacts, pickFacts, askPrompt, parseAsk, dayFacts, briefPrompt, cleanText, chunkText, findDates, tasksPrompt, parseTasks, dedupeTasks, isMine, reportData, reportMarkdown, reportPrompt, tidyPrompt, cleanTidy, tableHeader, checkTidy, daysBetween, FACT_CHARS, notifyText } from "../plugins/aiwork/logic.js";
 
 const text = { queryWords, score, norm, stem };
 const TODAY = "2026-12-18", NOW = Date.parse("2026-12-18T09:00:00");
@@ -152,3 +152,15 @@ test("tidy: markdown cleaned, table header carried on, lost / invented numbers r
 });
 
 test("days", () => { assert.equal(daysBetween("2026-12-14", "2026-12-18"), 4); });
+
+test("notifyText: whole sentences within the toast limit, else a word cut", () => {
+  assert.equal(notifyText("Krátky text."), "Krátky text.");
+  const long = "Dnes horí PPC Q-control (Hill Wind Farm), 2 dni po termíne. Čakáš na SCR dáta od DNO už 5 dní. Od včera sa zmenili 3 vstupy a jedna úloha bola dokončená. Zajtra je review.";
+  const out = notifyText(long, 120);
+  assert.ok(out.length <= 120 && out.endsWith("."), out);
+  assert.equal(out, "Dnes horí PPC Q-control (Hill Wind Farm), 2 dni po termíne. Čakáš na SCR dáta od DNO už 5 dní.");
+  const noDots = "slovo ".repeat(60);
+  const cut = notifyText(noDots, 50);
+  assert.ok(cut.length <= 50 && cut.endsWith("…") && !cut.includes("  "), cut);
+  assert.equal(notifyText(null), "");
+});

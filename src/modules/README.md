@@ -46,6 +46,7 @@ export default {
   overview: [{ order, view }],        // panely v Prehľade projektu  – props {data, actions, project, patch, route}
   projectHeader: [{ order, view }],   // tlačidlá v hlavičke projektu
   taskFields: [{ order, view({ f, set, data, actions, panel }) }], // blok pod poľami úlohy (okno aj panel); f = upravovaná úloha, set(kľúč, hodnota)
+  gates: [{ order, run: ({ kind, project, milestone, data }) => [{ level: "warn" | "info", text, tab }] }],  // kontrola pred uzavretím projektu (kind "project-done") / odovzdaním míľnika ("milestone"); jadro ukáže zoznam, používateľ sa rozhodne (core/gates.js)
   projectCard: [{ order, view }],     // časť karty projektu v zozname
   today: [{ order, view }],           // widget na obrazovke Dnes
   settings: [{ order, view }],        // panel v Nastaveniach
@@ -58,6 +59,7 @@ export default {
   timelineKinds: { k: { sym: "●", label: "…", order } },
   timeline: data => [{ k, date | at, title, projectId, label?, route | run(actions) }],
   morning: data => ["text do ranného prehľadu"],
+  morningAsync: async data => "text do ranného oznámenia (napr. AI súhrn) alebo null",
   remind: (data, now) => [{ key, title, body }],
   onProjectDelete: (projectId, ctx) => Promise,
   sideFoot: [{ order, view }],        // ľavý panel dole (stav Thunderbirdu, tlačidlo aktualizácie)
