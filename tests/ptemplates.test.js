@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { plus, days, cleanTemplate, captureTemplate, instantiate, inputsFromRows, uniqueName } from "../src/modules/ptemplates/tpl.js";
+import { plus, days, cleanTemplate, captureTemplate, instantiate, inputsFromRows, uniqueName, cleanFolders, folderName, planFolders, missingParts, suggestTemplate } from "../src/modules/ptemplates/tpl.js";
+import { builtinTemplates } from "../src/modules/ptemplates/builtin.js";
 
 test("dates: plus / days are inverse and cross month ends", () => {
   assert.equal(plus("2026-01-30", 3), "2026-02-02");
@@ -44,4 +45,53 @@ test("input template rows and unique names", () => {
   assert.deepEqual(inputsFromRows([["A", "B", "C", "D"], ["x", "y"]]), [{ category: "A", name: "B", description: "C", provider: "D", d: null }, { category: "x", name: "y", description: "", provider: "", d: null }]);
   assert.equal(uniqueName("G99", ["G99", "G99 (2)"]), "G99 (3)");
   assert.equal(uniqueName("New", ["G99"]), "New");
+});
+
+test("cleanFolders: normalises separators, drops unsafe and duplicate paths", () => {
+  assert.deepEqual(cleanFolders("a\\b\n..\nx/../y\nC:\n ok / sub \nA/B\n\n"), ["a/b", "ok/sub"]);
+  assert.deepEqual(cleanFolders(["01 In", "01 in", "bad?name", "end."]), ["01 In"]);
+  assert.deepEqual(cleanFolders(null), []);
+  assert.deepEqual(cleanTemplate({ name: "x", folders: "a\nb/c" }).folders, ["a", "b/c"]);
+});
+
+test("planFolders: project folder + sub-folders below root, Windows and POSIX roots", () => {
+  assert.equal(folderName('Hill: Wind/Farm.'), "Hill Wind Farm");
+  assert.equal(folderName("  "), "Project");
+  const w = planFolders("D:\\Projects\\", "Hill", ["01 In/Grid", "02 Model"]);
+  assert.equal(w.dir, "D:\\Projects\\Hill");
+  assert.deepEqual(w.rels, ["Hill", "Hill/01 In/Grid", "Hill/02 Model"]);
+  assert.equal(planFolders("/home/m/p", "A", []).dir, "/home/m/p/A");
+});
+
+test("built-in templates: every study type brings tasks, inputs and folders; instantiate passes folders on", () => {
+  for (const sk of [true, false]) {
+    const list = builtinTemplates(sk);
+    assert.deepEqual(list.map(x => x.id), ["b-g99", "b-rfg", "b-small"]);
+    for (const x of list) { assert.ok(x.builtin && x.tasks.length && x.inputs.length && x.folders.length, x.id); assert.equal(new Set(x.inputs.map(i => i.name)).size, x.inputs.length, "unique input names " + x.id); }
+  }
+  const g99 = builtinTemplates(false)[0];
+  assert.equal(g99.framework, "G99");
+  const r = instantiate(g99, "2026-03-01", "p", 1);
+  assert.equal(r.folders.length, g99.folders.length);
+  assert.ok(r.inputs.every(i => i.status === "missing" && i.projectId === "p"));
+});
+
+test("missingParts: adds only what the project lacks (case-insensitive), inputs continue the order", () => {
+  const tpl = cleanTemplate({ milestones: [{ title: "Draft", d: 10 }, { title: "Final", d: 20 }], tasks: [{ title: "Model", d: 3 }, { title: "Report", d: 9 }], inputs: [{ name: "SLD" }, { name: "Fault level" }], folders: ["a"] });
+  const have = { milestones: [{ title: "draft" }], tasks: [{ title: "MODEL" }], inputs: [{ name: "sld", order: 7 }] };
+  const r = missingParts(tpl, "2026-03-01", have, "p", 1);
+  assert.deepEqual(r.milestones.map(m => m.title), ["Final"]);
+  assert.deepEqual(r.tasks.map(x => x.title), ["Report"]);
+  assert.deepEqual(r.inputs.map(i => [i.name, i.order]), [["Fault level", 8]]);
+  assert.deepEqual(r.folders, ["a"]);
+  const again = missingParts(tpl, "2026-03-01", { milestones: tpl.milestones.map(m => ({ title: m.title })), tasks: tpl.tasks, inputs: tpl.inputs }, "p");
+  assert.equal(again.milestones.length + again.tasks.length + again.inputs.length, 0);
+});
+
+test("suggestTemplate: matches the grid code of the project to a template", () => {
+  const b = builtinTemplates(false);
+  assert.equal(suggestTemplate({ framework: "G99" }, b), "b-g99");
+  assert.equal(suggestTemplate({ framework: "NC RfG Type C / national grid code" }, b), "b-rfg");
+  assert.equal(suggestTemplate({ framework: "" }, b), "");
+  assert.equal(suggestTemplate({ framework: "P28" }, b), "");
 });

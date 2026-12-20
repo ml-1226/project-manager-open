@@ -89,3 +89,41 @@ export function summaryPrompt({ log, name = "", lang = "sk", res = null }) {
   const user = `${lang === "en" ? "Reply in English." : "Odpovedz po slovensky."}\n<data kind="script">${String(name).slice(0, 80)}</data>\n<data kind="log (end of the output)">\n${text}\n</data>${res ? `\n<data kind="check">\n${checkText(res)}\n</data>` : ""}`;
   return { system, user };
 }
+
+/** the check result in a small, storable form (kept with the run in the history) */
+export function compactCheck(res) {
+  if (!res) return null;
+  const bad = res.findings.filter(f => !f.ok);
+  return {
+    checked: res.checked, nBad: bad.length,
+    bad: bad.slice(0, 12).map(f => ({ label: f.label, value: f.value, limit: f.limit.text })),
+    missing: res.missing.map(l => l.text).slice(0, 8),
+    flags: res.flags.slice(0, 3),
+  };
+}
+
+const NUMS = /\d+(?:[.,]\d+)?/g;
+const norm = s => String(s).replace(",", ".").replace(/^0+(?=\d)/, "");
+/** numbers (not small whole numbers) of the answer that appear neither in the log nor in the check → the model made them up or rounded them */
+export function unknownNumbers(text, log, res) {
+  const src = new Set([...(`${(log || []).map(l => l.line ?? l).join("\n")}\n${res ? checkText(res) : ""}`).matchAll(NUMS)].map(m => norm(m[0])));
+  const out = [];
+  for (const m of String(text || "").matchAll(NUMS)) {
+    const n = norm(m[0]);
+    if (/^\d$|^10$/.test(n) || src.has(n)) continue;
+    if (!out.includes(m[0])) out.push(m[0]);
+  }
+  return out;
+}
+
+/** one finished run → { text, check, unknown }.  ask = ({ system, user, maxTokens }) → text (null = no AI: only the limit check) */
+export async function summariseRun({ ask = null, log, name = "", lang = "sk", limitsText = "" }) {
+  const { limits } = parseLimits(limitsText);
+  const res = limits.length ? scanLog(log, limits) : null;
+  let text = "";
+  if (ask) {
+    const { system, user } = summaryPrompt({ log, name, lang, res });
+    text = String(await ask({ system, user, maxTokens: 300 }) || "").trim();
+  }
+  return { text, check: compactCheck(res), unknown: text ? unknownNumbers(text, log, res) : [] };
+}
