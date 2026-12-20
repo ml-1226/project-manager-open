@@ -3,7 +3,7 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
-## Unreleased
+## 1.5.0 – 2026-12-20
 - **🛡 Check of new input files (duplicates, suspicious changes).** When a file is added to an input (input detail, Scan inputs, drop on a project) the app checks it in the background – **rules only, no AI model, files are only read and nothing is changed**; the result is a warning (✕ to dismiss) in the Inputs tab and the project Overview, the tab label shows `⚠n`.
   **Duplicates:** same path in another input, same PDF text (fingerprint), same size + name, same size, same name apart from the revision mark (`rev B`, `v2`, `(1)`, `copy`) = new version / changed without a new revision.
   **Suspicious change:** fault level max / min, X/R and impedance found in the PDF (`findCandidates`) against earlier files of the project and the saved key values – ×2 notable, ×10 strong, ≈ ×1000 "possible unit slip MVA ↔ GVA"; units are converted, a value close to any earlier one (several busbars) is fine; voltage / frequency / clearing time are not compared.
@@ -70,6 +70,8 @@ The app checks the latest Release (Settings → Updates).
   `services.aiFolder`, `ai/folders.js`, `library/foldersort.js`, `library/FolderSort.jsx`. AI off = the rules still work (same dialog).
 - **Fix: wrong AI tags** (a cable standard got "power quality" and "G99"). The tag prompt no longer contains example designations the small model copied; a designation tag (G99, PPC, EN 50549 …) that is not
   written in the text is dropped, any other AI tag without support in the text is shown last as "?" (max 1) and is left out of "Add all".
+- **Fix: "no graphics card found" stayed in Settings → AI after updating the runtime.** The GPU probe made with the old CPU runtime was kept, and the page only probed when it was opened.
+  Now an update clears the old probe result and the page probes again as soon as the update finishes. If the card is still not found, Settings → AI → Diagnostics shows the output of `llama-server --list-devices`.
 
 ## 1.4.1 – 2026-12-19
 - **AI-assisted sorting (needs the optional local AI of 1.2.0; every feature also has a rule-based fallback and nothing is applied without a click)**:
