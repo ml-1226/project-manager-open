@@ -45,7 +45,7 @@ export async function runScript({ content, file, vals = {}, python = pref("scrip
       if (!ex) return;
       done = true; off();
       const res = { ok: ex.code === 0, code: ex.code, lines: mine.filter(e => e.t !== "exit").map(e => ({ t: e.t, line: e.line })).slice(-400) };
-      if (scriptId) recordRun({ scriptId, vals: v, outDir: cwd || "", startedAt, ok: res.ok, code: res.code, lines: res.lines, src });
+      if (scriptId) recordRun({ scriptId, scriptName: file, vals: v, outDir: cwd || "", startedAt, ok: res.ok, code: res.code, lines: res.lines, src });
       onDone?.(res);
       resolve(res);
     };

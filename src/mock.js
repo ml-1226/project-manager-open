@@ -24,6 +24,22 @@ const db = {
     { id: "t3", projectId: "p1", title: "Poslať SCR dáta", status: "waiting", priority: 1, due: iso(now - D), notes: "", order: 3 },
     { id: "t4", projectId: "p2", title: "FRT simulácie podľa grid code", tags: "FRT, grid code", status: "todo", priority: 3, due: iso(now + D), notes: "", order: 4 },
     { id: "t5", projectId: "p1", title: "SLD rev C kontrola", status: "done", priority: 1, due: "", notes: "", order: 5 },
+    { id: "hxp30", projectId: "p3", title: "Load flow / reactive capability", status: "done", priority: 1, due: iso(now - 120 * D), est: "3", notes: "", order: 50 },
+    { id: "hxp31", projectId: "p3", title: "Voltage control Q(U), PF", status: "done", priority: 1, due: iso(now - 100 * D), est: "5", notes: "", order: 51 },
+    { id: "hxp32", projectId: "p3", title: "FRT simulácie (LVRT / HVRT)", status: "done", priority: 1, due: iso(now - 80 * D), est: "8", notes: "", order: 52 },
+    { id: "hxp33", projectId: "p3", title: "Harmonická štúdia", status: "done", priority: 1, due: iso(now - 60 * D), est: "6", notes: "", order: 53 },
+    { id: "hxp34", projectId: "p3", title: "Compliance report", status: "done", priority: 1, due: iso(now - 30 * D), est: "12", notes: "", order: 54 },
+    { id: "hxp40", projectId: "p4", title: "Load flow / reactive capability", status: "done", priority: 1, due: iso(now - 120 * D), est: "3", notes: "", order: 50 },
+    { id: "hxp41", projectId: "p4", title: "Voltage control Q(U), PF", status: "done", priority: 1, due: iso(now - 100 * D), est: "5", notes: "", order: 51 },
+    { id: "hxp42", projectId: "p4", title: "FRT simulácie (LVRT / HVRT)", status: "done", priority: 1, due: iso(now - 80 * D), est: "8", notes: "", order: 52 },
+    { id: "hxp43", projectId: "p4", title: "Harmonická štúdia", status: "done", priority: 1, due: iso(now - 60 * D), est: "6", notes: "", order: 53 },
+    { id: "hxp44", projectId: "p4", title: "Compliance report", status: "done", priority: 1, due: iso(now - 30 * D), est: "12", notes: "", order: 54 },
+    { id: "hxp50", projectId: "p5", title: "Load flow / reactive capability", status: "done", priority: 1, due: iso(now - 120 * D), est: "3", notes: "", order: 50 },
+    { id: "hxp51", projectId: "p5", title: "Voltage control Q(U), PF", status: "done", priority: 1, due: iso(now - 100 * D), est: "5", notes: "", order: 51 },
+    { id: "hxp52", projectId: "p5", title: "FRT simulácie (LVRT / HVRT)", status: "done", priority: 1, due: iso(now - 80 * D), est: "8", notes: "", order: 52 },
+    { id: "hxp53", projectId: "p5", title: "Harmonická štúdia", status: "done", priority: 1, due: iso(now - 60 * D), est: "6", notes: "", order: 53 },
+    { id: "hxp54", projectId: "p5", title: "Compliance report", status: "done", priority: 1, due: iso(now - 30 * D), est: "12", notes: "", order: 54 },
+    { id: "hxp1a", projectId: "p1", title: "Load flow / reactive capability", status: "done", priority: 1, due: iso(now - 40 * D), est: "3", notes: "", order: 60 },
   ],
   inputs: [
     { id: "i1", projectId: "p1", category: "Sieť / pripojenie", name: "Skratové pomery v PoC (min/max), X/R", provider: "DNO", status: "received", requested: iso(now - 20 * D), received: iso(now - 9 * D), revision: "A", order: 1,
@@ -33,6 +49,7 @@ const db = {
     { id: "i6", projectId: "p1", category: "Zariadenia a modely", name: "Harmonická špecifikácia meniča", provider: "Inverter vendor", status: "received", received: iso(now - 5 * D), revision: "1.2", order: 6,
       files: [{ path: "D:\\Projects\\Hill Wind Farm\\Inputs\\Inverter_Harmonics.xlsx" }, { path: "D:\\Projects\\Hill Wind Farm\\Inputs\\Harmonic emission 2-50.pdf" },
         { path: "D:\\Projects\\Hill Wind Farm\\Inputs\\Impedance scan.csv" }, { path: "D:\\Projects\\Hill Wind Farm\\Inputs\\Test report.pdf" }] },
+    { id: "i9", projectId: "p1", category: "Sieť / pripojenie", name: "Požiadavky na kompenzáciu jalového výkonu", description: "podľa G99 / lokálny kódex", provider: "dno@grid.example", status: "missing", due: iso(now - 8 * D), order: 9 },
     { id: "i4", projectId: "p1", category: "Elektráreň", name: "Káblová tabuľka", description: "typy, prierezy, dĺžky", provider: "Acme Energy", status: "partial", notes: "chýbajú MV káble medzi blokmi", order: 4 },
     { id: "i5", projectId: "p1", category: "Zariadenia a modely", name: "Model a nastavenia PPC", provider: "Acme Energy", status: "missing", due: iso(now + 5 * D), order: 5 },
   ],
@@ -54,7 +71,11 @@ const db = {
     { id: "std1", code: "IEC 61000-3-6", title: "Assessment of emission limits for distorting installations", edition: "Ed. 2.0", year: "2008", status: "current", projectIds: ["p1"], files: [{ path: "C:\\Normy\\IEC 61000-3-6 Ed2.0 2008.pdf", edition: "Ed. 2.0", year: "2008" }] },
     { id: "std2", code: "EREC G99", title: "Requirements for the connection of generation equipment", edition: "Issue 1 Amd 9", year: "2022", status: "current", projectIds: ["p1", "p3"], tags: "G99, grid code", files: [{ path: "C:\\Normy\\EREC G99 Issue 1 Amd 9.pdf" }], ft: { at: 1, sig: "v2|C:\\Normy\\EREC G99 Issue 1 Amd 9.pdf", chars: 900 } },
     { id: "std3", code: "National grid code", title: "Specific technical connection requirements", edition: "Ed. 2.2", year: "2023", status: "current", projectIds: ["p2"], tags: "FRT", files: [{ path: "C:\\Normy\\National grid code.pdf" }], ft: { at: 1, sig: "v2|C:\\Normy\\National grid code.pdf", chars: 900 } },
+    { id: "std5", code: "NC RfG", title: "Requirements for grid connection of generators (EU 2016/631)", edition: "2016/631", year: "2016", status: "current", projectIds: ["p1"], tags: "RfG, grid code", files: [{ path: "C:\\Normy\\NC RfG 2016-631.pdf" }], ft: { at: 1, sig: "v2|C:\\Normy\\NC RfG 2016-631.pdf", chars: 1600 } },
     { id: "std4", code: "EN 50160", title: "Voltage characteristics", edition: "+A3:2019", year: "2010", status: "superseded", projectIds: [], files: [] },
+    { id: "std5", code: "CIGRE TB 880", title: "Cable systems – installation and testing", edition: "2022", year: "2022", status: "current", projectIds: [], files: [] },
+    { id: "std6", code: "CIGRE TB 903", title: "HV cable accessories (kábel, spojky)", year: "2023", status: "current", projectIds: [], files: [] },
+    { id: "std7", code: "TAEV", title: "Austria – technical rules for generators", year: "2021", status: "current", projectIds: [], files: [] },
   ],
   compliance: [
     { id: "cs1", projectId: "p1", group: "Frekvencia", code: "F1", title: "Frekvenčné rozsahy a doba prevádzky", ref: "RfG Art. 13(1)", status: "open", order: 1 },
@@ -68,7 +89,7 @@ const db = {
     { id: "ib1", at: Date.now() - 3 * 3600e3, text: "Ask DNO for the fault level data at the Hill Wind Farm connection point", projectId: "" },
     { id: "ib2", at: Date.now() - 2 * 3600e3, text: "Q(U) droop 4 % gives better damping in the harmonic scan, worth trying on Harbour Solar", projectId: "" },
   ],
-  time: [{ id: "h1", projectId: "p1", date: iso(now - D), hours: 3.5, kind: "scope", note: "PPC model – Q(U) droop" }, { id: "h2", projectId: "p1", date: iso(now - 2 * D), hours: 2, kind: "extra", crState: "none", note: "FRT plots 5 s case" }, { id: "h3", projectId: "p2", date: iso(now - 3 * D), hours: 1.5, kind: "scope", note: "Grid code review" }],
+  time: [{ id: "h1", projectId: "p1", date: iso(now - D), hours: 3.5, kind: "scope", note: "PPC model – Q(U) droop" }, { id: "h2", projectId: "p1", date: iso(now - 2 * D), hours: 2, kind: "extra", crState: "none", note: "FRT plots 5 s case" }, { id: "h3", projectId: "p2", date: iso(now - 3 * D), hours: 1.5, kind: "scope", note: "Grid code review" }, { id: "hx1", projectId: "p3", taskId: "hxp32", date: iso(now - 80 * D), hours: 7, kind: "scope", note: "" }, { id: "hx2", projectId: "p4", taskId: "hxp42", date: iso(now - 80 * D), hours: 9.5, kind: "scope", note: "" }, { id: "hx3", projectId: "p5", taskId: "hxp52", date: iso(now - 80 * D), hours: 8, kind: "scope", note: "" }, { id: "hx4", projectId: "p3", taskId: "hxp31", date: iso(now - 100 * D), hours: 5.5, kind: "scope", note: "" }, { id: "hx5", projectId: "p4", taskId: "hxp41", date: iso(now - 100 * D), hours: 4.5, kind: "scope", note: "" }],
   notes: [{ id: "n1", projectId: "p1", title: "Weekly sync 25.11.", updated: now - 7 * D }, { id: "n2", projectId: "p1", title: "Stretnutie s DNO – skratové pomery", updated: now - 2 * D }],
   boards: [{ id: "b1", projectId: "p1", title: "PPC architektúra", updated: now - D }],
   mirror: {
@@ -86,6 +107,7 @@ const files = {
   boards: {},
   // page-indexed PDF text (form feed between pages) of two standards – for "Ask your PDFs"
   standards: {
+    std5: "=== NC RfG 2016-631.pdf ===\nCONTENTS\nArticle 13 General requirements for type B ........ 12\nArticle 14 General requirements for type C ........ 14\fArticle 13\nGeneral requirements for type B power-generating modules\n1. Type B power-generating modules shall be capable of staying connected to the network and operating within the frequency ranges and time periods specified in Annex II.\n2. The relevant system operator shall specify a frequency threshold between 50.2 Hz and 50.5 Hz and a droop between 2 % and 12 % for limited frequency sensitive mode – overfrequency (LFSM-O).\nArticle 14\nGeneral requirements for type C power-generating modules\n1. Type C power-generating modules shall fulfil the requirements of Article 13 and shall be capable of active power control.\fArticle 20\nRequirements for power park modules of type B\n1. Power park modules shall be capable of fault ride-through and shall provide fast fault current at the connection point.",
     std2: "=== EREC G99 Issue 1 Amd 9.pdf ===\nForeword. This Engineering Recommendation sets out the technical requirements for the connection of generation equipment. Contents and scope.\fDefinitions of Power Generating Module types A, B, C and D with the Maximum Capacity thresholds.\fVoltage limits at the point of connection: under steady state conditions the voltage at the Connection Point shall remain within +10% and -6% of the nominal voltage for systems at 230 V. Rapid voltage changes shall not exceed 3% for infrequent steps.\fFrequency response: Limited Frequency Sensitive Mode over-frequency. Fault ride through requirements for Type B and C modules, voltage against time curve.\fEarthing and protection settings. Loss of mains protection, RoCoF 1 Hz/s and vector shift.",
     std3: "=== National grid code.pdf ===\nGeneral conditions and definitions of the national grid code.\fFault ride through: the power park module shall stay connected for a voltage dip down to 0.15 pu for 150 ms. Reactive current injection during the fault.\fReactive power capability: the module shall provide Q(U) control with a droop of 2 to 7 percent and a voltage setpoint at the connection point.\fHarmonics and flicker: emission limits are assessed according to IEC 61000-3-6.",
   },
@@ -157,6 +179,16 @@ window.pm = {
     if (cmd === "ai_install") { const e = window.__mockEmit; [10, 60, 100].forEach((p, i) => setTimeout(() => e?.("ai-progress", { step: "model", done: p, total: 100 }), 200 * (i + 1))); setTimeout(() => { (window.__mockAi ||= {}).model = true; e?.("ai-progress", { step: "done" }); }, 900); return null; }
     if (cmd === "ai_remove") { (window.__mockAi ||= {}).model = false; return null; }
     if (cmd === "ai_stop" || cmd === "ai_cancel") return null;
+    if (cmd === "ai_ask" && a.schema?.properties?.folder) {
+      // stand-in for the folder choice: a word in the item that matches a folder name → its number, cables / Austria etc. → a NEW folder, else 0
+      (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 350));
+      const nz = x => String(x || "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+      const u = nz(a.user), fl = [...String(a.system).matchAll(/^(\d+)\. ([^\n]+?)(?: – e\.g\..*)?$/gm)].map(m => [m[1], nz(m[2])]);
+      const hit = fl.find(([, n]) => n.length > 2 && u.includes(n));
+      const NEW = [[/kabl|cable/, "Cables"], [/austria|rakusk|tor\b/, "Austria"], [/cigre|brochure/, "CIGRE"]].find(([re]) => re.test(u));
+      const fresh = NEW && fl.find(([, n]) => nz(NEW[1]) === n);
+      return JSON.stringify({ folder: hit ? hit[0] : fresh ? fresh[0] : "0", new: hit || fresh || !NEW ? "" : NEW[1], certainty: "medium" });
+    }
     if (cmd === "ai_ask" && a.schema?.properties?.certainty) {
       // AI sorting (constrained choice from a numbered list): a crude stand-in – word overlap with a few synonyms, "0" when nothing fits
       (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 350));
@@ -224,9 +256,15 @@ window.pm = {
       const pick = [0, 2, 4, sent.length - 1].filter((v, i, l) => v >= 0 && v < sent.length && l.indexOf(v) === i).map(i => sent[i]);
       return /summarise ONE part/.test(a.system) ? pick.slice(0, 2).join(" ") : pick.slice(0, sk ? 4 : 3).join(" ");
     }
+    if (cmd === "ai_ask" && a.schema?.properties?.same) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 700)); const n = (String(a.user).match(/^\d+\. /gm) || []).length; return JSON.stringify({ same: Array.from({ length: Math.max(0, n - 1) }, (_, i) => i + 1) }); }
+    if (cmd === "ai_ask" && a.schema?.properties?.pick && a.schema?.properties?.reason) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 800)); return JSON.stringify({ pick: [/waiting/.test(a.user) ? 1 : 1], reason: "Vstupy od DNO ešte chýbajú, preto sedí najlepšie krok, ktorý ich nepotrebuje." }); }
     if (cmd === "ai_ask" && a.schema?.properties?.terms) { await new Promise(r => setTimeout(r, 500)); return JSON.stringify({ terms: ["fault level", "scl", "short-circuit"] }); }
     if (cmd === "ai_ask" && a.schema?.properties?.new) { await new Promise(r => setTimeout(r, 600)); return JSON.stringify({ pick: [1], new: ["voltage control", "sld"] }); }
     if (cmd === "ai_ask" && a.schema?.properties?.relevant) { await new Promise(r => setTimeout(r, 500)); return JSON.stringify({ relevant: [1, 2, 3] }); }
+    // explain a clause of a standard / a block of the script builder (stand-ins that only rephrase the text they are given)
+    if (cmd === "ai_ask" && /ONLY the text between the data tags/.test(a.system || "")) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 800)); const body = String(a.user).split("\n").slice(2, -1).join(" ").replace(/\s+/g, " "); return /Article 13/.test(a.user) && !/staying connected/.test(a.user) ? "Prevádzkovateľ sústavy určí prah frekvencie medzi 50,2 Hz a 50,5 Hz a štatizmus 2 % až 12 % pre LFSM-O, teda obmedzenie výkonu pri nadfrekvencii. V štúdii treba ukázať, že sa model v tomto režime správa podľa týchto parametrov." : /Article 13/.test(a.user) ? "Moduly typu B musia zostať pripojené a pracovať v rozsahoch frekvencie a časoch podľa prílohy II. Prevádzkovateľ sústavy určí prah frekvencie medzi 50,2 Hz a 50,5 Hz a štatizmus 2 % až 12 % pre LFSM-O, teda obmedzenie výkonu pri nadfrekvencii. V štúdii treba ukázať, že model sa v tomto režime správa podľa týchto parametrov." : "Článok požaduje: " + body.slice(0, 160); }
+    if (cmd === "ai_ask" && /UNSURE/.test(a.system || "")) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 700)); return /Art|čl|clause/i.test(a.user) ? "Tento článok sa všeobecne týka požiadaviek na pripojenie výrobných modulov do sústavy. Presné znenie treba overiť v norme." : "UNSURE"; }
+    if (cmd === "ai_ask" && /ONE block of a no-code/.test(a.system || "")) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 700)); const g = k => (String(a.user).match(new RegExp("^" + k + ": (.*)$", "m")) || [])[1] || ""; const set = [...String(a.user).matchAll(/^- (.+?): (.*)$/gm)].filter(m => m[2] && m[2] !== "—").map(m => `${m[1]} = ${m[2]}`); return `Blok „${g("Block")}“: ${g("Purpose")}.` + (set.length ? ` Nastavenia: ${set.join(", ")}.` : "") + (g("Creates") ? ` Výsledok sa uloží ako ${g("Creates")}, ďalšie bloky ho môžu použiť.` : ""); }
     if (cmd === "ai_ask") { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 600)); return a.schema ? JSON.stringify({ name: "Filter CSV", steps: [{ type: "folder" }, { type: "find", vals: { pattern: "*.csv" } }, { type: "newtable" }, { type: "each", vals: { list: 2 } }, { type: "readcsv", vals: { file: 4 }, inside: 4 }, { type: "filter", vals: { table: 5, col: "U", op: ">", val: "1.1" }, inside: 4 }, { type: "extend", vals: { target: 3, rows: 6, src: 4 }, inside: 4 }, { type: "writecsv", vals: { table: 3, name: "filtered.csv" } }] }) : "Skript nenašiel súbor. Skontroluj cestu k priečinku vo vstupoch a či súbor naozaj existuje."; }
     if (cmd === "blob_write") return ((blobs[a.id] = a.b64), a.b64.length);
     if (cmd === "blob_read") return blobs[a.id] || "";
@@ -271,6 +309,14 @@ window.pm = {
     if (cmd === "save_b64") { const b = new Blob([Uint8Array.from(atob(a.b64), c => c.charCodeAt(0))]); const u = URL.createObjectURL(b); const l = document.createElement("a"); l.href = u; l.download = a.name + "." + a.ext; l.click(); return a.name + "." + a.ext; }
     if (cmd === "save_text") { const b = new Blob([a.content], { type: "text/plain" }); const u = URL.createObjectURL(b); const l = document.createElement("a"); l.href = u; l.download = a.name + "." + a.ext; l.click(); return a.name + "." + a.ext; }
     if (cmd === "open_text") return await new Promise(res => { const i = document.createElement("input"); i.type = "file"; i.accept = a.exts.map(e => "." + e).join(","); i.onchange = async () => { const f = i.files[0]; res(f ? { name: f.name, path: f.name, text: (await f.text()).replace(/^\ufeff/, "") } : null); }; i.click(); });
+    if (cmd === "backup_list") {
+      const mk = (n, mb) => ({ name: n, path: "C:\\Data\\_backups\\" + n, size: mb * 1048576 });
+      const items = [mk("2026-12-19-07-30", 41.2), mk("2026-12-18-07-32", 41.0), mk("2026-12-17-08-01 pred-obnovou", 40.8)];
+      return { dir: "C:\\Data\\_backups", items, ...(a?.mirror ? { mirror: { dir: a.mirror, connected: !/offline/i.test(a.mirror), items: /offline/i.test(a.mirror) ? [] : [{ name: "2026-12-19-07-30", size: 41.2 * 1048576 }, { name: "2026-12-18-07-32", size: 41 * 1048576 }] } } : {}) };
+    }
+    if (cmd === "backup_auto" || cmd === "backup_now") return { made: null, mirrored: null };
+    if (cmd === "backup_restore") return "C:\\Data\\_backups\\2026-12-19-09-00 pred-obnovou";
+    if (cmd === "backup_delete") return null;
     if (cmd === "export_inputs") return "C:\\Users\\me\\Downloads\\vstupy.xlsx";
     if (cmd === "fs_places") return { known: ["home", "desktop", "documents", "downloads"].map(id => ({ id, path: "C:\\Users\\me" + (id === "home" ? "" : "\\" + { desktop: "Desktop", documents: "Documents", downloads: "Downloads" }[id]) })), drives: [{ id: "C:\\", path: "C:\\" }, { id: "D:\\", path: "D:\\" }] };
     if (cmd === "fs_list") {
@@ -281,6 +327,7 @@ window.pm = {
       return { path: d.path, parent: mParent(d.path.replace(/[\\/]+$/, "")), entries, truncated: false };
     }
     if (cmd === "fs_mkdir") { let p = a.dir.replace(/\\$/, "") + "\\" + a.name, k = 2; while (MFS[p.toLowerCase()]) p = a.dir.replace(/\\$/, "") + "\\" + a.name + ` (${k++})`; mfsAdd(p, { dir: true, modified: Date.now() }); return p; }
+    if (cmd === "fs_ensure_dirs") { const made = []; for (const r of a.rels) { let cur = a.base.replace(/[\\/]+$/, ""), fresh = false; for (const part of r.split(/[\\/]/).filter(Boolean)) { cur += "\\" + part; if (!MFS[cur.toLowerCase()]) { fresh = true; if (!a.dry) mfsAdd(cur, { dir: true, modified: Date.now() }); } } if (fresh) made.push(cur); } return made; }
     if (cmd === "fs_rename") { const x = MFS[a.path.toLowerCase()]; const to = mParent(a.path) + "\\" + a.name; if (MFS[to.toLowerCase()] && to.toLowerCase() !== a.path.toLowerCase()) throw "exists"; delete MFS[a.path.toLowerCase()]; for (const y of Object.values(MFS)) if (y.path.toLowerCase().startsWith(a.path.toLowerCase() + "\\")) { delete MFS[y.path.toLowerCase()]; y.path = to + y.path.slice(a.path.length); MFS[y.path.toLowerCase()] = y; } x.path = to; MFS[to.toLowerCase()] = x; return to; }
     if (cmd === "fs_paste") {
       const done = [];

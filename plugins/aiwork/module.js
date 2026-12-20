@@ -2,7 +2,7 @@
 // meeting notes → proposed tasks, a weekly report. Optional (nothing appears when the AI is off), local, and it never changes anything by itself:
 // answers are text, proposed tasks are created only after a click. Pure parts (facts, prompts, checks) are in logic.js (tests/aiwork.test.js).
 import { SUM_MIN, SUM_MAX_PARTS, direction, hashText, plainLen, pruneSums, sumState, summarize, translate, warnCount } from "./text.js";
-import { buildFacts, pickFacts, askPrompt, parseAsk, dayFacts, briefPrompt, cleanText, chunkText, findDates, tasksPrompt, parseTasks, dedupeTasks, isMine, reportData, reportMarkdown, reportPrompt, isoOf, tidyPrompt, cleanTidy, tableHeader, checkTidy } from "./logic.js";
+import { buildFacts, pickFacts, askPrompt, parseAsk, dayFacts, briefPrompt, cleanText, chunkText, findDates, tasksPrompt, parseTasks, dedupeTasks, isMine, reportData, reportMarkdown, reportPrompt, isoOf, tidyPrompt, cleanTidy, tableHeader, checkTidy, notifyText } from "./logic.js";
 
 export default sdk => {
   const { html, useState, useEffect, useMemo, useRef, api, t, util, services } = sdk;
@@ -31,37 +31,74 @@ export default sdk => {
   const Busy = ({ text }) => html`<p className="muted aw-busy"><span className="aw-dot"></span>${text}</p>`;
 
   // ---------- Today: morning summary ----------
+  // One generator for the card on Today and for the morning notification (core/reminders.js → morningAsync), so the model runs once a day.
+  // Automatic (Settings → AI at work, on by default; only when the AI is on and downloaded): the first time Today opens in a day, and at the
+  // morning-summary hour of the reminders (the app can sit in the tray). The result is saved for the day; ↻ makes it again.
+  let mem = null, inflight = null, autoFailed = "";
+  const autoOn = data => data?.settings?.aiBriefAuto !== false;
+  const briefOf = (data, today) => { const b = mem?.date === today ? mem : data?.docs?.aiwork?.brief; return b?.date === today ? b : null; };
+  function makeBrief(data) {
+    if (inflight) return inflight;
+    inflight = (async () => {
+      const today = todayIso();
+      const sections = dayFacts(data, { today, changes: await loadChanges(), lang: lang() });
+      const text = sections.length ? cleanText(await askAi({ ...briefPrompt(sections, { lang: lang(), today, name: data.settings?.userName }), maxTokens: 320 })) : t("awNothing");
+      const brief = { date: today, text, at: Date.now(), facts: sections };
+      mem = brief;
+      try { await api.writeDoc("aiwork", { ...(data.docs?.aiwork || {}), brief }); } catch { /* shown anyway, only not kept */ }
+      dispatchEvent(new CustomEvent("aiwork-brief", { detail: brief }));
+      return brief;
+    })().finally(() => { inflight = null; });
+    return inflight;
+  }
+  /** text for the morning notification: the saved / freshly made brief of today, null = the plain morning lines go out */
+  async function morningBrief(data) {
+    const today = todayIso();
+    if (!autoOn(data) || !(await Promise.resolve(services.aiReady?.()).catch(() => false))) return null;
+    let b = briefOf(data, today);
+    if (!b) {
+      if (autoFailed === today) return null;
+      try { b = await makeBrief(data); } catch { autoFailed = today; return null; }
+    }
+    return b.facts && !b.facts.length ? null : notifyText(b.text);
+  }
+
   function Brief({ data, actions }) {
     const ready = useReady();
     const today = todayIso();
-    const saved = data.docs?.aiwork?.brief;
-    const [cur, setCur] = useState(saved?.date === today ? saved : null);
-    const [busy, setBusy] = useState(false), [err, setErr] = useState(""), [facts, setFacts] = useState(null);
-    useEffect(() => { if (saved?.date === today) setCur(saved); }, [saved?.at]);
-    if (!ready) return null;
-    const run = async () => {
+    const saved = briefOf(data, today);
+    const [cur, setCur] = useState(saved), [busy, setBusy] = useState(!!inflight), [err, setErr] = useState(""), [facts, setFacts] = useState(saved?.facts || null);
+    const tried = useRef(false);
+    useEffect(() => { if (saved) { setCur(saved); setFacts(saved.facts || null); } }, [saved?.at]);
+    useEffect(() => { const f = e => { setCur(e.detail); setFacts(e.detail.facts || null); }; addEventListener("aiwork-brief", f); return () => removeEventListener("aiwork-brief", f); }, []);
+    const run = async auto => {
       setBusy(true); setErr("");
-      try {
-        const sections = dayFacts(data, { today, changes: await loadChanges(), lang: lang() });
-        setFacts(sections);
-        const text = sections.length ? cleanText(await askAi({ ...briefPrompt(sections, { lang: lang(), today, name: data.settings?.userName }), maxTokens: 320 })) : t("awNothing");
-        const brief = { date: today, text, at: Date.now() };
-        setCur(brief);
-        await api.writeDoc("aiwork", { ...(data.docs?.aiwork || {}), brief });
-      } catch (e) { setErr(t("aiErr", { msg: errMsg(e) })); }
+      try { await makeBrief(data); } catch (e) { if (auto) autoFailed = today; setErr(t("aiErr", { msg: errMsg(e) })); }
       setBusy(false);
     };
+    // first open of the day → make the summary by itself (once per opening; a failure is not repeated, ↻ stays)
+    useEffect(() => {
+      if (ready && !cur && !tried.current && autoOn(data) && autoFailed !== today) { tried.current = true; run(true); }
+    }, [ready, !!cur]);
+    if (!ready) return null;
     return html`<section className="panel aw-card">
       <h2>🗞 ${t("awBriefT")}<span className="sp"></span>
-        ${cur && !busy && html`<button className="ghost sm" title=${t("awAgain")} onClick=${run}>↻</button>`}
+        ${cur && !busy && html`<button className="ghost sm" title=${t("awAgain")} onClick=${() => run(false)}>↻</button>`}
         <button className="ghost sm" title=${t("awAskT")} onClick=${() => actions.go({ view: "aiwork" })}>↗</button></h2>
       ${busy ? html`<${Busy} text=${t("awBriefBusy")} />`
         : cur ? html`<p className="aw-text">${cur.text}</p>
             <small className="muted">${t("awBy")} · ${new Date(cur.at).toLocaleTimeString(sdk.loc(), { hour: "2-digit", minute: "2-digit" })}</small>
             ${facts && html`<details className="aw-src"><summary>${t("awWhy")}</summary>${facts.map(s => html`<div key=${s.key}><b>${s.title}</b><ul>${s.lines.map((l, i) => html`<li key=${i}>${l}</li>`)}</ul></div>`)}</details>`}`
-        : html`<p className="muted">${t("awBriefHelp")}</p><button className="primary" onClick=${run}>✨ ${t("awBriefBtn")}</button>`}
+        : html`<p className="muted">${t("awBriefHelp")}</p><button className="primary" onClick=${() => run(false)}>✨ ${t("awBriefBtn")}</button>`}
       ${err && html`<p className="late">${err}</p>`}
     </section>`;
+  }
+
+  function AutoSettings({ data, actions }) {
+    const on = autoOn(data);
+    return html`<section className="panel"><h2>✨ ${t("awTitle")}</h2>
+      <label className="check"><input type="checkbox" checked=${on} onChange=${async e => { await window.pm.saveSettings({ aiBriefAuto: e.target.checked }); await actions.refresh(); }} /> ${t("awAutoOn")}</label>
+      <p className="muted">${t("awAutoHelp")}</p></section>`;
   }
 
   // ---------- ask the project ----------
@@ -469,7 +506,8 @@ export default sdk => {
     projectTab: { order: 62, more: true, id: "aiwork", label: () => "✨ " + t("awTabAsk"), view: ({ data, actions, project }) => html`<${Workspace} data=${data} actions=${actions} project=${project} />` },
     today: [{ order: 3, view: Brief }],
     textTools: [{ order: 20, slot: "note", view: TextTools }, { order: 20, slot: "mail", view: TextTools }],
-    settings: [{ order: 97, view: TextSettings }],
+    settings: [{ order: 97, view: AutoSettings }, { order: 98, view: TextSettings }],
+    morningAsync: morningBrief,
     commands: a => [
       { id: "aw-ask", icon: "✨", label: t("awCmdAsk"), keys: "ai ask question project otázka opýtať sa spýtaj sa projekt asistent", run: () => open("ask")(a) },
       { id: "aw-min", icon: "📝", label: t("awCmdMin"), keys: "ai meeting notes minutes tasks zápis porada úlohy", run: () => open("min")(a) },
@@ -483,7 +521,7 @@ export default sdk => {
         awTidyReplace: "Nahradiť poznámku", awTidyReplaceQ: "Nahradiť text poznámky „{n}“ návrhom? Pôvodný text ostane v Histórii zmien.", awTidyDone: "Poznámka upratená", awTidyNewBtn: "Uložiť ako novú poznámku", awTidyNewDone: "Nová poznámka uložená", awTidyNew: "Poznámka", awTidyTidy: "upratané", awTidyNote: "Návrh môžeš ešte upraviť.", awDiscard: "Zahodiť", awTabMin: "Zápis → úlohy", awTabRep: "Týždenný report", awAllProjects: "Všetky projekty", awAllActive: "Všetky aktívne",
         awCmdAsk: "Spýtaj sa projektu (AI)", awCmdMin: "Úlohy zo zápisu z porady (AI)", awCmdRep: "Týždenný report (AI)",
         awOff: "AI je vypnutá alebo nestiahnutá – Nastavenia → AI. Dovtedy ukážem aspoň nájdené záznamy.", awNoAi: "AI nie je dostupná", awNoAnswer: "AI nevedela odpovedať – pozri nájdené záznamy nižšie.",
-        awBriefT: "Ranný súhrn (AI)", awBriefHelp: "AI v pár vetách povie, čo horí, na čo čakáš a čo sa zmenilo. Číta len tvoje údaje v tomto PC.", awBriefBtn: "Zhrň môj deň", awBriefBusy: "AI číta tvoje úlohy a zmeny…", awAgain: "Znova", awBy: "Zhrnutie malého lokálneho modelu", awWhy: "Z čoho vychádza", awNothing: "Dnes nič nehorí, nič nečaká po termíne ani na odpoveď.", awAskT: "Spýtaj sa projektu",
+        awBriefT: "Ranný súhrn (AI)", awBriefHelp: "AI v pár vetách povie, čo horí, na čo čakáš a čo sa zmenilo. Číta len tvoje údaje v tomto PC.", awBriefBtn: "Zhrň môj deň", awBriefBusy: "AI číta tvoje úlohy a zmeny…", awAutoOn: "Ranný súhrn od AI sa urobí sám", awAutoHelp: "Pri prvom otvorení stránky Dnes v daný deň a v čase ranného prehľadu (Pripomienky → Ranný prehľad o) – vtedy ho dostaneš aj ako notifikáciu Windows. Funguje, len keď appka beží (aj skrytá v systémovej lište; Nastavenia → Aplikácia: Zavrieť do lišty, Spustiť pri štarte Windows) a AI je zapnutá a stiahnutá. Spustí sa model na tvojom PC, nič sa nikam neposiela.", awAgain: "Znova", awBy: "Zhrnutie malého lokálneho modelu", awWhy: "Z čoho vychádza", awNothing: "Dnes nič nehorí, nič nečaká po termíne ani na odpoveď.", awAskT: "Spýtaj sa projektu",
         awQPh: "Spýtaj sa napr. „aké vstupy nám ešte chýbajú od DNO?“", awAskBtn: "Spýtať sa", awFind: "Nájsť", awThinking: "AI číta poznámky, úlohy a históriu…", awNoFacts: "V údajoch som nič k tomu nenašiel.", awSources: "Z čoho odpoveď vychádza", awFound: "Nájdené záznamy", awNote: "Odpoveď malého lokálneho modelu – skontroluj ju v záznamoch nižšie.",
         awEx1: "Aké vstupy nám ešte chýbajú?", awEx2: "Čo je po termíne?", awEx3: "Na čo čakáme?", awEx4: "Čo sa tento týždeň zmenilo?",
         awMinHelp: "Vlož poznámky z porady – AI z nich vytiahne úlohy a termíny. Nič sa nevytvorí, kým nepotvrdíš.", awPickNote: "Vziať z poznámky", awMinPh: "Zápis z porady…", awMinBtn: "Nájsť úlohy", awPart: "Čítam časť {i} z {n}…", awNoTasks: "V zápise som nenašiel žiadnu úlohu.", awOthers: "pre niekoho iného", awMinNote: "Úlohy iných ľudí sú predvolene nezaškrtnuté (vzniknú ako „čaká“).", awCreate: "Vytvoriť úlohy ({n})", awCreated: "Vytvorené úlohy: {n}", awFromNotes: "Zo zápisu",
@@ -501,7 +539,7 @@ export default sdk => {
         awTidyReplace: "Replace the note", awTidyReplaceQ: "Replace the text of the note “{n}” with the proposal? The original stays in the Change history.", awTidyDone: "Note tidied", awTidyNewBtn: "Save as a new note", awTidyNewDone: "New note saved", awTidyNew: "Note", awTidyTidy: "tidied", awTidyNote: "You can still edit the proposal.", awDiscard: "Discard", awTabMin: "Notes → tasks", awTabRep: "Weekly report", awAllProjects: "All projects", awAllActive: "All active",
         awCmdAsk: "Ask the project (AI)", awCmdMin: "Tasks from meeting notes (AI)", awCmdRep: "Weekly report (AI)",
         awOff: "AI is off or not downloaded – Settings → AI. Until then I only show the records found.", awNoAi: "AI is not available", awNoAnswer: "The AI could not answer – see the records found below.",
-        awBriefT: "Morning summary (AI)", awBriefHelp: "In a few sentences the AI tells what is on fire, what you are waiting for and what changed. It reads only your data on this PC.", awBriefBtn: "Summarise my day", awBriefBusy: "The AI is reading your tasks and changes…", awAgain: "Again", awBy: "Summary of a small local model", awWhy: "What it is based on", awNothing: "Nothing is on fire today, nothing is overdue or waiting for a reply.", awAskT: "Ask the project",
+        awBriefT: "Morning summary (AI)", awBriefHelp: "In a few sentences the AI tells what is on fire, what you are waiting for and what changed. It reads only your data on this PC.", awBriefBtn: "Summarise my day", awBriefBusy: "The AI is reading your tasks and changes…", awAutoOn: "Make the AI morning summary by itself", awAutoHelp: "The first time the Today page opens in a day and at the morning-summary hour of the reminders (Reminders → Morning summary at) – then you also get it as a Windows notification. It works only while the app is running (also hidden in the tray; Settings → Application: Close to tray, Start with Windows) and the AI is on and downloaded. The model runs on your PC, nothing is sent anywhere.", awAgain: "Again", awBy: "Summary of a small local model", awWhy: "What it is based on", awNothing: "Nothing is on fire today, nothing is overdue or waiting for a reply.", awAskT: "Ask the project",
         awQPh: "Ask e.g. “which inputs are we still missing from the DNO?”", awAskBtn: "Ask", awFind: "Find", awThinking: "The AI is reading notes, tasks and history…", awNoFacts: "I found nothing about it in the data.", awSources: "What the answer is based on", awFound: "Records found", awNote: "Answer of a small local model – check it in the records below.",
         awEx1: "Which inputs are we still missing?", awEx2: "What is overdue?", awEx3: "What are we waiting for?", awEx4: "What changed this week?",
         awMinHelp: "Paste the notes of a meeting – the AI pulls out tasks and deadlines. Nothing is created until you confirm.", awPickNote: "Take from a note", awMinPh: "Meeting notes…", awMinBtn: "Find tasks", awPart: "Reading part {i} of {n}…", awNoTasks: "I found no task in the notes.", awOthers: "for someone else", awMinNote: "Other people’s tasks are unchecked by default (created as “waiting”).", awCreate: "Create tasks ({n})", awCreated: "Tasks created: {n}", awFromNotes: "From the meeting notes",
