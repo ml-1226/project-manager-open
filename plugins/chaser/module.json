@@ -1,0 +1,13 @@
+{
+  "id": "chaser",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Urgovanie vstupov",
+    "en": "Input reminders"
+  },
+  "desc": {
+    "sk": "Vstupy po termíne → pripravený návrh pripomienkového mailu (nikdy sa neodošle sám)",
+    "en": "Overdue inputs → a prepared reminder e-mail draft (never sent by itself)"
+  }
+}

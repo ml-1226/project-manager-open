@@ -4,6 +4,15 @@ Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `
 The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
+- **Automatic backup – your schedule, status, restore from the second place.** Settings → Data → Automatic backups: **Back up** every hour / 6 / 12 h / once a day (default, as before) / every 3 days /
+  weekly – checked at start and then every hour while the app runs. A **status** shows the last backup (and how long ago) and the second place; ⚠ when the backup is late, the last attempt failed
+  (with the reason) or the second place is not connected. The **second place** (USB drive or a folder that OneDrive syncs – the app only copies into the folder, nothing goes to a cloud API) is now
+  copied through a `.partial` folder, must not lie inside the data folder, is reported when it fails, and **backups on it can be restored** (list "On the second place"). Only one backup runs at a time;
+  rotation of the second place only deletes folders named `yyyy-mm-dd-hh-mm`. Rust: `autobackup.rs` (`backup_auto(everyHours)`, `backup_list(mirror)`, `backup_restore(from)`), tests for the schedule.
+- **Input reminders (module `chaser`, SDK).** An input that is overdue by N days (default 3) gets a **reminder e-mail draft ready on Today**, one per project + provider: the list of inputs is written by the
+  app, the tone gets firmer with each reminder, optional **✨ AI rewrites only the opening** (facts-only prompt, bounded JSON). The draft opens in Thunderbird (or goes to the clipboard) – **never sent by
+  itself**; taking it marks the inputs (date + count, "missing" → "requested") with **Undo**, and a reminded input rests for N days (default 7); 💤 snoozes for 3 days. Settings → Input reminders:
+  threshold, repeat interval, provider filter (e.g. `DNO, TSO`); the morning summary mentions the count. Tests: `tests/chaser.test.js`. No version bump.
 - **One-click project set-up from a study template.** The built-in templates (G99, RfG / Synergrid, small study) now also bring **required inputs** (SLD, fault levels, inverter / transformer data, PPC settings, protection settings …, status "missing")
   and a **folder structure** (`01 Inputs/Grid`, `02 Model`, `03 Simulations/RMS`, `04 Report` …). *New project* creates all of it in one click: milestones, tasks, inputs and the project folder `<chosen root>\<name>\…`
   (root remembered, can be switched off; a folder error never blocks the project). Own templates get a **Project folders** list in the template manager.
