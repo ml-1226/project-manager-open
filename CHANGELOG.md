@@ -4,6 +4,17 @@ Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `
 The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
+- **🗓 Day plan** (module `dayplan`, Today). The tasks worth doing today (overdue, due within 3 days, in progress, high priority, in *My day*) in a proposed order with the reasons from your data
+  ("2 d overdue", "due today", "in progress"), the remaining estimate (estimate − logged hours) and a line where the day is full (working hours − today's meetings; Settings → Day plan). The base order
+  comes from rules; the optional local AI re-orders it once on the first open of Today each day (↻ again) and adds one sentence – an overdue task can never be put behind one without a deadline, unknown
+  numbers are dropped. ↑ ↓, ▶ stopwatch, done box; **Accept the plan** puts the tasks that fit into *My day* (nothing changes before that).
+- **⏱ Auto hours** (module `autohours`, Today). The app notes **locally** per day and project the seconds the project page was open with the window in front and the mouse / keyboard in use, and the names of files
+  from the project's folder opened from the app (90 minutes of outside work count after opening, e.g. PowerFactory; sleep / lock is not counted, a running stopwatch is not counted twice). The card *Proposed hours*
+  shows tracked − already logged, in quarters of an hour, with a note from the tasks you changed – **Log**, edit in the row, open the editor, or dismiss. Never logs by itself. Settings → Auto hours: off + delete.
+- **📤 Project handover** (module `handover`, project tab *Handover*, 📊 menu, Ctrl+K). One click: a short overview for a colleague who takes the project over – status, hours vs budget, overdue / in progress /
+  waiting tasks, missing inputs, open comments and questions, mails without a reply, milestones, meetings, deadlines from mails, last changes, contacts, notes. Built from the data by rules; *Add an AI summary*
+  puts 3–5 sentences on top (sentences with numbers that are not in the data are dropped). Editable, copy / save .md / e-mail / save as a project note.
+- Tests: `tests/dayplan.test.js`, `tests/autohours.test.js`, `tests/handover.test.js`. No version bump.
 - **Translate (SK ⇄ EN) and automatic summary of long notes / e-mails** (module "AI at work", needs the local AI; nothing is stored except the summaries of notes, nothing is applied by itself).
   Under every note and in the "Task from an e-mail" window: **🌐 Translate** (language recognised by rules, ⇄ turns the direction, long text in parts with the original paragraphs / Markdown, a glossary of grid-code terms in the prompt,
   numbers compared with the original, result next to the original – copy or save as a new note) and a **3–4 sentence summary** that appears by itself under a long text (notes ≥ 1 500 characters, e-mails ≥ 750; after you stop typing;
