@@ -123,6 +123,7 @@ export default function ScanInputs({ project, inputs, cats, actions, close }) {
       await api.save("inputs", { projectId: project.id, category: n.cat, name, status: markRec ? "received" : "missing", received: markRec ? today : "", order: ++order, files: [{ path: n.path, added: Date.now() }], stds: tagsOf([n.path]) });
     }
     await actions.refresh();
+    actions.guardInputFiles?.(chosen.map(([p]) => p), { projectId: project.id });                 // duplicates / jumps: only a warning
     actions.toast("✓ " + t("scApplied", { n: chosen.length }));
     close();
   };

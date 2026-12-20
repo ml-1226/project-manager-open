@@ -300,7 +300,7 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
     const t0 = Date.now();
     try {
       const id = await window.pm.call("script_run", { python, code: src, name: s.file.replace(/\.py$/i, ""), args, cwd: outDir || null });
-      if (src) trackRun(id, { scriptId: s.id, vals: v, outDir, startedAt: t0, src: "manual" });   // → run history (comparison of runs)
+      if (src) trackRun(id, { scriptId: s.id, scriptName: s.file, vals: v, outDir, startedAt: t0, src: "manual" });   // → run history (comparison of runs)
       setRun(id);
     } catch (e) { setLog(l => [...l, { t: "err", line: String(e) }]); }
   };
@@ -388,7 +388,7 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
           </div>
         ))}
         {!run && log.some(l => l.t === "err") && <AiExplain key={runAt} code={code} log={log} line={hints[0]?.line} />}
-        {!run && log.some(l => l.t === "ok") && <RunSummary key={"s" + runAt} log={log} name={s.file} keyId={s.id} />}
+        {!run && log.some(l => l.t === "ok") && <RunSummary key={"s" + runAt} log={log} name={s.file} keyId={s.id} runAt={runAt} />}
         <pre className="sc-log" ref={logRef}>{log.length ? log.map((l, i) => <div key={i} className={"l-" + l.t}>{l.line}</div>) : <span className="muted">{t("scLogEmpty")}</span>}</pre>
       </>,
     },

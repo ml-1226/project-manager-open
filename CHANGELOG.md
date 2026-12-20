@@ -3,7 +3,73 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
-## 1.4.2 – 2026-12-19
+## 1.5.0 – 2026-12-20
+- **🛡 Check of new input files (duplicates, suspicious changes).** When a file is added to an input (input detail, Scan inputs, drop on a project) the app checks it in the background – **rules only, no AI model, files are only read and nothing is changed**; the result is a warning (✕ to dismiss) in the Inputs tab and the project Overview, the tab label shows `⚠n`.
+  **Duplicates:** same path in another input, same PDF text (fingerprint), same size + name, same size, same name apart from the revision mark (`rev B`, `v2`, `(1)`, `copy`) = new version / changed without a new revision.
+  **Suspicious change:** fault level max / min, X/R and impedance found in the PDF (`findCandidates`) against earlier files of the project and the saved key values – ×2 notable, ×10 strong, ≈ ×1000 "possible unit slip MVA ↔ GVA"; units are converted, a value close to any earlier one (several busbars) is fine; voltage / frequency / clearing time are not compared.
+  **Contradiction:** minimum fault level above the maximum in one document. Warnings and the values of checked files live in the document `input-checks` (≤ 200 warnings, ≤ 300 files); Settings → Files switches it off. `inputs/checks.js` (pure, `tests/checks.test.js`), `guard.js` (runner), `Checks.jsx`.
+- **🗓 Day plan** (module `dayplan`, Today). The tasks worth doing today (overdue, due within 3 days, in progress, high priority, in *My day*) in a proposed order with the reasons from your data
+  ("2 d overdue", "due today", "in progress"), the remaining estimate (estimate − logged hours) and a line where the day is full (working hours − today's meetings; Settings → Day plan). The base order
+  comes from rules; the optional local AI re-orders it once on the first open of Today each day (↻ again) and adds one sentence – an overdue task can never be put behind one without a deadline, unknown
+  numbers are dropped. ↑ ↓, ▶ stopwatch, done box; **Accept the plan** puts the tasks that fit into *My day* (nothing changes before that).
+- **⏱ Auto hours** (module `autohours`, Today). The app notes **locally** per day and project the seconds the project page was open with the window in front and the mouse / keyboard in use, and the names of files
+  from the project's folder opened from the app (90 minutes of outside work count after opening, e.g. PowerFactory; sleep / lock is not counted, a running stopwatch is not counted twice). The card *Proposed hours*
+  shows tracked − already logged, in quarters of an hour, with a note from the tasks you changed – **Log**, edit in the row, open the editor, or dismiss. Never logs by itself. Settings → Auto hours: off + delete.
+- **📤 Project handover** (module `handover`, project tab *Handover*, 📊 menu, Ctrl+K). One click: a short overview for a colleague who takes the project over – status, hours vs budget, overdue / in progress /
+  waiting tasks, missing inputs, open comments and questions, mails without a reply, milestones, meetings, deadlines from mails, last changes, contacts, notes. Built from the data by rules; *Add an AI summary*
+  puts 3–5 sentences on top (sentences with numbers that are not in the data are dropped). Editable, copy / save .md / e-mail / save as a project note.
+- Tests: `tests/dayplan.test.js`, `tests/autohours.test.js`, `tests/handover.test.js`. No version bump.
+- **Translate (SK ⇄ EN) and automatic summary of long notes / e-mails** (module "AI at work", needs the local AI; nothing is stored except the summaries of notes, nothing is applied by itself).
+  Under every note and in the "Task from an e-mail" window: **🌐 Translate** (language recognised by rules, ⇄ turns the direction, long text in parts with the original paragraphs / Markdown, a glossary of grid-code terms in the prompt,
+  numbers compared with the original, result next to the original – copy or save as a new note) and a **3–4 sentence summary** that appears by itself under a long text (notes ≥ 1 500 characters, e-mails ≥ 750; after you stop typing;
+  a sentence with a number that is not in the text is dropped; kept per note, redone after a > 30 % change; off / threshold in Settings → Other). Also a "Translate and summarise" tab on the AI at work page.
+  New generic manifest key `textTools` (`slot: "note" | "mail"`), `plugins/aiwork/text.js` (pure), `tests/aitext.test.js`; the e-mail dialog now also gets the whole body with line breaks (`bodyKeepLines`). Not verified with the real Qwen3-1.7B (quality / speed of Slovak ⇄ English).
+- **Automatic backup – your schedule, status, restore from the second place.** Settings → Data → Automatic backups: **Back up** every hour / 6 / 12 h / once a day (default, as before) / every 3 days /
+  weekly – checked at start and then every hour while the app runs. A **status** shows the last backup (and how long ago) and the second place; ⚠ when the backup is late, the last attempt failed
+  (with the reason) or the second place is not connected. The **second place** (USB drive or a folder that OneDrive syncs – the app only copies into the folder, nothing goes to a cloud API) is now
+  copied through a `.partial` folder, must not lie inside the data folder, is reported when it fails, and **backups on it can be restored** (list "On the second place"). Only one backup runs at a time;
+  rotation of the second place only deletes folders named `yyyy-mm-dd-hh-mm`. Rust: `autobackup.rs` (`backup_auto(everyHours)`, `backup_list(mirror)`, `backup_restore(from)`), tests for the schedule.
+- **Input reminders (module `chaser`, SDK).** An input that is overdue by N days (default 3) gets a **reminder e-mail draft ready on Today**, one per project + provider: the list of inputs is written by the
+  app, the tone gets firmer with each reminder, optional **✨ AI rewrites only the opening** (facts-only prompt, bounded JSON). The draft opens in Thunderbird (or goes to the clipboard) – **never sent by
+  itself**; taking it marks the inputs (date + count, "missing" → "requested") with **Undo**, and a reminded input rests for N days (default 7); 💤 snoozes for 3 days. Settings → Input reminders:
+  threshold, repeat interval, provider filter (e.g. `DNO, TSO`); the morning summary mentions the count. Tests: `tests/chaser.test.js`. No version bump.
+- **One-click project set-up from a study template.** The built-in templates (G99, RfG / Synergrid, small study) now also bring **required inputs** (SLD, fault levels, inverter / transformer data, PPC settings, protection settings …, status "missing")
+  and a **folder structure** (`01 Inputs/Grid`, `02 Model`, `03 Simulations/RMS`, `04 Report` …). *New project* creates all of it in one click: milestones, tasks, inputs and the project folder `<chosen root>\<name>\…`
+  (root remembered, can be switched off; a folder error never blocks the project). Own templates get a **Project folders** list in the template manager.
+- **✨ Fill from a template** in the project header: adds only what an existing project is missing (same title / input name = already there), suggests the template by the project's grid code, creates missing folders.
+- Rust: `fs_ensure_dirs` (idempotent, relative names only – no `..`, no drive, nothing outside the base) + unit test. Tests: `tests/ptemplates.test.js`. No version bump.
+- **Hours estimate + next step (module `plugins/aiplan`; rules always, the optional local AI only judges a short numbered list; nothing happens without a click).**
+  *Task form (dialog and docked panel):* while you type a title and **Estimate** is empty, a box suggests **≈ 8 h (7,5–9 h) from 3 similar finished tasks** – median of their logged hours (else their estimate), similarity by the Ctrl+K rules (stems, SK ↔ EN synonyms),
+  list of the tasks behind it, **Use 8 h** / ✕; an estimate that is > 2× off from similar tasks gets a note. **✨ AI check**: the model sees titles only (no hours) and picks which tasks are the same kind of work, hours are recomputed from those.
+  *Project overview, card 🧭 Next step:* steps that projects and study templates of the same framework (G99, RfG …) had after the point this project has reached (**→ typically next**), steps they had *earlier* that are missing here (**↩**),
+  inputs waited for ≥ 10 days (**⏳**); each with how many similar projects had it, `≈ h`, **＋ Task** and ✕ (hidden steps come back with ↺). **✨ What fits now**: the model picks ≤ 2 of the candidates for the current state with a short reason (a reason with unknown numbers is dropped).
+  New generic manifest key `taskFields` (extra block in the task form), `services.studyTemplates` (ptemplates). Tests: `tests/aiplan.test.js`. Real Qwen3-1.7B not measured (mock only).
+- **📜 Explain a clause of a standard (Library, Compliance).** Type a reference – "RfG čl. 20", "G99 clause 10.4", "Art. 13(2)" – in *Explain a clause of a standard* (Library) or press **❔** on a compliance requirement (its reference is used). The program finds the clause in the page-indexed text of your library (rules, no AI: skips the table of contents, ends at the next article, continues over page breaks, cuts out paragraph (2) / point (b) when asked) and shows the text with a link to the page. With the optional local AI a short explanation **of that text** follows; sentences with a number that is not in the clause are dropped (`ai/ground.js`). When the clause is not in the library only a **general explanation** is offered, marked as *not from your copy* and without numbers (the model may answer "not sure"). New: `library/explain.js`, `library/ExplainRef.jsx`.
+- **❔ "What does it do?" on every block of the script builder.** Shows what the block is for, its settings in words, the variables it creates and its **Python** – without AI; with the local AI a button writes a short explanation of exactly this block with these settings (numbers not in the facts are dropped). New: `scripts/explain.js`, `scripts/ExplainBlock.jsx`, `blockCode()` in `blocks.js`.
+- Tests: `tests/explain.test.js`. No version bump.
+
+- **Automatic summary of every script run.** After a successful run the **limit check** (plain code, when you wrote limits) and – with the local AI switched on – a short **🤖 summary** are made **by themselves**, no click;
+  they are stored with the run (history of runs shows "⚠ outside limits: n" and the summary text), also for runs from the scheduler / project card. Numbers in the AI text that are not in the log get a warning.
+  One question at a time; switch in the box "What came out" (**Summarise automatically after every run**, on by default – turn it off if you do not want the model loaded after each run). The log box grows with the summary instead of clipping it.
+- **Pre-submission completeness check (rule-based, no AI).** When a project is set to **done** or a milestone is **submitted** (project page, Today), the app first lists what is still missing and lets you
+  *go back and fix it* or *continue anyway* (Enter does not confirm; nothing is blocked silently, an item opens its tab). It looks at: inputs not received (and received ones with neither a file nor a note), open tasks
+  (for a milestone only those due until its date), unsubmitted milestones (for a milestone only the earlier ones), open DNO/TSO comments, unanswered questions to the client, compliance requirements neither met nor
+  n/a, simulation cases without *pass*, Document control (document without a revision, last revision not checked / approved, no files attached) and the **expected outputs of the study template**.
+  The same list is the **✅ Completeness check** panel in the project overview, where the expected outputs (documents that must exist in Document control and be submitted) can be edited.
+  Templates got **Expected outputs** (template manager; built-in templates have one; *📋 save as template* takes them from the project and its documents); a project created from a template remembers them
+  (and the names of the template inputs) as `project.expect`. New plugin `plugins/precheck/` (switch off in Settings → Modules); the core got only the generic `gates` manifest key + `core/gates.js` + a list dialog.
+  Tests: `tests/precheck.test.js`.
+- **AI morning summary runs by itself (module aiwork, on by default, Settings → Other → AI at work).** The summary is made at the **first opening of Today** in a day and at the morning-summary hour of the
+  reminders, where the **Windows notification** now carries its first sentences instead of the plain counts (plain notification as before when the AI is off / not downloaded / fails; waits max 3 min).
+  One generator serves the card and the notification, so the model runs once a day; the result is saved for the day together with "what it is based on". No background service: it works while the app runs
+  (tray + start with Windows recommended); opened after the morning hour, it runs right after start. New generic manifest key `morningAsync` (`async data => text|null`) in the registry / `core/reminders.js`.
+- **AI can file standards into folders and create a new folder when none fits.** Library → folders → **✨ Sort automatically** now opens a review of all standards without a folder:
+  rules first (designation → UK / EU / IEC …, 💡), the optional local AI for the rest (🤖). The model picks a folder from the numbered list or – only when none fits – proposes ONE new folder
+  (validated: 1–3 words, no catch-alls like "Other", never a duplicate of an existing folder, the same name from several standards = one folder). New folders are listed with an editable name / short label / colour
+  and are created only when you press **File them** and at least one ticked standard uses them; the model alone is never ●●● and low-confidence rows start unticked. The standard editor has **🤖 AI folder** for one standard.
+  `services.aiFolder`, `ai/folders.js`, `library/foldersort.js`, `library/FolderSort.jsx`. AI off = the rules still work (same dialog).
+- **Fix: wrong AI tags** (a cable standard got "power quality" and "G99"). The tag prompt no longer contains example designations the small model copied; a designation tag (G99, PPC, EN 50549 …) that is not
+  written in the text is dropped, any other AI tag without support in the text is shown last as "?" (max 1) and is left out of "Add all".
 - **Fix: "no graphics card found" stayed in Settings → AI after updating the runtime.** The GPU probe made with the old CPU runtime was kept, and the page only probed when it was opened.
   Now an update clears the old probe result and the page probes again as soon as the update finishes. If the card is still not found, Settings → AI → Diagnostics shows the output of `llama-server --list-devices`.
 

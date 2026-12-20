@@ -2,6 +2,8 @@
 // Rust (run_snapshot) into <data>/script-runs/…; what the run was is the doc "script-runs":
 //   { [scriptId]: [ { id, at, ms, ok, code, src: "manual" | "job" | "project", vals, outDir, snap: { dir, files:[{rel,size,ext,path}] }, log:[{t,line}], name?, pin? } ] }  (newest first)
 import { api } from "../../core/api.js";
+import { getLang } from "../../core/i18n.js";
+import { summariseRun } from "./summary.js";
 
 export const RUNS = "script-runs";
 export const MAX_RUNS = 10;     // unpinned runs per script; older ones are dropped together with their snapshot
@@ -28,7 +30,7 @@ const notify = scriptId => { try { window.dispatchEvent(new CustomEvent(EVT, { d
 const dropSnap = r => (r?.snap?.dir ? window.pm.call("run_snapshot_delete", { dir: r.snap.dir }).catch(() => {}) : null);
 
 /** stores one finished run (and the copy of its results). Never throws – a history problem must not break a script run. */
-export async function recordRun({ scriptId, vals = {}, outDir = "", startedAt = Date.now(), ok, code, lines = [], src = "manual" }) {
+export async function recordRun({ scriptId, scriptName = "", vals = {}, outDir = "", startedAt = Date.now(), ok, code, lines = [], src = "manual" }) {
   if (!scriptId) return null;
   try {
     let snap = { dir: "", files: [] };
@@ -49,8 +51,37 @@ export async function recordRun({ scriptId, vals = {}, outDir = "", startedAt = 
     });
     for (const d of dropped) await dropSnap(d);
     notify(scriptId);
+    if (run.ok) autoSummary(run, scriptId, scriptName || scriptId, lines);
     return run;
   } catch (e) { console.warn("script run history", e); return null; }
+}
+
+// ---- automatic summary of a successful run: the limit check (plain code, always when limits are written) + a short text from the local AI ----
+const pref = (k, d) => { try { const v = localStorage.getItem("pm-pref-" + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+export const SUM_AUTO = "script-sum-auto";
+export const sumAutoOn = () => pref(SUM_AUTO, true) !== false;
+export const limitsOf = scriptId => String(pref("script-limits-" + scriptId, "") || "");
+let sumChain = Promise.resolve();
+const inFlight = new Set();
+/** Never throws, never blocks the run. One AI question at a time (one model slot); a run whose summary fails simply has none (the button on the log still works). */
+export function autoSummary(run, scriptId, name, lines) {
+  if (!sumAutoOn() || inFlight.has(run.id) || !lines.some(l => (l.t ?? "out") === "out")) return null;
+  inFlight.add(run.id);
+  const job = (async () => {
+    const { registry } = await import("../../core/registry.js");   // lazy: the pure helpers above stay testable without the module list
+    const ready = await registry.services.aiReady?.().catch(() => false);
+    if (ready) await patchRun(scriptId, run.id, { sumBusy: Date.now() }).catch(() => {});
+    await (sumChain = sumChain.then(async () => {
+      let sum = null;
+      try {
+        const r = await summariseRun({ ask: ready ? registry.services.aiAsk : null, log: lines, name, lang: getLang(), limitsText: limitsOf(scriptId) });
+        if (r.text || r.check) sum = { text: r.text, check: r.check, unknown: r.unknown, at: Date.now() };
+      } catch (e) { console.warn("auto summary", e); }
+      if (sum || ready) await patchRun(scriptId, run.id, { sum, sumBusy: 0 }).catch(() => {});
+    }));
+    inFlight.delete(run.id);
+  })();
+  return job;
 }
 
 export const patchRun = (scriptId, id, patch) => patchDoc(all => ({ ...all, [scriptId]: (all[scriptId] || []).map(r => (r.id === id ? { ...r, ...patch } : r)) })).then(() => notify(scriptId));

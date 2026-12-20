@@ -11,6 +11,7 @@ import { openInspector, useInspected, setInspectorOrder, panelOn } from "./inspe
 import Presets from "../../core/Presets.jsx";
 import { TagField } from "../../core/TagField.jsx";
 import { tagsOf } from "../../core/tags.js";
+import { registry } from "../../core/registry.js";
 
 // description on the card: plain lines + "- [ ]" checklist items you can tick right on the card
 function TaskNotes({ task, actions }) {
@@ -308,6 +309,7 @@ export function TaskFields({ f, set, data, actions, panel }) {
           {REPEATS.map(r => <option key={r} value={r}>{t("rp_" + (r || "none"))}</option>)}
         </select></label>
       </div>
+      {registry.taskFields.map(c => <c.view key={c.module + c.order} f={f} set={set} data={data} actions={actions} panel={panel} />)}
       <TagField value={f.tags} onChange={v => set("tags", v)} data={data} kind="task" text={`${f.title || ""}\n${f.notes || ""}`} />
       <textarea placeholder={t("taskNotesHint")} rows={6} value={f.notes || ""} onChange={e => set("notes", e.target.value)} />
       <LinkChips value={f.links || []} onChange={v => set("links", v)} data={data} actions={actions} self={{ type: "tasks", id: f.id }} />

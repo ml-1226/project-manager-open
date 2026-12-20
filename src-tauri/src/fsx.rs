@@ -128,6 +128,34 @@ pub fn fs_mkdir(dir: String, name: String) -> Result<String, String> {
     Ok(p.to_string_lossy().to_string())
 }
 
+/// Create a folder tree under an existing `base` (project template: project folder + sub-folders). Idempotent: folders that exist stay
+/// untouched. Every path is relative, with "/" or "\\" between valid names – no "..", no drive, nothing outside `base`. Returns the folders created (with `dry` = true: the ones that would be, nothing is created).
+#[tauri::command]
+pub fn fs_ensure_dirs(base: String, rels: Vec<String>, dry: Option<bool>) -> Result<Vec<String>, String> {
+    let b = PathBuf::from(&base);
+    if !b.is_dir() {
+        return Err("folder not found".into());
+    }
+    if rels.len() > 200 {
+        return Err("too many folders".into());
+    }
+    let mut made = Vec::new();
+    for r in rels {
+        let mut p = b.clone();
+        for part in r.split(['/', '\\']).filter(|x| !x.trim().is_empty()) {
+            p.push(clean_name(part)?);
+        }
+        if p == b || p.is_dir() {
+            continue;
+        }
+        if dry != Some(true) {
+            fs::create_dir_all(&p).map_err(|e| e.to_string())?;
+        }
+        made.push(p.to_string_lossy().to_string());
+    }
+    Ok(made)
+}
+
 #[tauri::command]
 pub fn fs_rename(path: String, name: String) -> Result<String, String> {
     let p = PathBuf::from(&path);
@@ -294,4 +322,30 @@ pub async fn fs_read_text(path: String, max: Option<usize>) -> Result<Value, Str
     }
     let text = String::from_utf8_lossy(&buf).to_string();
     Ok(json!({ "text": text.trim_start_matches('\u{feff}'), "truncated": (len as usize) > max, "size": len }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ensure_dirs_creates_tree_once_and_refuses_escapes() {
+        let base = std::env::temp_dir().join(format!("pm-ensure-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(&base).unwrap();
+        let b = base.to_string_lossy().to_string();
+        let dry = fs_ensure_dirs(b.clone(), vec!["Proj/x".into()], Some(true)).unwrap();
+        assert_eq!(dry.len(), 1);
+        assert!(!base.join("Proj").exists());
+        let made = fs_ensure_dirs(b.clone(), vec!["Proj".into(), "Proj/01 Inputs/Grid".into(), "Proj\\02 Model".into()], None).unwrap();
+        assert_eq!(made.len(), 3);
+        assert!(base.join("Proj").join("01 Inputs").join("Grid").is_dir());
+        assert!(base.join("Proj").join("02 Model").is_dir());
+        // second run changes nothing
+        assert!(fs_ensure_dirs(b.clone(), vec!["Proj/01 Inputs/Grid".into()], None).unwrap().is_empty());
+        assert!(fs_ensure_dirs(b.clone(), vec!["../evil".into()], None).is_err());
+        assert!(fs_ensure_dirs(b.clone(), vec!["a/C:/b".into()], None).is_err());
+        assert!(fs_ensure_dirs(format!("{b}/missing"), vec!["x".into()], None).is_err());
+        let _ = fs::remove_dir_all(&base);
+    }
 }

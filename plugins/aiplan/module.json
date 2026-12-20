@@ -1,0 +1,13 @@
+{
+  "id": "aiplan",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Odhad hodín a ďalší krok",
+    "en": "Hours estimate and next step"
+  },
+  "desc": {
+    "sk": "Návrh hodín k úlohe z podobných hotových úloh a typický ďalší krok projektu (pravidlá + voliteľná lokálna AI, nič sa nerobí samo)",
+    "en": "Suggested hours for a task from similar finished tasks and the typical next step of a project (rules + optional local AI, nothing happens by itself)"
+  }
+}

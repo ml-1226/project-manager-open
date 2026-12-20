@@ -7,6 +7,9 @@ import { todayIso } from "../../core/util.js";
 import i18n from "./i18n.js";
 import { inputStats } from "./stats.js";
 import { TodayInputs, CardInputs, lateInputs } from "./widgets.jsx";
+import { OverviewChecks, GuardSettings } from "./Checks.jsx";
+import { guardFiles } from "./guard.js";
+import { DOC as CHECKS_DOC, openWarns } from "./checks.js";
 
 const InputExtract = lazy(() => import("./Extract.jsx").then(m => ({ default: m.InputExtract })));
 const InputsPane = lazy(() => import("./Inputs.jsx").then(m => ({ default: m.InputsPane })));
@@ -19,7 +22,7 @@ export default {
   order: 30,
   collections: ["inputs"],
   overlays: { inputExtract: InputExtract },
-  docs: ["input-templates"],
+  docs: ["input-templates", CHECKS_DOC],
   i18n: {
     sk: { ...i18n.sk, remInputs: "vstupy po termíne: {n}" },
     en: { ...i18n.en, remInputs: "overdue inputs: {n}" },
@@ -28,11 +31,16 @@ export default {
     order: 30,
     label: (d, p) => {
       const s = inputStats((d.inputs || []).filter(x => x.projectId === p.id));
-      return `${t("inputs")} ${s.total ? `${s.done}/${s.total}` : ""}`;
+      const w = openWarns(d.docs?.[CHECKS_DOC], p.id).length;
+      return `${t("inputs")} ${s.total ? `${s.done}/${s.total}` : ""}${w ? ` ⚠${w}` : ""}`;
     },
     view: InputsPane,
   },
   projectCard: [{ order: 20, view: CardInputs }],
+  overview: [{ order: 1, view: OverviewChecks }],
+  settings: [{ order: 31, view: GuardSettings }],
+  // automatic check of files that were just added (duplicates, jumps in the values) – warnings only, see guard.js; for the Inputs tab and Scan inputs
+  actions: ctx => ({ guardInputFiles: (paths, opt) => guardFiles(ctx, paths, opt) }),
   // input templates (UK built-ins + own) as [{ name, rows: [category, name, description, provider] }] – used by the study template editor
   services: {
     inputTemplates: async d => [...(await import("./uk-templates.json")).default.map(x => ({ name: "UK " + x.name, rows: x.rows })), ...(d.docs?.["input-templates"] || [])],
@@ -47,6 +55,7 @@ export default {
     await api.upsert("inputs", files.map(p => ({ projectId: project.id, category: t("dropCat"), name: p.split(/[\\/]/).pop().replace(/\.[^.]+$/, ""), status: "received", received: today, order: ++order, files: [{ path: p, added: Date.now() }] })));
     await ctx.refresh();
     ctx.toast("📥 " + t("dropAdded", { n: files.length }), { label: t("open"), fn: () => ctx.go({ view: "project", projectId: project.id, tab: "inputs" }) });
+    guardFiles(ctx, files, { projectId: project.id });                       // after the toast; the check only warns
     return true;
   },
   today: [{ order: 40, view: TodayInputs }],
@@ -64,5 +73,9 @@ export default {
     const n = lateInputs(d).length;
     return n ? [t("remInputs", { n })] : [];
   },
-  onProjectDelete: pid => api.where("inputs", "projectId", pid),
+  onProjectDelete: async pid => {
+    await api.where("inputs", "projectId", pid);
+    const d = await api.readDoc(CHECKS_DOC).catch(() => null);
+    if (d) await api.writeDoc(CHECKS_DOC, { vals: Object.fromEntries(Object.entries(d.vals || {}).filter(([, v]) => v.projectId !== pid)), warns: (d.warns || []).filter(w => w.projectId !== pid) });
+  },
 };

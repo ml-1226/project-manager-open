@@ -1,0 +1,13 @@
+{
+  "id": "handover",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Odovzdanie projektu",
+    "en": "Project handover"
+  },
+  "desc": {
+    "sk": "Jedným klikom krátky prehľad projektu pre kolegu, ktorý ho preberá (stav, úlohy, vstupy, termíny; AI pridá zhrnutie)",
+    "en": "One click makes a short overview of a project for a colleague taking it over (status, tasks, inputs, dates; the AI adds a summary)"
+  }
+}

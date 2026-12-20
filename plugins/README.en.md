@@ -53,11 +53,11 @@ htm rules: attributes `className`, `onClick=${fn}`, a component `<${Component} p
 
 ## Manifest (the same as built-in modules – `src/modules/README.md`)
 
-`nav`, `projectTab`, `overview`, `projectHeader`, `projectCard`, `projectSummary` / `projectColumns` / `projectSorts` (Projects page), `projectExports` (items of the 📊 Status report menu),
+`nav`, `projectTab`, `overview`, `projectHeader`, `projectCard`, `projectSummary` / `projectColumns` / `projectSorts` (Projects page), `projectExports` (items of the 📊 Status report menu), `textTools` (tools under the text of a note or an e-mail: `{ slot: "note" | "mail", view }`),
 `today`, `settings`, `floating`, `sideFoot`, `overlays` (windows – `actions.open("name", props)`), `actions`, `services`,
 `commands` (Ctrl+K: `a => [{ id, icon, label, keys, run }]`), `keys`, `events` (napr. `"global-shortcut"`), `search`,
 `searchAsync`, `timeline` (an item with `move(date, actions)` can be dragged in the calendar and on the timeline), `timelineKinds`,
-`morning` (morning summary), `remind`, `presetRows` (results of a saved calculation as rows), `init`, `onProjectDelete`,
+`morning` (morning summary), `morningAsync` (`async data => text|null` – a richer text for the morning notification, e.g. an AI summary), `remind`, `presetRows` (results of a saved calculation as rows), `init`, `onProjectDelete`,
 `requires`, `order`, `css`, `windows` (a tool in its own on-top window: `{ name: { title, view } }`, opened with
 `api.call("tool_window", { name })`; a global shortcut named `tool-<name>` opens it without the app).
 
