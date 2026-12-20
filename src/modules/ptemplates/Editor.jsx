@@ -35,7 +35,7 @@ function Rows({ cols, rows, onChange, blank, addLabel, extra }) {
 }
 
 export default function TemplateEditor({ data, actions, close, select }) {
-  const [list, setList] = useState(() => (data.docs?.["project-templates"] || []).map(x => ({ milestones: [], tasks: [], inputs: [], outputs: [], ...x })));
+  const [list, setList] = useState(() => (data.docs?.["project-templates"] || []).map(x => ({ milestones: [], tasks: [], inputs: [], folders: [], outputs: [], ...x })));
   const builtin = BUILTIN();
   const [sel, setSel] = useState(select || list[0]?.id || builtin[0].id);
   const [dirty, setDirty] = useState(false);
@@ -46,7 +46,7 @@ export default function TemplateEditor({ data, actions, close, select }) {
   const tryClose = async () => { if (!dirty || await ask(t("ptUnsaved"))) close(); };
   useEffect(() => { const k = e => e.key === "Escape" && !document.querySelector(".dlg") && tryClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); });
   const upd = o => { setList(l => l.map(x => (x.id === sel ? { ...x, ...o } : x))); setDirty(true); };
-  const add = x => { const n = { milestones: [], tasks: [], inputs: [], ...x, id: "o" + Date.now().toString(36), builtin: undefined }; setList(l => [...l, n]); setSel(n.id); setDirty(true); };
+  const add = x => { const n = { milestones: [], tasks: [], inputs: [], folders: [], ...x, id: "o" + Date.now().toString(36), builtin: undefined }; setList(l => [...l, n]); setSel(n.id); setDirty(true); };
   const names = () => list.map(x => x.name);
   const save = async () => {
     const clean = list.map(cleanTemplate);
@@ -111,6 +111,9 @@ export default function TemplateEditor({ data, actions, close, select }) {
                     rows={cur.inputs || []} blank={{ category: cats[cats.length - 1] || "", name: "", provider: "", d: "" }} addLabel={t("ptRowAdd")} onChange={inputs => upd({ inputs })}
                     extra={inputTpls.length > 0 && <Menu className="ghost sm" label={"📋 " + t("ptFromInputTpl") + " ▾"} items={() => inputTpls.map(x => ({ label: `${x.name} (${x.rows.length})`, onClick: () => fromInputTpl(x) }))} />} />
                 </>}
+              <h3>📁 {t("ptFoldersT")}</h3>
+              <small className="muted">{t("ptFoldersHint")}</small>
+              <textarea className="pe-folders" rows={5} disabled={ro} value={(cur.folders || []).join("\n")} onChange={e => upd({ folders: e.target.value.split(/\r?\n/) })} placeholder={"01 Inputs/Grid\n02 Model"} />
               <h3>📄 {t("ptOutputsT")}</h3>
               <small className="muted">{t("ptOutputsHint")}</small>
               {ro ? <div className="pe-ro">{(cur.outputs || []).length ? cur.outputs.map((m, i) => <div key={i}>📄 {m.name}</div>) : <small className="muted">—</small>}</div>

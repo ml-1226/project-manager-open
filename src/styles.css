@@ -2188,6 +2188,11 @@ html.has-ix .sticky-cat, html.has-ix .clc-fab, html.has-ix .rem-stack { margin-r
 .conv-name details label input { flex: 1; min-width: 0; padding: 3px 8px; }
 .conv-tx .conv-expl { white-space: normal; color: var(--text); }
 .conv-tx .conv-explbtn { align-self: flex-start; }
+/* template: project folders + fill existing project */
+.pt-dirs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .pt-dirs input.grow { flex: 1 1 200px; min-width: 0; }
+.pe-folders { width: 100%; box-sizing: border-box; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+.pt-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .pt-chip { padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+.pt-chip.on { color: var(--text); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--card)); }
 .sc-sum .sc-auto { display: flex; flex-direction: row; align-items: center; gap: 6px; background: none; padding: 0; }
 .sc-sum .sc-auto input { width: auto; }
 

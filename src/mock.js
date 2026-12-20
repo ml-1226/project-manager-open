@@ -299,6 +299,7 @@ window.pm = {
       return { path: d.path, parent: mParent(d.path.replace(/[\\/]+$/, "")), entries, truncated: false };
     }
     if (cmd === "fs_mkdir") { let p = a.dir.replace(/\\$/, "") + "\\" + a.name, k = 2; while (MFS[p.toLowerCase()]) p = a.dir.replace(/\\$/, "") + "\\" + a.name + ` (${k++})`; mfsAdd(p, { dir: true, modified: Date.now() }); return p; }
+    if (cmd === "fs_ensure_dirs") { const made = []; for (const r of a.rels) { let cur = a.base.replace(/[\\/]+$/, ""), fresh = false; for (const part of r.split(/[\\/]/).filter(Boolean)) { cur += "\\" + part; if (!MFS[cur.toLowerCase()]) { fresh = true; if (!a.dry) mfsAdd(cur, { dir: true, modified: Date.now() }); } } if (fresh) made.push(cur); } return made; }
     if (cmd === "fs_rename") { const x = MFS[a.path.toLowerCase()]; const to = mParent(a.path) + "\\" + a.name; if (MFS[to.toLowerCase()] && to.toLowerCase() !== a.path.toLowerCase()) throw "exists"; delete MFS[a.path.toLowerCase()]; for (const y of Object.values(MFS)) if (y.path.toLowerCase().startsWith(a.path.toLowerCase() + "\\")) { delete MFS[y.path.toLowerCase()]; y.path = to + y.path.slice(a.path.length); MFS[y.path.toLowerCase()] = y; } x.path = to; MFS[to.toLowerCase()] = x; return to; }
     if (cmd === "fs_paste") {
       const done = [];

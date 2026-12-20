@@ -4,6 +4,11 @@ Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `
 The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
+- **One-click project set-up from a study template.** The built-in templates (G99, RfG / Synergrid, small study) now also bring **required inputs** (SLD, fault levels, inverter / transformer data, PPC settings, protection settings …, status "missing")
+  and a **folder structure** (`01 Inputs/Grid`, `02 Model`, `03 Simulations/RMS`, `04 Report` …). *New project* creates all of it in one click: milestones, tasks, inputs and the project folder `<chosen root>\<name>\…`
+  (root remembered, can be switched off; a folder error never blocks the project). Own templates get a **Project folders** list in the template manager.
+- **✨ Fill from a template** in the project header: adds only what an existing project is missing (same title / input name = already there), suggests the template by the project's grid code, creates missing folders.
+- Rust: `fs_ensure_dirs` (idempotent, relative names only – no `..`, no drive, nothing outside the base) + unit test. Tests: `tests/ptemplates.test.js`. No version bump.
 - **Hours estimate + next step (module `plugins/aiplan`; rules always, the optional local AI only judges a short numbered list; nothing happens without a click).**
   *Task form (dialog and docked panel):* while you type a title and **Estimate** is empty, a box suggests **≈ 8 h (7,5–9 h) from 3 similar finished tasks** – median of their logged hours (else their estimate), similarity by the Ctrl+K rules (stems, SK ↔ EN synonyms),
   list of the tasks behind it, **Use 8 h** / ✕; an estimate that is > 2× off from similar tasks gets a note. **✨ AI check**: the model sees titles only (no hours) and picks which tasks are the same kind of work, hours are recomputed from those.
