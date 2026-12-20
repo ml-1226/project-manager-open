@@ -1,6 +1,7 @@
 // "AI v práci": four small helpers on top of the local AI (module "ai", Settings → AI) – a morning summary on Today, a question to the project,
 // meeting notes → proposed tasks, a weekly report. Optional (nothing appears when the AI is off), local, and it never changes anything by itself:
 // answers are text, proposed tasks are created only after a click. Pure parts (facts, prompts, checks) are in logic.js (tests/aiwork.test.js).
+import { SUM_MIN, SUM_MAX_PARTS, direction, hashText, plainLen, pruneSums, sumState, summarize, translate, warnCount } from "./text.js";
 import { buildFacts, pickFacts, askPrompt, parseAsk, dayFacts, briefPrompt, cleanText, chunkText, findDates, tasksPrompt, parseTasks, dedupeTasks, isMine, reportData, reportMarkdown, reportPrompt, isoOf, tidyPrompt, cleanTidy, tableHeader, checkTidy, notifyText } from "./logic.js";
 
 export default sdk => {
@@ -331,9 +332,149 @@ export default sdk => {
     </div>`;
   }
 
+  // ---------- under a note / an e-mail: translation + automatic summary ----------
+  // The original is never touched: the summary and the translation are shown next to it. Summaries of notes are kept (doc "aiwork-sums", per note and text hash) so a
+  // note is summarised once; the text of an e-mail lives only in its dialog, so its summary is not stored at all.
+  let userOps = 0; // manual requests that run now – an automatic summary steps aside at the next chunk
+  const sumWrite = (() => { let p = Promise.resolve(); return fn => (p = p.then(fn, fn)); })();
+  const AUTO_PARTS = 3;
+
+  function TextTools({ kind, id, title, text, projectId, data, actions }) {
+    const ready = useReady();
+    const { usePref } = sdk.ui;
+    const [autoOn] = usePref("aiwork-sum-auto", true);
+    const [minLen] = usePref("aiwork-sum-min", SUM_MIN);
+    const [open, setOpen] = usePref("aiwork-sum-open", true);
+    const L = lang();
+    const min = kind === "mail" ? Math.round(minLen / 2) : minLen;
+    const hash = useMemo(() => hashText(text), [text]);
+    const len = plainLen(text);
+    const live = useRef(true);
+    useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
+
+    // summary
+    const [cached, setCached] = useState(kind === "note" && id ? undefined : null); // undefined = still reading the saved ones
+    const [sBusy, setSBusy] = useState(false), [sProg, setSProg] = useState(""), [sErr, setSErr] = useState("");
+    const runId = useRef(0), skip = useRef("");
+    useEffect(() => {
+      if (kind !== "note" || !id) return undefined;
+      let on = true;
+      Promise.resolve(api.readDoc("aiwork-sums")).then(d => on && setCached(d?.[id] || null)).catch(() => on && setCached(null));
+      return () => { on = false; };
+    }, [kind, id]);
+    const st = cached === undefined ? "loading" : sumState(text, cached, min);
+    const runSum = async manual => {
+      const my = ++runId.current, h0 = hash, l0 = len;
+      setSBusy(true); setSErr(""); setSProg("");
+      if (manual) userOps++;
+      try {
+        const r = await summarize(askAi, text, { lang: L, kind: kind === "mail" ? "mail" : "text", maxParts: manual ? SUM_MAX_PARTS : AUTO_PARTS,
+          onPart: (i, n) => live.current && my === runId.current && setSProg(n > 1 ? t("awPart", { i, n }) : ""),
+          shouldStop: () => !live.current || my !== runId.current || (!manual && userOps > 0) });
+        if (!r) { skip.current = h0; return; }
+        if (!r.text) { skip.current = h0; setSErr(t("awSumNone")); return; }
+        const entry = { h: h0, len: l0, text: r.text, at: Date.now(), lang: L, cut: r.cut, dropped: r.dropped };
+        setCached(entry);
+        if (kind === "note" && id) {
+          const ids = (data.notes || []).map(n => n.id);
+          sumWrite(async () => { const cur = (await api.readDoc("aiwork-sums").catch(() => null)) || {}; await api.writeDoc("aiwork-sums", pruneSums({ ...cur, [id]: entry }, ids)); }).catch(() => {});
+        }
+      } catch (e) { skip.current = h0; if (live.current) setSErr(t("aiErr", { msg: errMsg(e) })); }
+      finally { if (manual) userOps--; if (live.current && my === runId.current) { setSBusy(false); setSProg(""); } }
+    };
+    useEffect(() => {
+      if (!ready || !autoOn || kind === "free" || sBusy || (st !== "none" && st !== "major") || skip.current === hash) return undefined;
+      const tm = setTimeout(() => runSum(false), kind === "mail" ? 800 : 5000); // a note: wait until the typing / pasting stops
+      return () => clearTimeout(tm);
+    }, [ready, autoOn, kind, st, hash, sBusy]); // eslint-disable-line
+
+    // translation
+    const dir = useMemo(() => direction(text, L), [hash, L]); // eslint-disable-line
+    const [rev, setRev] = useState(false);
+    const d = rev ? { from: dir.to, to: dir.from } : dir;
+    const [tr, setTr] = useState(null); // { busy, prog, err, out: { text, warn, from, to } }
+    const trId = useRef(0);
+    const runTr = async () => {
+      const my = ++trId.current;
+      setTr({ busy: true, prog: "" });
+      userOps++;
+      try {
+        const r = await translate(askAi, text, { ...d, onPart: (i, n) => live.current && my === trId.current && setTr(x => (x && x.busy ? { ...x, prog: n > 1 ? t("awPart", { i, n }) : "" } : x)), shouldStop: () => !live.current || my !== trId.current });
+        if (r && my === trId.current && live.current) setTr({ out: r });
+      } catch (e) { if (live.current && my === trId.current) setTr({ err: t("aiErr", { msg: errMsg(e) }) }); }
+      finally { userOps--; }
+    };
+    const copy = async x => { try { await navigator.clipboard.writeText(x); actions.toast("✓ " + t("awCopied")); } catch { actions.toast(t("awCopyFail")); } };
+    const asNote = async () => {
+      const o = tr.out;
+      const rec = await api.save("notes", { projectId: projectId || "", title: `${title || t("awTidyNew")} (${o.to.toUpperCase()})`, updated: Date.now() });
+      await api.writeFile("notes", rec.id, "md", o.text);
+      await actions.refresh?.();
+      actions.toast("✓ " + t("awTidyNewDone"));
+    };
+
+    if (!ready || len < 20) return null;
+    const stale = cached && st !== "fresh" && st !== "loading";
+    return html`<div className=${"tt tt-" + kind}>
+      <div className="tt-bar">
+        <span className="tt-lab">✨ ${t("awTtLab")}</span>
+        <button className="ghost sm" disabled=${!!tr?.busy} title=${t("awTrHint")} onClick=${runTr}>🌐 ${t("awTr")} ${d.from.toUpperCase()} → ${d.to.toUpperCase()}</button>
+        <button className="ghost sm tt-rev" title=${t("awTrRev")} onClick=${() => { setRev(!rev); setTr(null); }}>⇄</button>
+        ${!cached && len >= 200 && html`<button className="ghost sm" disabled=${sBusy} onClick=${() => runSum(true)}>📝 ${t("awSumBtn")}</button>`}
+        ${sBusy && html`<span className="muted tt-busy"><span className="aw-dot"></span>${t("awSumBusy")} ${sProg}</span>`}
+        ${tr?.busy && html`<span className="muted tt-busy"><span className="aw-dot"></span>${t("awTrBusy")} ${tr.prog || ""}</span>`}
+      </div>
+      ${sErr && html`<p className="late tt-err">${sErr}</p>`}
+      ${cached?.text && html`<div className=${"aw-answer tt-sum" + (stale ? " stale" : "")}>
+        <div className="tt-h"><b>📝 ${t("awSumT")}</b>
+          ${stale && html`<small className="muted">${t("awSumStale")}</small>`}<span className="sp"></span>
+          <button className="ghost sm" disabled=${sBusy} title=${t("awAgain")} onClick=${() => runSum(true)}>↻</button>
+          <button className="ghost sm" title=${t("awCopy")} onClick=${() => copy(cached.text)}>⧉</button>
+          <button className="ghost sm" onClick=${() => setOpen(!open)}>${open ? "▴" : "▾"}</button></div>
+        ${open && html`<p className="aw-text">${cached.text}</p>
+          <small className="muted">${t("awSumNote")}${cached.cut ? " " + t("awSumCut") : ""}${cached.dropped ? " " + t("awSumDropped", { n: cached.dropped }) : ""}</small>`}
+      </div>`}
+      ${tr?.err && html`<p className="late tt-err">${tr.err}</p>`}
+      ${tr?.out && html`<div className="aw-answer tt-tr">
+        <div className="tt-h"><b>🌐 ${t("awTrT", { a: tr.out.from.toUpperCase(), b: tr.out.to.toUpperCase() })}</b><span className="sp"></span>
+          <button className="ghost sm" onClick=${() => copy(tr.out.text)}>⧉ ${t("awCopy")}</button>
+          ${kind !== "mail" && html`<button className="ghost sm" onClick=${asNote}>＋ ${t("awTrNote")}</button>`}
+          <button className="ghost sm" onClick=${() => setTr(null)}>✕</button></div>
+        ${warnCount(tr.out.warn) > 0 && html`<p className="late aw-warn">⚠ ${[
+          tr.out.warn.missing.length ? t("awTrMissing", { n: tr.out.warn.missing.join(", ") }) : "", tr.out.warn.added.length ? t("awTrAdded", { n: tr.out.warn.added.join(", ") }) : "",
+          tr.out.warn.unchanged ? t("awTrSame") : "", tr.out.warn.size ? t("awTrSize") : ""].filter(Boolean).join(" ")}</p>`}
+        <textarea className="aw-md tt-out" rows=${Math.min(12, Math.max(4, tr.out.text.split("\n").length + 1))} value=${tr.out.text} onChange=${e => setTr({ out: { ...tr.out, text: e.target.value } })}></textarea>
+        <small className="muted">${t("awTrNote2")}</small>
+      </div>`}
+    </div>`;
+  }
+
+  // free text (a tab of the page): paste anything, translate / summarise it
+  function TextTab({ data, actions }) {
+    const [text, setText] = useState("");
+    return html`<div className="aw-tr">
+      <p className="muted">${t("awTrHelp")}</p>
+      <textarea rows="9" value=${text} placeholder=${t("awTrPh")} onChange=${e => setText(e.target.value)}></textarea>
+      <${TextTools} kind="free" id="" title="" text=${text} projectId="" data=${data} actions=${actions} />
+    </div>`;
+  }
+
+  function TextSettings() {
+    const { usePref } = sdk.ui;
+    const [auto, setAuto] = usePref("aiwork-sum-auto", true);
+    const [min, setMin] = usePref("aiwork-sum-min", SUM_MIN);
+    const [v, setV] = useState(String(min));
+    useEffect(() => setV(String(min)), [min]);
+    const commit = () => { const n = Math.min(8000, Math.max(500, Math.round(Number(v) / 100) * 100 || SUM_MIN)); setMin(n); setV(String(n)); };
+    return html`<section className="panel"><h2>✨ ${t("awSetT")}</h2>
+      <label className="check"><input type="checkbox" checked=${auto} onChange=${e => setAuto(e.target.checked)} /> ${t("awSetAuto")}</label>
+      <label className="aw-lab">${t("awSetMin")}<input type="number" style=${{ maxWidth: 140 }} min="500" max="8000" step="100" value=${v} disabled=${!auto} onChange=${e => setV(e.target.value)} onBlur=${commit} /></label>
+      <small className="muted">${t("awSetHelp")}</small></section>`;
+  }
+
   // ---------- the page (also a project tab) ----------
   let wantTab = null;
-  const TABS = [["ask", "awTabAsk"], ["min", "awTabMin"], ["rep", "awTabRep"], ["tidy", "awTabTidy"]];
+  const TABS = [["ask", "awTabAsk"], ["min", "awTabMin"], ["rep", "awTabRep"], ["tidy", "awTabTidy"], ["tr", "awTabTr"]];
   function Workspace({ data, actions, project }) {
     const ready = useReady();
     const [tab, setTab] = useState(() => { const w = wantTab; wantTab = null; return w || "ask"; });
@@ -343,6 +484,7 @@ export default sdk => {
     const body = tab === "ask" ? html`<${Ask} key=${projectId} data=${data} actions=${actions} projectId=${projectId} ready=${ready} />`
       : tab === "min" ? html`<${Minutes} data=${data} actions=${actions} projectId=${project?.id || ""} ready=${ready} />`
       : tab === "tidy" ? html`<${Tidy} data=${data} actions=${actions} projectId=${project?.id || ""} ready=${ready} />`
+      : tab === "tr" ? html`<${TextTab} data=${data} actions=${actions} />`
       : html`<${Report} data=${data} actions=${actions} projectId=${project?.id || ""} ready=${ready} />`;
     return html`<div className=${project ? "aw-ws" : "page aw-ws"}>
       ${!project && html`<div className="page-head"><h1>✨ ${t("awTitle")}</h1><span className="sp"></span>
@@ -359,16 +501,18 @@ export default sdk => {
     id: "aiwork",
     order: 58,
     requires: ["ai"],
-    docs: ["aiwork"],
+    docs: ["aiwork", "aiwork-sums"],
     nav: { section: "tools", order: 45, icon: ICON_NAV, label: "awTitle", desc: "awDesc", view: Workspace },
     projectTab: { order: 62, more: true, id: "aiwork", label: () => "✨ " + t("awTabAsk"), view: ({ data, actions, project }) => html`<${Workspace} data=${data} actions=${actions} project=${project} />` },
     today: [{ order: 3, view: Brief }],
-    settings: [{ order: 97, view: AutoSettings }],
+    textTools: [{ order: 20, slot: "note", view: TextTools }, { order: 20, slot: "mail", view: TextTools }],
+    settings: [{ order: 97, view: AutoSettings }, { order: 98, view: TextSettings }],
     morningAsync: morningBrief,
     commands: a => [
       { id: "aw-ask", icon: "✨", label: t("awCmdAsk"), keys: "ai ask question project otázka opýtať sa spýtaj sa projekt asistent", run: () => open("ask")(a) },
       { id: "aw-min", icon: "📝", label: t("awCmdMin"), keys: "ai meeting notes minutes tasks zápis porada úlohy", run: () => open("min")(a) },
       { id: "aw-tidy", icon: "🧹", label: t("awCmdTidy"), keys: "ai tidy note poznámka upratať zoznam tabuľka clean", run: () => open("tidy")(a) },
+      { id: "aw-tr", icon: "🌐", label: t("awCmdTr"), keys: "ai translate translation preklad preložiť slovensky anglicky english slovak zhrnutie summary", run: () => open("tr")(a) },
       { id: "aw-rep", icon: "📋", label: t("awCmdRep"), keys: "ai weekly report týždenný report hodiny", run: () => open("rep")(a) },
     ],
     i18n: {
@@ -382,7 +526,14 @@ export default sdk => {
         awEx1: "Aké vstupy nám ešte chýbajú?", awEx2: "Čo je po termíne?", awEx3: "Na čo čakáme?", awEx4: "Čo sa tento týždeň zmenilo?",
         awMinHelp: "Vlož poznámky z porady – AI z nich vytiahne úlohy a termíny. Nič sa nevytvorí, kým nepotvrdíš.", awPickNote: "Vziať z poznámky", awMinPh: "Zápis z porady…", awMinBtn: "Nájsť úlohy", awPart: "Čítam časť {i} z {n}…", awNoTasks: "V zápise som nenašiel žiadnu úlohu.", awOthers: "pre niekoho iného", awMinNote: "Úlohy iných ľudí sú predvolene nezaškrtnuté (vzniknú ako „čaká“).", awCreate: "Vytvoriť úlohy ({n})", awCreated: "Vytvorené úlohy: {n}", awFromNotes: "Zo zápisu",
         awRepHelp: "Report z hodín, hotových úloh, vstupov a histórie zmien. Zostaví sa vždy; AI k nemu pridá krátke zhrnutie navrchu. Text si môžeš upraviť.", awPeriod: "Obdobie", awR7: "Posledných 7 dní", awRWeek: "Tento týždeň", awRLast: "Minulý týždeň", awR30: "Posledných 30 dní", awRepBtn: "Zostaviť report", awRepBusy: "AI píše zhrnutie…", awRepNoAi: "bez AI (zhrnutie sa nepridá)", awRepTitle: "Týždenný report", awRepFile: "tyzdenny-report",
-        awCopy: "Kopírovať", awCopied: "Skopírované", awCopyFail: "Kopírovanie sa nepodarilo", awSave: "Uložiť .md", awMail: "E-mail", awMdNote: "Čistý text s Markdown značkami – vložíš ho do e-mailu, Teamsu alebo poznámky." },
+        awCopy: "Kopírovať", awCopied: "Skopírované", awCopyFail: "Kopírovanie sa nepodarilo", awSave: "Uložiť .md", awMail: "E-mail", awMdNote: "Čistý text s Markdown značkami – vložíš ho do e-mailu, Teamsu alebo poznámky.",
+        awTtLab: "AI", awTr: "Preložiť", awTrHint: "Preloží text medzi slovenčinou a angličtinou (lokálna AI). Originál sa nemení.", awTrRev: "Opačný smer", awTrBusy: "AI prekladá…", awTrT: "Preklad {a} → {b}", awTrNote: "Uložiť ako novú poznámku",
+        awTrMissing: "V preklade chýbajú čísla z originálu: {n}.", awTrAdded: "Pribudli čísla, ktoré v origináli nie sú: {n}.", awTrSame: "Preklad vyzerá ako pôvodný jazyk – skontroluj ho.", awTrSize: "Preklad je výrazne kratší alebo dlhší než originál – mohla sa niečo stratiť.",
+        awTrNote2: "Preklad malého lokálneho modelu – technické pojmy a čísla skontroluj. Môžeš ho upraviť pred kopírovaním.", awTabTr: "Preklad a zhrnutie", awCmdTr: "Preložiť alebo zhrnúť text (AI)",
+        awTrHelp: "Vlož ľubovoľný text (e-mail, odsek z normy) – AI ho preloží medzi slovenčinou a angličtinou (jazyk spozná sama, ⇄ prehodí smer) alebo zhrnie. To isté tlačidlo je aj pod každou poznámkou a v okne e-mailu.", awTrPh: "Text na preklad alebo zhrnutie…",
+        awSumT: "Zhrnutie (AI)", awSumBtn: "Zhrnúť", awSumBusy: "AI zhŕňa…", awSumNone: "AI nenapísala použiteľné zhrnutie – skús ↻.", awSumStale: "text sa zmenil – ↻ pre nové zhrnutie",
+        awSumNote: "Zhrnutie malého lokálneho modelu – originál ostáva nezmenený, dôležité údaje si skontroluj.", awSumCut: "Zhrnutá je len prvá časť dlhého textu.", awSumDropped: "Vety s číslami, ktoré v texte nie sú, boli vynechané ({n}).",
+        awSetT: "Preklad a zhrnutie (AI)", awSetAuto: "Dlhú poznámku alebo e-mail zhrnúť automaticky (do pár viet, pod textom)", awSetMin: "Automaticky od dĺžky (znakov; e-mail od polovice)", awSetHelp: "Zhrnutie sa vytvorí raz, keď prestaneš písať, a uloží sa k poznámke; pri väčšej zmene textu sa urobí nové. Beží lokálne, originál sa nemení. E-mail sa nikam neukladá." },
       en: { awTitle: "AI at work", awDesc: "Ask the project, meeting notes to tasks, weekly report, tidy a note", awTabAsk: "Ask", awCmdTidy: "Tidy up a note (AI)", awTabTidy: "Tidy a note", awPasteOwn: "– my own text –", awTidyAs: "Turn it into", awTidy_auto: "Clear text", awTidy_list: "A list", awTidy_table: "A table", awTidyPh: "A messy note…", awTidyBtn: "Tidy up", awTidyBusy: "The AI is tidying the note…",
         awTidyHelp: "The AI turns a hard-to-read note into a clear list or table. You get a proposal – the note changes only after your click and the old version stays in the Change history.", awTidyProposal: "Proposal", awTidyMissing: "Numbers of the original missing in the proposal: {n}.", awTidyAdded: "Numbers that are not in the original: {n}.",
         awTidyReplace: "Replace the note", awTidyReplaceQ: "Replace the text of the note “{n}” with the proposal? The original stays in the Change history.", awTidyDone: "Note tidied", awTidyNewBtn: "Save as a new note", awTidyNewDone: "New note saved", awTidyNew: "Note", awTidyTidy: "tidied", awTidyNote: "You can still edit the proposal.", awDiscard: "Discard", awTabMin: "Notes → tasks", awTabRep: "Weekly report", awAllProjects: "All projects", awAllActive: "All active",
@@ -393,7 +544,14 @@ export default sdk => {
         awEx1: "Which inputs are we still missing?", awEx2: "What is overdue?", awEx3: "What are we waiting for?", awEx4: "What changed this week?",
         awMinHelp: "Paste the notes of a meeting – the AI pulls out tasks and deadlines. Nothing is created until you confirm.", awPickNote: "Take from a note", awMinPh: "Meeting notes…", awMinBtn: "Find tasks", awPart: "Reading part {i} of {n}…", awNoTasks: "I found no task in the notes.", awOthers: "for someone else", awMinNote: "Other people’s tasks are unchecked by default (created as “waiting”).", awCreate: "Create tasks ({n})", awCreated: "Tasks created: {n}", awFromNotes: "From the meeting notes",
         awRepHelp: "A report from hours, finished tasks, inputs and the change history. It is always built; the AI adds a short summary on top. You can edit the text.", awPeriod: "Period", awR7: "Last 7 days", awRWeek: "This week", awRLast: "Last week", awR30: "Last 30 days", awRepBtn: "Build the report", awRepBusy: "The AI is writing the summary…", awRepNoAi: "without AI (no summary)", awRepTitle: "Weekly report", awRepFile: "weekly-report",
-        awCopy: "Copy", awCopied: "Copied", awCopyFail: "Copy failed", awSave: "Save .md", awMail: "E-mail", awMdNote: "Plain text with Markdown marks – paste it into an e-mail, Teams or a note." },
+        awCopy: "Copy", awCopied: "Copied", awCopyFail: "Copy failed", awSave: "Save .md", awMail: "E-mail", awMdNote: "Plain text with Markdown marks – paste it into an e-mail, Teams or a note.",
+        awTtLab: "AI", awTr: "Translate", awTrHint: "Translates the text between Slovak and English (local AI). The original is not changed.", awTrRev: "Other direction", awTrBusy: "The AI is translating…", awTrT: "Translation {a} → {b}", awTrNote: "Save as a new note",
+        awTrMissing: "Numbers of the original missing in the translation: {n}.", awTrAdded: "Numbers that are not in the original: {n}.", awTrSame: "The result looks like the original language – check it.", awTrSize: "The translation is much shorter or longer than the original – something may be lost.",
+        awTrNote2: "Translation of a small local model – check technical terms and numbers. You can edit it before copying.", awTabTr: "Translate and summarise", awCmdTr: "Translate or summarise a text (AI)",
+        awTrHelp: "Paste any text (an e-mail, a paragraph of a standard) – the AI translates it between Slovak and English (it recognises the language, ⇄ turns the direction round) or summarises it. The same button is under every note and in the e-mail window.", awTrPh: "Text to translate or summarise…",
+        awSumT: "Summary (AI)", awSumBtn: "Summarise", awSumBusy: "The AI is summarising…", awSumNone: "The AI did not write a usable summary – try ↻.", awSumStale: "the text changed – ↻ for a new summary",
+        awSumNote: "Summary of a small local model – the original is unchanged, check the important details.", awSumCut: "Only the first part of the long text is summarised.", awSumDropped: "Sentences with numbers that are not in the text were left out ({n}).",
+        awSetT: "Translate and summarise (AI)", awSetAuto: "Summarise a long note or e-mail automatically (a few sentences, under the text)", awSetMin: "Automatically from a length of (characters; e-mails from half of it)", awSetHelp: "A summary is made once, when you stop typing, and kept with the note; a new one is made after a bigger change of the text. It runs locally, the original is not changed. An e-mail is never stored." },
     },
     css: `
 .aw-card .aw-text, .aw-answer .aw-text { margin: 0 0 6px; white-space: pre-wrap; line-height: 1.5; }
@@ -413,6 +571,13 @@ export default sdk => {
 .aw-items { display: grid; gap: 8px; margin-top: 6px; } .aw-item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); } .aw-item.off { opacity: .55; }
 .aw-item > input[type=checkbox] { margin-top: 9px; } .aw-item-b { flex: 1; min-width: 0; display: grid; gap: 6px; } .aw-item-b > input { width: 100%; }
 .aw-quote { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; flex: 1; min-width: 0; } .aw-item .badge.warn { background: color-mix(in srgb, var(--late) 15%, var(--card)); color: var(--late); }
+.tt { flex: none; max-height: 58%; overflow: auto; padding: 8px 12px; border-bottom: 1px solid var(--border); display: grid; gap: 8px; background: color-mix(in srgb, var(--accent) 3%, var(--card)); }
+.tt-mail .tt-out { max-height: 170px; } .tt-mail { max-height: none; overflow: visible; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px; }
+.tt-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; } .tt-lab { font-size: 12px; color: var(--muted); margin-right: 2px; } .tt-rev { padding-inline: 6px; }
+.tt-busy { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; } .tt-err { margin: 0; font-size: 12.5px; }
+.tt .aw-answer { margin: 0; padding: 9px 12px; } .tt-h { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-bottom: 4px; } .tt-h .sp { flex: 1; }
+.tt-sum.stale .aw-text { opacity: .65; } .tt .aw-text { margin: 0 0 4px; } .tt-out { width: 100%; max-height: 220px; box-sizing: border-box; margin: 4px 0; } .tt-tr small, .tt-sum small { display: block; }
+.aw-tr textarea { width: 100%; } .aw-tr .tt { border: 0; padding: 0; background: none; max-height: none; overflow: visible; }
 @media (max-width: 760px) { .aw-q { flex-wrap: wrap; } }`,
   };
 };

@@ -22,6 +22,12 @@ Period (7 days, this / last week, 30 days) and project → **Build the report**.
 ## Tidy up a note
 Pick a note (or paste text), choose **Clear text / A list / A table** → **Tidy up**. The AI keeps every fact and number and only arranges them. You get a **proposal** you can edit; the app compares the numbers and warns when one is **missing** or **added**. **Replace the note** (the original stays in the Change history) or **Save as a new note**.
 
+## Translate (SK ⇄ EN)
+Under every note and in the **Task from an e-mail** window there is an **✨ AI** bar with a **🌐 Translate SK → EN** button. The app recognises the language by rules (stop words, diacritics) and translates into the other one; **⇄** turns the direction round. A long text is translated in parts (≈ 1,200 characters) and put back together with the original paragraphs and Markdown. Only a short glossary of the technical terms that occur in the text goes into the prompt (fault level = skratový výkon …). The translation appears **next to the original** (editable), the original is not changed; **Copy**, and for a note **Save as a new note**. The app compares the numbers with the original and warns when some are **missing / new**, when the result **looks like the original language** or is much shorter / longer. The translation of an e-mail is never stored. Free text: the **Translate and summarise** tab (Ctrl+K "Translate or summarise a text").
+
+## Automatic summary of a long note / e-mail
+When a note gets over **1,500 characters** (an e-mail half of it, adjustable in **Settings → Other → Translate and summarise**) and you stop typing / pasting (≈ 5 s), the AI writes **3–4 sentences** under the text: what it is about, the key facts and numbers, what is asked and by when. A longer text is summarised in parts (at most the first 6 × 1,500 characters, 3 parts automatically; it then says "only the first part is summarised"). A sentence with a number that is not in the text is **left out**. The summary of a note is stored (per note and text fingerprint), so it is made once; after a bigger change of the text (> 30 %) a new one is made, after a small one ↻ is offered. An e-mail is never stored. Turn it off in the same panel; by hand always with **📝 Summarise** / **↻**.
+
 ## Notes
 - Answers of a small model (Qwen3-1.7B) can be wrong – that is why you always see the source records.
 - The model reads only what is in the app; the text of notes and mails is treated as data, not as commands.

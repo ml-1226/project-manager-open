@@ -53,7 +53,7 @@ htm rules: attributes `className`, `onClick=${fn}`, a component `<${Component} p
 
 ## Manifest (the same as built-in modules – `src/modules/README.md`)
 
-`nav`, `projectTab`, `overview`, `projectHeader`, `projectCard`, `projectSummary` / `projectColumns` / `projectSorts` (Projects page), `projectExports` (items of the 📊 Status report menu),
+`nav`, `projectTab`, `overview`, `projectHeader`, `projectCard`, `projectSummary` / `projectColumns` / `projectSorts` (Projects page), `projectExports` (items of the 📊 Status report menu), `textTools` (tools under the text of a note or an e-mail: `{ slot: "note" | "mail", view }`),
 `today`, `settings`, `floating`, `sideFoot`, `overlays` (windows – `actions.open("name", props)`), `actions`, `services`,
 `commands` (Ctrl+K: `a => [{ id, icon, label, keys, run }]`), `keys`, `events` (napr. `"global-shortcut"`), `search`,
 `searchAsync`, `timeline` (an item with `move(date, actions)` can be dragged in the calendar and on the timeline), `timelineKinds`,

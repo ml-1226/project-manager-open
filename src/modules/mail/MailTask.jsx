@@ -118,6 +118,9 @@ export function MailTask({ data, actions, close, ...payload }) {
       <div className="modal mt-modal" onMouseDown={e => e.stopPropagation()}>
         <h2 style={{ margin: 0 }}>{replyFirst ? <>✉️ {t("mrTitle")}</> : <>✉️ → ☑️ {t("mtTitle")}</>}</h2>
         <small className="muted mt-from">{mail.subject}{mail.from ? " · " + mail.from : ""}</small>
+        {registry.textTools.filter(x => x.slot === "mail").map(x => (
+          <x.view key={x.module + x.order} kind="mail" id="" title={mail.subject} text={mail.full || mail.text} projectId={v.projectId} data={data} actions={actions} />
+        ))}
         {replyFirst && replyBlock}
         {!replyFirst && <>
         <div className={"mt-ai " + ai.st}>

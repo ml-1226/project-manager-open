@@ -45,6 +45,7 @@ export default {
   projectTab: { order: 60, label: (data, project) => "…", view: Comp, full: false, more: false },  // more: true = karta sa schová pod „Viac ›“
   overview: [{ order, view }],        // panely v Prehľade projektu  – props {data, actions, project, patch, route}
   projectHeader: [{ order, view }],   // tlačidlá v hlavičke projektu
+  textTools: [{ order, slot: "note" | "mail", view }],   // pod textom poznámky / e-mailu (view dostane { kind, id, title, text, projectId, data, actions }) – preklad, zhrnutie
   taskFields: [{ order, view({ f, set, data, actions, panel }) }], // blok pod poľami úlohy (okno aj panel); f = upravovaná úloha, set(kľúč, hodnota)
   gates: [{ order, run: ({ kind, project, milestone, data }) => [{ level: "warn" | "info", text, tab }] }],  // kontrola pred uzavretím projektu (kind "project-done") / odovzdaním míľnika ("milestone"); jadro ukáže zoznam, používateľ sa rozhodne (core/gates.js)
   projectCard: [{ order, view }],     // časť karty projektu v zozname

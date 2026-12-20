@@ -50,6 +50,8 @@ function build(list) {
      *  The core shows the findings and lets the user go back or continue (core/gates.js) – a gate never blocks silently */
     gates: flat("gates"),
     today: flat("today"),
+    /** tools under a text the user is reading: { order, slot: "note" | "mail", view({ kind, id, title, text, projectId, data, actions }) } (translate, summary …) */
+    textTools: flat("textTools"),
     settings: flat("settings"),
     floating: flat("floating"),
     sideFoot: flat("sideFoot"),

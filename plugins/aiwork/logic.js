@@ -454,7 +454,7 @@ export function cleanTidy(s, max = 4000) {
 /** first table row of a Markdown result → its header line ("" when it is not a table) */
 export const tableHeader = md => { const l = String(md).split("\n").map(x => x.trim()); const i = l.findIndex(x => /^\|.*\|$/.test(x)); return i >= 0 && /^\|[\s:|-]+\|$/.test(l[i + 1] || "") ? l[i] : ""; };
 
-const numbersOf = s => new Set((String(s).match(/\d+(?:[.,]\d+)?/g) || []).map(n => n.replace(",", ".")).filter(n => n.length >= 2 || n.includes(".")));
+export const numbersOf = s => new Set((String(s).match(/\d+(?:[.,]\d+)?/g) || []).map(n => n.replace(",", ".")).filter(n => n.length >= 2 || n.includes(".")));
 /** numbers that the tidy version lost / invented – the dialog shows them ("check 45 kV, 0.95") */
 export function checkTidy(orig, tidy) {
   const a = numbersOf(orig), b = numbersOf(tidy);

@@ -1,6 +1,6 @@
 # AI v práci
 
-Štyri malé pomocníky nad lokálnou AI (**Nastavenia → AI**, musí byť zapnutá a stiahnutá). Všetko beží v tomto PC, nič sa nikam neposiela. AI **nikdy nič sama nemení**: odpoveď je text, úlohy a poznámky vzniknú až po tvojom kliknutí.
+Malé pomocníky nad lokálnou AI (**Nastavenia → AI**, musí byť zapnutá a stiahnutá). Všetko beží v tomto PC, nič sa nikam neposiela. AI **nikdy nič sama nemení**: odpoveď je text, úlohy a poznámky vzniknú až po tvojom kliknutí.
 
 Stránka **Nástroje → AI v práci** (aj Ctrl+K: „Spýtaj sa projektu“, „Úlohy zo zápisu“, „Týždenný report“, „Upratať poznámku“) a karta **✨ Spýtaj sa** v každom projekte.
 
@@ -21,6 +21,12 @@ Obdobie (7 dní, tento / minulý týždeň, 30 dní) a projekt → **Zostaviť r
 
 ## Upratať poznámku
 Vyber poznámku (alebo vlož text), vyber **Prehľadný text / Zoznam / Tabuľku** → **Upratať**. AI zachová všetky fakty a čísla, len ich usporiada. Dostaneš **návrh**, ktorý môžeš upraviť; appka porovná čísla a upozorní, ak nejaké **chýba** alebo **pribudlo**. **Nahradiť poznámku** (pôvodný text ostane v Histórii zmien) alebo **Uložiť ako novú poznámku**.
+
+## Preklad (SK ⇄ EN)
+Pod textom každej poznámky a v okne **Úloha z e-mailu** je lišta **✨ AI** s tlačidlom **🌐 Preložiť SK → EN**. Jazyk textu appka pozná pravidlami (stop-slová, diakritika) a preloží do druhého; **⇄** prehodí smer. Dlhý text sa prekladá po častiach (≈ 1 200 znakov) a zloží späť s pôvodnými odsekmi a Markdownom. Do promptu ide len krátky slovník odborných pojmov, ktoré sa v texte vyskytujú (skratový výkon = fault level …). Preklad sa ukáže **vedľa originálu** (upraviteľný), originál sa nemení; **Kopírovať**, pri poznámke aj **Uložiť ako novú poznámku**. Appka porovná čísla s originálom a upozorní, ak nejaké **chýba / pribudlo**, ak výsledok **vyzerá ako pôvodný jazyk** alebo je výrazne kratší / dlhší. Preklad e-mailu sa nikam neukladá. Voľný text: karta **Preklad a zhrnutie** (Ctrl+K „Preložiť alebo zhrnúť text“).
+
+## Automatické zhrnutie dlhej poznámky / e-mailu
+Keď poznámka presiahne **1 500 znakov** (e-mail polovicu, nastaviteľné v **Nastavenia → Ostatné → Preklad a zhrnutie**) a prestaneš písať / vkladať (≈ 5 s), AI pod textom napíše **3–4 vety**: o čom to je, hlavné fakty a čísla, čo sa žiada a dokedy. Dlhší text sa zhrnie po častiach (najviac prvých 6 × 1 500 znakov, automaticky 3 časti; potom to povie „zhrnutá je len prvá časť“). Veta s číslom, ktoré v texte nie je, sa **vynechá**. Zhrnutie poznámky sa uloží (po poznámke a odtlačku textu), takže sa počíta raz; po väčšej zmene textu (> 30 %) sa urobí nové, po malej sa ponúkne ↻. E-mail sa nikam neukladá. Vypnutie: ten istý panel v Nastaveniach; ručne vždy tlačidlom **📝 Zhrnúť** / **↻**.
 
 ## Poznámky
 - Odpovede malého modelu (Qwen3-1.7B) môžu byť nepresné – preto vždy vidíš zdrojové záznamy.

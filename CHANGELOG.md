@@ -4,6 +4,11 @@ Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `
 The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
+- **Translate (SK ⇄ EN) and automatic summary of long notes / e-mails** (module "AI at work", needs the local AI; nothing is stored except the summaries of notes, nothing is applied by itself).
+  Under every note and in the "Task from an e-mail" window: **🌐 Translate** (language recognised by rules, ⇄ turns the direction, long text in parts with the original paragraphs / Markdown, a glossary of grid-code terms in the prompt,
+  numbers compared with the original, result next to the original – copy or save as a new note) and a **3–4 sentence summary** that appears by itself under a long text (notes ≥ 1 500 characters, e-mails ≥ 750; after you stop typing;
+  a sentence with a number that is not in the text is dropped; kept per note, redone after a > 30 % change; off / threshold in Settings → Other). Also a "Translate and summarise" tab on the AI at work page.
+  New generic manifest key `textTools` (`slot: "note" | "mail"`), `plugins/aiwork/text.js` (pure), `tests/aitext.test.js`; the e-mail dialog now also gets the whole body with line breaks (`bodyKeepLines`). Not verified with the real Qwen3-1.7B (quality / speed of Slovak ⇄ English).
 - **Automatic backup – your schedule, status, restore from the second place.** Settings → Data → Automatic backups: **Back up** every hour / 6 / 12 h / once a day (default, as before) / every 3 days /
   weekly – checked at start and then every hour while the app runs. A **status** shows the last backup (and how long ago) and the second place; ⚠ when the backup is late, the last attempt failed
   (with the reason) or the second place is not connected. The **second place** (USB drive or a folder that OneDrive syncs – the app only copies into the folder, nothing goes to a cloud API) is now
