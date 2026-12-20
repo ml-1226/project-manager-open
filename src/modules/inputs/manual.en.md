@@ -31,3 +31,14 @@ A PDF file of an input (a report of the DNO / TSO) has the button **🔎 Key val
 - The number is always **copied from the document** – nothing is invented or computed. Rules (the words before the number) decide which quantity it is; with the AI the model also files each number under a quantity from a list (or “none”). Agreement = **AI = rules**; disagreement: the rule stands and the AI's suggestion is shown with a *Use* button; AI only = not ticked.
 - **Nothing is saved by itself** – tick the rows, check them against the source and click **Save selected**. The values show in the input's detail (**Key values**, ✕ to delete) and as chips on the card in the *Files* view.
 - Works **without the AI** too (rules only).
+
+### Check of new files (🛡)
+When you add a file to an input (input detail, **Scan inputs**, or by dropping it on a project) the app checks it in the background. The checks are **rules, not an AI model**; files are only read and **nothing is changed** – the result is a warning in the **Inputs** tab (and at the top of the project Overview) that you dismiss with ✕. The tab label shows the count (**Inputs 3/6 ⚠4**).
+
+| Check | When it speaks up |
+|---|---|
+| **Duplicate** | the same path already in another input • the same PDF text • same size and almost the same name • same size, other name • same name (ignoring "rev B", "v2", "(1)", "copy" …) but another size = a new version or a change without a new revision |
+| **Suspicious change of a value** | fault level (max / min), X/R and impedance from the PDF differ from earlier files of the project or from the saved key values by **2× or more** (**10× or more = strong warning**). A ratio ≈ 1000 adds a hint about a unit slip (MVA ↔ GVA). Units are converted (1.25 GVA = 1,250 MVA); only the same quantity in the same unit is compared, and when a value is close to any earlier one (several busbars in a document) there is no warning |
+| **Contradiction in a document** | the minimum fault level is larger than the maximum in the same PDF |
+
+Numbers come from the PDF text with the same search as **🔎 Key values** (first 40 pages, PDFs up to 30 MB, at most 25 PDFs at a time; a scan without a text layer is compared by name and size only). The first file of a project is only a baseline, a warning appears from the next one. Switch it off in **Settings → Files**. Voltage, frequency and clearing time are not checked (they legitimately differ between documents).

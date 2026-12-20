@@ -2,6 +2,12 @@
 export default {
   sk: {
     isBtn: "Skenovať vstupy",
+    gdTitle: "Kontrola nových vstupov", gdNote: "len upozornenie – nič sa nezmenilo", gdToast: "kontrola vstupov: {n} upozornení", gdIn: " (vstup „{n}“)", gdDismiss: "Skryť upozornenie", gdDismissAll: "Skryť všetky", gdOpenInput: "Otvoriť vstup", gdMore: "Zobraziť všetky ({n})", gdLess: "Menej", gdLevel_high: "silné upozornenie", gdLevel_medium: "upozornenie",
+    gdDup_path: "Tento súbor je už priradený k inému vstupu{in}.", gdDup_content: "Rovnaký text ako „{o}“{in} – ten istý dokument?", gdDup_same: "Rovnaká veľkosť a takmer rovnaký názov ako „{o}“{in} – pravdepodobne ten istý súbor.", gdDup_size: "Rovnaká veľkosť ako „{o}“{in}, ale iný názov.",
+    gdDup_samerev: "Rovnaký názov aj revízia ako „{o}“{rev}{in}, ale iná veľkosť – zmenil sa obsah bez novej revízie?", gdDup_version: "Rovnaký názov ako „{o}“{rev}{in} – nová verzia toho istého podkladu?", gdDup_similar: "Veľmi podobný názov ako „{o}“{in}.",
+    gdJumpUp: "{q}: {now} (str. {p}) je {r}× vyššie než {was} v „{f}“.", gdJumpDown: "{q}: {now} (str. {p}) je {r}× nižšie než {was} v „{f}“.", gdJumpDiff: "{q}: {now} (str. {p}) sa veľmi líši od {was} v „{f}“.", gdSlip: "Pomer je ≈ 1000 – možno zámena jednotiek (MVA / GVA, ms / s).",
+    gdInc: "Minimálny skratový výkon {min} (str. {p}) je vyšší než maximálny {max} (str. {p2}) v tom istom dokumente.",
+    gdSetTitle: "Kontrola nových vstupných súborov", gdSetOn: "Po pridaní súboru ku vstupu skontrolovať duplicity a veľké zmeny hodnôt", gdSetHelp: "Pravidlá, žiadny AI model: názov, veľkosť a text PDF sa porovnajú so súbormi projektu; skratový výkon, X/R a impedancia z PDF sa porovnajú s predošlými súbormi a uloženými kľúčovými hodnotami (×2 a viac = upozornenie, ×10 = silné). Súbory sa len čítajú, nič sa nemení – upozornenie skryješ ✕.",
     isTitle: "Scan inputs – súbory projektu",
     isNote: "Vstupy musia byť v priečinku .inputs v priečinku projektu (podpriečinky môžu byť podľa skupín, napr. .inputs\\Grid). Iný priečinok nastavíš tlačidlom „Zmeniť priečinok“ – zapamätá sa pre tento projekt.",
     isNoDir: "Projekt nemá nastavený priečinok – nastav ho v Prehľade alebo tu vyber priečinok vstupov.",
@@ -109,6 +115,12 @@ export default {
   },
   en: {
     isBtn: "Scan inputs",
+    gdTitle: "Check of new inputs", gdNote: "a warning only – nothing was changed", gdToast: "input check: {n} warnings", gdIn: " (input “{n}”)", gdDismiss: "Dismiss the warning", gdDismissAll: "Dismiss all", gdOpenInput: "Open the input", gdMore: "Show all ({n})", gdLess: "Less", gdLevel_high: "strong warning", gdLevel_medium: "warning",
+    gdDup_path: "This file is already attached to another input{in}.", gdDup_content: "Same text as “{o}”{in} – the same document?", gdDup_same: "Same size and almost the same name as “{o}”{in} – probably the same file.", gdDup_size: "Same size as “{o}”{in}, but a different name.",
+    gdDup_samerev: "Same name and revision as “{o}”{rev}{in}, but a different size – did the content change without a new revision?", gdDup_version: "Same name as “{o}”{rev}{in} – a new version of the same input?", gdDup_similar: "A very similar name to “{o}”{in}.",
+    gdJumpUp: "{q}: {now} (p. {p}) is {r}× higher than {was} in “{f}”.", gdJumpDown: "{q}: {now} (p. {p}) is {r}× lower than {was} in “{f}”.", gdJumpDiff: "{q}: {now} (p. {p}) differs a lot from {was} in “{f}”.", gdSlip: "The ratio is ≈ 1000 – possibly a unit slip (MVA / GVA, ms / s).",
+    gdInc: "The minimum fault level {min} (p. {p}) is higher than the maximum {max} (p. {p2}) in the same document.",
+    gdSetTitle: "Check of new input files", gdSetOn: "After a file is added to an input, check for duplicates and big changes of values", gdSetHelp: "Rules, no AI model: name, size and PDF text are compared with the files of the project; fault level, X/R and impedance from the PDF are compared with the earlier files and the saved key values (×2 or more = warning, ×10 = strong). Files are only read, nothing is changed – dismiss a warning with ✕.",
     isTitle: "Scan inputs – project files",
     isNote: "Inputs must be in the .inputs folder inside the project folder (sub-folders by group are fine, e.g. .inputs\\Grid). Choose another folder with \"Change folder\" – it is remembered for this project.",
     isNoDir: "The project has no folder – set it in the Overview or choose the inputs folder here.",

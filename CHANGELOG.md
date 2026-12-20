@@ -4,6 +4,10 @@ Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `
 The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
+- **🛡 Check of new input files (duplicates, suspicious changes).** When a file is added to an input (input detail, Scan inputs, drop on a project) the app checks it in the background – **rules only, no AI model, files are only read and nothing is changed**; the result is a warning (✕ to dismiss) in the Inputs tab and the project Overview, the tab label shows `⚠n`.
+  **Duplicates:** same path in another input, same PDF text (fingerprint), same size + name, same size, same name apart from the revision mark (`rev B`, `v2`, `(1)`, `copy`) = new version / changed without a new revision.
+  **Suspicious change:** fault level max / min, X/R and impedance found in the PDF (`findCandidates`) against earlier files of the project and the saved key values – ×2 notable, ×10 strong, ≈ ×1000 "possible unit slip MVA ↔ GVA"; units are converted, a value close to any earlier one (several busbars) is fine; voltage / frequency / clearing time are not compared.
+  **Contradiction:** minimum fault level above the maximum in one document. Warnings and the values of checked files live in the document `input-checks` (≤ 200 warnings, ≤ 300 files); Settings → Files switches it off. `inputs/checks.js` (pure, `tests/checks.test.js`), `guard.js` (runner), `Checks.jsx`.
 - **🗓 Day plan** (module `dayplan`, Today). The tasks worth doing today (overdue, due within 3 days, in progress, high priority, in *My day*) in a proposed order with the reasons from your data
   ("2 d overdue", "due today", "in progress"), the remaining estimate (estimate − logged hours) and a line where the day is full (working hours − today's meetings; Settings → Day plan). The base order
   comes from rules; the optional local AI re-orders it once on the first open of Today each day (↻ again) and adds one sentence – an overdue task can never be put behind one without a deadline, unknown
