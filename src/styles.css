@@ -714,6 +714,13 @@ button.tb-status:hover { background: var(--card); }
 .fold.add { color: var(--muted); font-weight: 500; font-size: 13px; }
 .fold-sec { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; padding: 10px 9px 4px; }
 .fold-hint { padding: 4px 9px; font-size: 11.5px; }
+.fs-new { display: grid; gap: 6px; padding: 8px 10px; margin: 8px 0; border: 1px dashed var(--border); border-radius: 10px; }
+.fs-newrow input:not([type=color]):not(.fold-short) { flex: 1; min-width: 0; }
+.fs-newrow input[type=color] { width: 34px; height: 30px; padding: 2px; flex: none; }
+.sweep-row.fs-row { grid-template-columns: 22px minmax(90px, .7fr) minmax(120px, 2fr) minmax(130px, 1fr) 76px; }
+.fs-row .sw-code, .fs-row .sw-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-row select { min-width: 0; }
+@container main (max-width: 700px) { .sweep-row.fs-row { grid-template-columns: 22px 1fr minmax(110px, 1fr); } .fs-row .sw-title, .fs-row .sug { display: none; } }
 .fold-editor { display: grid; gap: 6px; padding: 8px; border-top: 1px solid var(--border); margin-top: 4px; }
 .fold-short { width: 70px; flex: none !important; }
 .flag-chip { display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: .03em; padding: 1px 6px; border-radius: 5px; color: #fff; background: var(--fc); cursor: pointer; white-space: nowrap; }
@@ -1741,7 +1748,7 @@ body.rt-float-dragging, body.rt-float-dragging * { cursor: grabbing !important; 
 .sc-box-code .sc-box-c { height: 560px; gap: 6px; }
 .sc-box-code .cm-host { flex: 1; min-height: 0; }
 .sc-box-plot .sc-box-c { height: 380px; }
-.sc-box-log .sc-box-c { height: 240px; }
+.sc-box-log .sc-box-c { min-height: 240px; }   /* grows with the summary (limits, check, AI text) above the log */
 .sc-box-log .sc-log { flex: 1; margin: 0; max-height: none; min-height: 0; }
 .sc-box-inputs .sc-actions { margin-top: 4px; }
 /* boxes: new boxes fade in, moved boxes glide to their new place (Boxes.jsx animates the move) */
@@ -2181,3 +2188,13 @@ html.has-ix .sticky-cat, html.has-ix .clc-fab, html.has-ix .rem-stack { margin-r
 .conv-name details label input { flex: 1; min-width: 0; padding: 3px 8px; }
 .conv-tx .conv-expl { white-space: normal; color: var(--text); }
 .conv-tx .conv-explbtn { align-self: flex-start; }
+.sc-sum .sc-auto { display: flex; flex-direction: row; align-items: center; gap: 6px; background: none; padding: 0; }
+.sc-sum .sc-auto input { width: auto; }
+
+/* dialog with a list of findings (core/gates.js) */
+.modal.dlg.dlg-list { width: min(560px, 94vw); }
+.dlg-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 46vh; overflow: auto; }
+.dlg-items li { padding: 6px 10px; border-radius: 8px; background: var(--card-2); border-left: 3px solid var(--muted); line-height: 1.35; }
+.dlg-items li.lv-warn { border-left-color: var(--late, #d9534f); }
+.dlg-items li button.linklike { all: unset; cursor: pointer; display: block; width: 100%; }
+.dlg-items li button.linklike:hover { text-decoration: underline; }

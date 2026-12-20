@@ -53,6 +53,7 @@ html[data-anim="on"] .skel { animation: skelMove 1.4s linear infinite; }
 .tag.sug { background: transparent; border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent); padding-left: 2px; }
 .tag.sug em { font-style: normal; font-weight: 500; opacity: .65; margin-left: 5px; font-size: 10.5px; }
 .tagf-lab { font-size: var(--fs-xs); }
+.tag.sug.weak { opacity: .7; border-style: dotted; font-style: italic; }
 .tagf-in { flex: 1 1 130px; min-width: 110px; max-width: 240px; height: 28px; padding: 2px 8px; }
 .tagf.compact { padding: 6px 16px 4px; }
 .tagf.compact:not(:has(.tag, .tagf-ai)) { display: none; }

@@ -123,7 +123,7 @@ Pod výstupom sa ukáže **💡 Čo sa stalo** – chyba po ľudsky (chýbajúci
 
 ### Čo vyšlo (📊)
 Po **úspešnom** behu je pod výstupom box **Čo vyšlo**. Do **Limitov** (nepovinné) napíš jeden limit na riadok, napr. `U 0.9 .. 1.1`, `I_line <= 100`, `THD < 5`. Program nájde v logu riadky `názov = číslo` (napr. `U_bus1 = 1.07`) a **hneď** ukáže hodnoty mimo limitu (⚠). Limit, ktorý sa v logu nenašiel, je označený **?** – nie je to „OK“, nič sa nekontrolovalo. Kontrolu robí kód, nie AI, a funguje aj bez nej.
-S AI je tlačidlo **🤖 Zhrň výsledok**: model z konca logu napíše 3–5 viet (čo sa počítalo, najdôležitejšie čísla, čo si žiada pozornosť) a **zopakuje** kontrolu limitov. Limity sa pamätajú pri skripte.
+Keď je zapnutá lokálna AI, krátke zhrnutie (3–5 viet: čo sa počítalo, najdôležitejšie čísla, čo si žiada pozornosť; **zopakuje** kontrolu limitov) sa vytvorí **samo** po každom úspešnom behu – bez kliknutia, aj pri behoch z plánovača alebo z karty projektu. Uloží sa k behu, takže ho vidíš aj v **Behoch a porovnaní** (spolu s „mimo limitov: n“). Čísla v texte, ktoré nie sú v logu, sa označia varovaním. Vypnúť to môžeš políčkom **Zhrnúť automaticky po každom behu** (model sa inak po behu načíta sám); vtedy zostane tlačidlo **🤖 Zhrň výsledok**. Limity sa pamätajú pri skripte.
 
 ### Čo to robí? (❔)
 Pri každom bloku v skladačke je tlačidlo **❔**. Ukáže, na čo blok je, jeho nastavenia slovami, **premenné, ktoré vytvorí**, a **Python tohto bloku** (rozbaľ „🐍“). Funguje bez AI. S AI je tlačidlo **🤖 Vysvetli jednoducho**: model v pár vetách opíše presne tento blok s tvojimi nastaveniami. Vety s číslom, ktoré v nastaveniach nie je, sa vypustia; odpoveď je len text, nič sa nespúšťa.

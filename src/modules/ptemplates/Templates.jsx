@@ -14,18 +14,21 @@ const BUILTIN = () => [
     milestones: [["PPC / PF model rev 1", 21], [sk() ? "Simulácie RMS – draft" : "RMS simulations – draft", 42], ["Compliance report draft", 56], [sk() ? "Pripomienky DNO zapracované" : "DNO comments addressed", 84]],
     tasks: [[sk() ? "Vyžiadať vstupné podklady (SLD, meniče, trafá)" : "Request inputs (SLD, inverters, transformers)", 2, 3], [sk() ? "Skratové pomery v PoC od DNO" : "Fault levels at the PoC from the DNO", 7, 2], ["PowerFactory model + PPC", 21, 2],
       ["Load flow / reactive capability (P-Q)", 28, 1], ["Voltage control Q(U), PF, Q setpoint", 32, 1], ["FRT (LVRT / HVRT)", 38, 2], ["LFSM-O / LFSM-U / FSM", 40, 1], [sk() ? "Harmonické / kvalita napätia" : "Harmonics / power quality", 45, 1], ["Compliance report", 56, 2]],
+    outputs: ["Compliance report"],
   },
   {
     id: "b-rfg", icon: "🇪🇺", name: sk() ? "RfG / Synergrid štúdia (Type C/D)" : "RfG / Synergrid study (Type C/D)", framework: "NC RfG / Synergrid C10/11", phase: sk() ? "Vstupy a model" : "Inputs and model",
     milestones: [[sk() ? "Model odovzdaný TSO" : "Model submitted to the TSO", 28], [sk() ? "Validácia RMS modelu" : "RMS model validation", 49], [sk() ? "Záverečná správa" : "Final report", 70]],
     tasks: [[sk() ? "Vstupné dáta + parametre meničov" : "Input data + inverter parameters", 3, 3], ["RMS model + PPC", 21, 2], [sk() ? "Validácia voči meraniam / FAT" : "Validation against measurements / FAT", 45, 2], ["FRT, FSM, LFSM-O/U", 52, 1], [sk() ? "Správa + kontrola" : "Report + review", 70, 2]],
+    outputs: [sk() ? "Záverečná správa" : "Final report"],
   },
   {
     id: "b-small", icon: "⚡", name: sk() ? "Malá štúdia / posudok" : "Small study / assessment", phase: "",
     milestones: [[sk() ? "Odovzdanie" : "Delivery", 14]],
     tasks: [[sk() ? "Podklady" : "Inputs", 2, 2], [sk() ? "Výpočet" : "Calculation", 9, 1], [sk() ? "Správa" : "Report", 14, 1]],
+    outputs: [sk() ? "Správa" : "Report"],
   },
-].map(x => ({ ...x, builtin: true, milestones: x.milestones.map(([title, d]) => ({ title, d })), tasks: x.tasks.map(([title, d, priority]) => ({ title, d, priority })) }));
+].map(x => ({ ...x, builtin: true, milestones: x.milestones.map(([title, d]) => ({ title, d })), tasks: x.tasks.map(([title, d, priority]) => ({ title, d, priority })), outputs: (x.outputs || []).map(name => ({ name })) }));
 
 export { BUILTIN };
 
@@ -41,7 +44,7 @@ export function NewProject({ data, actions, close }) {
     const n = data.projects.length;
     const made = instantiate(tp, start, "");
     const p = await actions.saveProject({ name: name.trim() || (tp.id ? tp.name : t("newProject")), color: COLORS[n % COLORS.length], status: "active", phase: tp.phase || "", client: "", grid: tp.grid || "",
-      framework: tp.framework || "", description: tp.description || "", folderPath: "", milestones: made.milestones });
+      framework: tp.framework || "", description: tp.description || "", folderPath: "", milestones: made.milestones, ...(made.expect ? { expect: made.expect } : {}) });
     if (made.tasks.length) await api.upsert("tasks", made.tasks.map(x => ({ ...x, projectId: p.id })));
     // required inputs only when the Inputs module is on (its collection is then loaded)
     const inputs = data.inputs ? made.inputs.map(x => ({ ...x, projectId: p.id })) : [];
@@ -71,6 +74,7 @@ export function NewProject({ data, actions, close }) {
             {(tp.milestones || []).map((m, i) => <div key={"m" + i}>◆ {m.title} <small className="muted">· {new Date(plus(start, m.d) + "T12:00").toLocaleDateString(loc())}</small></div>)}
             {(tp.tasks || []).slice(0, 12).map((x, i) => <div key={"t" + i} className="muted">☐ {x.title} <small>· {t("ptDay")} {x.d}</small></div>)}
             {(tp.inputs || []).slice(0, 8).map((x, i) => <div key={"i" + i} className="muted">📥 {x.name} <small>{x.provider ? "· " + x.provider : ""}</small></div>)}
+            {(tp.outputs || []).map((x, i) => <div key={"o" + i} className="muted">📄 {x.name}</div>)}
             {(tp.inputs || []).length > 8 && <div className="muted">… +{tp.inputs.length - 8} {t("ptInputs")}</div>}
           </div>
         )}
@@ -92,7 +96,7 @@ export function SaveAsTemplate({ data, actions, project }) {
     if (!name?.trim()) return;
     const tasks = (data.tasks || []).filter(x => x.projectId === project.id);
     const inputs = (data.inputs || []).filter(x => x.projectId === project.id && x.status !== "na");
-    const tpl = captureTemplate(project, tasks, inputs, name.trim(), todayIso());
+    const tpl = captureTemplate(project, tasks, inputs, name.trim(), todayIso(), (data.docctl || []).filter(x => x.projectId === project.id));
     await api.writeDoc("project-templates", [...own.filter(x => x.name !== tpl.name), tpl]);
     await actions.refresh();
     actions.toast("✓ " + t("ptSaved", { n: tpl.name }), { label: "✎ " + t("ptEdit"), fn: () => actions.open("ptManage", { select: tpl.id }) });

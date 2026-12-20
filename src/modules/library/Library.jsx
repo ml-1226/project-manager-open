@@ -18,6 +18,7 @@ import { TagField } from "../../core/TagField.jsx";
 import { headText } from "./pdfask.js";
 import { PdfAsk } from "./PdfAsk.jsx";
 import { ExplainRef } from "./ExplainRef.jsx";
+import { FolderSort, AiFolderBtn } from "./FolderSort.jsx";
 
 export const STD_ST = ["current", "superseded", "draft"];
 const EXTS = ["pdf", "doc", "docx", "xls", "xlsx", "xlsm", "ppt", "pptx", "zip", "txt", "htm", "html", "epub", "rtf"];
@@ -93,6 +94,7 @@ function StdEditor({ std, data, actions, close }) {
           {suggestFlags(v).some(id => !(v.flags || []).includes(id)) && (
             <button className="ghost sm" onClick={() => patch({ flags: [...new Set([...(v.flags || []), ...suggestFlags(v)])] })}>✨ {t("lbSuggest")}</button>
           )}
+          <AiFolderBtn std={v} flags={flags} data={data} actions={actions} onPick={id => setV(x => ({ ...x, flags: [...new Set([...(x.flags || []), id])] }))} />
         </div>
         <div className="std-projects">
           <span className="muted">{t("projects")}:</span>
@@ -222,7 +224,7 @@ function SweepReview({ data, actions, folder, groups, close }) {
 }
 
 // ---------- folders panel (flags) ----------
-function Folders({ data, actions, list, folder, setFolder }) {
+function Folders({ data, actions, list, folder, setFolder, onSort }) {
   const flags = flagsOf(data);
   const [edit, setEdit] = useState(null);
   const [over, setOver] = useState("");
@@ -256,12 +258,7 @@ function Folders({ data, actions, list, folder, setFolder }) {
       {flags.map(f => item(f.id, f.name, f.color, <span className="fold-edit" title={t("rename")} onClick={e => (e.stopPropagation(), setEdit({ ...f }))}><Pen size={12} /></span>))}
       {item("", t("lbNoFolder"), "transparent")}
       <button className="fold add" onClick={() => setEdit({ id: "", name: "", short: "", color: "#0ea5e9" })}>＋ {t("lbNewFolder")}</button>
-      <button className="fold add" title={t("lbAutoHelp")} onClick={async () => {
-        const items = list.filter(s => !(s.flags || []).length && suggestFlags(s).length).map(s => ({ ...s, flags: suggestFlags(s) }));
-        if (items.length) await api.upsert("standards", items);
-        actions.refresh();
-        actions.toast(`✨ ${t("lbAutoDone", { n: items.length })}`);
-      }}>✨ {t("lbAuto")}</button>
+      <button className="fold add" title={t("lbAutoHelp")} disabled={!list.some(s => !(s.flags || []).length)} onClick={onSort}>✨ {t("lbAuto")}</button>
       <p className="muted fold-hint">{t("lbDragHint")}</p>
       {edit && (
         <div className="fold-editor">
@@ -311,6 +308,7 @@ export default function Library({ data, actions, route }) {
   const flags = flagsOf(data);
   const [view, setView] = useState(() => localStorage.getItem("pm-lib-view") || "shelf");
   const [folder, setFolder] = useState("*");
+  const [sorting, setSorting] = useState(false);
   const [q, setQ] = useState("");
   const [st, setSt] = useState("");
   const [pf, setPf] = useState("");
@@ -447,7 +445,7 @@ export default function Library({ data, actions, route }) {
           <div className="inline"><button className="primary" onClick={() => runSweep()}>🔎 {t("lbSweep")}</button><button onClick={add}>＋ {t("lbAdd")}</button></div></div>
       ) : view === "shelf" ? (
         <div className="lib-shelf">
-          <Folders data={data} actions={actions} list={list} folder={folder} setFolder={setFolder} />
+          <Folders data={data} actions={actions} list={list} folder={folder} setFolder={setFolder} onSort={() => setSorting(true)} />
           <div className="lib-main">
             {filters}
             {layout === "list" ? stdTable : (
@@ -465,6 +463,7 @@ export default function Library({ data, actions, route }) {
         </>
       )}
       {editing && <StdEditor key={editing.id} std={editing} data={data} actions={actions} close={() => setEditId(null)} />}
+      {sorting && <FolderSort data={data} flags={flags} actions={actions} close={() => setSorting(false)} />}
       {sweep && <SweepReview data={data} actions={actions} folder={sweep.folder} groups={sweep.groups} close={() => setSweep(null)} />}
     </div>
   );
