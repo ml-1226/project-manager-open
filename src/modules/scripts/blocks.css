@@ -207,3 +207,15 @@
 .sc-form .sc-l code { display: none; }
 .sc-scan > summary { cursor: pointer; user-select: none; }
 .sc-scan[open] > summary { margin-bottom: 6px; }
+
+/* ❔ "What does it do?" under a block (ExplainBlock.jsx) */
+.bk-whatb.on { background: var(--soft); border-color: var(--accent); color: var(--accent-text); }
+.bk-explain { margin: 0 14px 12px; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.45; background: color-mix(in srgb, var(--accent) 7%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border)); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.bk-explain p { margin: 0; overflow-wrap: anywhere; }
+.bk-ex-set { display: grid; grid-template-columns: minmax(80px, max-content) minmax(0, 1fr); gap: 3px 12px; margin: 0; }
+.bk-ex-set dt { color: var(--muted); }
+.bk-ex-set dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; }
+.bk-ex-var { margin-right: 6px; padding: 1px 7px; border-radius: 6px; background: var(--card-2); border: 1px solid var(--border); }
+.bk-ex-code { margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--card-2); border: 1px solid var(--border); font-size: 12px; max-height: 180px; overflow: auto; white-space: pre; }
+.bk-explain summary { cursor: pointer; user-select: none; color: var(--muted); }
+.bk-ex-ai { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }

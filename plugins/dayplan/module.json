@@ -1,0 +1,13 @@
+{
+  "id": "dayplan",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Plán dňa (AI)",
+    "en": "Day plan (AI)"
+  },
+  "desc": {
+    "sk": "Ráno navrhne poradie úloh na dnes podľa termínov, priorít a odhadov (pravidlá + lokálna AI)",
+    "en": "Every morning proposes the order of today's tasks by deadlines, priorities and estimates (rules + local AI)"
+  }
+}

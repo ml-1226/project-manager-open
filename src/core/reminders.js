@@ -29,7 +29,16 @@ export function checkReminders(data, now = Date.now()) {
   if (st.day !== today && new Date(now).getHours() >= (s.remHour ?? 8)) {
     st.day = today;
     const parts = registry.morning(data);
-    if (parts.length) out.push([`☀️ ${t("remMorning")}`, parts.join(" · ")]);
+    const later = registry.morningAsync(data);
+    if (later.length) {
+      // a module prepares a richer text (e.g. the AI summary) – the notification waits for it (max 3 min), else the plain lines go out
+      const cap = new Promise(r => setTimeout(() => r([]), 180000));
+      Promise.race([Promise.all(later), cap]).then(r => {
+        const text = (r || []).filter(Boolean).join(" ");
+        const body = text || parts.join(" · ");
+        if (body) window.pm.notify(`☀️ ${t("remMorning")}`, body);
+      });
+    } else if (parts.length) out.push([`☀️ ${t("remMorning")}`, parts.join(" · ")]);
   }
   for (const r of registry.remind(data, now)) {
     if (st.seen.includes(r.key)) continue;

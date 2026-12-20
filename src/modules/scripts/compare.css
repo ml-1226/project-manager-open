@@ -109,3 +109,5 @@
   .cmp-script { display: none; }
   .cmp-pick select { min-width: 0; flex: 1 1 140px; }
 }
+.cmp-run-main .cmp-sum { color: var(--text); opacity: .85; }
+.cmp-run-main small.warn-note { background: none; padding: 0; color: var(--late); }

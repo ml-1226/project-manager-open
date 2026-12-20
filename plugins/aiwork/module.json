@@ -1,13 +1,13 @@
 {
   "id": "aiwork",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "sdk": 1,
   "title": {
     "sk": "AI v práci",
     "en": "AI at work"
   },
   "desc": {
-    "sk": "Ranný súhrn, otázky na projekt, zápis z porady na úlohy, týždenný report, upratanie poznámky (lokálna AI)",
-    "en": "Morning summary, questions to the project, meeting notes to tasks, weekly report, tidy a note (local AI)"
+    "sk": "Ranný súhrn, otázky na projekt, zápis z porady na úlohy, týždenný report, upratanie poznámky, preklad SK ⇄ EN a automatické zhrnutie dlhých poznámok a e-mailov (lokálna AI)",
+    "en": "Morning summary, questions to the project, meeting notes to tasks, weekly report, tidy a note, SK ⇄ EN translation and automatic summary of long notes and e-mails (local AI)"
   }
 }

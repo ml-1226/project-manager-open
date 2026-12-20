@@ -33,3 +33,5 @@ Prepojenie počúva iba na 127.0.0.1 a odmieta požiadavky z webových stránok 
 **Ctrl+K → „Návrh odpovede na vybraný e-mail“** (alebo tlačidlo **Navrhnúť odpoveď** v dialógu Úloha z e-mailu). Vyber projekt a appka napíše **krátku odpoveď zo stavu projektu**: ktoré vstupy ešte chýbajú, ktoré sú vyžiadané a čakáš na ne. Jazyk je podľa mailu (SK / EN).
 - Bez AI je to **šablóna** („ďakujem za správu, chýbajú nám tieto vstupy …“). So zapnutou AI napíše text lokálny model, ale smie použiť **iba** fakty o projekte a z mailu – nevymýšľa čísla, termíny ani sľuby. Ak fakty na otázku neodpovedajú, napíše, že sa k tomu vráti.
 - Text je v poli na **úpravu**; **Kopírovať** ho dá do schránky, vložíš ho do odpovede v Thunderbirde. **Nič sa neodosiela** a nikam neukladá.
+
+> Okno **Úloha z e-mailu** má s lokálnou AI aj lištu **✨ AI**: **🌐 Preložiť** (SK ⇄ EN) a automatické **zhrnutie** dlhého mailu (nikam sa neukladá) – pozri kapitolu *AI v práci*.

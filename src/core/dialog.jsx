@@ -18,6 +18,9 @@ const isDelete = msg => /delete|vymaz|zmaz|odstr|remove|zrušiť \(vymazať\)/i.
 const danger = msg => isDelete(msg) || /zahodi|discard|reset|vrátiť|restore|prepísa|overwrite/i.test(msg);
 // o.safe: for the really destructive ones – Cancel has the focus, so Enter does not confirm
 export const ask = (msg, o = {}) => open({ msg: String(msg), safe: o.safe, danger: o.danger ?? danger(String(msg)), ok: o.ok ?? (isDelete(String(msg)) ? t("delete") : null) });
+/** confirm with a list of findings: items = [{ level: "warn" | "info", text, go? }]; clicking an item with `go` closes the dialog (false) and calls go().
+ *  o.ok / o.cancel = button labels */
+export const askList = (msg, items, o = {}) => open({ msg: String(msg), items, ok: o.ok, cancel: o.cancel, safe: true, danger: false, wide: true });
 export const askText = (msg, def = "", o = {}) => open({ msg: String(msg), def: def ?? "", text: true, ok: o.ok });
 
 export function DialogHost() {
@@ -34,13 +37,18 @@ function Dialog({ d }) {
   const cancel = () => d.resolve(d.text ? null : false);
   return (
     <div className="overlay dlg-overlay" onMouseDown={cancel}>
-      <div className="modal dlg" role="dialog" onMouseDown={e => e.stopPropagation()}
+      <div className={"modal dlg" + (d.items ? " dlg-list" : "")} role="dialog" onMouseDown={e => e.stopPropagation()}
         onKeyDown={e => { if (e.key === "Escape") { e.stopPropagation(); cancel(); } if (e.key === "Enter" && !e.shiftKey && !d.safe) { e.preventDefault(); ok(); } }}>
         <p className="dlg-msg">{d.msg}</p>
+        {d.items && (
+          <ul className="dlg-items">
+            {d.items.map((x, i) => <li key={i} className={"lv-" + (x.level || "info")}>{x.go ? <button className="linklike" onClick={() => { d.resolve(false); x.go(); }}>{x.text}</button> : x.text}</li>)}
+          </ul>
+        )}
         {d.text && <input ref={ref} value={val} onChange={e => setVal(e.target.value)} />}
         <div className="modal-foot">
           <span className="sp" />
-          <button ref={d.safe ? ref : null} onClick={cancel}>{t("cancel")}</button>
+          <button ref={d.safe ? ref : null} onClick={cancel}>{d.cancel || t("cancel")}</button>
           <button ref={d.text || d.safe ? null : ref} className={d.danger ? "primary danger-bg" : "primary"} onClick={ok}>{d.ok || "OK"}</button>
         </div>
       </div>

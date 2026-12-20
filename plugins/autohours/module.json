@@ -1,0 +1,13 @@
+{
+  "id": "autohours",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Auto-hodiny (návrh zápisu)",
+    "en": "Auto hours (proposed entries)"
+  },
+  "desc": {
+    "sk": "Appka si lokálne všíma, na ktorom projekte pracuješ, a navrhne zápis hodín – zapíše sa až po tvojom kliku",
+    "en": "The app notes locally which project you work on and proposes hour entries – logged only after your click"
+  }
+}

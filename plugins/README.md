@@ -54,11 +54,11 @@ Pravidlá htm: atribúty `className`, `onClick=${fn}`, komponent `<${Komponent} 
 
 ## Manifest (rovnaký ako vstavané moduly – `src/modules/README.md`)
 
-`nav`, `projectTab`, `overview`, `projectHeader`, `projectCard`, `projectSummary` / `projectColumns` / `projectSorts` (stránka Projekty), `projectExports` (položky menu 📊 Stav projektu),
+`nav`, `projectTab`, `overview`, `projectHeader`, `taskFields` (blok v okne a paneli úlohy), `projectCard`, `projectSummary` / `projectColumns` / `projectSorts` (stránka Projekty), `projectExports` (položky menu 📊 Stav projektu), `textTools` (nástroje pod textom poznámky alebo e-mailu: `{ slot: "note" | "mail", view }`),
 `today`, `settings`, `floating`, `sideFoot`, `overlays` (okná – `actions.open("meno", props)`), `actions`, `services`,
 `commands` (Ctrl+K: `a => [{ id, icon, label, keys, run }]`), `keys`, `events` (napr. `"global-shortcut"`), `search`,
 `searchAsync`, `timeline` (položka s `move(date, actions)` sa dá ťahať v kalendári aj na časovej osi), `timelineKinds`,
-`morning` (ranný súhrn), `remind`, `presetRows` (výsledky uloženého výpočtu ako riadky), `init`, `onProjectDelete`,
+`morning` (ranný súhrn), `morningAsync` (`async data => text|null` – bohatší text do rannej notifikácie, napr. AI súhrn), `remind`, `presetRows` (výsledky uloženého výpočtu ako riadky), `init`, `onProjectDelete`,
 `requires`, `order`, `css`, `windows` (nástroj vo vlastnom okne navrchu: `{ meno: { title, view } }`, otvorí sa cez
 `api.call("tool_window", { name })`; globálna skratka s menom `tool-<meno>` ho otvorí aj bez appky).
 

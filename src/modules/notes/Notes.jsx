@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "rea
 import { t, loc } from "../../core/i18n.js";
 import { todayIso } from "../../core/util.js";
 import { api } from "../../core/api.js";
+import { registry } from "../../core/registry.js";
 import Menu from "../../core/Menu.jsx";
 import { Pen } from "../../core/ui.jsx";
 import { ask, askText } from "../../core/dialog.jsx";
@@ -127,6 +128,9 @@ export function NotesPane({ data, actions, projectId, initial }) {
             {actions.history && <button className="ghost" title={t("hiBtn") + " – " + t("hiText")} onClick={() => actions.history("notes", sel, "md")}>🕘</button>}
             <button className="ghost danger" title={t("delete")} onClick={async () => { if (await ask(t("deleteConfirm"))) { await deleteNote(sel); await actions.refresh(); setSel(""); } }}>🗑</button>
           </div>
+          {text !== null && registry.textTools.filter(x => x.slot === "note").map(x => (
+            <x.view key={x.module + x.order + sel} kind="note" id={sel} title={title} text={text} projectId={cur.projectId || ""} data={data} actions={actions} />
+          ))}
           <div className="note-body">
             {text === null ? null : (
               <Suspense fallback={null}>

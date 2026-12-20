@@ -37,3 +37,5 @@ The link listens on 127.0.0.1 only and refuses requests from web pages (`Origin`
 **Ctrl+K → “Reply draft for the selected e-mail”** (or the **Draft a reply** button in the Task from e-mail dialog). Pick the project and the app writes a **short reply from the project state**: which inputs are still missing, which are requested and still unanswered. The language follows the mail (SK / EN).
 - Without the AI it is a **template** (“thank you for your message, we are still missing …”). With the AI on, the local model writes it but may use **only** the facts about the project and the mail – it does not invent numbers, dates or promises. If the facts do not answer the question it says it will come back to it.
 - The text is in a field you can **edit**; **Copy** puts it on the clipboard for your reply in Thunderbird. **Nothing is sent** and nothing is stored.
+
+> With the local AI the **Task from an e-mail** window also has an **✨ AI** bar: **🌐 Translate** (SK ⇄ EN) and an automatic **summary** of a long mail (never stored) – see the chapter *AI at work*.
