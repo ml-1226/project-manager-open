@@ -4,6 +4,10 @@ Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `
 The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
+- **📜 Explain a clause of a standard (Library, Compliance).** Type a reference – "RfG čl. 20", "G99 clause 10.4", "Art. 13(2)" – in *Explain a clause of a standard* (Library) or press **❔** on a compliance requirement (its reference is used). The program finds the clause in the page-indexed text of your library (rules, no AI: skips the table of contents, ends at the next article, continues over page breaks, cuts out paragraph (2) / point (b) when asked) and shows the text with a link to the page. With the optional local AI a short explanation **of that text** follows; sentences with a number that is not in the clause are dropped (`ai/ground.js`). When the clause is not in the library only a **general explanation** is offered, marked as *not from your copy* and without numbers (the model may answer "not sure"). New: `library/explain.js`, `library/ExplainRef.jsx`.
+- **❔ "What does it do?" on every block of the script builder.** Shows what the block is for, its settings in words, the variables it creates and its **Python** – without AI; with the local AI a button writes a short explanation of exactly this block with these settings (numbers not in the facts are dropped). New: `scripts/explain.js`, `scripts/ExplainBlock.jsx`, `blockCode()` in `blocks.js`.
+- Tests: `tests/explain.test.js`. No version bump.
+
 - **Automatic summary of every script run.** After a successful run the **limit check** (plain code, when you wrote limits) and – with the local AI switched on – a short **🤖 summary** are made **by themselves**, no click;
   they are stored with the run (history of runs shows "⚠ outside limits: n" and the summary text), also for runs from the scheduler / project card. Numbers in the AI text that are not in the log get a warning.
   One question at a time; switch in the box "What came out" (**Summarise automatically after every run**, on by default – turn it off if you do not want the model loaded after each run). The log box grows with the summary instead of clipping it.

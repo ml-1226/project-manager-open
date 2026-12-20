@@ -76,3 +76,12 @@ html[data-anim="on"] .skel { animation: skelMove 1.4s linear infinite; }
 .pdfask-best { color: var(--accent-text); font-size: var(--fs-xs); font-weight: 600; }
 .pdfask-hit small { color: var(--text); font-size: var(--fs-sm); line-height: 1.45; overflow-wrap: anywhere; }
 .pdfask-hit mark { background: color-mix(in srgb, var(--accent) 24%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+/* "Explain this clause" (library/ExplainRef.jsx) – the box reuses .pdfask */
+.xr-src, .xr-ans { display: grid; gap: 6px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); min-width: 0; }
+.xr-ans { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+.xr-ans p, .xr-src p { margin: 0; overflow-wrap: anywhere; }
+.xr-h { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.xr-text { margin: 0; padding: 0; max-height: 200px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: var(--fs-sm); line-height: 1.5; }
+.xr-in { margin: 4px 0 8px; }
+.xr-det { margin: 0 0 var(--sp-3); } .xr-det > summary { cursor: pointer; user-select: none; color: var(--muted); font-size: var(--fs-sm); padding: 2px 4px; } .xr-det[open] > summary { margin-bottom: 6px; }

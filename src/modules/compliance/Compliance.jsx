@@ -10,7 +10,10 @@ import { api } from "../../core/api.js";
 import { ask } from "../../core/dialog.jsx";
 import Menu from "../../core/Menu.jsx";
 import { mainFile } from "../library/Library.jsx";
+import { ExplainRef } from "../library/ExplainRef.jsx";
 
+/** what is explained for a requirement: its reference ("RfG Art. 13(1)"), else its title */
+const clauseText = x => String(x.ref || "").trim() || String(x.title || "").trim();
 export const CST = ["open", "sim", "ok", "nok", "na"];
 const sk = () => loc() === "sk-SK";
 const G = k => ({ f: sk() ? "Frekvencia" : "Frequency", r: "FRT", v: sk() ? "Napätie a jalový výkon" : "Voltage and reactive power", o: sk() ? "Ostatné" : "Other" })[k];
@@ -71,6 +74,7 @@ export function ComplianceTab({ data, actions, project }) {
   const [sug, setSug] = useState({});               // requirement id → { id (stdId), conf, src, label }
   const [run, setRun] = useState(null);
   const [aiErr, setAiErr] = useState("");
+  const [xr, setXr] = useState(null);               // requirement id whose clause is explained (❔)
   const stop = useRef({ v: false });
   const textOf = x => `${x.code} ${x.title} ${x.ref}`;
   const open0 = list.filter(x => !x.stdId);
@@ -148,10 +152,14 @@ export function ComplianceTab({ data, actions, project }) {
                 <option value="">📚 —</option>{stds.map(s => <option key={s.id} value={s.id}>{s.code || s.title}</option>)}
               </select>
               <input className="cp-page" defaultValue={x.page || ""} placeholder={t("csPage")} inputMode="numeric" onBlur={e => e.target.value !== (x.page || "") && save(x, { page: e.target.value })} />
-              <button className="ghost sm" disabled={!x.stdId} title={t("csOpen")} onClick={() => openRef(x)}>📖</button>
+              <span className="cp-act">
+                <button className="ghost sm" disabled={!x.stdId} title={t("csOpen")} onClick={() => openRef(x)}>📖</button>
+                <button className={"ghost sm" + (xr === x.id ? " on" : "")} title={t("csExplain")} aria-label={t("csExplain")} aria-pressed={xr === x.id} onClick={() => setXr(xr === x.id ? null : x.id)}>❔</button>
+              </span>
               <input className="cp-note" defaultValue={x.note} placeholder={t("csNote")} onBlur={e => e.target.value !== x.note && save(x, { note: e.target.value })} />
               <button className="ghost sm danger" title={t("delete")} onClick={async () => { if (await ask(t("deleteConfirm"))) { await api.remove("compliance", x.id); actions.refresh(); } }}>✕</button>
             </div>
+            {xr === x.id && <div className="cp-xr"><ExplainRef key={x.id + (x.ref || "")} data={data} actions={actions} initial={clauseText(x)} stdId={x.stdId || ""} auto onClose={() => setXr(null)} /></div>}
             {!x.stdId && sug[x.id] && <div className="cp-sug"><span className="muted">📚 {t("csSugFor")}</span> <SugChip s={sug[x.id]} onAccept={() => accept(x)} /></div>}
             </React.Fragment>
           ))}
