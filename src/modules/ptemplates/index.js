@@ -2,7 +2,7 @@
 // info fields (framework, grid …), checklist. Built-in templates + your own (saved from any project).
 import MANUAL from "./manual.md?raw";
 import { t } from "../../core/i18n.js";
-import { NewProject, SaveAsTemplate } from "./Templates.jsx";
+import { NewProject, SaveAsTemplate, BUILTIN } from "./Templates.jsx";
 import TemplateEditor from "./Editor.jsx";
 
 export default {
@@ -28,6 +28,8 @@ export default {
       ptNameQ: "Template name", ptDel: "Delete template", ptDay: "day", ptCreated: "Project created: {m} milestones, {n} tasks" },
   },
   overlays: { newProject: NewProject, ptManage: TemplateEditor },
+  // the templates (own + built-in) for other modules – e.g. the typical next step of a project (plugins/aiplan)
+  services: { studyTemplates: data => [...(data?.docs?.["project-templates"] || []), ...BUILTIN()] },
   projectHeader: [{ order: 5, view: SaveAsTemplate }],
   // replaces the core "new empty project" – the picker offers the empty project too
   actions: ctx => ({ newProject: () => ctx.open("newProject", {}) }),

@@ -42,6 +42,8 @@ function build(list) {
     projectColumns: flat("projectColumns"),
     projectSorts: flat("projectSorts"),
     projectHeader: flat("projectHeader"),
+    /** extra block in the task form (dialog and docked panel), under the fields: { order, view({ f, set, data, actions, panel }) } – f = the task being edited, set(key, value) changes it */
+    taskFields: flat("taskFields"),
     /** items of the project's export menu: { order, icon, label (i18n key), hint, run(project, data, actions) } */
     projectExports: flat("projectExports"),
     /** gates before an important step (project → done, milestone → submitted): { order, run({ kind, project, milestone, data }) → [{ level: "warn" | "info", text, tab? }] }.
