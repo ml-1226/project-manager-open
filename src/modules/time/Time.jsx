@@ -226,15 +226,17 @@ export default function TimePage({ data, actions }) {
   return (
     <div className="page">
       <div className="page-head">
-        <h1>⏱ {t("hrTitle")}</h1>
+        <h1>{t("hrTitle")}</h1>
         <div className="seg">{["week", "month"].map(m => <button key={m} className={mode === m ? "on" : ""} onClick={() => setMode(m)}>{t("hrMode_" + m)}</button>)}</div>
         <button className="ghost" onClick={() => move(-1)}>‹</button><b className="tm-title">{title}</b><button className="ghost" onClick={() => move(1)}>›</button>
         <button className="ghost sm" onClick={() => setAnchor(todayIso())}>{t("calTodayBtn")}</button>
         <span className="sp" />
-        <select value={pf} onChange={e => setPf(e.target.value)}><option value="">{t("all_projects")}</option>{data.projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-        <select value={kf} onChange={e => setKf(e.target.value)}><option value="">{t("hrAllKinds")}</option><option value="scope">{t("hrScope")}</option><option value="extra">{t("hrExtra")}</option></select>
-        <button onClick={exportXlsx}>⬇ Export</button>
-        <button className="primary" onClick={() => actions.open("timeEdit", { entry: { projectId: pf, date: mode === "week" && todayIso() >= from && todayIso() <= to ? todayIso() : to < todayIso() ? to : from } })}>＋ {t("hrAdd")}</button>
+        <div className="ph-end">
+          <select value={pf} onChange={e => setPf(e.target.value)}><option value="">{t("all_projects")}</option>{data.projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+          <select value={kf} onChange={e => setKf(e.target.value)}><option value="">{t("hrAllKinds")}</option><option value="scope">{t("hrScope")}</option><option value="extra">{t("hrExtra")}</option></select>
+          <button onClick={exportXlsx}>⬇ Export</button>
+          <button className="primary" onClick={() => actions.open("timeEdit", { entry: { projectId: pf, date: mode === "week" && todayIso() >= from && todayIso() <= to ? todayIso() : to < todayIso() ? to : from } })}>＋ {t("hrAdd")}</button>
+        </div>
       </div>
       <div className="tm-sum">
         <div className="tm-card"><small>{t("hrTotal")}</small><b>{fh(sum(list))} h</b></div>

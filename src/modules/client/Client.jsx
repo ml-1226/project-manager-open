@@ -86,7 +86,7 @@ export default function ContactsPage({ data, actions }) {
   const groups = list.reduce((a, c) => ((a[c.company || "—"] ||= []).push(c), a), {});
   return (
     <div className="page">
-      <div className="page-head"><h1>👥 {t("ctTitle")}</h1><input value={q} placeholder={t("search")} onChange={e => setQ(e.target.value)} /><span className="sp" />
+      <div className="page-head"><h1>{t("ctTitle")}</h1><input value={q} placeholder={t("search")} onChange={e => setQ(e.target.value)} /><span className="sp" />
         <button className="primary" onClick={() => actions.open("contactEdit", { item: {} })}>＋ {t("ctNew")}</button></div>
       {Object.entries(groups).map(([co, cs]) => (
         <section key={co} className="panel">

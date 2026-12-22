@@ -158,7 +158,7 @@ function ScriptsPage({ data, actions, route }) {
     <div className="page scripts">
       {toolId ? (
         <div className="page-head">
-          <h1>{cur ? `${cur.parsed.meta.icon} ${cur.parsed.meta.name}` : "🧪 " + t("scripts")}</h1>
+          <h1>{cur ? `${cur.parsed.meta.icon} ${cur.parsed.meta.name}` : t("scripts")}</h1>
           <span className="sp" />
           {cur && <button className="ghost" onClick={() => { setSel(cur.id); actions.go({ view: "scripts" }); }}>🧪 {t("scOpenInScripts")}</button>}
           <button className="ghost" onClick={() => actions.removeTool("script:" + toolId, cur?.parsed.meta.name)}>📌 {t("scRemoveTool")}</button>
@@ -166,7 +166,7 @@ function ScriptsPage({ data, actions, route }) {
         </div>
       ) : (
       <div className="page-head">
-        <h1>🧪 {t("scripts")}</h1>
+        <h1>{t("scripts")}</h1>
         <span className="sp" />
         <BoxesBar id="scripts" />
         <button className="primary" title={t("bkBuildHint")} onClick={() => actions.go({ view: "scripts", builder: true })}>🧩 {t("bkBuild")}</button>

@@ -73,7 +73,7 @@ export default function Diagrams({ data, actions }) {
   return (
     <div className="page pq dg">
       <div className="page-head">
-        <h1>📈 {t("diagrams")}</h1>
+        <h1>{t("diagrams")}</h1>
         <select value={pf} onChange={e => setPf(e.target.value)}>
           <option value="">{t("all_projects")}</option>
           {data.projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}

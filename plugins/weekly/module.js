@@ -33,7 +33,7 @@ export default sdk => {
     ];
     const s = steps[step];
     return html`<div className="page">
-      <div className="page-head"><h1>🗓 ${t("weekly")}</h1><span className="muted">${fmtDate(isoDay(from))} – ${fmtDate(today)}</span></div>
+      <div className="page-head"><h1>${t("weekly")}</h1><span className="muted">${fmtDate(isoDay(from))} – ${fmtDate(today)}</span></div>
       <div className="wk-steps">${steps.map((x, i) => html`<button key=${x.k} className=${i === step ? "on" : i < step ? "done" : ""} onClick=${() => setStep(i)}>${i < step ? "✓" : i + 1}. ${t(x.k)}</button>`)}</div>
       <section className="panel wk-body" key=${step}><h2>${t(s.k)}</h2>${s.body}
         <div className="modal-foot">${step > 0 && html`<button onClick=${() => setStep(step - 1)}>‹ ${t("tourBack")}</button>`}<span className="sp"></span>

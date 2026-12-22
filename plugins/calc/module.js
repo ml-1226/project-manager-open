@@ -429,7 +429,7 @@ export default sdk => {
   }
 
   const Page = ({ data, actions }) => html`<div className="page">
-    <div className="page-head"><h1>🧮 ${t("clcTitle")}</h1><span className="sp"></span>
+    <div className="page-head"><h1>${t("clcTitle")}</h1><span className="sp"></span>
       ${window.pm.native && html`<button className="ghost" onClick=${() => api.call("tool_window", { name: "calc" })}>⧉ ${t("clcPopOut")}</button>`}</div>
     <${Calculator} data=${data} actions=${{ ...actions, main: true }} wide=${true} />
   </div>`;

@@ -68,18 +68,20 @@ export default function CalendarPage({ data, actions }) {
   return (
     <div className="page page-full cal-page">
       <div className="page-head">
-        <h1>📅 {week ? `${days[0].toLocaleDateString(loc(), { day: "numeric", month: "short" })} – ${days[6].toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric" })}` : first.toLocaleDateString(loc(), { month: "long", year: "numeric" })}</h1>
+        <h1>{week ? `${days[0].toLocaleDateString(loc(), { day: "numeric", month: "short" })} – ${days[6].toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric" })}` : first.toLocaleDateString(loc(), { month: "long", year: "numeric" })}</h1>
         <div className="seg">{["month", "week"].map(x => <button key={x} className={mode === x ? "on" : ""} onClick={() => setMode(x)}>{t("calMode_" + x)}</button>)}</div>
         <button className="ghost" onClick={() => go(-1)} title="Alt+←">‹</button>
         <button className="ghost" onClick={() => { setYm([new Date().getFullYear(), new Date().getMonth()]); setWk(mondayOf(new Date(new Date().setHours(12, 0, 0, 0)))); }}>{t("calTodayBtn")}</button>
         <button className="ghost" onClick={() => go(1)} title="Alt+→">›</button>
         <span className="sp" />
-        <select value={pf} onChange={e => setPf(e.target.value)}>
-          <option value="">{t("all_projects")}</option>
-          {data.projects.filter(p => p.status !== "done").map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
-        <button className="ghost" title={t("calIcsHint")} onClick={exportIcs}>⤓ .ics</button>
-        <button className="primary" onClick={() => actions.open("event", { date: y === new Date().getFullYear() && m === new Date().getMonth() ? today : isoDay(first) })}>＋ {t("evAdd")}</button>
+        <div className="ph-end">
+          <select value={pf} onChange={e => setPf(e.target.value)}>
+            <option value="">{t("all_projects")}</option>
+            {data.projects.filter(p => p.status !== "done").map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+          <button className="ghost" title={t("calIcsHint")} onClick={exportIcs}>⤓ .ics</button>
+          <button className="primary" onClick={() => actions.open("event", { date: y === new Date().getFullYear() && m === new Date().getMonth() ? today : isoDay(first) })}>＋ {t("evAdd")}</button>
+        </div>
       </div>
       <div className={"cm-grid" + (week ? " cm-week" : "")} style={{ gridTemplateRows: `auto repeat(${weeks}, minmax(96px, 1fr))` }}>
         {wd.map((w, i) => <div key={i} className={"cm-wd" + (i > 4 ? " we" : "")}>{w}</div>)}

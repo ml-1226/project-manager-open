@@ -109,7 +109,7 @@ export default function Register({ data, actions }) {
   return (
     <div className="page rg">
       <div className="page-head">
-        <h1>📤 {t("register")}</h1>
+        <h1>{t("register")}</h1>
         <div className="seg">{(years.length ? years : [y]).map(yy => <button key={yy} className={yy === y ? "on" : ""} onClick={() => setYear(yy)}>{yy}</button>)}</div>
         <input value={q} placeholder={t("search")} onChange={e => setQ(e.target.value)} />
         <select value={pf} onChange={e => setPf(e.target.value)}><option value="">{t("all_projects")}</option>{data.projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>

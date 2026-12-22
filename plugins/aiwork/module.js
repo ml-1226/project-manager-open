@@ -487,7 +487,7 @@ export default sdk => {
       : tab === "tr" ? html`<${TextTab} data=${data} actions=${actions} />`
       : html`<${Report} data=${data} actions=${actions} projectId=${project?.id || ""} ready=${ready} />`;
     return html`<div className=${project ? "aw-ws" : "page aw-ws"}>
-      ${!project && html`<div className="page-head"><h1>✨ ${t("awTitle")}</h1><span className="sp"></span>
+      ${!project && html`<div className="page-head"><h1>${t("awTitle")}</h1><span className="sp"></span>
         ${tab === "ask" && html`<label className="aw-lab inline">${t("project")}<select value=${pid} onChange=${e => setPid(e.target.value)}><option value="">${t("awAllProjects")}</option>${data.projects.filter(p => p.status !== "done").map(p => html`<option key=${p.id} value=${p.id}>${p.name}</option>`)}</select></label>`}</div>`}
       <div className="aw-tabs">${TABS.map(([k, l]) => html`<button key=${k} className=${tab === k ? "on" : ""} onClick=${() => setTab(k)}>${t(l)}</button>`)}</div>
       <section className="panel aw-body">${body}</section>

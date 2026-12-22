@@ -3,6 +3,11 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
+  right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the
+  calculator button are smaller and quieter until you point at them and the page keeps more room under its last row; "Add a tool" in the side menu is no longer cut off.
+
 ## 1.5.0 – 2026-12-20
 - **🛡 Check of new input files (duplicates, suspicious changes).** When a file is added to an input (input detail, Scan inputs, drop on a project) the app checks it in the background – **rules only, no AI model, files are only read and nothing is changed**; the result is a warning (✕ to dismiss) in the Inputs tab and the project Overview, the tab label shows `⚠n`.
   **Duplicates:** same path in another input, same PDF text (fingerprint), same size + name, same size, same name apart from the revision mark (`rev B`, `v2`, `(1)`, `copy`) = new version / changed without a new revision.

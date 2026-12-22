@@ -33,7 +33,7 @@ export default function GridCalc() {
   const Zt = (ukT / 100) * (uT * uT) / srT, Rt = (rT / 100) * (uT * uT) / srT, Xt = Math.sqrt(Math.max(0, Zt * Zt - Rt * Rt));
   return (
     <div className="page">
-      <div className="page-head"><h1>🧮 {t("gridcalc")}</h1><span className="sp" /><button className="ghost" onClick={() => setV(DEF)} title={t("xgReset")}>↺</button></div>
+      <div className="page-head"><h1>{t("gridcalc")}</h1><span className="sp" /><button className="ghost" onClick={() => setV(DEF)} title={t("xgReset")}>↺</button></div>
       <p className="muted" style={{ marginTop: 0 }}>{t("gcHelp")}</p>
       <div className="gc-grid">
         <section className="panel">

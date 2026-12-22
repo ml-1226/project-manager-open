@@ -22,7 +22,7 @@ export default sdk => {
     const onTime = ms.filter(m => !m.submitted || m.submitted <= m.date).length;
     const table = (o, unit) => html`<table className="pf-table"><tbody>${Object.entries(o).sort((a, b) => med(a[1]) - med(b[1])).map(([k, l]) => html`<tr key=${k}><td><b>${k}</b></td><td>${t("stMedian")}: ${r1(med(l))} ${unit}</td><td className="muted">${t("stN", { n: l.length })} · max ${Math.max(...l)} ${unit}</td></tr>`)}</tbody></table>`;
     return html`<div className="page">
-      <div className="page-head"><h1>📐 ${t("stats")}</h1></div>
+      <div className="page-head"><h1>${t("stats")}</h1></div>
       <div className="tm-sum">
         <div className="tm-card"><small>${t("stOnTime")}</small><b>${ms.length ? Math.round((100 * onTime) / ms.length) + " %" : "—"}</b><em>${onTime}/${ms.length}</em></div>
         <div className="tm-card x"><small>${t("stExtraOk")}</small><b>${decided ? Math.round((100 * exH("approved")) / decided) + " %" : "—"}</b><em>${r1(exH("approved"))} / ${r1(decided)} h</em></div>

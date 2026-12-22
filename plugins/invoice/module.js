@@ -37,7 +37,7 @@ export default sdk => {
     };
     const fmt = v => (Math.round(v * 100) / 100).toLocaleString(sdk.loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return html`<div className="page">
-      <div className="page-head"><h1>🧾 ${t("invoice")}</h1>
+      <div className="page-head"><h1>${t("invoice")}</h1>
         <input type="month" value=${month} onChange=${e => setMonth(e.target.value || month)} />
         <label className="check"><input type="checkbox" checked=${withPending} onChange=${e => setPending(e.target.checked)} /> ${t("invPending")}</label>
       </div>

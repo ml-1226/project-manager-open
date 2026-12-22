@@ -48,7 +48,7 @@ export default function Cable({ data, actions }) {
   };
   const docs = <ToolDocs key="docs" id="cable" data={data} actions={actions} defaults={SOURCES} />;
   const head = (
-    <div className="page-head"><h1>🔌 {t("cable")}</h1><span className="sp" />
+    <div className="page-head"><h1>{t("cable")}</h1><span className="sp" />
       {mode === "geo" ? <GeoHead data={data} actions={actions} /> : <Presets kind="cable" value={v} onLoad={setV} data={data} actions={actions} />}
       <BoxesBar id={mode === "geo" ? "cable-geo" : "cable"} /></div>
   );

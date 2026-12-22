@@ -40,7 +40,7 @@ export default function KBPage({ data, actions, route }) {
   const pname = id => data.projects.find(p => p.id === id)?.name;
   return (
     <div className="page page-full">
-      <div className="page-head"><h1>💡 {t("kb")}</h1><input value={q} placeholder={t("search")} onChange={e => setQ(e.target.value)} /><span className="sp" /><button className="primary" onClick={add}>＋ {t("kbNew")}</button></div>
+      <div className="page-head"><h1>{t("kb")}</h1><input value={q} placeholder={t("search")} onChange={e => setQ(e.target.value)} /><span className="sp" /><button className="primary" onClick={add}>＋ {t("kbNew")}</button></div>
       {tags.length > 0 && <div className="kb-tags"><button className={"chip" + (!tag ? " on" : "")} onClick={() => setTag("")}>{t("all")}</button>{tags.map(x => <button key={x} className={"chip" + (tag === x ? " on" : "")} onClick={() => setTag(tag === x ? "" : x)}>#{x}</button>)}</div>}
       <div className="kb">
         <div className="kb-list">

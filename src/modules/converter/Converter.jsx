@@ -237,7 +237,7 @@ export default function Converter({ data, actions }) {
   return (
     <div className={"page conv" + (drag ? " dragging" : "")}>
       <div className="page-head">
-        <h1>🔁 {t("converter")}</h1>
+        <h1>{t("converter")}</h1>
         <EngineChip info={info} />
         <span className="sp" />
         <BoxesBar id="converter" />

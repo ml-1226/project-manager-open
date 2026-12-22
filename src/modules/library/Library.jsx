@@ -427,7 +427,7 @@ export default function Library({ data, actions, route }) {
   return (
     <div className="page" ref={dropRef} data-drop>
       <div className="page-head">
-        <h1>📚 {t("library")}</h1>
+        <h1>{t("library")}</h1>
         <span className="muted">{list.length} {t("lbCount")} · {list.reduce((a, s) => a + (s.files || []).length, 0)} 📎</span>
         <div className="seg">
           <button className={view === "shelf" ? "on" : ""} onClick={() => setView("shelf")}>📚 {t("lbShelf")}</button>

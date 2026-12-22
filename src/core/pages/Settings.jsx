@@ -4,7 +4,7 @@ import { registry, allModules, enabledModules } from "../registry.js";
 import { brandOf, DEFAULT_BRAND } from "../brand.js";
 import { pickLogo } from "../logo.js";
 import Boxes, { BoxesBar, setDefaultMaxCols, useDefaultMaxCols } from "../Boxes.jsx";
-import { Cog, usePref } from "../ui.jsx";
+import { usePref } from "../ui.jsx";
 import { extState } from "../extmods.js";
 import { ask, askText } from "../dialog.jsx";
 
@@ -328,7 +328,7 @@ export default function Settings({ data, actions }) {
   const shown = cur ? items.filter(i => i.cat === cur) : items;
   return (
     <div className="page settings-page">
-      <div className="page-head"><h1><Cog size={22} /> {t("settings")}</h1><span className="sp" />
+      <div className="page-head"><h1>{t("settings")}</h1><span className="sp" />
         <input className="set-search" value={q} placeholder={t("setSearch")} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === "Escape" && setQ("")} />
         <BoxesBar id="settings" /></div>
       <div className="set-wrap">

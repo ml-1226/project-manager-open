@@ -66,7 +66,7 @@ export default function XGrid({ data, actions }) {
   return (
     <div className="page xg">
       <div className="page-head">
-        <h1>🔋 {t("xgrid")}</h1>
+        <h1>{t("xgrid")}</h1>
         <input value={g.name} placeholder={t("xgName")} onChange={e => set({ name: e.target.value })} />
         <span className="sp" />
         <Presets kind="xgrid" value={g} onLoad={x => setG({ ...DEF, ...x })} data={data} actions={actions} />

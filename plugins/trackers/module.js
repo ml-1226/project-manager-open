@@ -133,7 +133,7 @@ export default sdk => {
     const f = cur === "inputs" ? fi : fc, setF = cur === "inputs" ? setFi : setFc;
     const projects = data.projects.filter(p => p.status !== "done");
     return html`<div className="page trk">
-      <div className="page-head"><h1>📊 ${t("trkTitle")}</h1>
+      <div className="page-head"><h1>${t("trkTitle")}</h1>
         <div className="seg">
           ${has.inputs && html`<button className=${cur === "inputs" ? "on" : ""} onClick=${() => setTab("inputs")}>📥 ${t("trkInputs")}</button>`}
           ${has.comments && html`<button className=${cur === "comments" ? "on" : ""} onClick=${() => setTab("comments")}>💬 ${t("trkComments")}</button>`}

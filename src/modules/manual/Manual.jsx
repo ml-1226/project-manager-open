@@ -37,7 +37,7 @@ export default function Manual() {
   };
   return (
     <div className="page manual">
-      <div className="page-head"><h1>📖 {t("manual")}</h1><span className="sp" /><input value={q} placeholder={t("manSearch")} onChange={e => setQ(e.target.value)} /></div>
+      <div className="page-head"><h1>{t("manual")}</h1><span className="sp" /><input value={q} placeholder={t("manSearch")} onChange={e => setQ(e.target.value)} /></div>
       <div className="man-grid">
         <aside className="man-toc">
           {chapters.map(c => (
