@@ -1,6 +1,6 @@
 # ADR-0004: AI pomáha pri úlohe z e-mailu a pri hľadaní (Ctrl+K)
 
-**Stav:** Prototyp (PR čaká na schválenie)  **Dátum:** 2026-12-17  **Rozhoduje:** Martin Lukačin
+**Stav:** Vydané (1.3.0)  **Dátum:** 2026-12-17  **Rozhoduje:** Martin Lukačin
 
 ## Kontext
 Dve existujúce veci robia používateľa ručne: úlohu z mailu (dnes len „＋ Úloha“ z termínu v maili) a hľadanie v Ctrl+K (modul hľadá celý napísaný text ako podreťazec názvu).
