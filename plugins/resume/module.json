@@ -1,0 +1,13 @@
+{
+  "id": "resume",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Koniec dňa a „kde som skončil“",
+    "en": "End of day and “where I stopped”"
+  },
+  "desc": {
+    "sk": "Večer jedna veta na projekt, kde si skončil a čo je prvý krok; úlohy z Môjho dňa sa presunú na ďalší deň. Ráno to nájdeš na Dnes.",
+    "en": "In the evening one sentence per project about where you stopped and the first step; unfinished My day tasks move to the next day. In the morning you find it on Today."
+  }
+}

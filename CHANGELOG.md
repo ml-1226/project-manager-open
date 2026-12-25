@@ -3,6 +3,16 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Three new SDK modules** (`plugins/`, no core change, no Rust; all local, nothing is sent or changed by itself):
+  - **📌 Assumptions and decisions** (`assume`, project tab *Assumptions*, Ctrl+K → New assumption). What the study rests on: assumptions and decisions with a state *to be confirmed → confirmed → rejected* (who, when, source, note), quick add with Enter,
+    filters, **✉ Ask for confirmation** (draft e-mail with the open ones, never sent by itself) and export for the report appendix (table to the clipboard, `.md`, Excel). Project overview card + a line in the morning summary while something waits for confirmation.
+  - **☑ Checklists** (`checklists`, project tab *Checklists*, Ctrl+K → Start list). Your own repeatable lists (model check before simulation, before sending a report, project start …): templates edited as one item per line,
+    *Add example lists* inserts three basic ones; a started list is a copy on the project with ticks (date), progress, own items, copy as text; unfinished lists on the project overview. Quick ticking never loses a click.
+  - **🌙 End of day / ↩ Where I stopped** (`resume`, Today). One sentence per project in the evening (projects with hours / changed tasks today are offered), unfinished *My day* tasks can move to the next working day, today's hours with *Log hours*.
+    In the morning the card *Where I stopped* on Today, the project overview and the morning summary bring it back.
+  - Tests: `tests/assume.test.js`, `tests/checklists.test.js`, `tests/resume.test.js`. No version bump.
+
 ## 1.5.0 – 2026-12-20
 - **🛡 Check of new input files (duplicates, suspicious changes).** When a file is added to an input (input detail, Scan inputs, drop on a project) the app checks it in the background – **rules only, no AI model, files are only read and nothing is changed**; the result is a warning (✕ to dismiss) in the Inputs tab and the project Overview, the tab label shows `⚠n`.
   **Duplicates:** same path in another input, same PDF text (fingerprint), same size + name, same size, same name apart from the revision mark (`rev B`, `v2`, `(1)`, `copy`) = new version / changed without a new revision.

@@ -1,0 +1,13 @@
+{
+  "id": "checklists",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Kontrolné zoznamy",
+    "en": "Checklists"
+  },
+  "desc": {
+    "sk": "Vlastné opakovateľné kontrolné zoznamy (kontrola modelu, pred odoslaním reportu…) – spusti na projekte, odškrtávaj, sleduj postup",
+    "en": "Your own reusable checklists (model check, before sending a report …) – start one on a project, tick items, follow the progress"
+  }
+}
