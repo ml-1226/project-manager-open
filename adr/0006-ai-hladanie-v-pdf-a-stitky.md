@@ -1,6 +1,6 @@
 # ADR-0006: Hľadanie v PDF podľa zmyslu (po stranách) a štítky s návrhmi
 
-**Stav:** Prototyp (PR čaká na schválenie)  **Dátum:** 2026-12-19  **Rozhoduje:** Martin Lukačin
+**Stav:** Vydané (1.4.0)  **Dátum:** 2026-12-19  **Rozhoduje:** Martin Lukačin
 
 ## Kontext
 Dve ďalšie veci na tej istej voliteľnej AI vrstve (ADR-0002, `services.aiReady / aiAsk`; žiadny nový model ani závislosť, RAM rozpočet ~2 GB):

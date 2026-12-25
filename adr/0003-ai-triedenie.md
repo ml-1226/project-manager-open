@@ -1,6 +1,6 @@
 # ADR-0003: AI pomoc pri triedení (vstupy, normy, Inbox)
 
-**Stav:** Prototyp (draft PR, stavané na PR 4 / ADR-0002)
+**Stav:** Vydané (1.4.1)
 **Dátum:** 2026-12-17
 **Rozhoduje:** Martin Lukačin
 
