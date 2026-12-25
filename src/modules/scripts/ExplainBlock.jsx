@@ -34,9 +34,9 @@ export default function ExplainBlock({ def, b, lang }) {
       )}
       {f.makes.length > 0 && <p><b>{t("bkWhatMakes")}</b> {f.makes.map(n => <code key={n} className="bk-ex-var">{n}</code>)}</p>}
       {f.code && <details><summary>🐍 {t("bkWhatCode")}</summary><pre className="bk-ex-code">{f.code}</pre></details>}
-      {ready && !st?.text && <div className="bk-ex-ai"><button className="primary sm" disabled={!!st?.busy} onClick={go}>🤖 {t("bkWhatAi")}</button>{st?.busy && <small className="muted"> ⏳ {t("aiExplaining")}</small>}</div>}
+      {ready && !st?.text && <div className="bk-ex-ai"><button className="primary sm" disabled={!!st?.busy} onClick={go}>✨ {t("bkWhatAi")}</button>{st?.busy && <small className="muted"> ⏳ {t("aiExplaining")}</small>}</div>}
       {st?.error && <p className="warn-note">⚠ {st.error}</p>}
-      {st?.text && <div className="bk-ex-ai"><p style={{ whiteSpace: "pre-wrap" }}>🤖 {st.text}</p><small className="muted">{t("aiExplainNote")}{st.cut ? " " + t("bkWhatCut", { n: st.cut }) : ""}</small></div>}
+      {st?.text && <div className="bk-ex-ai"><p style={{ whiteSpace: "pre-wrap" }}>✨ {st.text}</p><small className="muted">{t("aiExplainNote")}{st.cut ? " " + t("bkWhatCut", { n: st.cut }) : ""}</small></div>}
     </div>
   );
 }

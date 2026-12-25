@@ -7,7 +7,7 @@ Každý dokument (report, štúdia) má:
 | Pole | Význam |
 |---|---|
 | Externé označenie | podľa klienta, napr. `UK-PLY-PSS-G99-REP-001` |
-| Interné označenie | vaše číslovanie, ✨ navrhne ďalšie v tvare `TR<rok>-<mesiac>-<poradie>` (napr. TR2026-12-01) |
+| Interné označenie | vaše číslovanie, 💡 navrhne ďalšie v tvare `TR<rok>-<mesiac>-<poradie>` (napr. TR2026-12-01) |
 | Formát revízie | ako sa skladá názov odovzdaného súboru: `{id}_REV-{rev}`, `{id} - v{rev}` … |
 | Číslovanie revízií | 1, 2, 3… / A, B, C… / 0.1, 0.2… |
 | Revízie | popis, Author / Checked / Approved s dátumami, **Odovzdané** (📅 = dnes), označenie odovzdaného dokumentu, poznámka (polia rastú s textom). Poradie zmeníš potiahnutím za **⠿** pod číslom revízie |

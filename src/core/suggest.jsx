@@ -24,7 +24,7 @@ export function SugChip({ s, onAccept, done = false }) {
   const why = t(SRC[s.src] || "sgSrcRules") + (s.src === "ai" && s.ruleLabel ? " · " + t("sgDisagree", { x: s.ruleLabel }) : "");
   return (
     <span className={"sug conf-" + s.conf + (done ? " done" : "")} title={`${t("sgConf_" + s.conf)} · ${why}`}>
-      <button className="sug-ok" disabled={done} onClick={onAccept}>{done ? "✓" : s.src === "rules" ? "💡" : "🤖"} {s.label}</button>
+      <button className="sug-ok" disabled={done} onClick={onAccept}>{done ? "✓" : s.src === "rules" ? "💡" : "✨"} {s.label}</button>
       <i className="sug-dots" aria-label={t("sgConf_" + s.conf)}>{DOTS[s.conf]}</i>
     </span>
   );

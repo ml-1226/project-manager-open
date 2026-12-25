@@ -17,5 +17,5 @@
 
 Zmeny sa uložia tlačidlom **Uložiť**. Šablóna sa použije len pri vytvorení nového projektu; už vytvorené projekty sa nemenia. Príkaz v Ctrl+K: „šablóna“.
 
-## Doplniť existujúci projekt (✨)
-Tlačidlo **✨** v hlavičke projektu: vyber šablónu (podľa „Grid code“ projektu sa navrhne tá správna), skontroluj, čo sa pridá (míľniky / úlohy / vstupy / priečinky) a potvrď. Pridá sa **len to, čo projektu chýba** – rovnaký názov = už je, nič sa neprepíše ani nezdvojí. Priečinky sa vytvoria pod priečinkom projektu (ak ho má nastavený); existujúce zostanú.
+## Doplniť existujúci projekt (📋)
+Tlačidlo **📋** v hlavičke projektu: vyber šablónu (podľa „Grid code“ projektu sa navrhne tá správna), skontroluj, čo sa pridá (míľniky / úlohy / vstupy / priečinky) a potvrď. Pridá sa **len to, čo projektu chýba** – rovnaký názov = už je, nič sa neprepíše ani nezdvojí. Priečinky sa vytvoria pod priečinkom projektu (ak ho má nastavený); existujúce zostanú.

@@ -140,3 +140,11 @@ test("script -> blocks prompt: the script is fenced data, cut to the context bud
   const r = programFromAnswer({ name: "x", steps: [{ type: "file" }, { type: "readcsv" }, { type: "os_system", vals: { cmd: "rm -rf /" } }] }, defs, code, "sk");
   assert.equal(r.notes.length, 1);
 });
+
+test("trimLoop cuts a looping answer and leaves a normal one", async () => {
+  const { trimLoop } = await import("../src/modules/ai/ai.js");
+  assert.equal(trimLoop("Prvá veta je tu celkom v poriadku. Potom sa model zacyklí a zacyklí a zacyklí a zacyklí a zacyklí"), "Prvá veta je tu celkom v poriadku.");
+  assert.equal(trimLoop("DNO má zmenšený čas zabezpečenia zabezpečenia zabezpečenia zabezpečenia zabezpečenia."), "DNO má zmenšený čas zabezpečenia");
+  const ok = "Maximálny skratový prúd je 1,2 kA a minimálny 0,8 kA. Hotovo, hotovo.";
+  assert.equal(trimLoop(ok), ok);
+});

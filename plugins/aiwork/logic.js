@@ -21,13 +21,16 @@ const num = v => Number(v) || 0;
 export const fh = h => String(Math.round(num(h) * 10) / 10).replace(".", ",");
 
 /** the words the facts and the prompts are made of (the model answers in the language of the interface) */
+// whole words, never "12 d": a small model reads "12 d" as the 12th of December
+const skDays = n => (n === 1 ? "deň" : n >= 2 && n <= 4 ? "dni" : "dní");
+const skDaysAgo = n => (n === 1 ? "dňom" : "dňami");
 export const LB = {
   sk: { task: "Úloha", input: "Vstup", comment: "Pripomienka", rfi: "Otázka klientovi", mail: "Mail bez odpovede", meeting: "Stretnutie", milestone: "Míľnik", note: "Poznámka", sticky: "Lístok", change: "Zmena", hours: "Hodiny", project: "Projekt", deadline: "Termín z mailu",
     st: { todo: "nová", doing: "rieši sa", waiting: "čaká", done: "hotová" }, in: { missing: "chýba", requested: "vyžiadané", partial: "čiastočne", received: "dodané", na: "netreba" },
-    due: "termín", late: n => `po termíne ${n} d`, since: n => `${n} d`, from: "od", extra: "extra práca", answer: "odpoveď", at: "dňa", none: "nič", today: "Dnes", weekdays: ["nedeľa", "pondelok", "utorok", "streda", "štvrtok", "piatok", "sobota"] },
+    due: "termín", late: n => `po termíne ${n} ${skDays(n)}`, since: n => `pred ${n} ${skDaysAgo(n)}`, from: "od", extra: "extra práca", answer: "odpoveď", at: "dňa", none: "nič", today: "Dnes", weekdays: ["nedeľa", "pondelok", "utorok", "streda", "štvrtok", "piatok", "sobota"] },
   en: { task: "Task", input: "Input", comment: "Comment", rfi: "Question to client", mail: "Mail without reply", meeting: "Meeting", milestone: "Milestone", note: "Note", sticky: "Sticky", change: "Change", hours: "Hours", project: "Project", deadline: "Deadline from mail",
     st: { todo: "new", doing: "in progress", waiting: "waiting", done: "done" }, in: { missing: "missing", requested: "requested", partial: "partial", received: "received", na: "not needed" },
-    due: "due", late: n => `${n} d overdue`, since: n => `${n} d`, from: "from", extra: "extra work", answer: "answer", at: "on", none: "none", today: "Today", weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] },
+    due: "due", late: n => `${n} ${n === 1 ? "day" : "days"} overdue`, since: n => `${n} ${n === 1 ? "day" : "days"} ago`, from: "from", extra: "extra work", answer: "answer", at: "on", none: "none", today: "Today", weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] },
 };
 /** words (both languages) that are NOT in the fact text but that a question may use for that kind of fact – used only for ranking */
 const KW = { task: "task úloha todo termín deadline", input: "input vstup podklad dáta data", comment: "comment pripomienka dno tso", rfi: "rfi question otázka klient client",
@@ -227,15 +230,15 @@ export function dayFacts(data, { today = isoOf(Date.now()), now = Date.now(), ch
 }
 
 export function briefPrompt(sections, { lang = "sk", today = isoOf(Date.now()), name = "" } = {}) {
-  const B = LB[lang] || LB.sk;
+  const B = LB[lang] || LB.sk, L = LANG[lang] || LANG.sk;
   const system = [
-    "You are the morning assistant of a power-system engineer who manages grid-code study projects.",
-    `Write a briefing for today in ${LANG[lang] || LANG.sk}: at most 5 short sentences of plain text (no headings, no lists, no markdown). Start with what is most urgent (late and due today), then what is waited for from others, then what changed since yesterday.`,
-    "Use ONLY the facts in the data, with their titles, project names and numbers of days exactly as written. Do not invent anything, do not give advice or orders, do not repeat the same item twice. If there is nothing urgent, say so in one sentence.",
+    `You write the morning briefing of a power-system engineer who manages grid-code study projects, in ${L}.`,
+    "Write 2 to 5 short sentences of plain text (no headings, no lists, no markdown): first what is overdue or due today, then what is waited for from others, then meetings today, then what changed since yesterday. Skip a part that has no data.",
+    "Name every overdue item. Copy titles, project names, dates and numbers of days exactly as written; a number of days is never a date. Do not invent anything, no advice, no repetition. If there is nothing urgent, say so in one sentence. Reply only in " + L + ".",
     GUARD,
   ].join(" ");
   const body = sections.map(s => `${s.title}:\n${s.lines.map(l => "- " + l).join("\n")}`).join("\n");
-  const user = `<data kind="today">\n${B.today}: ${today} (${B.weekdays[new Date(today + "T12:00:00").getDay()]})${name ? `, ${name}` : ""}\n${clip2(body, FACT_CHARS)}\n</data>`;
+  const user = `${lang === "en" ? "Write in English." : "Napíš po slovensky."}\n<data kind="today">\n${B.today}: ${today} (${B.weekdays[new Date(today + "T12:00:00").getDay()]})${name ? `, ${name}` : ""}\n${clip2(body, FACT_CHARS)}\n</data>`;
   return { system, user };
 }
 const clip2 = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
@@ -243,6 +246,22 @@ const clip2 = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 /** the text of the model → clean plain paragraph (a small model sometimes adds a heading, list marks or quotes) */
 export function cleanText(s, max = 900) {
   return String(s ?? "").replace(/<\/?think>[\s\S]*?(<\/think>|$)/g, "").replace(/\r/g, "").replace(/^\s*#{1,4}\s+.*\n/, "").replace(/\*\*/g, "").replace(/^\s*[-*]\s+/gm, "• ").trim().slice(0, max);
+}
+
+/** Keeps only the sentences of the brief that the facts support (a 1.7B model mixes in invented items, times, dates and heading lines):
+ *  every number in a sentence must be in the facts and it must share at least two words (4+ letters, project names count) with them. → the text ("" = nothing usable, the plain
+ *  summary of the rules stays) */
+export function groundBrief(text, sections, { today = "" } = {}) {
+  const facts = sections.map(s => s.title + " " + s.lines.join(" ")).join(" ") + " " + today;
+  const nums = numbersOf(facts), words = new Set(strip(facts).split(/[^a-z0-9]+/).filter(w => w.length >= 4).map(w => w.slice(0, 5)));
+  const sentences = String(text ?? "").replace(/^\s*(?:\d+[.)]|[-•])\s+/gm, "").replace(/\s*\n+\s*/g, " ").split(/(?<=[.!?…])\s+/).map(x => x.trim()).filter(Boolean);
+  const ok = sentences.filter(x => {
+    if (today && x.includes(today)) return false; // "Dnes je 2026-12-25 (piatok)" – only repeats the header
+    if ([...numbersOf(x)].some(n => !nums.has(n))) return false;
+    const w = new Set(strip(x).split(/[^a-z0-9]+/).filter(v => v.length >= 4).map(v => v.slice(0, 5)));
+    return [...w].filter(v => words.has(v)).length >= 2;
+  });
+  return ok.join(" ");
 }
 
 /** the brief for a Windows notification (the toast shows ~200 characters): whole sentences while they fit, else a cut at a word + "…" */

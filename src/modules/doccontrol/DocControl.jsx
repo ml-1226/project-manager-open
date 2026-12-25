@@ -194,7 +194,7 @@ function DocEditor({ doc, data, actions }) {
         <label>{t("dcTitle")}<input value={v.title || ""} onChange={e => patch({ title: e.target.value })} /></label>
         <label>{t("dcIdExt")}<input value={extId(v)} placeholder={t("dcIdExtPh")} onChange={e => patch({ idExternal: e.target.value, docNo: "" })} /></label>
         <label>{t("dcIdInt")}<div className="inline nowrap"><input value={v.idInternal || ""} placeholder={t("dcIdIntPh")} onChange={e => patch({ idInternal: e.target.value })} />
-          <button className="ghost sm" title={t("dcSuggest")} onClick={() => patch({ idInternal: suggestInternal(data.docctl || []) }, true)}>✨</button></div></label>
+          <button className="ghost sm" title={t("dcSuggest")} onClick={() => patch({ idInternal: suggestInternal(data.docctl || []) }, true)}>💡</button></div></label>
         <label>{t("dcTpl")}<input value={v.extTpl || ""} placeholder="{id}_REV-{rev}" title={t("dcTplHint")} onChange={e => patch({ extTpl: e.target.value })} /></label>
         <label>{t("dcScheme")}<select value={v.scheme || "num"} onChange={e => patch({ scheme: e.target.value }, true)}>
           <option value="num">1, 2, 3…</option><option value="alpha">A, B, C…</option><option value="p">P01, P02…</option>

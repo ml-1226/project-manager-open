@@ -68,7 +68,7 @@ export function ExplainRef({ data, actions, initial = "", stdId = "", auto = fal
       {st && !st.busy && st.answer !== undefined && (
         <div className="xr-ans">
           {!st.grounded && <p className="warn-note">⚠ {t("xrGeneral")}</p>}
-          {st.answer ? <><b>🤖 {t("xrExplain")}</b><p style={{ whiteSpace: "pre-wrap" }}>{st.answer}</p></> : <p className="muted">{st.unsure ? t("xrUnsure") : t("xrNone")}</p>}
+          {st.answer ? <><b>✨ {t("xrExplain")}</b><p style={{ whiteSpace: "pre-wrap" }}>{st.answer}</p></> : <p className="muted">{st.unsure ? t("xrUnsure") : t("xrNone")}</p>}
           <small className="muted">{st.grounded ? t("xrFrom", { d: st.code || st.hit.label, p: st.hit.page || "?" }) : ""} {t("aiExplainNote")}{st.cut ? " " + t("xrCut", { n: st.cut }) : ""}</small>
         </div>
       )}

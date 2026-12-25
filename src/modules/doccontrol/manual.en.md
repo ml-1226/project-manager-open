@@ -7,7 +7,7 @@ Every document (report, study) has:
 | Field | Meaning |
 |---|---|
 | External ID | the client's numbering, e.g. `UK-PLY-PSS-G99-REP-001` |
-| Internal ID | your numbering, ✨ suggests the next one as `TR<year>-<month>-<number>` (e.g. TR2026-12-01) |
+| Internal ID | your numbering, 💡 suggests the next one as `TR<year>-<month>-<number>` (e.g. TR2026-12-01) |
 | Revision format | how the submitted file name is built: `{id}_REV-{rev}`, `{id} - v{rev}` … |
 | Revision numbering | 1, 2, 3… / A, B, C… / 0.1, 0.2… |
 | Revisions | description, Author / Checked / Approved with dates, **Submitted** (📅 = today), name of the submitted document, note (fields grow with the text). Drag **⠿** under the revision number to reorder |

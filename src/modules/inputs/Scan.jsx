@@ -157,8 +157,8 @@ export default function ScanInputs({ project, inputs, cats, actions, close }) {
               <label className="check"><input type="checkbox" checked={onlyNew} onChange={e => setOnlyNew(e.target.checked)} /> {t("isOnlyNew")}</label>
               <span className="sp" />
               <button className="ghost sm" onClick={() => setPick(p => Object.fromEntries(Object.keys(p).map(k => [k, ""])))}>{t("isNone")}</button>
-              <button className="ghost sm" onClick={() => setPick(p => { const n = { ...p }; for (const f of res.files) if (!linked.has(f.path.toLowerCase())) n[f.path] = suggest(f); return n; })}>✨ {t("isSuggest")}</button>
-              {aiOn && !run && <button className="sm" disabled={!todo.length} title={t("isAiHint")} onClick={aiSort}>🤖 {t("isAi", { n: todo.length })}</button>}
+              <button className="ghost sm" onClick={() => setPick(p => { const n = { ...p }; for (const f of res.files) if (!linked.has(f.path.toLowerCase())) n[f.path] = suggest(f); return n; })}>💡 {t("isSuggest")}</button>
+              {aiOn && !run && <button className="sm" disabled={!todo.length} title={t("isAiHint")} onClick={aiSort}>✨ {t("isAi", { n: todo.length })}</button>}
               {nHigh > 0 && <button className="sm primary" onClick={acceptHigh}>✓ {t("isAcceptHigh", { n: nHigh })}</button>}
               <SugRun run={run} onStop={() => (stop.current.v = true)} />
             </div>

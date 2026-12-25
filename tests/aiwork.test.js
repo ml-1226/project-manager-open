@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { queryWords, score, norm, stem } from "../src/core/smartsearch.js";
 import { parseJson } from "../src/modules/ai/ai.js";
-import { buildFacts, pickFacts, askPrompt, parseAsk, dayFacts, briefPrompt, cleanText, chunkText, findDates, tasksPrompt, parseTasks, dedupeTasks, isMine, reportData, reportMarkdown, reportPrompt, tidyPrompt, cleanTidy, tableHeader, checkTidy, daysBetween, FACT_CHARS, notifyText } from "../plugins/aiwork/logic.js";
+import { buildFacts, pickFacts, askPrompt, parseAsk, dayFacts, briefPrompt, groundBrief, LB, cleanText, chunkText, findDates, tasksPrompt, parseTasks, dedupeTasks, isMine, reportData, reportMarkdown, reportPrompt, tidyPrompt, cleanTidy, tableHeader, checkTidy, daysBetween, FACT_CHARS, notifyText } from "../plugins/aiwork/logic.js";
 
 const text = { queryWords, score, norm, stem };
 const TODAY = "2026-12-18", NOW = Date.parse("2026-12-18T09:00:00");
@@ -163,4 +163,17 @@ test("notifyText: whole sentences within the toast limit, else a word cut", () =
   const cut = notifyText(noDots, 50);
   assert.ok(cut.length <= 50 && cut.endsWith("…") && !cut.includes("  "), cut);
   assert.equal(notifyText(null), "");
+});
+
+test("days are whole words (a small model reads \"12 d\" as the 12th of December)", () => {
+  assert.equal(LB.sk.late(1), "po termíne 1 deň"); assert.equal(LB.sk.late(4), "po termíne 4 dni"); assert.equal(LB.sk.late(12), "po termíne 12 dní");
+  assert.equal(LB.sk.since(3), "pred 3 dňami"); assert.equal(LB.en.late(2), "2 days overdue"); assert.equal(LB.en.since(1), "1 day ago");
+});
+
+test("groundBrief keeps only the sentences the facts support", () => {
+  const S = [{ title: "Po termíne", lines: ["Poslať SCR dáta (Hill Wind Farm) – po termíne 1 deň"] }, { title: "Dnešné stretnutia", lines: ["10:00 DNO review (Hill Wind Farm)"] }];
+  const out = groundBrief("Po termíne je poslať SCR dáta (Hill Wind Farm), už 1 deň. Dnes o 09:30 je Kickoff (Beta). Dnes o 10:00 je DNO review (Hill Wind Farm). Hotovo.", S, { today: "2026-12-25" });
+  assert.equal(out, "Po termíne je poslať SCR dáta (Hill Wind Farm), už 1 deň. Dnes o 10:00 je DNO review (Hill Wind Farm).");
+  assert.equal(groundBrief("Nemáme konzultáciu dnes.", S), "");
+  assert.match(briefPrompt(S, { lang: "en", today: "2026-12-25" }).user, /Write in English/);
 });

@@ -77,11 +77,11 @@ export default sdk => {
       <div className="ib-list">${list.map(x => html`<div key=${x.id} className="ib-row">
         <div className="ib-main"><span className="ib-tx">${x.text}${x.projectId && html`<small className="muted"> · ${data.projects.find(p => p.id === x.projectId)?.name || ""}</small>`}</span>
           ${sg[x.id]?.kind && html`<div className="ib-sug"><span className=${"sug conf-" + sg[x.id].conf} title=${t("sgConf_" + sg[x.id].conf)}>
-            <button className="sug-ok" onClick=${() => accept(x)}>🤖 ${t("ibKind_" + sg[x.id].kind)}${sg[x.id].projectId ? " · " + (data.projects.find(p => p.id === sg[x.id].projectId)?.name || "") : ""}</button><i className="sug-dots">${dots[sg[x.id].conf]}</i></span></div>`}
-          ${sg[x.id]?.none && html`<div className="ib-sug muted">🤖 ${t("ibNoSug")}</div>`}
+            <button className="sug-ok" onClick=${() => accept(x)}>✨ ${t("ibKind_" + sg[x.id].kind)}${sg[x.id].projectId ? " · " + (data.projects.find(p => p.id === sg[x.id].projectId)?.name || "") : ""}</button><i className="sug-dots">${dots[sg[x.id].conf]}</i></span></div>`}
+          ${sg[x.id]?.none && html`<div className="ib-sug muted">✨ ${t("ibNoSug")}</div>`}
         </div>
         <div className="ib-act">
-          ${ai && html`<button className="sm ghost" title=${t("ibSuggest")} disabled=${busy === x.id} onClick=${() => suggest(x)}>${busy === x.id ? "⏳" : "🤖"}</button>`}
+          ${ai && html`<button className="sm ghost" title=${t("ibSuggest")} disabled=${busy === x.id} onClick=${() => suggest(x)}>${busy === x.id ? "⏳" : "✨"}</button>`}
           <select value=${x.projectId || ""} title=${t("project")} onChange=${e => api.save("inbox", { id: x.id, projectId: e.target.value })}><option value="">—</option>${data.projects.filter(p => p.status !== "done").map(p => html`<option key=${p.id} value=${p.id}>${p.name}</option>`)}</select>
           <button className="sm" title=${t("ibToTask")} onClick=${() => to(x, "task")}>☑</button>
           <button className="sm ghost" title=${t("ibToNote")} onClick=${() => to(x, "note")}>📝</button>

@@ -92,7 +92,7 @@ function StdEditor({ std, data, actions, close }) {
             return <FlagChip key={f.id} f={f} on={on} onClick={() => patch({ flags: on ? v.flags.filter(x => x !== f.id) : [...(v.flags || []), f.id] })} />;
           })}
           {suggestFlags(v).some(id => !(v.flags || []).includes(id)) && (
-            <button className="ghost sm" onClick={() => patch({ flags: [...new Set([...(v.flags || []), ...suggestFlags(v)])] })}>✨ {t("lbSuggest")}</button>
+            <button className="ghost sm" onClick={() => patch({ flags: [...new Set([...(v.flags || []), ...suggestFlags(v)])] })}>💡 {t("lbSuggest")}</button>
           )}
           <AiFolderBtn std={v} flags={flags} data={data} actions={actions} onPick={id => setV(x => ({ ...x, flags: [...new Set([...(x.flags || []), id])] }))} />
         </div>

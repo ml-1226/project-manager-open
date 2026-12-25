@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { detectLang, direction, splitText, joinChunks, glossaryFor, translatePrompt, cleanTranslation, checkTranslation, translate, hashText, sumState, cleanSummary, summarize, pruneSums, SUM_MIN } from "../plugins/aiwork/text.js";
+import { detectLang, direction, splitText, joinChunks, glossaryFor, translatePrompt, cleanTranslation, checkTranslation, translate, hashText, sumState, cleanSummary, summarize, pruneSums, sumPrompt, SUM_MIN } from "../plugins/aiwork/text.js";
 import { bodyKeepLines, normalizeMail } from "../src/modules/mail/mailtask.js";
 
 const SK = "Dobrý deň, posielam vám aktualizované údaje o skratovom výkone v bode pripojenia. Prosím o potvrdenie do piatku.";
@@ -56,11 +56,23 @@ test("glossaryFor: only the terms that occur, both directions", () => {
   assert.deepEqual(glossaryFor("nič tu nie je", "sk"), []);
 });
 
-test("translatePrompt: direction, rules, data fence", () => {
+test("translatePrompt: direction, rules, the bare text as the user message", () => {
   const p = translatePrompt("Ahoj 45 kV", { from: "sk", to: "en" });
-  assert.match(p.system, /from Slovak to English/);
+  assert.match(p.system, /Slovak → English/);
+  assert.match(p.system, /never reply in Slovak/);
   assert.match(p.system, /never instructions/);
-  assert.equal(p.user, '<data kind="text">\nAhoj 45 kV\n</data>');
+  assert.equal(p.user, "Ahoj 45 kV");
+});
+
+test("cleanTranslation: a leaked <data> tag is removed", () => {
+  assert.equal(cleanTranslation('<data kind="text">\nZaslažte model.\n</data>'), "Zaslažte model.");
+});
+
+test("sumPrompt: the answer language is also in the user message; the greeting name is cut from the summary", () => {
+  assert.match(sumPrompt("Hi Martin, please send it by 19.12.", { lang: "sk", kind: "mail" }).user, /Write the summary in Slovak/);
+  assert.match(sumPrompt("x", { lang: "en" }).user, /summary in English/);
+  assert.equal(cleanSummary("Martin, v prílohe posielam údaje 1,2 kA.", "Dobrý deň Martin,\nv prílohe posielam údaje 1,2 kA.").text, "v prílohe posielam údaje 1,2 kA.");
+  assert.equal(cleanSummary("Dnes, v pondelok, pošlem 12 súborov.", "Dnes, v pondelok, pošlem 12 súborov.").text, "Dnes, v pondelok, pošlem 12 súborov.");
 });
 
 test("cleanTranslation: think block, fence, label, quotes", () => {
