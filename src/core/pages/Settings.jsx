@@ -314,7 +314,7 @@ export default function Settings({ data, actions }) {
             {["classic", "calm", "bench"].map(l => <button key={l} className={(["calm", "bench"].includes(s.layout) ? s.layout : "classic") === l ? "on" : ""} onClick={() => save({ layout: l })}>{t("layout_" + l)}</button>)}
           </div>
           <p className="muted">{t("layoutHelp")}</p>
-          <label className="check"><input type="checkbox" checked={s.anim !== false} onChange={e => save({ anim: e.target.checked })} /> ✨ {t("animations")}</label>
+          <label className="check"><input type="checkbox" checked={s.anim !== false} onChange={e => save({ anim: e.target.checked })} /> 🎞 {t("animations")}</label>
         </section>
     </>
   );
@@ -353,9 +353,10 @@ export default function Settings({ data, actions }) {
 const SET_CATS = [
   { id: "general", icon: "🖥" }, { id: "look", icon: "🎨" }, { id: "modules", icon: "🧩" }, { id: "exports", icon: "📊" },
   { id: "files", icon: "📁" }, { id: "data", icon: "💾" }, { id: "mail", icon: "✉️" }, { id: "calendar", icon: "📅" },
-  { id: "sticky", icon: "🗒" }, { id: "python", icon: "🐍" }, { id: "updates", icon: "⬆" }, { id: "other", icon: "⋯" },
+  { id: "sticky", icon: "🗒" }, { id: "ai", icon: "✨" }, { id: "python", icon: "🐍" }, { id: "updates", icon: "⬆" }, { id: "other", icon: "⋯" },
 ];
-const MOD_CAT = { mail: "mail", calendar: "calendar", sticky: "sticky", scripts: "python", updater: "updates", files: "files", trash: "data", docreport: "exports", inbox: "general", inputs: "files" };
+// every setting of the local AI (the model, the helpers on Today / notes / mail, the auto day plan) is one category, so "AI" is one place in the list
+const MOD_CAT = { ai: "ai", aiwork: "ai", dayplan: "ai", mail: "mail", calendar: "calendar", sticky: "sticky", scripts: "python", updater: "updates", files: "files", trash: "data", docreport: "exports", inbox: "general", inputs: "files" };
 function catOf(key) {
   if (["modules", "exports", "data", "look"].includes(key)) return key;
   if (key === "extmods") return "modules";

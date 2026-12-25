@@ -47,7 +47,7 @@ function EntryModal({ item, data, actions, close }) {
         <div className="form-grid">
           <label>{t("rgDate")}<input type="date" value={v.date} onChange={e => set({ date: e.target.value })} /></label>
           <label>{t("dcIdInt")}<div className="inline nowrap"><input value={v.internal} placeholder={t("dcIdIntPh")} onChange={e => set({ internal: e.target.value })} />
-            <button className="ghost sm" onClick={() => set({ internal: suggestInternal([...(data.docctl || []), ...(data.submissions || []).map(s => ({ idInternal: s.internal }))]) })}>✨</button></div></label>
+            <button className="ghost sm" onClick={() => set({ internal: suggestInternal([...(data.docctl || []), ...(data.submissions || []).map(s => ({ idInternal: s.internal }))]) })}>💡</button></div></label>
           <label>{t("project")}<select value={v.projectId} onChange={e => set({ projectId: e.target.value })}><option value="">—</option>{data.projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         </div>
         <label>{t("dcNote")}<input value={v.note} onChange={e => set({ note: e.target.value })} /></label>

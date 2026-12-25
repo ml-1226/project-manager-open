@@ -32,7 +32,7 @@ export default {
     sk: {
       aiTitle: "AI asistent (lokálny, voliteľný)", aiDesktopOnly: "Dostupné iba v desktopovej appke.",
       aiHelp: "Malý open-source model beží priamo na tomto PC, bez internetu: na grafickej karte (Vulkan – AMD, Intel, NVIDIA), a ak ju PC nemá alebo sa na nej nespustí, na procesore. Stiahne sa až po tvojom kliknutí, nič sa nikam neodosiela. Model sa načíta pri prvej otázke a po pár minútach nečinnosti sa uvoľní z pamäte.",
-      aiOn: "Zapnúť AI funkcie (vysvetliť chybu skriptu, skript z vety)", aiModel: "Model", aiRuntime: "Spúšťač", aiWhere: "Uložené v", aiState: "Stav", aiLoaded: "načítaný v pamäti", aiUnloaded: "nahraný na disku, v pamäti nie je",
+      aiOn: "Zapnúť AI funkcie (ranný súhrn, otázky na projekt, preklad a zhrnutie, triedenie, skripty z vety …)", aiModel: "Model", aiRuntime: "Spúšťač", aiWhere: "Uložené v", aiState: "Stav", aiLoaded: "načítaný v pamäti", aiUnloaded: "nahraný na disku, v pamäti nie je",
       aiPinsEmpty: "Sťahovanie je zatiaľ vypnuté: model je pripnutý, ale spúšťač (llama.cpp) ešte nemá overený odkaz a SHA-256 v ai-pins.json. Doplní sa príkazom „node scripts/ai-pin.mjs“ a vydaním ďalšej verzie – dovtedy AI funkcie nefungujú.",
       aiDownload: "Stiahnuť model a spúšťač ({size})", aiInstallQ: "Stiahnuť model a spúšťač ({size})? Sťahuje sa z github.com a huggingface.co, súbory sa overia kontrolným súčtom SHA-256. Potom už AI beží offline.",
       aiStep_runtime: "Sťahujem spúšťač…", aiStep_unpack: "Rozbaľujem…", aiStep_model: "Sťahujem model…", aiStep_verify: "Overujem SHA-256…",
@@ -49,7 +49,7 @@ export default {
     en: {
       aiTitle: "AI assistant (local, optional)", aiDesktopOnly: "Available in the desktop app only.",
       aiHelp: "A small open-source model runs right on this PC, no internet: on the graphics card (Vulkan – AMD, Intel, NVIDIA), or on the processor when the PC has none or it does not start there. It is downloaded only after you click, nothing is sent anywhere. The model is loaded at the first question and released from memory after a few idle minutes.",
-      aiOn: "Turn on the AI features (explain a script error, script from a sentence)", aiModel: "Model", aiRuntime: "Runtime", aiWhere: "Stored in", aiState: "State", aiLoaded: "loaded in memory", aiUnloaded: "on disk, not in memory",
+      aiOn: "Turn on the AI features (morning summary, questions to the project, translate and summarise, sorting, script from a sentence …)", aiModel: "Model", aiRuntime: "Runtime", aiWhere: "Stored in", aiState: "State", aiLoaded: "loaded in memory", aiUnloaded: "on disk, not in memory",
       aiPinsEmpty: "Downloading is off for now: the model is pinned, but the runtime (llama.cpp) has no verified link and SHA-256 in ai-pins.json yet. It is filled in with “node scripts/ai-pin.mjs” and the next release – until then the AI features do not work.",
       aiDownload: "Download model and runtime ({size})", aiInstallQ: "Download the model and runtime ({size})? They come from github.com and huggingface.co and are verified by SHA-256. After that the AI runs offline.",
       aiStep_runtime: "Downloading the runtime…", aiStep_unpack: "Unpacking…", aiStep_model: "Downloading the model…", aiStep_verify: "Verifying SHA-256…",

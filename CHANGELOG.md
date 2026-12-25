@@ -18,6 +18,10 @@ The app checks the latest Release (Settings → Updates).
   - **🌙 End of day / ↩ Where I stopped** (`resume`, Today). One sentence per project in the evening (projects with hours / changed tasks today are offered), unfinished *My day* tasks can move to the next working day, today's hours with *Log hours*.
     In the morning the card *Where I stopped* on Today, the project overview and the morning summary bring it back.
   - Tests: `tests/assume.test.js`, `tests/checklists.test.js`, `tests/resume.test.js`. No version bump.
+- **✨ AI features tuned** (measured on the real Qwen3-1.7B, no new modules). **One mark:** ✨ = uses the AI, 💡 = rules only (the old 🤖 and the ✨ on non-AI buttons – project template, suggest in Library / Scan / Documents, animations – are gone). **One place:**
+  Settings → **AI** now holds the model, AI at work, translate / summarise and the auto day plan. **Prompts:** *morning summary* (days in whole words – "12 d" was read as 12 December, language also in the user message, every overdue item named; sentences the data do not support, invented times and the date header
+  are dropped, nothing reliable left = the plain morning line stays); *translation* (the text goes bare as the user message – with `<data>` tags the model returned the original or kept the tags); *summary* (language of the text, no greeting / signature, name of the greeting cut);
+  a looping answer ("zabezpečenia zabezpečenia …") is cut off in `aiAsk`. Tests: `trimLoop`, `groundBrief`, prompts.
 
 ## 1.5.0 – 2026-12-20
 - **🛡 Check of new input files (duplicates, suspicious changes).** When a file is added to an input (input detail, Scan inputs, drop on a project) the app checks it in the background – **rules only, no AI model, files are only read and nothing is changed**; the result is a warning (✕ to dismiss) in the Inputs tab and the project Overview, the tab label shows `⚠n`.

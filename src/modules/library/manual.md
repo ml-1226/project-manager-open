@@ -37,9 +37,9 @@ Ak článok v knižnici nie je (norma nie je zaindexovaná alebo číslo sa nena
 | Zdroj návrhu | Značka | Čo robí |
 |---|---|---|
 | označenie normy (BS/ENA/G99 → UK, EN → EU …) | 💡 ●●● | pravidlá, fungujú aj bez AI |
-| lokálna AI (Nastavenia → AI) | 🤖 ●●○ / ●○○ | vyberie existujúcu zložku z čísla v zozname; ak žiadna nesedí, môže navrhnúť **novú zložku** (napr. Káble, Rakúsko) |
+| lokálna AI (Nastavenia → AI) | ✨ ●●○ / ●○○ | vyberie existujúcu zložku z čísla v zozname; ak žiadna nesedí, môže navrhnúť **novú zložku** (napr. Káble, Rakúsko) |
 
 - Nová zložka sa vytvorí **až po potvrdení** a len ak ju používa aspoň jedna zaškrtnutá norma. Názov, skratku aj farbu môžeš v hornom paneli upraviť. Rovnaký názov od viacerých noriem = jedna zložka; názov, ktorý už existuje (aj bez diakritiky / v množnom čísle), AI nevytvorí znova.
 - Model sám nikdy nedá ●●● a návrhy s nízkou istotou sú predvolene odškrtnuté. Cieľovú zložku môžeš v riadku zmeniť.
-- V editore normy je pri zložkách tlačidlo **🤖 AI zložka**: navrhne jednu zložku (alebo novú); klik na návrh ju vytvorí a normu tam zaradí.
+- V editore normy je pri zložkách tlačidlo **✨ AI zložka**: navrhne jednu zložku (alebo novú); klik na návrh ju vytvorí a normu tam zaradí.
 - Štítky s AI: označenie (G99, PPC, EN 50549), ktoré v texte normy nie je, sa už nenavrhne; tip bez opory v texte je označený „?“ a nepridá sa cez „Pridať všetky“.

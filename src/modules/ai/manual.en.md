@@ -14,8 +14,11 @@ An optional small open-source language model that runs **right on your PC** (on 
 
 ### What it can do
 
-- **Explain a script error** – button **🤖 Explain the error** in the run log (Scripts and the builder). It adds an answer about your concrete script to the built-in hints.
-- **Script from a sentence** – in the builder the field **Describe what you want** → button **🤖 AI**. The model picks from the existing blocks; you check the result and apply it with “Use the suggestion”.
+- **Explain a script error** – button **✨ Explain the error** in the run log (Scripts and the builder). It adds an answer about your concrete script to the built-in hints.
+- **Script from a sentence** – in the builder the field **Describe what you want** → button **✨ AI**. The model picks from the existing blocks; you check the result and apply it with “Use the suggestion”.
+
+### Marks in the app
+**✨** = a button or proposal that uses the AI (or can use it; without it the rules work). **💡** = a proposal from rules only, no AI. All AI settings are in one place: **Settings → AI**. The AI cards on Today, in notes and in a project appear only while the AI is on and downloaded – otherwise they take no room.
 
 ### Limits
 
@@ -36,3 +39,6 @@ With the AI on, the model also proposes a few more search words and, from the be
 
 ### More helpers
 - **Reply draft for a mail**, **Key values from a PDF** and **What came out** after a script run – see the chapters Thunderbird and mail, Inputs and Scripts. The common rule: the numbers and facts come from the document / log / project, the AI only files or words them, and nothing is saved or sent without your click.
+
+### Checking the answers
+A small model sometimes loops, answers in the wrong language or invents something. So the app checks the answers: a looping text is cut off, the **morning summary** keeps only the sentences that your data support (numbers, names) and when nothing reliable is left the plain morning line is shown. A **summary** is written in the language of the text (an English e-mail → an English summary; **🌐 Translate** is one click away).

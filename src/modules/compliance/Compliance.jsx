@@ -130,7 +130,7 @@ export function ComplianceTab({ data, actions, project }) {
           <button className={by === "topic" ? "on" : ""} onClick={() => setBy("topic")}>{t("csByTopic")}</button>
           <button className={by === "std" ? "on" : ""} onClick={() => setBy("std")}>{t("csByStd")}</button>
         </div>
-        {open0.length > 0 && !run && <button className="ghost" title={aiOn ? t("csSugAiHint") : t("csSugHint")} onClick={suggestStds}>{aiOn ? "🤖" : "💡"} {t("csSug", { n: open0.length })}</button>}
+        {open0.length > 0 && !run && <button className="ghost" title={aiOn ? t("csSugAiHint") : t("csSugHint")} onClick={suggestStds}>{aiOn ? "✨" : "💡"} {t("csSug", { n: open0.length })}</button>}
         {nHigh > 0 && <button onClick={acceptHigh}>✓ {t("isAcceptHigh", { n: nHigh })}</button>}
         <SugRun run={run} onStop={() => (stop.current.v = true)} />
         <Menu className="ghost" label={"📋 " + t("csTpl") + " ▾"} items={() => [{ label: "NC RfG – PPM (Type B–D)", onClick: () => addTpl("rfg") }, { label: "G99 – PPM (Type B–D)", onClick: () => addTpl("g99") }]} align="right" />

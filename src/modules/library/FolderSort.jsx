@@ -74,7 +74,7 @@ export function FolderSort({ data, flags, close, actions }) {
         <div className="inline">
           <button className="sm" onClick={() => setRows(r => r.map(x => ({ ...x, on: !!x.target })))}>{t("lbAll")}</button>
           <button className="sm" onClick={() => setRows(r => r.map(x => ({ ...x, on: false })))}>{t("lbNone")}</button>
-          {aiOn && !run && rows.some(r => !r.target) && <button className="sm" onClick={askAi}>🤖 {t("fsAskAi")}</button>}
+          {aiOn && !run && rows.some(r => !r.target) && <button className="sm" onClick={askAi}>✨ {t("fsAskAi")}</button>}
           {!aiOn && <span className="muted">{t("fsNoAi")}</span>}
           <SugRun run={run} onStop={() => (stop.current.v = true)} />
         </div>
@@ -103,7 +103,7 @@ export function FolderSort({ data, flags, close, actions }) {
                 {flags.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
                 {pending.map(p => <option key={p.id} value={p.id}>＋ {p.name} ({t("fsNew")})</option>)}
               </select>
-              {r.target && r.src && <span className={"sug conf-" + r.conf} title={t("sgConf_" + r.conf) + " · " + t(r.src === "rules" ? "sgSrcRules" : "sgSrcAi")}><i className="sug-dots" style={{ padding: "0 8px" }}>{r.src === "rules" ? "💡" : "🤖"} {DOTS[r.conf]}</i></span>}
+              {r.target && r.src && <span className={"sug conf-" + r.conf} title={t("sgConf_" + r.conf) + " · " + t(r.src === "rules" ? "sgSrcRules" : "sgSrcAi")}><i className="sug-dots" style={{ padding: "0 8px" }}>{r.src === "rules" ? "💡" : "✨"} {DOTS[r.conf]}</i></span>}
             </div>
           ))}
           {!rows.length && <div className="empty">{t("fsNothing")}</div>}
@@ -119,7 +119,7 @@ export function FolderSort({ data, flags, close, actions }) {
   );
 }
 
-/** one standard (editor): "🤖 AI folder" → a proposal chip "→ Cables (new folder)"; a click creates the folder (if new) and puts the standard there */
+/** one standard (editor): "✨ AI folder" → a proposal chip "→ Cables (new folder)"; a click creates the folder (if new) and puts the standard there */
 export function AiFolderBtn({ std, flags, data, onPick, actions }) {
   const aiOn = useAiReady();
   const [st, setSt] = useState(null); // { busy } | { id } | { name } | { none } | { err }
@@ -146,8 +146,8 @@ export function AiFolderBtn({ std, flags, data, onPick, actions }) {
   const nm = st?.id ? flags.find(f => f.id === st.id)?.name : st?.name;
   return (
     <>
-      <button className="ghost sm" disabled={!!st?.busy} onClick={ask}>🤖 {st?.busy ? t("tgAiBusy") : t("fsAiOne")}</button>
-      {nm && <span className="sug conf-medium" title={t("sgSrcAi")}><button className="sug-ok" onClick={take}>🤖 {st.name ? t("fsCreateIn", { x: nm }) : nm}</button><button className="tag-x" title={t("tgDismiss")} onClick={() => setSt(null)}>×</button></span>}
+      <button className="ghost sm" disabled={!!st?.busy} onClick={ask}>✨ {st?.busy ? t("tgAiBusy") : t("fsAiOne")}</button>
+      {nm && <span className="sug conf-medium" title={t("sgSrcAi")}><button className="sug-ok" onClick={take}>✨ {st.name ? t("fsCreateIn", { x: nm }) : nm}</button><button className="tag-x" title={t("tgDismiss")} onClick={() => setSt(null)}>×</button></span>}
       {st?.none && <span className="muted">{t("fsNone")}</span>}
       {st?.err && <span className="late">{t("tgAiErr", { msg: st.err })}</span>}
     </>
