@@ -1,4 +1,5 @@
 // Sticky notes (inspired by Microsoft Sticky Notes) with the cat: quick colored notes, stored per project.
+import { dtf } from "../../core/util.js";
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { t, loc } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
@@ -11,7 +12,8 @@ const GifPicker = lazy(() => import("../media/Picker.jsx"));
 /** desktop note mode: "top" (floating, always on top), "normal", "bottom" (stays on the desktop under windows) */
 export const noteMode = v => v.mode || (v.onTop ? "top" : "normal");
 export const SCOLORS = { yellow: "#fff3a6", green: "#cff5c2", pink: "#ffd3e4", purple: "#e3d4ff", blue: "#cbe6ff", gray: "#e9e9ee" };
-const ago = ms => new Date(ms || Date.now()).toLocaleString(loc(), { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+const AGO = { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" };
+const ago = ms => dtf(AGO).format(new Date(ms || Date.now()));
 const CAT = { sk: ["Mňau! Zapíš si to, kým to nezabudneš 🐾", "Prázdno… daj mi niečo na čítanie 😺", "Rýchla myšlienka? Klikni na ＋", "Aj mačka si robí poznámky. Občas. 🐟"],
   en: ["Meow! Write it down before you forget 🐾", "Empty… give me something to read 😺", "Quick thought? Click ＋", "Even cats take notes. Sometimes. 🐟"] };
 

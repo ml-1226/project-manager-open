@@ -4,6 +4,8 @@
 import { ViewSort, usePref, cmpText } from "../../core/ui.jsx";
 import React, { useEffect, useMemo, useState } from "react";
 import { t, getLang } from "../../core/i18n.js";
+import { coll } from "../../core/util.js";
+const NUM = { numeric: true };
 import { api } from "../../core/api.js";
 import { groupFiles, keyOf, cmpEd, parseName } from "./parse.js";
 import { FullTextBar, FullTextHits } from "./FullText.jsx";
@@ -67,7 +69,7 @@ function StdEditor({ std, data, actions, close }) {
     addEventListener("keydown", k);
     return () => removeEventListener("keydown", k);
   }, [close]);
-  const others = all.filter(s => s.id !== v.id).sort((a, b) => (a.code || "~").localeCompare(b.code || "~", undefined, { numeric: true }));
+  const others = all.filter(s => s.id !== v.id).sort((a, b) => coll(NUM).compare(a.code || "~", b.code || "~"));
   return (
     <div className="overlay" onMouseDown={() => save(v)}>
       <div className="modal std-modal" onMouseDown={e => e.stopPropagation()}>
@@ -471,7 +473,7 @@ export default function Library({ data, actions, route }) {
 
 // project overview: standards linked to this project (opens the main document)
 export function ProjectStandards({ data, actions, project }) {
-  const list = (data.standards || []).filter(s => (s.projectIds || []).includes(project.id)).sort((a, b) => (a.code || "").localeCompare(b.code || "", undefined, { numeric: true }));
+  const list = (data.standards || []).filter(s => (s.projectIds || []).includes(project.id)).sort((a, b) => coll(NUM).compare(a.code || "", b.code || ""));
   const others = (data.standards || []).filter(s => !(s.projectIds || []).includes(project.id));
   const link = async (s, on) => {
     await api.save("standards", { ...s, projectIds: on ? [...(s.projectIds || []), project.id] : (s.projectIds || []).filter(x => x !== project.id) });

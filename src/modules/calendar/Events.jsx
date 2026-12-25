@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { t, loc } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
-import { todayIso } from "../../core/util.js";
+import { todayIso, dtf } from "../../core/util.js";
 import { REPEATS, upcomingEvents, yearsOf } from "./events.js";
 import { ask } from "../../core/dialog.jsx";
 
@@ -12,7 +12,7 @@ export const REMIND = [-1, 0, 10, 30, 60, 120, 1440, 2880, 10080];
 
 export function fmtOcc(o) {
   const d = new Date(o.date + "T12:00");
-  const s = d.toLocaleDateString(loc(), { weekday: "short", day: "numeric", month: "numeric", year: o.date.slice(0, 4) !== String(new Date().getFullYear()) ? "numeric" : undefined });
+  const s = dtf({ weekday: "short", day: "numeric", month: "numeric", year: o.date.slice(0, 4) !== String(new Date().getFullYear()) ? "numeric" : undefined }).format(d);
   return s + (o.ev.time ? " · " + o.ev.time + (o.ev.endTime ? "–" + o.ev.endTime : "") : "");
 }
 export const evTitle = o => `${o.ev.emoji || "📌"} ${o.ev.title}${yearsOf(o) > 0 && o.ev.showYears ? ` (${yearsOf(o)})` : ""}`;

@@ -26,7 +26,7 @@ pub async fn pick_files(app: tauri::AppHandle, def: Option<String>) -> Vec<Strin
 }
 
 /// size / modified / exists for a list of paths (dashboard)
-#[tauri::command]
+#[tauri::command(async)]
 pub fn file_stats(paths: Vec<String>) -> Vec<Value> {
     paths
         .into_iter()

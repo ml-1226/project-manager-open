@@ -216,7 +216,7 @@ pub async fn backup_now(app: S<'_>) -> Result<String, String> {
 }
 
 /// { dir, items: [{ name, path, size }], mirror?: { dir, connected, items: [{ name, size }] } }
-#[tauri::command]
+#[tauri::command(async)]
 pub fn backup_list(app: S, mirror: Option<String>) -> Value {
     let d = dir(&app);
     let mut v = json!({ "dir": d.to_string_lossy(), "items": entries(&d).into_iter().map(|(n, p)| json!({ "name": n, "path": p.to_string_lossy(), "size": size_of(&p) })).collect::<Vec<_>>() });
@@ -230,7 +230,7 @@ pub fn backup_list(app: S, mirror: Option<String>) -> Value {
 }
 
 /// copy a backup over the data folder (files missing in the backup stay); the current state is backed up first
-#[tauri::command]
+#[tauri::command(async)]
 pub fn backup_restore(app: S, name: String, from: Option<String>) -> Result<String, String> {
     if name.contains(['/', '\\']) || name.contains("..") {
         return Err("bad name".into());
@@ -256,7 +256,7 @@ pub fn backup_restore(app: S, name: String, from: Option<String>) -> Result<Stri
     Ok(safety.to_string_lossy().to_string())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn backup_delete(app: S, name: String) -> Result<(), String> {
     if name.contains(['/', '\\']) || name.contains("..") || name.is_empty() {
         return Err("bad name".into());

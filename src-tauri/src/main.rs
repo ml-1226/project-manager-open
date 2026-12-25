@@ -436,7 +436,7 @@ pub fn stamp(ms: u64) -> String {
     format!("{y:04}-{mo:02}-{d:02}-{h:02}-{m:02}")
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn backup(app: S) -> Result<String, String> {
     let dir = app.cfg.lock().unwrap().data_dir.clone();
     if datasafe::too_big(Path::new(&dir)) {
@@ -990,7 +990,8 @@ fn main() {
         )
         .setup(move |a| {
             let handle = a.handle().clone();
-            tmpdir::sweep(std::time::Duration::from_secs(600));
+            // clean-up of old scratch files (reads the whole system temp folder) must not delay the window: own thread
+            std::thread::spawn(|| tmpdir::sweep(std::time::Duration::from_secs(600)));
             let app = load_app(&handle, start_hidden);
             a.manage(app.clone());
             bridge::start(app.clone());
@@ -1063,6 +1064,16 @@ fn main() {
                     });
                 }
             }
+            // while the web view starts (the slow part), read the data files into the store cache – the first get_data then
+            // only copies them (a data folder in OneDrive may have to fetch the files first). One file per lock, so a
+            // request from the UI is never kept waiting for more than one file.
+            let app_w = app.clone();
+            std::thread::spawn(move || {
+                let names = app_w.store.lock().unwrap().json_files();
+                for n in names {
+                    app_w.store.lock().unwrap().warm(&n);
+                }
+            });
             // safety net: show the window even if the UI never reports ready
             let app3 = app.clone();
             std::thread::spawn(move || {

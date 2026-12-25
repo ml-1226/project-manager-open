@@ -93,7 +93,9 @@ fn worth_backup(file: &Path) -> bool {
     }
 }
 
-fn write_atomic(file: &Path, text: &str) -> std::io::Result<()> {
+/// `trusted`: the file on disk is the one this program read or wrote last (it parsed then) – no need to parse it again
+/// before keeping it as the .bak
+fn write_atomic(file: &Path, text: &str, trusted: bool) -> std::io::Result<()> {
     use std::io::Write;
     if let Some(d) = file.parent() {
         fs::create_dir_all(d)?;
@@ -106,7 +108,7 @@ fn write_atomic(file: &Path, text: &str) -> std::io::Result<()> {
         f.sync_all()?;
         drop(f);
         // never replace the last good .bak with a damaged file
-        if file.exists() && worth_backup(file) {
+        if file.exists() && (trusted || worth_backup(file)) {
             let _ = fs::copy(file, with_suffix(file, ".bak"));
         }
         fs::rename(&tmp, file)
@@ -134,12 +136,14 @@ fn stamp_of(p: &Path) -> Stamp {
 pub struct Store {
     pub dir: PathBuf,
     cache: HashMap<String, (Value, Stamp)>,
+    /// files whose cached value came from the main file itself (not from the .bak, not a default) – see write_atomic
+    clean: std::collections::HashSet<String>,
 }
 
 impl Store {
     pub fn new(dir: PathBuf) -> Self {
         let _ = fs::create_dir_all(&dir);
-        Store { dir, cache: HashMap::new() }
+        Store { dir, cache: HashMap::new(), clean: Default::default() }
     }
 
     /// any JSON document in the data folder (settings.json, mail-mirror.json, input-templates.json …)
@@ -155,11 +159,15 @@ impl Store {
         }
         let bak = with_suffix(&f, ".bak");
         let mut v = def;
+        self.clean.remove(name);
         for (i, p) in [f.clone(), bak].iter().enumerate() {
             if let Ok(t) = fs::read_to_string(p) {
                 match serde_json::from_str::<Value>(&t) {
                     Ok(j) => {
                         v = j;
+                        if i == 0 && now.is_some() {
+                            self.clean.insert(name.to_string());
+                        }
                         break;
                     }
                     // the main file is damaged: keep it for a manual look before the next save replaces it
@@ -177,13 +185,39 @@ impl Store {
     pub fn write_json(&mut self, name: &str, v: Value) -> Result<(), String> {
         let text = serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?;
         let f = self.dir.join(name);
-        let r = write_atomic(&f, &text).map_err(|e| e.to_string());
+        let trusted = self.clean.contains(name) && matches!(self.cache.get(name), Some((_, st)) if st.is_some() && *st == stamp_of(&f));
+        let r = write_atomic(&f, &text, trusted).map_err(|e| e.to_string());
         // after a failed write the cache must not pretend the disk has the new data
         match r {
-            Ok(()) => self.cache.insert(name.to_string(), (v, stamp_of(&f))),
-            Err(_) => self.cache.remove(name),
+            Ok(()) => {
+                self.cache.insert(name.to_string(), (v, stamp_of(&f)));
+                self.clean.insert(name.to_string());
+            }
+            Err(_) => {
+                self.cache.remove(name);
+                self.clean.remove(name);
+            }
         };
         r
+    }
+
+    /// names of the JSON files in the data folder (collections and documents; not backups) – for the start-up warm-up
+    pub fn json_files(&self) -> Vec<String> {
+        let Ok(rd) = fs::read_dir(&self.dir) else { return vec![] };
+        let mut v: Vec<String> = rd.flatten()
+            .filter(|e| e.path().extension().and_then(|x| x.to_str()) == Some("json") && e.metadata().map(|m| m.is_file() && m.len() < 32 << 20).unwrap_or(false))
+            .filter_map(|e| e.file_name().to_str().map(String::from))
+            .filter(|n| n.strip_suffix(".json").is_some_and(|b| check_name(b).is_ok()))
+            .collect();
+        v.sort();
+        v
+    }
+
+    /// read a JSON file into the cache unless it is there already (the UI asks for it a moment later)
+    pub fn warm(&mut self, name: &str) {
+        if !self.cache.contains_key(name) && self.dir.join(name).is_file() {
+            self.read_json(name, Value::Null);
+        }
     }
 
     /// names of the loaded JSON files that were changed on disk by someone else since we read / wrote them
@@ -298,7 +332,7 @@ impl Store {
     }
     pub fn write_file(&self, col: &str, id: &str, ext: &str, text: &str) -> Result<(), String> {
         let p = self.file_path(col, id, ext)?;
-        write_atomic(&p, text).map_err(|e| e.to_string())
+        write_atomic(&p, text, false).map_err(|e| e.to_string())
     }
     /// files are never really deleted – renamed to *.deleted so a mistake can be undone by hand
     pub fn remove_file(&self, col: &str, id: &str, ext: &str) -> Result<(), String> {
@@ -382,6 +416,36 @@ mod tests {
         s2.replace("tasks", vec![json!({"id": "a"}), json!({"id": "c"})]).unwrap();
         let bak: Value = serde_json::from_str(&fs::read_to_string(d.join("tasks.json.bak")).unwrap()).unwrap();
         assert_eq!(bak.as_array().unwrap().len(), 1, "the good .bak survives a write over a damaged file");
+        let _ = fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn damage_after_our_own_write_is_not_kept_as_backup() {
+        let d = tmp_dir("bak2");
+        let mut s = Store::new(d.clone());
+        s.replace("tasks", vec![json!({"id": "a"})]).unwrap();
+        s.replace("tasks", vec![json!({"id": "a"}), json!({"id": "b"})]).unwrap(); // trusted write: .bak = 1 record
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        fs::write(d.join("tasks.json"), "{ broken").unwrap(); // damaged from outside after our write (other stamp)
+        s.replace("tasks", vec![json!({"id": "z"})]).unwrap();
+        let bak: Value = serde_json::from_str(&fs::read_to_string(d.join("tasks.json.bak")).unwrap()).unwrap();
+        assert_eq!(bak.as_array().unwrap().len(), 1, "a damaged file never replaces the good .bak");
+        let _ = fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn warm_up_fills_the_cache_without_changing_anything() {
+        let d = tmp_dir("warm");
+        let mut s = Store::new(d.clone());
+        s.replace("tasks", vec![json!({"id": "a"})]).unwrap();
+        fs::write(d.join("notes.json"), r#"[{"id":"n"}]"#).unwrap();
+        fs::write(d.join("tasks.json.bak"), "[]").unwrap();
+        let mut s2 = Store::new(d.clone());
+        assert_eq!(s2.json_files(), vec!["notes.json".to_string(), "tasks.json".to_string()]);
+        for n in s2.json_files() { s2.warm(&n); }
+        assert!(s2.stale(&[]).is_empty(), "warmed files are current");
+        assert_eq!(s2.list("notes").len(), 1);
+        assert_eq!(s2.list("tasks").len(), 1);
         let _ = fs::remove_dir_all(d);
     }
 

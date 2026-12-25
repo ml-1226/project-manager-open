@@ -94,31 +94,48 @@ export default function Boxes({ id, min = 340, gap = 16, defaults = {}, classNam
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  // row span from the height of the panel inside each wrapper
+  // row span from the height of the panel inside each wrapper.
+  // The observer lives as long as the component; after a render only the panels that came or went are (un)observed –
+  // re-creating it on every render made it measure every panel again (a forced layout of the whole page each time).
+  const obs = useRef(null);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const body = c => c.querySelector(":scope > :not(.bx-ctl)");
-    const ro = new ResizeObserver(() => {
-      const next = {};
-      for (const c of el.children) {
-        const b = body(c);
-        const h = b ? b.getBoundingClientRect().height : 0;
-        next[c.dataset.k] = h > 0 ? Math.ceil((h + gap) / 4) : 0;
-      }
-      setRows(r => (JSON.stringify(r) === JSON.stringify(next) ? r : next));
-    });
-    for (const c of el.children) { const b = body(c); if (b) ro.observe(b); }
-    return () => ro.disconnect();
+    if (!obs.current) {
+      const ro = new ResizeObserver(() => {
+        const next = {};
+        for (const c of el.children) {
+          const b = body(c);
+          const h = b ? b.getBoundingClientRect().height : 0;
+          next[c.dataset.k] = h > 0 ? Math.ceil((h + gap) / 4) : 0;
+        }
+        setRows(r => (JSON.stringify(r) === JSON.stringify(next) ? r : next));
+      });
+      obs.current = { ro, seen: new Set() };
+    }
+    const { ro, seen } = obs.current;
+    const now = new Set();
+    for (const c of el.children) { const b = body(c); if (b) now.add(b); }
+    for (const b of now) if (!seen.has(b)) ro.observe(b);
+    for (const b of seen) if (!now.has(b)) ro.unobserve(b);
+    obs.current.seen = now;
   });
+  useLayoutEffect(() => () => { obs.current?.ro.disconnect(); obs.current = null; }, []);
   // move animation (FLIP): a box whose place changed (reorder, other column count, a box above grew) glides there
   // Not while the window changes size (maximize, resize): gliding then looks laggy and jumpy – boxes just snap.
   const prevPos = useRef({});
   const prevW = useRef(0);
   const still = useRef(0);
+  const sig = useRef("");
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // positions can only have changed when the order, the width, a panel height, the mode or a width choice changed –
+    // otherwise skip reading offsetLeft / clientWidth (each read forces a layout of the whole page)
+    const now = [keys.join("|"), w, JSON.stringify(rows), s.mode, JSON.stringify(s.spans), s.maxCols].join("#");
+    if (now === sig.current) return;
+    sig.current = now;
     if (prevW.current && el.clientWidth !== prevW.current) still.current = performance.now() + 400;
     prevW.current = el.clientWidth;
     const resizing = performance.now() < still.current;

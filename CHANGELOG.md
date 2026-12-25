@@ -22,6 +22,15 @@ The app checks the latest Release (Settings → Updates).
   Settings → **AI** now holds the model, AI at work, translate / summarise and the auto day plan. **Prompts:** *morning summary* (days in whole words – "12 d" was read as 12 December, language also in the user message, every overdue item named; sentences the data do not support, invented times and the date header
   are dropped, nothing reliable left = the plain morning line stays); *translation* (the text goes bare as the user message – with `<data>` tags the model returned the original or kept the tags); *summary* (language of the text, no greeting / signature, name of the greeting cut);
   a looping answer ("zabezpečenia zabezpečenia …") is cut off in `aiAsk`. Tests: `trimLoop`, `groundBrief`, prompts.
+- **⚡ Speed (start, page switching, saving).** Measured in the browser preview with 3 000 tasks, 1 500 inputs, 60 projects and the CPU slowed 4×: start **5.5 s → 1.4 s**, Tasks page **1.6 s → 0.13 s**, Today **0.9 s → 0.13 s**.
+  - Dates, times and numbers are formatted with cached `Intl` formatters (`dtf`, `nf`, `coll` in `core/util.js`; `date.toLocaleDateString(loc, options)` builds a new formatter on every call – 130–220 ms per page with a few thousand rows), the text sorts use one collator.
+  - **Boxes** (Today, project overview …) no longer measure every panel again after each render (a forced layout of the whole page each time); lookups per card are O(1) (`byId`, hours per task).
+  - Long lists show the first rows and **Show more (n)**: the board columns (40; the Done column grows for years), Today → My tasks (30 / 30 / 15). The menu badge of the trackers is counted only when inputs, projects or the day change.
+  - The start-up bundle is 27 % smaller (script page and its code editor load when opened; the scheduler window `scriptJobs` is an overlay on demand).
+  - Backend: all data commands (collections, documents, files, UI state, backups, module list, script library, file helpers) run on worker threads instead of the window's main thread – saving no longer freezes the window; the UI sends them in order through one queue
+    (`tauri-bridge.js`), so "save, then read" behaves as before. The data files are read into the cache while the web view starts, the scratch-folder clean-up runs in the background, a write no longer parses the old file again to keep it as `.bak`
+    (only a file this program read or wrote itself skips that check; a damaged file never replaces the good `.bak` – tests added).
+  - Tests: `tests/perf-helpers.test.js` (formatters equal `toLocale*String`, collator, id maps, hours), `store::tests` (backup rule, warm-up). No version bump.
 
 ## 1.5.0 – 2026-12-20
 - **🛡 Check of new input files (duplicates, suspicious changes).** When a file is added to an input (input detail, Scan inputs, drop on a project) the app checks it in the background – **rules only, no AI model, files are only read and nothing is changed**; the result is a warning (✕ to dismiss) in the Inputs tab and the project Overview, the tab label shows `⚠n`.

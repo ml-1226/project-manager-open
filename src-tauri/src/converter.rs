@@ -320,7 +320,7 @@ pub async fn conv_scan(app: S<'_>, files: Vec<String>) -> Result<Value, String> 
 }
 
 /// existing output files (to warn before overwriting)
-#[tauri::command]
+#[tauri::command(async)]
 pub fn conv_exists(paths: Vec<String>) -> Vec<String> {
     paths.into_iter().filter(|p| Path::new(p).exists()).collect()
 }

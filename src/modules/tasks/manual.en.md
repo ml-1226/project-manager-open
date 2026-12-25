@@ -37,3 +37,5 @@ Above the board (Tasks and the Tasks tab of a project): search (title, descripti
 
 ## Tags
 A task has **tags** (e.g. PPC, FRT) – in the dialog / panel under the fields, on the card as `#PPC`. The task search and Ctrl+K take them into account (`#frt`). Under the field **suggestions** appear (dashed tags) from the tags you already use and abbreviations in the title; in quick-add (Ctrl+N) while you type. Click = add, × = do not suggest, **Add all**. **✨ AI tags** (AI on) picks from your tags and may propose a few new ones. Nothing is added by itself.
+
+Long lists show the first rows only (a board column 40 cards, on Today 30 + 30 + 15); **Show more (n)** adds the rest. The counts in the column headers are totals.
