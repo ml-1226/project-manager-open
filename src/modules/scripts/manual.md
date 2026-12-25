@@ -22,7 +22,7 @@ Knižnica Python skriptov s formulárom vstupov, editorom kódu, výstupom a gra
 - **Vstupy** – formulár zo značiek, ↺ vráti hodnoty zo skriptu; spustenie: **▶ Spustiť tu** (vstavaný Python). Pri PF skriptoch appka **vygeneruje kód s tvojimi hodnotami**: **⧉ Kopírovať kód** (vložíš do Python skriptu v PF) alebo **💾 Uložiť .py**. Voliteľne **Prepojenie so skriptom v PF** – appka zapíše kód do súboru, na ktorý ukazuje ComPython v projekte (návod je v okne). Priamo z appky spustíš PF skript iba cez **▶ Spustiť v PowerFactory – bez GUI** (engine mode, pokročilé).
 - **Kód** – editor s farbením; 🔒/🔓 zamknutie, 💾 Uložiť (`Ctrl+S`), ↶ Zahodiť, 🏷 Označiť (doplní značky), ⧉ kód s tvojimi hodnotami, ⬇ .py.
 - **Grafy** – okno pre každý vybraný graf; viac obrázkov prepínaš výberom; ↗ otvoriť, 📂 priečinok.
-- **Výstup** – log behu.
+- **Výstup** – log behu; je hneď pod Vstupmi (potom Grafy, Kód a História behov). Kým nie je vybraný povinný priečinok či súbor, ▶ je vypnuté a nad ním je napísané, čo chýba.
 
 ### Značky v skripte
 
@@ -61,7 +61,7 @@ Pole je jedno veľké tlačidlo – klik otvorí výber. Hneď pod ním vidíš,
 0. **Hotový recept** – na prázdnej stránke si vyber napr. „Spojiť všetky CSV z priečinka“ alebo „Graf z CSV“ a len ho uprav.
 1. **＋ Pridať blok** – vyber z ponuky (Súbory, Dáta, Grafy, Riadenie, PowerFactory, Ostatné; hľadanie hore). Skratky: **/** otvorí výber, **＋** medzi kartami vloží blok presne tam.
 2. **Vyplň ho.** Premenné z predošlých blokov sa vyberajú z ponuky (nový blok si sám vezme poslednú vhodnú); názov novej premennej (pole „→ Uložiť ako“ dole v karte) môžeš zmeniť – ďalšie bloky ho nasledujú.
-3. **▶ Spustiť** hore – skript sa spustí rovno v Skladačke (záložka **Spustiť** vpravo: vstupy, výstup, grafy, 📦 doinštalovanie balíčkov). **💾 Uložiť** ho dá do *Mojej knižnice* ako obyčajný `.py` (má 🧩).
+3. **▶ Spustiť** hore – skript sa spustí rovno v Skladačke (aj keď sa pýta na vstupy – ak ešte treba vybrať priečinok či súbor, appka napíše, ktorý; záložka **Spustiť** vpravo: vstupy, výstup, grafy, 📦 doinštalovanie balíčkov). **💾 Uložiť** ho dá do *Mojej knižnice* ako obyčajný `.py` (má 🧩).
 
 Názov skriptu sa píše priamo do nadpisu hore. Pod kartou je krok (číslo), ikona a **jednoriadkový popis** nastavenia; kartu zbalíš kliknutím na názov (**Zbaliť všetko** hore).
 

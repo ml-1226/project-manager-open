@@ -22,7 +22,7 @@ A library of Python scripts with an input form, code editor, output and plots. A
 - **Inputs** – the form from the markers, ↺ restores the values of the script; **▶ Run here** (bundled Python). For PF scripts the app **generates the code with your values**: **⧉ Copy code** (paste into a Python script in PF) or **💾 Save .py**. Optional **link to a script in PF** – the app writes the code into the file the ComPython in the project points to. **▶ Run in PowerFactory – without GUI** (engine mode, advanced).
 - **Code** – editor with highlighting; 🔒/🔓 lock, 💾 Save (`Ctrl+S`), ↶ Discard, 🏷 Mark (adds markers), ⧉ code with your values, ⬇ .py.
 - **Plots** – a box per selected plot; ↗ open, 📂 folder.
-- **Output** – the run log.
+- **Output** – the run log; it sits right under the Inputs (then Plots, Code and Run history). Until a required folder or file is chosen, ▶ is disabled and the line above it says what is missing.
 
 ### Markers in a script
 
@@ -61,7 +61,7 @@ The field is one big button – a click opens the picker. Right below it you see
 0. **A ready-made recipe** – on the blank page pick e.g. "Merge every CSV of a folder" or "Chart from a CSV" and just tweak it.
 1. **＋ Add a block** – pick from the list (Files, Data, Charts, Flow, PowerFactory, Other; search on top). Shortcuts: **/** opens the picker, **＋** between the cards inserts a block exactly there.
 2. **Fill it in.** Variables from the previous blocks are picked from a list (a new block takes the latest suitable one itself); you can rename a new variable (the "→ Save as" field at the bottom of the card) – the later blocks follow.
-3. **▶ Run** on top – the script runs right in the builder (the **Run** tab on the right: inputs, output, plots, 📦 install of missing packages). **💾 Save** puts it into *My library* as a plain `.py` (marked 🧩).
+3. **▶ Run** on top – the script runs right in the builder, even when it asks for inputs (if a folder or file still has to be chosen, the app says which; the **Run** tab on the right: inputs, output, plots, 📦 install of missing packages). **💾 Save** puts it into *My library* as a plain `.py` (marked 🧩).
 
 The script name is typed straight into the title. A card shows its step number, an icon and a **one-line summary** of its settings; click the title to collapse a card (**Collapse all** on top).
 
