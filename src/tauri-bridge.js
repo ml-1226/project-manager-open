@@ -4,25 +4,39 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
+// The data commands run on worker threads of the backend (not on the window's main thread, which they used to block),
+// so two calls could overtake each other. The UI always relied on the order of its calls (save, then read), so the
+// calls that read or write the data folder go through one queue: still one after the other, but off the UI thread.
+// data_stale / ui_state_* are independent of it and go straight through.
+let queue = Promise.resolve();
+const ordered = (cmd, args) => {
+  const run = () => invoke(cmd, args);
+  const p = queue.then(run, run);
+  queue = p.catch(() => {});
+  return p;
+};
+const ORDERED = new Set(["get_data", "col_list", "col_save", "col_upsert", "col_remove", "col_replace", "col_where", "file_read", "file_write", "file_remove", "file_search", "doc_read", "doc_write", "blob_import", "blob_write", "blob_read", "blob_remove", "save_settings"]);
+const send = (cmd, args) => (ORDERED.has(cmd) ? ordered(cmd, args || {}) : invoke(cmd, args || {}));
+
 window.pm = {
   native: true,
   label: window.__TAURI_INTERNALS__?.metadata?.currentWindow?.label || "main",
-  call: (cmd, args) => invoke(cmd, args || {}),
+  call: (cmd, args) => send(cmd, args),
   // data
-  getData: (collections, docs) => invoke("get_data", { collections, docs }),
+  getData: (collections, docs) => send("get_data", { collections, docs }),
   dataStale: (collections, docs) => invoke("data_stale", { collections, docs }),
-  colSave: (col, item) => invoke("col_save", { col, item }),
-  colUpsert: (col, items) => invoke("col_upsert", { col, items }),
-  colRemove: (col, ids) => invoke("col_remove", { col, ids: [].concat(ids) }),
-  colReplace: (col, items) => invoke("col_replace", { col, items }),
-  colWhere: (col, field, value, set) => invoke("col_where", { col, field, value, set: set ?? null }),
-  fileRead: (col, id, ext) => invoke("file_read", { col, id, ext }),
-  fileWrite: (col, id, ext, text) => invoke("file_write", { col, id, ext, text: text ?? "" }),
-  fileRemove: (col, id, ext) => invoke("file_remove", { col, id, ext }),
-  fileSearch: (col, ext, q) => invoke("file_search", { col, ext, q }),
-  docRead: name => invoke("doc_read", { name }),
-  docWrite: (name, value) => invoke("doc_write", { name, value }),
-  saveSettings: s => invoke("save_settings", { s }),
+  colSave: (col, item) => send("col_save", { col, item }),
+  colUpsert: (col, items) => send("col_upsert", { col, items }),
+  colRemove: (col, ids) => send("col_remove", { col, ids: [].concat(ids) }),
+  colReplace: (col, items) => send("col_replace", { col, items }),
+  colWhere: (col, field, value, set) => send("col_where", { col, field, value, set: set ?? null }),
+  fileRead: (col, id, ext) => send("file_read", { col, id, ext }),
+  fileWrite: (col, id, ext, text) => send("file_write", { col, id, ext, text: text ?? "" }),
+  fileRemove: (col, id, ext) => send("file_remove", { col, id, ext }),
+  fileSearch: (col, ext, q) => send("file_search", { col, ext, q }),
+  docRead: name => send("doc_read", { name }),
+  docWrite: (name, value) => send("doc_write", { name, value }),
+  saveSettings: s => send("save_settings", { s }),
   // system
   bridgeStatus: () => invoke("bridge_status"),
   bridgeCommand: cmd => invoke("bridge_command", { cmd }),

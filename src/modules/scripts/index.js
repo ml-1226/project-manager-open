@@ -7,7 +7,6 @@ import { PySettings } from "./PySettings.jsx";
 import { scriptTools } from "./lib.js";
 import BK from "./blocks-i18n.js";
 import CMP from "./compare-i18n.js";
-import Jobs from "./Jobs.jsx";
 import { CardScripts } from "./ProjectScripts.jsx";
 import { startScheduler } from "./scheduler.js";
 
@@ -20,7 +19,7 @@ const mod = {
   settings: [{ order: 70, view: PySettings }],
   // every script can be added to the menu as its own tool (opens just that script)
   toolSource: { label: "scripts", list: scriptTools },
-  overlays: { scriptJobs: Jobs },
+  overlays: { scriptJobs: lazy(() => import("./Jobs.jsx")) }, // opened on demand – keeps the script page and its editor out of the start-up bundle
   projectCard: [{ order: 40, view: CardScripts }],
   init: ctx => startScheduler(ctx),   // scheduled scripts (main window only, while the app is open)
   nav: { order: 75, icon: "scripts", label: "scripts", view: lazy(() => import("./Scripts.jsx")) },

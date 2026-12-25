@@ -105,12 +105,12 @@ fn base(app: &S) -> PathBuf {
 }
 
 /// result files of a run → snapshot folder; { dir, files:[{rel,size,ext,path}], skipped } (dir "" when nothing was copied)
-#[tauri::command]
+#[tauri::command(async)]
 pub fn run_snapshot(app: S, key: String, out_dir: String, since: Option<u64>) -> Result<Value, String> {
     snapshot_in(&base(&app), &key, &out_dir, since.unwrap_or(0), crate::store::now_ms())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn run_snapshot_delete(app: S, dir: String) -> Result<(), String> {
     delete_in(&base(&app), &dir)
 }

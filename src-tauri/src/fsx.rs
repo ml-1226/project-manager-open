@@ -66,7 +66,7 @@ pub async fn fs_list(path: String, hidden: Option<bool>) -> Result<Value, String
 }
 
 /// places for the side bar: drives + the user's known folders
-#[tauri::command]
+#[tauri::command(async)]
 pub fn fs_places(app: tauri::AppHandle) -> Value {
     let pr = app.path();
     let known = [
@@ -117,7 +117,7 @@ fn unique(dir: &Path, name: &str) -> PathBuf {
     p
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn fs_mkdir(dir: String, name: String) -> Result<String, String> {
     let d = PathBuf::from(&dir);
     if !d.is_dir() {
@@ -130,7 +130,7 @@ pub fn fs_mkdir(dir: String, name: String) -> Result<String, String> {
 
 /// Create a folder tree under an existing `base` (project template: project folder + sub-folders). Idempotent: folders that exist stay
 /// untouched. Every path is relative, with "/" or "\\" between valid names – no "..", no drive, nothing outside `base`. Returns the folders created (with `dry` = true: the ones that would be, nothing is created).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn fs_ensure_dirs(base: String, rels: Vec<String>, dry: Option<bool>) -> Result<Vec<String>, String> {
     let b = PathBuf::from(&base);
     if !b.is_dir() {
@@ -156,7 +156,7 @@ pub fn fs_ensure_dirs(base: String, rels: Vec<String>, dry: Option<bool>) -> Res
     Ok(made)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn fs_rename(path: String, name: String) -> Result<String, String> {
     let p = PathBuf::from(&path);
     let parent = p.parent().ok_or("no parent")?;
