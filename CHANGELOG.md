@@ -98,7 +98,7 @@ The app checks the latest Release (Settings → Updates).
   only ticked rows are saved (input detail → *Key values*, chips in the Files view). `core/PdfView.jsx`: new `pdfPages()`.
 - **📊 What came out.** After a successful script run (Scripts and the builder's Run tab): optional limits (`U 0.9 .. 1.1`, `I <= 100`) are checked against `name = number` lines of the log by plain code – outside values shown at once,
   a limit with no value in the log is marked "?" (not OK). With the AI the button *Summarise the result* writes 3–5 sentences that repeat that check.
-- Tests: `tests/mailreply.test.js`, `tests/extract.test.js`, `tests/summary.test.js`. ADR-0006.
+- Tests: `tests/mailreply.test.js`, `tests/extract.test.js`, `tests/summary.test.js`. ADR-0007.
 - **Comparison of two script runs.** Every run of a script (by hand, scheduler or project card) is now kept: inputs, output and the result files from the output folder (PNG/SVG plots, CSV / Excel / JSON tables,
   small text files) are copied to `<data>/script-runs/` by the new Rust command `run_snapshot` (8 MB per file, 24 MB / 60 files per run, last 10 unpinned runs per script; runs can be named, pinned, deleted).
   The new box "Runs and comparison" on the script page opens a side-by-side comparison A ↔ B: tables with changed cells, Δ and Δ %, added / removed rows and columns (rows matched by key column, tolerance, own

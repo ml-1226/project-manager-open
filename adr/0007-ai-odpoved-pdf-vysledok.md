@@ -1,6 +1,6 @@
-# ADR-0006: AI – návrh odpovede na mail, výťah hodnôt z PDF, zhrnutie behu skriptu
+# ADR-0007: AI – návrh odpovede na mail, výťah hodnôt z PDF, zhrnutie behu skriptu
 
-**Stav:** Prototyp (PR čaká na schválenie)  **Dátum:** 2026-12-18  **Rozhoduje:** Martin Lukačin
+**Stav:** Vydané (1.4.0)  **Dátum:** 2026-12-18  **Rozhoduje:** Martin Lukačin
 
 ## Kontext
 Tri ďalšie miesta, kde používateľ robí ručne to, čo vie malý lokálny model (ADR-0002, 0004): odpoveď na mail o chýbajúcich vstupoch, prepis skratových údajov z reportu DNO do vstupov, prečítanie výstupu skriptu. Rovnaká vrstva (`services.aiReady / aiAsk`), žiadny nový model ani závislosť.

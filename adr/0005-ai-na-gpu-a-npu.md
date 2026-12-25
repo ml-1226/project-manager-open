@@ -1,6 +1,6 @@
 # ADR-0005: Lokálny AI model na grafickej karte (Vulkan), NPU, novší Qwen
 
-**Stav:** Návrh (draft PR, nevydané)
+**Stav:** Vydané (1.3.1 – GPU cez Vulkan; NPU sa nerealizuje)
 **Dátum:** 2026-12-17
 **Rozhoduje:** Martin Lukačin
 **Nadväzuje na:** ADR-0002
