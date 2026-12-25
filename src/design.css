@@ -98,3 +98,23 @@ html .hub-tabs ~ .page-anim .page:not(.page-full):not(.project) { padding-top: 1
 /* the "add a tool" placeholder in the menu never runs out of the side bar */
 .side nav .nav-add { max-width: 100%; box-sizing: border-box; min-width: 0; }
 .side nav .nav-add > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Files: an empty preview is a narrow strip, a long path shows its end ---------- */
+@container main (min-width: 1101px) {
+  .fm { transition: grid-template-columns .18s var(--ease, ease); }
+  .fm.with-prev.prev-empty { grid-template-columns: minmax(0, 1fr) 150px; }
+  .fm.with-places.with-prev.prev-empty { grid-template-columns: 210px minmax(0, 1fr) 150px; }
+  .fm .fm-prev.empty-prev { padding: 8px; text-align: center; font-size: var(--fs-sm); }
+}
+.fm-crumbs:not(:hover) { scrollbar-width: none; }
+.fm-bar .fm-tools { margin-left: auto; }
+/* the file list decides by its own width, not the window's, what to shorten */
+.fm-main { container: fmmain / inline-size; }
+.fm-filter input:not([type=checkbox]) { flex: 1 1 120px; min-width: 100px; }
+@container fmmain (max-width: 700px) { .fm-tools button .hide-sm { display: none; } .fm-tools .fm-filter { flex: 1 1 100%; } .fm-filter input:not([type=checkbox]) { width: auto; } }
+/* task panel: two columns only when each field gets room for its text (project names, dates) */
+.ix-body .form-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
+/* dialogs: short fields sit side by side (date next to estimate), long ones still get their own row */
+.modal .form-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.form-grid label > .inline.nowrap { display: flex; gap: 6px; }
+.form-grid label > .inline.nowrap > select { flex: 1 1 auto; min-width: 0; width: auto; }

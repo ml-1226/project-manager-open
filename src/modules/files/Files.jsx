@@ -80,6 +80,7 @@ export function FileBrowser({ data, actions, start, select, at, places = false, 
   const [dropOn, setDropOn] = useState("");
   const cb = useClip();
   const box = useRef(null);
+  const crumbsEl = useRef(null);
 
   const load = useCallback(async (p, keepSel) => {
     if (!p) { setList(null); return; }
@@ -98,6 +99,14 @@ export function FileBrowser({ data, actions, start, select, at, places = false, 
     });
     setQ(""); setDeep(false); setDeepRes(null); setRenaming(""); setEditPath(null);
   }, []);
+  // a long path shows its end (the folder you are in), not its start
+  useEffect(() => {
+    const el = crumbsEl.current; if (!el) return;
+    const end = () => { el.scrollLeft = el.scrollWidth; };
+    end();
+    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(end) : null; ro?.observe(el);
+    return () => ro?.disconnect();
+  }, [path, editPath]);
   useEffect(() => { load(path); if (path && places) setLastPath(path); if (path) box.current?.focus({ preventScroll: true }); }, [path, load]); // eslint-disable-line
   // opened from elsewhere (📂 buttons): go there and select the file
   useEffect(() => {
@@ -302,7 +311,7 @@ export function FileBrowser({ data, actions, start, select, at, places = false, 
   );
 
   return (
-    <div ref={dropRef} data-drop className={"fm" + (places ? " with-places" : "") + (showPrev ? " with-prev" : "")} onKeyDown={onKey}>
+    <div ref={dropRef} data-drop className={"fm" + (places ? " with-places" : "") + (showPrev ? " with-prev" : "") + (showPrev && !one ? " prev-empty" : "")} onKeyDown={onKey}>
       {places && <Places data={data} favs={favs} placeItem={placeItem} toggleFav={toggleFav} />}
       <div className="fm-main" tabIndex={0} ref={box} onContextMenu={ev => ev.target === ev.currentTarget || ev.target.closest(".fm-body") === ev.target ? openMenu(ev, null) : null}>
         <div className="fm-bar">
@@ -316,7 +325,7 @@ export function FileBrowser({ data, actions, start, select, at, places = false, 
             <input className="fm-path-in" autoFocus value={editPath} placeholder={t("fmPathPh")} onChange={e => setEditPath(e.target.value)}
               onBlur={() => setEditPath(null)} onKeyDown={e => { if (e.key === "Enter") { go(editPath.trim()); setEditPath(null); } if (e.key === "Escape") setEditPath(null); }} />
           ) : (
-            <div className="fm-crumbs" title={path} onClick={e => e.target === e.currentTarget && setEditPath(path)}>
+            <div className="fm-crumbs" ref={crumbsEl} title={path} onClick={e => e.target === e.currentTarget && setEditPath(path)}>
               {crumbs(path).map((c, i, a) => (
                 <React.Fragment key={c.path}>
                   <button className={"fm-crumb" + (dropOn === c.path ? " drop" : "")} onClick={() => go(c.path)} {...dropProps(c.path)}>{c.name}</button>
@@ -461,7 +470,7 @@ function Preview({ e, reveal, open }) {
     else setState({ msg: t("fmNoPreview") });
     return () => { off = true; };
   }, [e?.path, e?.modified]); // eslint-disable-line
-  if (!e) return <aside className="fm-prev empty-prev"><span className="muted">◧ {t("fmPreview")}</span></aside>;
+  if (!e) return <aside className="fm-prev empty-prev"><span className="muted">{t("fmPreviewEmpty")}</span></aside>;
   return (
     <aside className="fm-prev">
       <div className="fm-prev-head"><span className="fm-ic big">{iconOf(e)}</span><b title={e.path}>{e.name}</b></div>
