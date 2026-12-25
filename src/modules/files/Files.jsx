@@ -1,6 +1,7 @@
 // The app's file manager: places on the left, the folder as a List (default) or Grid, preview on the right.
 // Keyboard: Enter open · Backspace up · Alt+←/→ · F2 rename · Del to the Recycle Bin · Ctrl+C / X / V / A · F5.
 // Drag items onto a folder (or a place) = move, with Ctrl = copy.
+import { dtf, coll } from "../../core/util.js";
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { t, loc } from "../../core/i18n.js";
 import { usePref, ViewSort } from "../../core/ui.jsx";
@@ -27,7 +28,9 @@ const crumbs = p => {
   return out;
 };
 const fmtSize = n => (n == null ? "" : n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(0) + " kB" : n < 1073741824 ? (n / 1048576).toFixed(1) + " MB" : (n / 1073741824).toFixed(2) + " GB");
-const fmtDate = ms => (ms ? new Date(ms).toLocaleString(loc(), { day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
+const NUMBASE = { numeric: true, sensitivity: "base" };
+const FMT = { day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" };
+const fmtDate = ms => (ms ? dtf(FMT).format(new Date(ms)) : "");
 const IMG = ["png", "jpg", "jpeg", "gif", "svg"];
 const TXT = ["txt", "csv", "py", "json", "md", "log", "xml", "ini", "cfg", "dsl", "bat", "ps1", "html", "css", "js", "yaml", "yml", "tsv", "dat", "out"];
 const ICON = { pdf: "📕", doc: "📘", docx: "📘", rtf: "📘", xls: "📗", xlsx: "📗", xlsm: "📗", csv: "📗", ppt: "📙", pptx: "📙", zip: "🗜", "7z": "🗜", rar: "🗜",
@@ -115,7 +118,7 @@ export function FileBrowser({ data, actions, start, select, at, places = false, 
     // in a file dialog: folders + the wanted types. Choosing a folder shows the files too (dimmed), so you can see
     // whether it is the folder with your data.
     if (pick?.mode !== "folder" && pick?.exts?.length) arr = arr.filter(e => e.dir || pick.exts.includes(e.ext));
-    const k = { name: (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }), size: (a, b) => a.size - b.size,
+    const k = { name: (a, b) => coll(NUMBASE).compare(a.name, b.name), size: (a, b) => a.size - b.size,
       modified: (a, b) => a.modified - b.modified, type: (a, b) => a.ext.localeCompare(b.ext) || a.name.localeCompare(b.name) }[sort] || (() => 0);
     return arr.sort((a, b) => (b.dir - a.dir) || (dir === "desc" ? -1 : 1) * k(a, b));
   }, [list, q, sort, dir, deep, deepRes, pick?.mode, pick?.exts?.join()]); // eslint-disable-line

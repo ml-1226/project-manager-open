@@ -2,6 +2,8 @@
 // <Presets kind="droop" value={state} onLoad={setState} data={data} actions={actions} />
 // Stored in the collection "presets" ({ kind, name, value, projectId? }); the module lists "presets" in its collections.
 // A preset can belong to a project – the project overview then lists it (ProjectCalcs) and opens the tool with it.
+import { coll } from "./util.js";
+const BASE = { sensitivity: "base" };
 import React, { useEffect } from "react";
 import { t } from "./i18n.js";
 import { api } from "./api.js";
@@ -32,7 +34,7 @@ export function openPreset(p, actions) {
 
 export default function Presets({ kind, value, onLoad, data, actions }) {
   const [curId, setCurId] = usePref("preset-cur-" + kind, "");
-  const list = (data.presets || []).filter(p => p.kind === kind).sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base" }));
+  const list = (data.presets || []).filter(p => p.kind === kind).sort((a, b) => coll(BASE).compare(String(a.name), String(b.name)));
   const cur = list.find(p => p.id === curId);
   const dirty = cur && JSON.stringify(cur.value) !== JSON.stringify(value);
   const pname = id => data.projects.find(p => p.id === id)?.name;

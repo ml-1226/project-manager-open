@@ -2,6 +2,7 @@
 // lines, chart settings. Start from a template (built-in or your own), change anything, save it as a template.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { t } from "../../core/i18n.js";
+import { coll } from "../../core/util.js";
 import { api } from "../../core/api.js";
 import { usePref } from "../../core/ui.jsx";
 import { useRecord } from "../../core/useRecord.js";
@@ -20,7 +21,8 @@ import {
 
 const f4 = v => (v == null || Number.isNaN(v) ? "" : Math.abs(v) >= 1000 ? v.toFixed(1) : Math.abs(v) >= 100 ? v.toFixed(2) : String(+v.toFixed(5)));
 const dec = v => String(v).trim().replace(/\s/g, "").replace(",", ".");
-const byName = (a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base" });
+const BASE = { sensitivity: "base" };
+const byName = (a, b) => coll(BASE).compare(String(a.name), String(b.name));
 
 /** every template: built-in + own (collection diagram-templates) */
 function useTemplates(data) {

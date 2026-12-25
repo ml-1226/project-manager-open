@@ -1,10 +1,11 @@
 // Weekly status e-mail for the client: done last 7 days, next steps, upcoming milestones, open questions,
 // extra work waiting for approval. Opens in Thunderbird (or goes to the clipboard).
 import { t, loc } from "../../core/i18n.js";
-import { todayIso, isoDay } from "../../core/util.js";
+import { todayIso, isoDay, dtf } from "../../core/util.js";
 import { composeMail } from "../../core/mail.js";
 
-const fd = iso => new Date(iso + "T12:00").toLocaleDateString(loc(), { day: "numeric", month: "numeric" });
+const FD = { day: "numeric", month: "numeric" };
+const fd = iso => dtf(FD).format(new Date(iso + "T12:00"));
 
 export function statusMail(p, data) {
   const today = todayIso(), wk = Date.now() - 7 * 864e5, next = isoDay(Date.now() + 21 * 864e5);

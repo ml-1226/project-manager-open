@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react
 import { api } from "../../core/api.js";
 import { LinkChips } from "../../core/Links.jsx";
 import { t, loc } from "../../core/i18n.js";
-import { STATUSES, PCOL, dueLabel, todayIso } from "../../core/util.js";
+import { STATUSES, PCOL, dueLabel, todayIso, byId } from "../../core/util.js";
+import { useLimit } from "../../core/more.jsx";
 import { nextDue } from "../../core/dates.js";
 import { usePref, ViewSort } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
@@ -88,7 +89,7 @@ export function TaskReminders({ data, actions }) {
 export { nextDue };
 
 export function TaskCard({ task, data, actions, showProject }) {
-  const p = data.projects.find(x => x.id === task.projectId);
+  const p = byId(data.projects).get(task.projectId);
   const due = dueLabel(task.status === "done" ? "" : task.due);
   const sel = useSel();
   const on = sel.has(task.id);
@@ -172,44 +173,57 @@ export function Kanban({ tasks, data, actions, projectId, showProject }) {
   const [view] = useTasksView();
   const [over, setOver] = useState("");
   const [adding, setAdding] = useState("");
-  const sorted = s => tasks.filter(x => x.status === s).sort((a, b) => (b.priority ?? 1) - (a.priority ?? 1) || (a.due || "9").localeCompare(b.due || "9") || (a.order || 0) - (b.order || 0));
+  const cmp = (a, b) => (b.priority ?? 1) - (a.priority ?? 1) || (a.due || "9").localeCompare(b.due || "9") || (a.order || 0) - (b.order || 0);
+  // one pass over the tasks, then one sort per column (every column used to filter + sort the whole list again)
+  const cols = useMemo(() => {
+    const m = Object.fromEntries(STATUSES.map(s => [s, []]));
+    for (const x of tasks) (m[x.status] || (m[x.status] = [])).push(x);
+    for (const s of STATUSES) m[s].sort(cmp);
+    return m;
+  }, [tasks]);
   // the task panel steps through the tasks in the order of this board
-  useEffect(() => { setInspectorOrder(STATUSES.flatMap(s => sorted(s).map(x => x.id))); });
+  useEffect(() => { setInspectorOrder(STATUSES.flatMap(s => cols[s].map(x => x.id))); }, [cols]);
   const drop = async (status, e) => {
     e.preventDefault();
     setOver("");
     const id = e.dataTransfer.getData("text/task");
-    const task = data.tasks.find(x => x.id === id);
+    const task = byId(data.tasks).get(id);
     if (task && task.status !== status) await actions.saveTask({ ...task, status, order: Date.now() });
   };
   return (
     <>
     <BulkBar data={data} actions={actions} />
     <div className={"kanban " + (view === "grid" ? "k-grid" : "k-list")}>
-      {STATUSES.map(s => {
-        const list = sorted(s);
-        return (
-          <section key={s} className={"col col-" + s + (over === s ? " over" : "")} onDragOver={e => (e.preventDefault(), setOver(s))} onDragLeave={() => setOver("")} onDrop={e => drop(s, e)}>
-            <header><span className={"dot s-" + s} />{t("s_" + s)}<em>{list.length}</em></header>
-            <div className="col-list">
-              {list.map(task => <TaskCard key={task.id} task={task} data={data} actions={actions} showProject={showProject} />)}
-              {s !== "done" && (adding === s ? (
-                <input className="add-inline" autoFocus placeholder={t("quickAdd")}
-                  onBlur={() => setAdding("")}
-                  onKeyDown={async e => {
-                    if (e.key === "Escape") setAdding("");
-                    if (e.key === "Enter" && e.target.value.trim()) {
-                      await actions.saveTask({ title: e.target.value.trim(), status: s, priority: 1, projectId: projectId || "", order: Date.now() });
-                      e.target.value = "";
-                    }
-                  }} />
-              ) : <button className="add-btn" onClick={() => setAdding(s)}>+ {t("newTask")}</button>)}
-            </div>
-          </section>
-        );
-      })}
+      {STATUSES.map(s => (
+        <KanbanCol key={s} s={s} all={cols[s]} reset={projectId || ""} over={over} setOver={setOver} drop={drop} adding={adding} setAdding={setAdding} actions={actions} data={data} projectId={projectId} showProject={showProject} />
+      ))}
     </div>
     </>
+  );
+}
+
+// a column shows its first 40 cards (the Done column grows for years); "Show more" adds the next ones
+function KanbanCol({ s, all, reset, over, setOver, drop, adding, setAdding, data, actions, projectId, showProject }) {
+  const [list, more] = useLimit(all, 40, reset);
+  return (
+    <section className={"col col-" + s + (over === s ? " over" : "")} onDragOver={e => (e.preventDefault(), setOver(s))} onDragLeave={() => setOver("")} onDrop={e => drop(s, e)}>
+      <header><span className={"dot s-" + s} />{t("s_" + s)}<em>{all.length}</em></header>
+      <div className="col-list">
+        {list.map(task => <TaskCard key={task.id} task={task} data={data} actions={actions} showProject={showProject} />)}
+        {more}
+        {s !== "done" && (adding === s ? (
+          <input className="add-inline" autoFocus placeholder={t("quickAdd")}
+            onBlur={() => setAdding("")}
+            onKeyDown={async e => {
+              if (e.key === "Escape") setAdding("");
+              if (e.key === "Enter" && e.target.value.trim()) {
+                await actions.saveTask({ title: e.target.value.trim(), status: s, priority: 1, projectId: projectId || "", order: Date.now() });
+                e.target.value = "";
+              }
+            }} />
+        ) : <button className="add-btn" onClick={() => setAdding(s)}>+ {t("newTask")}</button>)}
+      </div>
+    </section>
   );
 }
 

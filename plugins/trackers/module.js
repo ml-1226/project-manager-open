@@ -145,7 +145,13 @@ export default sdk => {
     </div>`;
   }
 
-  const open = d => inputRows(d, emptyFilter()).filter(r => r.late).length;
+  // the menu badge is asked on every render of the app: recount only when the inputs, projects or the day changed
+  let memo = null;
+  const open = d => {
+    const day = new Date().toDateString();
+    if (!memo || memo.inputs !== d.inputs || memo.projects !== d.projects || memo.day !== day) memo = { inputs: d.inputs, projects: d.projects, day, n: inputRows(d, emptyFilter()).filter(r => r.late).length };
+    return memo.n;
+  };
   return {
     id: "trackers",
     order: 44,

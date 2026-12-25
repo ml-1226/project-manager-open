@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { t, loc } from "../../core/i18n.js";
-import { todayIso } from "../../core/util.js";
+import { todayIso, fmtDay } from "../../core/util.js";
 import { api } from "../../core/api.js";
 import { registry } from "../../core/registry.js";
 import Menu from "../../core/Menu.jsx";
@@ -114,7 +114,7 @@ export function NotesPane({ data, actions, projectId, initial }) {
         {notes.map(n => (
           <button key={n.id} className={"note-item" + (n.id === sel ? " on" : "")} onClick={() => setSel(n.id)}>
             <b>{n.title || t("untitled")}</b>
-            <small>{new Date(n.updated).toLocaleDateString(loc())}{projectId === undefined && n.projectId ? ` · ${pname(n.projectId)}` : ""}{n.source === "thunderbird" ? " · ✉" : ""}</small>
+            <small>{fmtDay(n.updated)}{projectId === undefined && n.projectId ? ` · ${pname(n.projectId)}` : ""}{n.source === "thunderbird" ? " · ✉" : ""}</small>
           </button>
         ))}
         {!notes.length && <div className="empty">{t("nothing")}</div>}

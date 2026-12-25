@@ -1,7 +1,7 @@
 // Dashboard of the files attached to the inputs of a project: what has arrived, which revision, size, date, missing files.
 import React, { useEffect, useMemo, useState } from "react";
 import { t, loc, getLang } from "../../core/i18n.js";
-import { fmtDate } from "../../core/util.js";
+import { fmtDate, fmtDay } from "../../core/util.js";
 import { api } from "../../core/api.js";
 import { inputStats, filesOf, baseName, fileIcon, extOf, fmtSize } from "./stats.js";
 import { keyLabel } from "./extract.js";
@@ -74,7 +74,7 @@ export function InputFiles({ list, onDelete, onExtract }) {
                       <div key={f.path} className={"dash-file" + (st && !st.exists ? " gone" : "")} title={f.path}>
                         <span className="fx">{fileIcon(f.path)}</span>
                         <button className="link" onClick={() => api.sys.openPath(f.path)}>{baseName(f.path)}</button>
-                        <small>{st ? (st.exists ? `${fmtSize(st.size)} · ${new Date(st.modified).toLocaleDateString(loc())}` : "⚠ " + t("inFileGone")) : ""}</small>
+                        <small>{st ? (st.exists ? `${fmtSize(st.size)} · ${fmtDay(st.modified)}` : "⚠ " + t("inFileGone")) : ""}</small>
                         {onExtract && /\.pdf$/i.test(f.path) && <button className="ghost sm" title={t("exBtnHint")} onClick={() => onExtract(f.path, i.id)}>🔎</button>}
                         <button className="ghost sm" title={t("inReveal")} onClick={() => api.call("reveal_path", { p: f.path })}>📂</button>
                       </div>

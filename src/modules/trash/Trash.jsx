@@ -1,4 +1,5 @@
 // Settings → Data: the app's trash (deleted records, 30 days) and the automatic backups of the data folder.
+import { dtf } from "../../core/util.js";
 import React, { useEffect, useState } from "react";
 import { t, loc } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
@@ -35,7 +36,8 @@ export async function purgeOld(ctx) {
   if (old.length) await api.remove("trash", old);
 }
 
-const when = ms => new Date(ms).toLocaleString(loc(), { day: "numeric", month: "numeric", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+const WHEN = { day: "numeric", month: "numeric", year: "2-digit", hour: "2-digit", minute: "2-digit" };
+const when = ms => dtf(WHEN).format(new Date(ms));
 
 export function TrashPanel({ data, actions }) {
   const list = [...(data.trash || [])].sort((a, b) => (b.at || 0) - (a.at || 0));

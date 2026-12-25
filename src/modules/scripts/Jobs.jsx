@@ -1,4 +1,5 @@
 // ⏱ Scheduler of scripts (overlay "scriptJobs"): jobs that run a script daily or when a file appears / changes in a folder.
+import { dtf } from "../../core/util.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { t, loc } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
@@ -10,7 +11,8 @@ import { bindOf } from "./bind.js";
 import { JOBS, STATE, runJob } from "./scheduler.js";
 import "./jobs.css";
 
-const when = ms => (ms ? new Date(ms).toLocaleString(loc(), { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : "—");
+const WHEN = { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" };
+const when = ms => (ms ? dtf(WHEN).format(new Date(ms)) : "—");
 const blank = () => ({ id: "j" + Math.random().toString(36).slice(2, 8), name: "", script: "", kind: "daily", time: "07:30", weekdays: true, folder: "", pattern: "*.csv", project: "", vals: {}, on: true });
 
 export default function Jobs({ data, actions, close }) {
