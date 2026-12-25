@@ -1,0 +1,13 @@
+{
+  "id": "assume",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Predpoklady a rozhodnutia",
+    "en": "Assumptions and decisions"
+  },
+  "desc": {
+    "sk": "Zoznam predpokladov a rozhodnutí štúdie so stavom potvrdenia (kto, kedy, zdroj), export do prílohy reportu a žiadosť o potvrdenie mailom",
+    "en": "Register of study assumptions and decisions with a confirmation state (who, when, source), export for the report appendix and a request for confirmation by e-mail"
+  }
+}
