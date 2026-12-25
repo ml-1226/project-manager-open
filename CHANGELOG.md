@@ -3,6 +3,9 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Scripts: a shorter way from nothing to the first result.** ▶ in the block builder now runs the script at once even when it asks for inputs (before: only scripts without inputs; with inputs you had to press a second ▶ in the tab); if a folder or file is still empty, the app says which one (message + line above the button, ▶ disabled) instead of failing in Python. Same hint on the Scripts page. The Scripts page shows the **Output** (and plots) right under the inputs, the code editor comes after (an order you saved yourself is kept). The new-script template is in the app language, starts with an empty output folder (no more non-existent `C:\PF_export\data`) and creates the folder itself. Tests: `tests/scripts-start.test.js`. No version bump.
+
 ## 1.5.0 – 2026-12-20
 - **🛡 Check of new input files (duplicates, suspicious changes).** When a file is added to an input (input detail, Scan inputs, drop on a project) the app checks it in the background – **rules only, no AI model, files are only read and nothing is changed**; the result is a warning (✕ to dismiss) in the Inputs tab and the project Overview, the tab label shows `⚠n`.
   **Duplicates:** same path in another input, same PDF text (fingerprint), same size + name, same size, same name apart from the revision mark (`rev B`, `v2`, `(1)`, `copy`) = new version / changed without a new revision.

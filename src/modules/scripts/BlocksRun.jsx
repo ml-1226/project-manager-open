@@ -4,7 +4,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { t } from "../../core/i18n.js";
 import { usePref } from "../../core/ui.jsx";
-import { parseScript, defaultOf, applyValues, pick, globRe } from "./spec.js";
+import { parseScript, defaultOf, applyValues, pick, globRe, missingInputs } from "./spec.js";
 import { explainLog } from "./hints.js";
 import { Form, PlotView } from "./Scripts.jsx";
 import { AiExplain, RunSummary } from "./AiBits.jsx";
@@ -66,13 +66,29 @@ export default function BlocksRun({ code, name, env, setEnv, actions, empty, blo
   };
   const missing = (meta.needs || []).filter(m => py?.mods && !py.mods[m]);
   const needDir = outKey && !outDir;
-  // ▶ in the builder header: a script without inputs starts at once, otherwise the form is shown first
+  // ▶ in the builder header = run at once. Folders / files still to choose → say which (the form is on the right);
+  // Python not checked yet → wait for it for a moment instead of doing nothing
+  const todo = useMemo(() => missingInputs(params, v, outKey), [params, v, outKey]);
+  const formRef = useRef(null);
   const lastGo = useRef(go);
+  const wantGo = useRef(0);
+  const tryGo = () => {
+    if (!wantGo.current) return;
+    if (Date.now() - wantGo.current > 8000 || run || empty || runtime !== "python") { wantGo.current = 0; return; }
+    if (todo.length) {
+      wantGo.current = 0;
+      actions.toast("📁 " + t("bkRunFill", { x: todo.map(p => p.label).join(", ") }));
+      formRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+      return;
+    }
+    if (!py || py.busy) return;
+    wantGo.current = 0;
+    if (!py.error && !needDir) start(dbg || final);
+  };
   useEffect(() => {
-    if (go === lastGo.current) return;
-    lastGo.current = go;
-    if (!run && !empty && runtime === "python" && params.length === 0 && py && !py.error && !needDir) start(dbg || final);
-  }, [go]); // eslint-disable-line
+    if (go !== lastGo.current) { lastGo.current = go; wantGo.current = Date.now(); }
+    tryGo();
+  }, [go, py]); // eslint-disable-line
   const plotRe = meta.plots ? globRe(meta.plots) : null;
 
   if (empty) return <p className="muted bk-tabempty">{t("bkRunEmpty")}</p>;
@@ -88,14 +104,15 @@ export default function BlocksRun({ code, name, env, setEnv, actions, empty, blo
         </div>
       ) : (
         <>
-          {params.length > 0 && <div className="bk-run-form"><h3>🎛 {t("bkRunInputs")}</h3><Form params={params} v={v} setV={setVals} /></div>}
+          {params.length > 0 && <div className="bk-run-form" ref={formRef}><h3>🎛 {t("bkRunInputs")}</h3><Form params={params} v={v} setV={setVals} /></div>}
           {params.length === 0 && <p className="muted">{t("bkRunNoInputs")}</p>}
           {needDir && <p className="warn-note">📁 {t("scNeedDir")}</p>}
+          {todo.length > 0 && <p className="warn-note">📁 {t("scNeedFill", { x: todo.map(p => p.label).join(", ") })}</p>}
           {blocked && <p className="warn-note">⚠ {t("bkRunWarn")}</p>}
           <div className="bk-run-go">
             {run
               ? <button className="danger" onClick={() => window.pm.call("script_cancel", { id: run })}>⏹ {t("scStop")}</button>
-              : <button className="primary sc-go" disabled={!py || !!py.error || needDir} onClick={() => start(dbg || final)}>▶ {t("scRunHere")}</button>}
+              : <button className="primary sc-go" disabled={!py || !!py.error || needDir || todo.length > 0} onClick={() => start(dbg || final)}>▶ {t("scRunHere")}</button>}
             {outDir && <button className="ghost" onClick={() => window.pm.openPath(outDir)}>📂 {t("scOpenOut")}</button>}
             {py && !py.busy && (py.error ? <span className="chip warn" title={py.error}>⚠ {t("scPyNo")}</span> : <span className="chip ok" title={py.exe}>✓ Python {py.version}</span>)}
           </div>

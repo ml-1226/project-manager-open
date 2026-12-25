@@ -212,7 +212,10 @@ export function globRe(glob, plot) {
   return new RegExp("^" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$", "i");
 }
 
-export const TEMPLATE = `"""My script – short description (first line is shown in the list)."""
+// a small first script: pick a folder, press Run, get PNG plots (Slovak texts for the Slovak UI)
+export const templateFor = lang => {
+  const sk = lang === "sk";
+  return `"""${sk ? "Môj skript – krátky popis (prvý riadok sa ukáže v zozname)." : "My script – short description (first line is shown in the list)."}"""
 # @pm name: My script
 # @pm icon: 🐍
 # @pm runtime: python
@@ -225,11 +228,12 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-OUT_DIR = r"C:\\PF_export\\data"                 # @in folder | Output folder | group=Files
-SBASE = 21.053                                   # @in float | S base | group=Grid; unit=MVA
-LABEL = "POC"                                    # @in str | Label | group=Grid
-PLOTS = ["sine", "square"]                       # @in plots | Plots | options="sine":Sine wave,"square":Square wave
+OUT_DIR = r"."                                   # @in folder | ${sk ? "Kam uložiť výsledky" : "Output folder"} | group=${sk ? "Súbory" : "Files"}
+SBASE = 21.053                                   # @in float | S base | group=${sk ? "Sieť" : "Grid"}; unit=MVA
+LABEL = "POC"                                    # @in str | ${sk ? "Označenie" : "Label"} | group=${sk ? "Sieť" : "Grid"}
+PLOTS = ["sine", "square"]                       # @in plots | ${sk ? "Grafy" : "Plots"} | options="sine":${sk ? "Sínusovka" : "Sine wave"},"square":${sk ? "Obdĺžnik" : "Square wave"}
 
+os.makedirs(OUT_DIR, exist_ok=True)
 t = np.linspace(0, 0.1, 1000)
 for name in PLOTS:
     y = np.sin(2 * np.pi * 50 * t) if name == "sine" else np.sign(np.sin(2 * np.pi * 50 * t))
@@ -239,6 +243,12 @@ for name in PLOTS:
     fig.savefig(os.path.join(OUT_DIR, "demo_%s.png" % name), dpi=150)
     print("saved", name)
 `;
+};
+export const TEMPLATE = templateFor("en");
+
+/** required inputs the user still has to choose: visible, not optional folders / files that are empty ("." = nothing yet) */
+export const missingInputs = (params, vals, skip = "") => params.filter(p => (p.type === "folder" || p.type === "file") && !p.optional && p.key !== skip
+  && condOk(p.when, vals) && ["", "."].includes(String(vals[p.key] ?? "").trim()));
 
 /** set header values (# @pm key: value) – replaces existing lines, new ones go after the docstring / at the top */
 export function setMeta(src, meta) {
