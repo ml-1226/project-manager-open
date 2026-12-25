@@ -7,6 +7,8 @@ The app checks the latest Release (Settings → Updates).
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
   right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the
   calculator button are smaller and quieter until you point at them and the page keeps more room under its last row; "Add a tool" in the side menu is no longer cut off.
+- **Files:** the preview pane is a narrow strip until you select a file (then it opens wide as before); a long path shows its end (the folder you are in) instead of cutting it off; the tool row
+  (filter, new folder, view) no longer breaks into three uneven rows. Task panel and task dialog: fields sit in columns only when each has room for its text (project names are no longer cut off).
 
 ## 1.5.0 – 2026-12-20
 - **🛡 Check of new input files (duplicates, suspicious changes).** When a file is added to an input (input detail, Scan inputs, drop on a project) the app checks it in the background – **rules only, no AI model, files are only read and nothing is changed**; the result is a warning (✕ to dismiss) in the Inputs tab and the project Overview, the tab label shows `⚠n`.
