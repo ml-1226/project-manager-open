@@ -16,5 +16,5 @@
 
 Changes are saved with **Save**. A template is used only when a new project is created; existing projects stay as they are. Command in Ctrl+K: “template”.
 
-## Fill an existing project (✨)
-The **✨** button in the project header: pick a template (the one matching the project's "Grid code" is suggested), check what will be added (milestones / tasks / inputs / folders) and confirm. It adds **only what the project is missing** – the same name = already there, nothing is overwritten or duplicated. Folders are created under the project folder (if set); existing ones stay.
+## Fill an existing project (📋)
+The **📋** button in the project header: pick a template (the one matching the project's "Grid code" is suggested), check what will be added (milestones / tasks / inputs / folders) and confirm. It adds **only what the project is missing** – the same name = already there, nothing is overwritten or duplicated. Folders are created under the project folder (if set); existing ones stay.

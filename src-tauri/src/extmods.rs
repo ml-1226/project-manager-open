@@ -22,7 +22,7 @@ fn read(p: &Path) -> Option<String> {
 }
 
 /// every module folder: { dir, source, manifest, code, manual, error }
-#[tauri::command]
+#[tauri::command(async)]
 pub fn modules_list(app: S) -> Value {
     let mut out = vec![];
     for (src, d) in dirs(&app) {

@@ -40,10 +40,16 @@ export function applyFilter(tasks, f, { today = isoDay(Date.now()), projects = [
 }
 
 /** hours logged on a task (time collection records with taskId) */
+const hoursByTask = new WeakMap(); // time array → Map(taskId → hours); the array is replaced when the data changes
 export function loggedHours(time, taskId) {
-  let s = 0;
-  for (const r of time || []) if (r.taskId === taskId) s += Number(r.hours) || 0;
-  return Math.round(s * 100) / 100;
+  if (!time || !taskId) return 0;
+  let m = hoursByTask.get(time);
+  if (!m) {
+    m = new Map();
+    for (const r of time) if (r.taskId) m.set(r.taskId, (m.get(r.taskId) || 0) + (Number(r.hours) || 0));
+    hoursByTask.set(time, m);
+  }
+  return Math.round((m.get(taskId) || 0) * 100) / 100;
 }
 
 /** estimate "2,5" / "2.5" / "2h" → hours or 0 */

@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { t, loc } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
-import { todayIso, isoDay } from "../../core/util.js";
+import { todayIso, isoDay, dtf, nf } from "../../core/util.js";
 import { usePref } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
 import { exportSheets } from "../../core/exporter.jsx";
@@ -15,8 +15,9 @@ export const parseHours = v => {
   const n = m ? Number(m[1]) + Number(m[2]) / 60 : Number(s);
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
 };
-export const fh = h => (Math.round((h || 0) * 100) / 100).toLocaleString(loc(), { maximumFractionDigits: 2 });
-const fd = iso => new Date(iso + "T12:00").toLocaleDateString(loc(), { weekday: "short", day: "numeric", month: "numeric" });
+const FH = { maximumFractionDigits: 2 }, FD = { weekday: "short", day: "numeric", month: "numeric" };
+export const fh = h => nf(FH).format(Math.round((h || 0) * 100) / 100);
+const fd = iso => dtf(FD).format(new Date(iso + "T12:00"));
 const sum = list => list.reduce((a, x) => a + (Number(x.hours) || 0), 0);
 
 /** hours of a project: scope, extra by state, budget */
@@ -226,15 +227,17 @@ export default function TimePage({ data, actions }) {
   return (
     <div className="page">
       <div className="page-head">
-        <h1>⏱ {t("hrTitle")}</h1>
+        <h1>{t("hrTitle")}</h1>
         <div className="seg">{["week", "month"].map(m => <button key={m} className={mode === m ? "on" : ""} onClick={() => setMode(m)}>{t("hrMode_" + m)}</button>)}</div>
         <button className="ghost" onClick={() => move(-1)}>‹</button><b className="tm-title">{title}</b><button className="ghost" onClick={() => move(1)}>›</button>
         <button className="ghost sm" onClick={() => setAnchor(todayIso())}>{t("calTodayBtn")}</button>
         <span className="sp" />
-        <select value={pf} onChange={e => setPf(e.target.value)}><option value="">{t("all_projects")}</option>{data.projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-        <select value={kf} onChange={e => setKf(e.target.value)}><option value="">{t("hrAllKinds")}</option><option value="scope">{t("hrScope")}</option><option value="extra">{t("hrExtra")}</option></select>
-        <button onClick={exportXlsx}>⬇ Export</button>
-        <button className="primary" onClick={() => actions.open("timeEdit", { entry: { projectId: pf, date: mode === "week" && todayIso() >= from && todayIso() <= to ? todayIso() : to < todayIso() ? to : from } })}>＋ {t("hrAdd")}</button>
+        <div className="ph-end">
+          <select value={pf} onChange={e => setPf(e.target.value)}><option value="">{t("all_projects")}</option>{data.projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+          <select value={kf} onChange={e => setKf(e.target.value)}><option value="">{t("hrAllKinds")}</option><option value="scope">{t("hrScope")}</option><option value="extra">{t("hrExtra")}</option></select>
+          <button onClick={exportXlsx}>⬇ Export</button>
+          <button className="primary" onClick={() => actions.open("timeEdit", { entry: { projectId: pf, date: mode === "week" && todayIso() >= from && todayIso() <= to ? todayIso() : to < todayIso() ? to : from } })}>＋ {t("hrAdd")}</button>
+        </div>
       </div>
       <div className="tm-sum">
         <div className="tm-card"><small>{t("hrTotal")}</small><b>{fh(sum(list))} h</b></div>

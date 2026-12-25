@@ -43,7 +43,7 @@ fn safe_name(n: &str) -> Result<String, String> {
 }
 
 /// every script: built-in, library (user), package (exe folder) and extra folders
-#[tauri::command]
+#[tauri::command(async)]
 pub fn script_lib_list(app: S, folders: Vec<String>) -> Value {
     let mut out = vec![];
     for (f, c) in BUILTIN {
@@ -65,7 +65,7 @@ pub fn script_lib_list(app: S, folders: Vec<String>) -> Value {
 }
 
 /// save into the user's library (new script, edited built-in, imported file); returns the path
-#[tauri::command]
+#[tauri::command(async)]
 pub fn script_lib_save(app: S, file: String, content: String, overwrite: Option<bool>) -> Result<String, String> {
     let dir = lib_dir(&app);
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -86,7 +86,7 @@ pub fn script_lib_save(app: S, file: String, content: String, overwrite: Option<
 }
 
 /// write back to a script file in a scanned folder (only *.py, only an existing file)
-#[tauri::command]
+#[tauri::command(async)]
 pub fn script_file_write(path: String, content: String) -> Result<(), String> {
     let p = PathBuf::from(&path);
     if !p.is_file() || !p.extension().map(|x| x.eq_ignore_ascii_case("py")).unwrap_or(false) {
@@ -96,7 +96,7 @@ pub fn script_file_write(path: String, content: String) -> Result<(), String> {
 }
 
 /// delete from the user's library only
-#[tauri::command]
+#[tauri::command(async)]
 pub fn script_lib_delete(app: S, file: String) -> Result<(), String> {
     let p = lib_dir(&app).join(safe_name(&file)?);
     if p.is_file() {
@@ -106,7 +106,7 @@ pub fn script_lib_delete(app: S, file: String) -> Result<(), String> {
 }
 
 /// rename a script in the user's library (fails if the new name exists); returns the new path
-#[tauri::command]
+#[tauri::command(async)]
 pub fn script_lib_rename(app: S, from: String, to: String) -> Result<String, String> {
     let dir = lib_dir(&app);
     let a = dir.join(safe_name(&from)?);

@@ -133,7 +133,7 @@ export default sdk => {
     const f = cur === "inputs" ? fi : fc, setF = cur === "inputs" ? setFi : setFc;
     const projects = data.projects.filter(p => p.status !== "done");
     return html`<div className="page trk">
-      <div className="page-head"><h1>📊 ${t("trkTitle")}</h1>
+      <div className="page-head"><h1>${t("trkTitle")}</h1>
         <div className="seg">
           ${has.inputs && html`<button className=${cur === "inputs" ? "on" : ""} onClick=${() => setTab("inputs")}>📥 ${t("trkInputs")}</button>`}
           ${has.comments && html`<button className=${cur === "comments" ? "on" : ""} onClick=${() => setTab("comments")}>💬 ${t("trkComments")}</button>`}
@@ -145,7 +145,13 @@ export default sdk => {
     </div>`;
   }
 
-  const open = d => inputRows(d, emptyFilter()).filter(r => r.late).length;
+  // the menu badge is asked on every render of the app: recount only when the inputs, projects or the day changed
+  let memo = null;
+  const open = d => {
+    const day = new Date().toDateString();
+    if (!memo || memo.inputs !== d.inputs || memo.projects !== d.projects || memo.day !== day) memo = { inputs: d.inputs, projects: d.projects, day, n: inputRows(d, emptyFilter()).filter(r => r.late).length };
+    return memo.n;
+  };
   return {
     id: "trackers",
     order: 44,

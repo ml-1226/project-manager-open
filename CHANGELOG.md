@@ -3,6 +3,35 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## 1.6.0 – 2026-12-25
+- **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
+  right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the
+  calculator button are smaller and quieter until you point at them and the page keeps more room under its last row; "Add a tool" in the side menu is no longer cut off.
+- **Files:** the preview pane is a narrow strip until you select a file (then it opens wide as before); a long path shows its end (the folder you are in) instead of cutting it off; the tool row
+  (filter, new folder, view) no longer breaks into three uneven rows. Task panel and task dialog: fields sit in columns only when each has room for its text (project names are no longer cut off).
+- **Scripts: a shorter way from nothing to the first result.** ▶ in the block builder now runs the script at once even when it asks for inputs (before: only scripts without inputs; with inputs you had to press a second ▶ in the tab); if a folder or file is still empty, the app says which one (message + line above the button, ▶ disabled) instead of failing in Python. Same hint on the Scripts page. The Scripts page shows the **Output** (and plots) right under the inputs, the code editor comes after (an order you saved yourself is kept). The new-script template is in the app language, starts with an empty output folder (no more non-existent `C:\PF_export\data`) and creates the folder itself. Tests: `tests/scripts-start.test.js`.
+- **Three new SDK modules** (`plugins/`, no core change, no Rust; all local, nothing is sent or changed by itself):
+  - **📌 Assumptions and decisions** (`assume`, project tab *Assumptions*, Ctrl+K → New assumption). What the study rests on: assumptions and decisions with a state *to be confirmed → confirmed → rejected* (who, when, source, note), quick add with Enter,
+    filters, **✉ Ask for confirmation** (draft e-mail with the open ones, never sent by itself) and export for the report appendix (table to the clipboard, `.md`, Excel). Project overview card + a line in the morning summary while something waits for confirmation.
+  - **☑ Checklists** (`checklists`, project tab *Checklists*, Ctrl+K → Start list). Your own repeatable lists (model check before simulation, before sending a report, project start …): templates edited as one item per line,
+    *Add example lists* inserts three basic ones; a started list is a copy on the project with ticks (date), progress, own items, copy as text; unfinished lists on the project overview. Quick ticking never loses a click.
+  - **🌙 End of day / ↩ Where I stopped** (`resume`, Today). One sentence per project in the evening (projects with hours / changed tasks today are offered), unfinished *My day* tasks can move to the next working day, today's hours with *Log hours*.
+    In the morning the card *Where I stopped* on Today, the project overview and the morning summary bring it back.
+  - Tests: `tests/assume.test.js`, `tests/checklists.test.js`, `tests/resume.test.js`.
+- **✨ AI features tuned** (measured on the real Qwen3-1.7B, no new modules). **One mark:** ✨ = uses the AI, 💡 = rules only (the old 🤖 and the ✨ on non-AI buttons – project template, suggest in Library / Scan / Documents, animations – are gone). **One place:**
+  Settings → **AI** now holds the model, AI at work, translate / summarise and the auto day plan. **Prompts:** *morning summary* (days in whole words – "12 d" was read as 12 December, language also in the user message, every overdue item named; sentences the data do not support, invented times and the date header
+  are dropped, nothing reliable left = the plain morning line stays); *translation* (the text goes bare as the user message – with `<data>` tags the model returned the original or kept the tags); *summary* (language of the text, no greeting / signature, name of the greeting cut);
+  a looping answer ("zabezpečenia zabezpečenia …") is cut off in `aiAsk`. Tests: `trimLoop`, `groundBrief`, prompts.
+- **⚡ Speed (start, page switching, saving).** Measured in the browser preview with 3 000 tasks, 1 500 inputs, 60 projects and the CPU slowed 4×: start **5.5 s → 1.4 s**, Tasks page **1.6 s → 0.13 s**, Today **0.9 s → 0.13 s**.
+  - Dates, times and numbers are formatted with cached `Intl` formatters (`dtf`, `nf`, `coll` in `core/util.js`; `date.toLocaleDateString(loc, options)` builds a new formatter on every call – 130–220 ms per page with a few thousand rows), the text sorts use one collator.
+  - **Boxes** (Today, project overview …) no longer measure every panel again after each render (a forced layout of the whole page each time); lookups per card are O(1) (`byId`, hours per task).
+  - Long lists show the first rows and **Show more (n)**: the board columns (40; the Done column grows for years), Today → My tasks (30 / 30 / 15). The menu badge of the trackers is counted only when inputs, projects or the day change.
+  - The start-up bundle is 27 % smaller (script page and its code editor load when opened; the scheduler window `scriptJobs` is an overlay on demand).
+  - Backend: all data commands (collections, documents, files, UI state, backups, module list, script library, file helpers) run on worker threads instead of the window's main thread – saving no longer freezes the window; the UI sends them in order through one queue
+    (`tauri-bridge.js`), so "save, then read" behaves as before. The data files are read into the cache while the web view starts, the scratch-folder clean-up runs in the background, a write no longer parses the old file again to keep it as `.bak`
+    (only a file this program read or wrote itself skips that check; a damaged file never replaces the good `.bak` – tests added).
+  - Tests: `tests/perf-helpers.test.js` (formatters equal `toLocale*String`, collator, id maps, hours), `store::tests` (backup rule, warm-up).
+
 ## 1.5.0 – 2026-12-20
 - **🛡 Check of new input files (duplicates, suspicious changes).** When a file is added to an input (input detail, Scan inputs, drop on a project) the app checks it in the background – **rules only, no AI model, files are only read and nothing is changed**; the result is a warning (✕ to dismiss) in the Inputs tab and the project Overview, the tab label shows `⚠n`.
   **Duplicates:** same path in another input, same PDF text (fingerprint), same size + name, same size, same name apart from the revision mark (`rev B`, `v2`, `(1)`, `copy`) = new version / changed without a new revision.

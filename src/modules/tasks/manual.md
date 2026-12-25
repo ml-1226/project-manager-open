@@ -37,3 +37,5 @@ Nad tabuľou (Úlohy aj záložka Úlohy v projekte): hľadanie (názov, popis, 
 
 ## Štítky
 Úloha má **štítky** (napr. PPC, FRT) – v dialógu / paneli pod poľami, na karte ako `#PPC`. Hľadanie v úlohách aj Ctrl+K ich berie do úvahy (`#frt`). Pod poľom sa objavujú **návrhy** (bodkované štítky) z tvojich už používaných štítkov a skratiek v názve; pri rýchlej úlohe (Ctrl+N) aj počas písania. Klik = pridať, × = nenavrhovať, **Pridať všetky**. **✨ AI štítky** (zapnutá AI) vyberie z tvojich štítkov a môže navrhnúť pár nových. Nič sa nepridá samo.
+
+Dlhé zoznamy ukážu prvých pár riadkov (stĺpec tabule 40 kariet, na stránke Dnes 30 + 30 + 15); zvyšok ukáže **Zobraziť ďalšie (n)**. Počty v hlavičke stĺpca ostávajú celkové.

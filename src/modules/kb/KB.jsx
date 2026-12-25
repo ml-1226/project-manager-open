@@ -1,5 +1,6 @@
 // Knowledge base (lessons learned): short findings with tags – "PPC Q(U): watch the droop sign…", searchable (Ctrl+K),
 // optionally from a project. List on the left, editor on the right.
+import { fmtDay } from "../../core/util.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { t, loc } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
@@ -40,14 +41,14 @@ export default function KBPage({ data, actions, route }) {
   const pname = id => data.projects.find(p => p.id === id)?.name;
   return (
     <div className="page page-full">
-      <div className="page-head"><h1>💡 {t("kb")}</h1><input value={q} placeholder={t("search")} onChange={e => setQ(e.target.value)} /><span className="sp" /><button className="primary" onClick={add}>＋ {t("kbNew")}</button></div>
+      <div className="page-head"><h1>{t("kb")}</h1><input value={q} placeholder={t("search")} onChange={e => setQ(e.target.value)} /><span className="sp" /><button className="primary" onClick={add}>＋ {t("kbNew")}</button></div>
       {tags.length > 0 && <div className="kb-tags"><button className={"chip" + (!tag ? " on" : "")} onClick={() => setTag("")}>{t("all")}</button>{tags.map(x => <button key={x} className={"chip" + (tag === x ? " on" : "")} onClick={() => setTag(tag === x ? "" : x)}>#{x}</button>)}</div>}
       <div className="kb">
         <div className="kb-list">
           {list.map(x => (
             <button key={x.id} className={"note-item" + (x.id === sel ? " on" : "")} onClick={() => setSel(x.id)}>
               <b>{x.title || t("untitled")}</b>
-              <small>{tagsOf(x.tags).map(g => "#" + g).join(" ")}{x.projectId ? " · " + (pname(x.projectId) || "") : ""} · {new Date(x.updated || x.created).toLocaleDateString(loc())}</small>
+              <small>{tagsOf(x.tags).map(g => "#" + g).join(" ")}{x.projectId ? " · " + (pname(x.projectId) || "") : ""} · {fmtDay(x.updated || x.created)}</small>
             </button>
           ))}
           {!list.length && all.length > 0 && <div className="empty">{t("search_none")}</div>}

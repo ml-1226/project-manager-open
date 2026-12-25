@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { t } from "../../core/i18n.js";
 import { todayIso, isoDay, DAY } from "../../core/util.js";
+import { useLimit } from "../../core/more.jsx";
 import { TaskCard, Kanban, TasksViewSwitch, FilterBar, PanelSwitch, useTaskFilter } from "./Tasks.jsx";
 
 // Today: "My day" – the tasks you picked for today (drag a task here, or ☀ in the task); suggestions below
@@ -53,30 +54,43 @@ export function MyDay({ data, actions }) {
 export function TodayTasks({ data, actions }) {
   const today = todayIso();
   const week = isoDay(Date.now() + 7 * DAY);
-  const open = data.tasks.filter(x => x.status !== "done");
-  const now = open.filter(x => x.due && x.due <= today);
-  const soon = open.filter(x => x.due && x.due > today && x.due <= week).sort((a, b) => a.due.localeCompare(b.due));
-  const doing = open.filter(x => x.status === "doing" && !now.includes(x));
-  const soonList = soon.filter(x => !doing.includes(x));
-  // everything else that is still open – no due date or due later (so the panel never looks empty while work exists)
-  const later = open.filter(x => !now.includes(x) && !doing.includes(x) && !soonList.includes(x))
-    .sort((a, b) => (a.due || "9").localeCompare(b.due || "9") || (b.priority || 0) - (a.priority || 0));
+  // one pass; Sets instead of list.includes (was quadratic in the number of open tasks)
+  const { now, doing, soonList, later } = useMemo(() => {
+    const now = [], doing = [], soonList = [], later = [];
+    for (const x of data.tasks) {
+      if (x.status === "done") continue;
+      if (x.due && x.due <= today) now.push(x);
+      else if (x.status === "doing") doing.push(x);
+      else if (x.due && x.due <= week) soonList.push(x);
+      else later.push(x);
+    }
+    soonList.sort((a, b) => a.due.localeCompare(b.due));
+    // everything else that is still open – no due date or due later (so the panel never looks empty while work exists)
+    later.sort((a, b) => (a.due || "9").localeCompare(b.due || "9") || (b.priority || 0) - (a.priority || 0));
+    return { now, doing, soonList, later };
+  }, [data.tasks, today, week]);
+  const [nowShown, nowMore] = useLimit(useMemo(() => [...now, ...doing], [now, doing]), 30);
+  const [soonShown, soonMore] = useLimit(soonList, 30);
+  const [laterShown, laterMore] = useLimit(later, 15);
   return (
     <section className="panel">
       <h2>☑️ {t("myTasks")} <em>{now.length + doing.length}</em></h2>
       <div className="stack">
-        {[...now, ...doing].map(x => <TaskCard key={x.id} task={x} data={data} actions={actions} showProject />)}
+        {nowShown.map(x => <TaskCard key={x.id} task={x} data={data} actions={actions} showProject />)}
+        {nowMore}
         {!now.length && !doing.length && <div className="empty">{t("nothing")}</div>}
       </div>
       <h3>{t("upcoming")}</h3>
       <div className="stack">
-        {soonList.map(x => <TaskCard key={x.id} task={x} data={data} actions={actions} showProject />)}
+        {soonShown.map(x => <TaskCard key={x.id} task={x} data={data} actions={actions} showProject />)}
+        {soonMore}
         {!soonList.length && <div className="empty">{t("nothing")}</div>}
       </div>
       {later.length > 0 && <>
         <h3>{t("tasksLater")} <em className="muted">{later.length}</em></h3>
         <div className="stack">
-          {later.map(x => <TaskCard key={x.id} task={x} data={data} actions={actions} showProject />)}
+          {laterShown.map(x => <TaskCard key={x.id} task={x} data={data} actions={actions} showProject />)}
+          {laterMore}
         </div>
       </>}
     </section>

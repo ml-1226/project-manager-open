@@ -22,7 +22,7 @@ A library of Python scripts with an input form, code editor, output and plots. A
 - **Inputs** – the form from the markers, ↺ restores the values of the script; **▶ Run here** (bundled Python). For PF scripts the app **generates the code with your values**: **⧉ Copy code** (paste into a Python script in PF) or **💾 Save .py**. Optional **link to a script in PF** – the app writes the code into the file the ComPython in the project points to. **▶ Run in PowerFactory – without GUI** (engine mode, advanced).
 - **Code** – editor with highlighting; 🔒/🔓 lock, 💾 Save (`Ctrl+S`), ↶ Discard, 🏷 Mark (adds markers), ⧉ code with your values, ⬇ .py.
 - **Plots** – a box per selected plot; ↗ open, 📂 folder.
-- **Output** – the run log.
+- **Output** – the run log; it sits right under the Inputs (then Plots, Code and Run history). Until a required folder or file is chosen, ▶ is disabled and the line above it says what is missing.
 
 ### Markers in a script
 
@@ -61,7 +61,7 @@ The field is one big button – a click opens the picker. Right below it you see
 0. **A ready-made recipe** – on the blank page pick e.g. "Merge every CSV of a folder" or "Chart from a CSV" and just tweak it.
 1. **＋ Add a block** – pick from the list (Files, Data, Charts, Flow, PowerFactory, Other; search on top). Shortcuts: **/** opens the picker, **＋** between the cards inserts a block exactly there.
 2. **Fill it in.** Variables from the previous blocks are picked from a list (a new block takes the latest suitable one itself); you can rename a new variable (the "→ Save as" field at the bottom of the card) – the later blocks follow.
-3. **▶ Run** on top – the script runs right in the builder (the **Run** tab on the right: inputs, output, plots, 📦 install of missing packages). **💾 Save** puts it into *My library* as a plain `.py` (marked 🧩).
+3. **▶ Run** on top – the script runs right in the builder, even when it asks for inputs (if a folder or file still has to be chosen, the app says which; the **Run** tab on the right: inputs, output, plots, 📦 install of missing packages). **💾 Save** puts it into *My library* as a plain `.py` (marked 🧩).
 
 The script name is typed straight into the title. A card shows its step number, an icon and a **one-line summary** of its settings; click the title to collapse a card (**Collapse all** on top).
 
@@ -123,7 +123,7 @@ Under the output a **💡 What happened** card explains the error in plain words
 
 ### What came out (📊)
 After a **successful** run there is a **What came out** box under the output. Write one limit per line into **Limits** (optional), e.g. `U 0.9 .. 1.1`, `I_line <= 100`, `THD < 5`. The program finds lines `name = number` in the log (e.g. `U_bus1 = 1.07`) and **at once** shows the values outside the limit (⚠). A limit that was not found in the log is marked **?** – this is not “OK”, nothing was checked. The check is plain code, not the AI, and works without it.
-With the local AI switched on, a short summary (3–5 sentences: what was computed, the key numbers, what needs attention; it **repeats** the limit check) is made **by itself** after every successful run – no click, also for runs from the scheduler or the project card. It is stored with the run, so you also see it in **Runs and comparison** (together with "outside limits: n"). Numbers in the text that are not in the log get a warning. Turn it off with **Summarise automatically after every run** (otherwise the model loads by itself after a run); the **🤖 Summarise the result** button then stays. The limits are remembered per script.
+With the local AI switched on, a short summary (3–5 sentences: what was computed, the key numbers, what needs attention; it **repeats** the limit check) is made **by itself** after every successful run – no click, also for runs from the scheduler or the project card. It is stored with the run, so you also see it in **Runs and comparison** (together with "outside limits: n"). Numbers in the text that are not in the log get a warning. Turn it off with **Summarise automatically after every run** (otherwise the model loads by itself after a run); the **✨ Summarise the result** button then stays. The limits are remembered per script.
 
 ### What does it do? (❔)
-Every block of the builder has a **❔** button. It shows what the block is for, its settings in words, the **variables it creates** and the **Python of this block** (open “🐍”). It works without AI. With the AI the button **🤖 Explain it simply** describes exactly this block with your settings in a few sentences. A sentence with a number that is not in the settings is dropped; the answer is plain text, nothing is run.
+Every block of the builder has a **❔** button. It shows what the block is for, its settings in words, the **variables it creates** and the **Python of this block** (open “🐍”). It works without AI. With the AI the button **✨ Explain it simply** describes exactly this block with your settings in a few sentences. A sentence with a number that is not in the settings is dropped; the answer is plain text, nothing is run.

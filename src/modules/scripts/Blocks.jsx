@@ -498,7 +498,7 @@ function BlockCard({ b, parent, i, n, num }) {
   );
 }
 
-// "describe what you want": keywords → a chain of blocks (offline); 🤖 with the optional local AI model
+// "describe what you want": keywords → a chain of blocks (offline); ✨ with the optional local AI model
 function Describe({ defs, lang, onUse }) {
   const [q, setQ] = useState("");
   const [res, setRes] = useState(undefined);
@@ -518,7 +518,7 @@ function Describe({ defs, lang, onUse }) {
       <div className="inline">
         <input className="grow" value={q} placeholder={t("bkDescribePh")} onChange={e => { setQ(e.target.value); setRes(undefined); setAi(null); }} onKeyDown={e => e.key === "Enter" && go()} />
         <button onClick={go} disabled={!q.trim() || !!ai?.busy}>{t("bkDescribeGo")}</button>
-        {aiReady && <button onClick={goAi} disabled={!q.trim() || !!ai?.busy} title={t("bkAiHint")}>🤖 {t("bkAiGo")}</button>}
+        {aiReady && <button onClick={goAi} disabled={!q.trim() || !!ai?.busy} title={t("bkAiHint")}>✨ {t("bkAiGo")}</button>}
       </div>
       {ai?.busy && <p className="muted">⏳ {t("bkAiBusy")}</p>}
       {ai?.error && <p className="warn-note">⚠ {t("aiErr", { msg: ai.error })}</p>}

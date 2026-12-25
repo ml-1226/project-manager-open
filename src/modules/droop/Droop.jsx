@@ -65,7 +65,7 @@ export default function Droop({ data, actions }) {
   return (
     <div className="page droop">
       <div className="page-head">
-        <h1>〰 {t("droop")}</h1>
+        <h1>{t("droop")}</h1>
         <input value={c.name} placeholder={t("xgName")} onChange={e => set({ name: e.target.value })} />
         <span className="sp" />
         <Presets kind="droop" value={c} onLoad={x => setC({ ...DEF, ...x })} data={data} actions={actions} />

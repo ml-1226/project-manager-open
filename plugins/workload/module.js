@@ -25,7 +25,7 @@ export default sdk => {
     const max = Math.max(1, ...rows.map(r => Math.max(r.capW, r.est)));
     const noDate = (data.tasks || []).filter(x => x.status !== "done" && !x.due && Number(x.est));
     return html`<div className="page">
-      <div className="page-head"><h1>📈 ${t("workload")}</h1>
+      <div className="page-head"><h1>${t("workload")}</h1>
         <label className="inl">${t("wlCap")}<input className="tm-bin" inputMode="decimal" value=${cap} onChange=${e => setCap(e.target.value.replace(",", "."))} /> h</label>
         <select value=${weeks} onChange=${e => setWeeks(Number(e.target.value))}>${[4, 8, 12, 16].map(n => html`<option key=${n} value=${n}>${n} ${t("wlWeeks")}</option>`)}</select>
       </div>

@@ -26,8 +26,30 @@ export async function aiReady() {
  *  schema (JSON schema) → the model can only answer with matching JSON. */
 export async function aiAsk({ system, user, schema = null, maxTokens = 512 }) {
   if (!aiEnabled()) throw new Error("AI is off");
-  return window.pm.call("ai_ask", { system, user, schema, maxTokens, idleMin: aiIdleMin(), device: aiDevice() });
+  const a = await window.pm.call("ai_ask", { system, user, schema, maxTokens, idleMin: aiIdleMin(), device: aiDevice() });
+  return schema ? a : trimLoop(a);
 }
+
+/** a small quantised model sometimes falls into a loop ("zabezpečenia zabezpečenia …"): cut the text where the loop starts
+ *  (a word 4× in a row, two words 3× in a row, three words 2× in a row), "" when nothing useful is left before it */
+export function trimLoop(text) {
+  const s = String(text ?? "");
+  const w = [...s.matchAll(/\S+/g)];
+  const key = m => m[0].toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  for (let i = 0; i < w.length; i++) {
+    const a = key(w[i]);
+    if (a.length > 2 && [1, 2, 3].every(k => w[i + k] && key(w[i + k]) === a)) return cut(s, w[i + 1].index);
+    if (i + 5 < w.length && [0, 1, 2].every(k => key(w[i + k]) && key(w[i + k]) === key(w[i + 3 + k])) && [0, 1, 2].some(k => key(w[i + k]).length > 2)) return cut(s, w[i + 3].index);
+    if (i + 5 < w.length && [0, 1].every(k => key(w[i + k]) && key(w[i + k]) === key(w[i + 2 + k]) && key(w[i + k]) === key(w[i + 4 + k])) && [0, 1].some(k => key(w[i + k]).length > 2)) return cut(s, w[i + 2].index);
+  }
+  return s;
+}
+const cut = (s, at) => {
+  const x = s.slice(0, at).trimEnd();
+  const end = Math.max(x.lastIndexOf(". "), x.lastIndexOf("! "), x.lastIndexOf("? "), /[.!?…]$/.test(x) ? x.length - 1 : -1);
+  const keep = end >= 25 ? x.slice(0, end + 1) : x;
+  return keep.length < 25 ? "" : keep.trim();
+};
 
 /** like aiAsk with a schema, returns the parsed object (null when the answer is not valid JSON) */
 export async function aiJson(o) {

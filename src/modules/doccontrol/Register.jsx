@@ -47,7 +47,7 @@ function EntryModal({ item, data, actions, close }) {
         <div className="form-grid">
           <label>{t("rgDate")}<input type="date" value={v.date} onChange={e => set({ date: e.target.value })} /></label>
           <label>{t("dcIdInt")}<div className="inline nowrap"><input value={v.internal} placeholder={t("dcIdIntPh")} onChange={e => set({ internal: e.target.value })} />
-            <button className="ghost sm" onClick={() => set({ internal: suggestInternal([...(data.docctl || []), ...(data.submissions || []).map(s => ({ idInternal: s.internal }))]) })}>✨</button></div></label>
+            <button className="ghost sm" onClick={() => set({ internal: suggestInternal([...(data.docctl || []), ...(data.submissions || []).map(s => ({ idInternal: s.internal }))]) })}>💡</button></div></label>
           <label>{t("project")}<select value={v.projectId} onChange={e => set({ projectId: e.target.value })}><option value="">—</option>{data.projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         </div>
         <label>{t("dcNote")}<input value={v.note} onChange={e => set({ note: e.target.value })} /></label>
@@ -109,7 +109,7 @@ export default function Register({ data, actions }) {
   return (
     <div className="page rg">
       <div className="page-head">
-        <h1>📤 {t("register")}</h1>
+        <h1>{t("register")}</h1>
         <div className="seg">{(years.length ? years : [y]).map(yy => <button key={yy} className={yy === y ? "on" : ""} onClick={() => setYear(yy)}>{yy}</button>)}</div>
         <input value={q} placeholder={t("search")} onChange={e => setQ(e.target.value)} />
         <select value={pf} onChange={e => setPf(e.target.value)}><option value="">{t("all_projects")}</option>{data.projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>

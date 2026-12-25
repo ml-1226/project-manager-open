@@ -1,5 +1,6 @@
 // History of one record (or one note text): versions with the changed fields, restore. OneDrive conflicts banner.
 // Comparing two saved calculations (presets) side by side.
+import { dtf, fmtTime } from "../../core/util.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { t, loc } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
@@ -8,7 +9,8 @@ import { registry } from "../../core/registry.js";
 import { ask } from "../../core/dialog.jsx";
 import { WATCH } from "./changes.js";
 
-const when = ms => new Date(ms).toLocaleString(loc(), { day: "numeric", month: "numeric", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+const WHEN = { day: "numeric", month: "numeric", year: "2-digit", hour: "2-digit", minute: "2-digit" };
+const when = ms => dtf(WHEN).format(new Date(ms));
 const useEsc = close => useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
 const short = v => { const s = typeof v === "string" ? v : JSON.stringify(v); return s == null ? "—" : s.length > 90 ? s.slice(0, 90) + "…" : s || "—"; };
 const IGN = new Set(["updated", "created", "id"]);
@@ -21,9 +23,9 @@ const dayLabel = ms => {
   const d = new Date(ms), n = new Date(), s = x => x.toDateString();
   if (s(d) === s(n)) return t("chToday");
   if (s(d) === s(new Date(n.getTime() - 864e5))) return t("chYesterday");
-  return d.toLocaleDateString(loc(), { day: "numeric", month: "long", year: d.getFullYear() === n.getFullYear() ? undefined : "numeric" });
+  return dtf({ day: "numeric", month: "long", year: d.getFullYear() === n.getFullYear() ? undefined : "numeric" }).format(d);
 };
-const hhmm = ms => new Date(ms).toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" });
+const hhmm = ms => fmtTime(ms);
 /** one value as a person reads it: "Hotovo" instead of "done", a project name instead of its id */
 function showVal(col, k, v, data) {
   if (v === "" || v == null) return "—";

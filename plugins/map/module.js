@@ -216,7 +216,7 @@ export default sdk => {
 
     return html`<div className="page page-full mp-page">
       <div className="page-head">
-        <h1>🗺 ${t("mpTitle")}</h1>
+        <h1>${t("mpTitle")}</h1>
         <span className="sub">${placed.length} / ${projects.length} ${t("mpPlaced")}</span>
         <span className="sp"></span>
         <div className="seg sm"><button className=${!all ? "on" : ""} onClick=${() => setAll(false)}>${t("mpOpenOnly")}</button><button className=${all ? "on" : ""} onClick=${() => setAll(true)}>${t("mpAll")}</button></div>

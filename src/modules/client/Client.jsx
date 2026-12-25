@@ -3,12 +3,13 @@
 import React, { useEffect, useState } from "react";
 import { t, loc } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
-import { todayIso } from "../../core/util.js";
+import { todayIso, dtf } from "../../core/util.js";
 import { ask } from "../../core/dialog.jsx";
 import { composeMail } from "../../core/mail.js";
 
 const useEsc = close => useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
-const fd = iso => (iso ? new Date(iso + "T12:00").toLocaleDateString(loc(), { day: "numeric", month: "numeric" }) : "");
+const FD = { day: "numeric", month: "numeric" };
+const fd = iso => (iso ? dtf(FD).format(new Date(iso + "T12:00")) : "");
 export const waitDays = r => (r.asked ? Math.floor((Date.now() - new Date(r.asked + "T12:00")) / 864e5) : 0);
 export const RFI_DAYS = 7;
 export const lateRfi = d => (d.rfi || []).filter(r => r.status !== "answered" && waitDays(r) >= (Number(d.settings?.rfiDays) || RFI_DAYS));
@@ -86,7 +87,7 @@ export default function ContactsPage({ data, actions }) {
   const groups = list.reduce((a, c) => ((a[c.company || "—"] ||= []).push(c), a), {});
   return (
     <div className="page">
-      <div className="page-head"><h1>👥 {t("ctTitle")}</h1><input value={q} placeholder={t("search")} onChange={e => setQ(e.target.value)} /><span className="sp" />
+      <div className="page-head"><h1>{t("ctTitle")}</h1><input value={q} placeholder={t("search")} onChange={e => setQ(e.target.value)} /><span className="sp" />
         <button className="primary" onClick={() => actions.open("contactEdit", { item: {} })}>＋ {t("ctNew")}</button></div>
       {Object.entries(groups).map(([co, cs]) => (
         <section key={co} className="panel">

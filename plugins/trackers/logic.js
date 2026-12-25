@@ -7,6 +7,7 @@ export const CM_ALL = ["open", "work", "answered", "closed"];
 /** a requested input nobody answered for this many days needs a reminder */
 export const CHASE_DAYS = 7;
 
+const NAME = new Intl.Collator(undefined, { sensitivity: "base" }); // one collator – localeCompare with options builds a new one per comparison
 const iso = ms => new Date(ms - new Date(ms).getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const daysBetween = (a, b) => Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / DAY);
 
@@ -28,7 +29,7 @@ export function inputRows(data, f = emptyFilter(), today = iso(Date.now())) {
   return rows.filter(r => (!f.project || r.projectId === f.project) && (f.status ? r.status === f.status : !f.openOnly || r.open)
     && (!f.late || r.late) && (!f.chase || r.chase) && (!f.provider || (r.provider || "") === f.provider)
     && (!q || `${r.name} ${r.description || ""} ${r.provider || ""} ${r.category || ""} ${r.notes || ""} ${r.project.name}`.toLowerCase().includes(q)))
-    .sort((a, b) => a.project.name.localeCompare(b.project.name, undefined, { sensitivity: "base" }) || (b.late - a.late) || (a.due || "9").localeCompare(b.due || "9") || (a.order || 0) - (b.order || 0));
+    .sort((a, b) => NAME.compare(a.project.name, b.project.name) || (b.late - a.late) || (a.due || "9").localeCompare(b.due || "9") || (a.order || 0) - (b.order || 0));
 }
 
 export function inputSummary(rows) {
@@ -48,7 +49,7 @@ export function commentRows(data, f = emptyFilter(), now = Date.now()) {
     return { ...c, status: st, round: c.round || 1, open, project: proj.get(c.projectId), age: c.created ? Math.max(0, Math.floor((now - c.created) / DAY)) : 0, noAnswer: open && !String(c.response || "").trim() };
   }).filter(r => (!f.project || r.projectId === f.project) && (f.status ? r.status === f.status : !f.openOnly || r.open) && (!f.round || r.round === Number(f.round))
     && (!q || `${r.ref || ""} ${r.clause || ""} ${r.by || ""} ${r.comment || ""} ${r.response || ""} ${r.project.name}`.toLowerCase().includes(q)))
-    .sort((a, b) => a.project.name.localeCompare(b.project.name, undefined, { sensitivity: "base" }) || a.round - b.round || (a.order || 0) - (b.order || 0));
+    .sort((a, b) => NAME.compare(a.project.name, b.project.name) || a.round - b.round || (a.order || 0) - (b.order || 0));
 }
 
 export function commentSummary(rows) {

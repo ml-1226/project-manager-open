@@ -3,10 +3,10 @@
 // The page is a workspace of movable, resizable, lockable windows: inputs, code editor, output, plots.
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./blocks.css";
-import { t } from "../../core/i18n.js";
+import { t, loc } from "../../core/i18n.js";
 import { usePref } from "../../core/ui.jsx";
 import Boxes, { BoxesBar } from "../../core/Boxes.jsx";
-import { parseScript, defaultOf, applyValues, condOk, pick, globRe, annotate, setMeta, TEMPLATE } from "./spec.js";
+import { parseScript, defaultOf, applyValues, condOk, pick, globRe, annotate, setMeta, templateFor, missingInputs } from "./spec.js";
 import Menu from "../../core/Menu.jsx";
 import { engineShim } from "./defs.js";
 import CodeEditor from "./CodeEditor.jsx";
@@ -23,6 +23,7 @@ import RunsBox from "./Runs.jsx";
 import { trackRun } from "./history.js";
 
 const Blocks = lazy(() => import("./Blocks.jsx"));
+const lang = () => (loc() === "sk-SK" ? "sk" : "en");
 const isAbs = x => /^([A-Za-z]:[\\/]|\\\\|\/)/.test(String(x || "").trim());
 
 // route { view: "scripts", script, tool: true } = a script added to the menu as a tool: only that script, no list
@@ -108,7 +109,7 @@ function ScriptsPage({ data, actions, route }) {
   };
   const newScript = async () => {
     const name = await askText(t("scNameQ"), "my_script");
-    if (name) await addScript(name, TEMPLATE.replace("# @pm name: My script", "# @pm name: " + name.replace(/\.py$/i, "")));
+    if (name) await addScript(name, templateFor(lang()).replace("# @pm name: My script", "# @pm name: " + name.replace(/\.py$/i, "")));
   };
 
   // script management (works for every source; what is possible depends on where the file lives)
@@ -158,7 +159,7 @@ function ScriptsPage({ data, actions, route }) {
     <div className="page scripts">
       {toolId ? (
         <div className="page-head">
-          <h1>{cur ? `${cur.parsed.meta.icon} ${cur.parsed.meta.name}` : "🧪 " + t("scripts")}</h1>
+          <h1>{cur ? `${cur.parsed.meta.icon} ${cur.parsed.meta.name}` : t("scripts")}</h1>
           <span className="sp" />
           {cur && <button className="ghost" onClick={() => { setSel(cur.id); actions.go({ view: "scripts" }); }}>🧪 {t("scOpenInScripts")}</button>}
           <button className="ghost" onClick={() => actions.removeTool("script:" + toolId, cur?.parsed.meta.name)}>📌 {t("scRemoveTool")}</button>
@@ -166,7 +167,7 @@ function ScriptsPage({ data, actions, route }) {
         </div>
       ) : (
       <div className="page-head">
-        <h1>🧪 {t("scripts")}</h1>
+        <h1>{t("scripts")}</h1>
         <span className="sp" />
         <BoxesBar id="scripts" />
         <button className="primary" title={t("bkBuildHint")} onClick={() => actions.go({ view: "scripts", builder: true })}>🧩 {t("bkBuild")}</button>
@@ -306,13 +307,14 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
   };
   const missing = (meta.needs || []).filter(m => py?.mods && !py.mods[m]);
   const needDir = outKey && !outDir;
+  const todo = useMemo(() => missingInputs(params, v, outKey), [params, v, outKey]);   // folders / files still to choose
 
   // ---- panels
   const runBox = runtime === "pf" ? <PfRun file={s.file} code={code} env={env} setEnv={setEnv} start={start} run={run} actions={actions} /> : (
     <div className="sc-run">
       <div className="inline">
         {run ? <button className="danger" onClick={() => window.pm.call("script_cancel", { id: run })}>⏹ {t("scStop")}</button>
-          : <button className="primary sc-go" disabled={!py || !!py.error || needDir} onClick={() => start(env.python, code)}>▶ {t("scRunHere")}</button>}
+          : <button className="primary sc-go" disabled={!py || !!py.error || needDir || todo.length > 0} onClick={() => start(env.python, code)}>▶ {t("scRunHere")}</button>}
         {outDir && <button className="ghost" onClick={() => window.pm.openPath(outDir)}>📂 {t("scOpenOut")}</button>}
         {py && !py.busy && (py.error ? <span className="chip warn" title={py.error}>⚠ {t("scPyNo")}</span> : <span className="chip ok" title={py.exe}>✓ Python {py.version}</span>)}
       </div>
@@ -348,6 +350,7 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
         {runtime !== "pf" && <ProjectBind s={s} params={params} v={v} setVals={setVals} data={data} actions={actions} outKey={outKey} />}
         <Form params={params} v={v} setV={setVals} />
         {needDir && <p className="warn-note">📁 {t("scNeedDir")}</p>}
+        {runtime !== "pf" && todo.length > 0 && <p className="warn-note">📁 {t("scNeedFill", { x: todo.map(p => p.label).join(", ") })}</p>}
         <div className={"sc-actions" + (runtime === "pf" ? "" : " stick")}>{runBox}</div>
       </>,
     },
@@ -398,10 +401,13 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
     },
   ];
   // the same boxes as every other page: List / Grid, max. columns, drag to reorder, width in Grid (BoxesBar in the head)
+  // natural order = the beginner's path: inputs → run → output → plots, the code and the run history come after
+  const rank = p => (p.id === "inputs" ? 0 : p.id === "log" ? 1 : p.id.startsWith("plot") ? 2 : p.id === "code" ? 3 : 4);
+  const ordered = panels.map((p, i) => [p, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map(x => x[0]);
   return (
     <div className="sc-ws">
       <Boxes id="scripts" min={420} defaults={{ code: 2 }}>
-        {panels.map(p => (
+        {ordered.map(p => (
           <section key={p.id} className={"panel sc-box sc-box-" + (p.id.startsWith("plot") ? "plot" : p.id) + (p.className ? " " + p.className : "")}>
             <h2 className="sc-box-h"><span className="sc-box-t">{p.title}</span><span className="sp" />{p.tools}</h2>
             <div className="sc-box-c">{p.children}</div>
@@ -550,7 +556,7 @@ function Help({ close }) {
     <div className="overlay" onMouseDown={close}>
       <div className="modal sc-help" onMouseDown={e => e.stopPropagation()}>
         <div className="inline"><h2 style={{ margin: 0 }}>📖 {t("scHelp")}</h2><span className="sp" />
-          <button className="ghost sm" onClick={() => { navigator.clipboard?.writeText(TEMPLATE); }}>⧉ {t("scCopyTemplate")}</button>
+          <button className="ghost sm" onClick={() => { navigator.clipboard?.writeText(templateFor(lang())); }}>⧉ {t("scCopyTemplate")}</button>
           <button className="ghost" onClick={close}>✕</button></div>
         <div className="sc-help-body">{helpBlocks().map((b, i) => (b.code ? <pre key={i} className="sc-code">{b.code}</pre> : b.h ? <h3 key={i}>{b.h}</h3> : <p key={i}>{b.p}</p>))}</div>
       </div>

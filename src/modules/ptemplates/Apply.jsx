@@ -52,7 +52,7 @@ export function ApplyTemplate({ data, actions, close, projectId }) {
   return (
     <div className="overlay" onMouseDown={close}>
       <div className="modal pt-modal" onMouseDown={e => e.stopPropagation()}>
-        <div className="inline"><h2 style={{ margin: 0 }}>✨ {t("ptApplyT")}</h2><span className="sp" /><button className="ghost" onClick={close}>✕</button></div>
+        <div className="inline"><h2 style={{ margin: 0 }}>📋 {t("ptApplyT")}</h2><span className="sp" /><button className="ghost" onClick={close}>✕</button></div>
         <small className="muted">{project.name} – {t("ptApplyHint")}</small>
         <div className="pt-grid">
           {all.map(x => (
@@ -75,7 +75,7 @@ export function ApplyTemplate({ data, actions, close, projectId }) {
   );
 }
 
-/** project header: ✨ fill the project from a template */
+/** project header: 📋 fill the project from a template */
 export function ApplyButton({ actions, project }) {
-  return <button className="ghost" title={t("ptApplyT")} onClick={() => actions.open("ptApply", { projectId: project.id })}>✨</button>;
+  return <button className="ghost" title={t("ptApplyT")} onClick={() => actions.open("ptApply", { projectId: project.id })}>📋</button>;
 }

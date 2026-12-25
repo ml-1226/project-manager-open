@@ -21,7 +21,7 @@ export function useAiReady() {
   return ready;
 }
 
-/** 🤖 button under the log of a failed run: explains the error for THIS script (plain text, never executed) */
+/** ✨ button under the log of a failed run: explains the error for THIS script (plain text, never executed) */
 export function AiExplain({ code, log, line }) {
   const ready = useAiReady();
   const [st, setSt] = useState(null);
@@ -33,10 +33,10 @@ export function AiExplain({ code, log, line }) {
   };
   return (
     <div className="sc-hint sc-ai">
-      {!st?.text && <button className="primary sm" disabled={!!st?.busy} onClick={go}>🤖 {t("aiExplain")}</button>}
+      {!st?.text && <button className="primary sm" disabled={!!st?.busy} onClick={go}>✨ {t("aiExplain")}</button>}
       {st?.busy && <small className="muted"> ⏳ {t("aiExplaining")}</small>}
       {st?.error && <p className="warn-note">⚠ {t("aiErr", { msg: st.error })}</p>}
-      {st?.text && <><b>🤖 {t("aiExplainTitle")}</b><p style={{ whiteSpace: "pre-wrap" }}>{st.text}</p><small className="muted">{t("aiExplainNote")}</small></>}
+      {st?.text && <><b>✨ {t("aiExplainTitle")}</b><p style={{ whiteSpace: "pre-wrap" }}>{st.text}</p><small className="muted">{t("aiExplainNote")}</small></>}
     </div>
   );
 }
@@ -55,7 +55,7 @@ export async function aiBlocksFromScript(code, defs, lang) {
   return programFromAnswer(answer, defs, code, lang);
 }
 
-/** 🤖 button in the code bar of a script that is not made of blocks: "read it and show it as blocks" */
+/** ✨ button in the code bar of a script that is not made of blocks: "read it and show it as blocks" */
 export function AiScriptBlocks({ code, name, actions }) {
   const ready = useAiReady();
   const [, setDraft] = usePref("blocks-draft", null);
@@ -71,12 +71,12 @@ export function AiScriptBlocks({ code, name, actions }) {
       r.program.name = (name || r.program.name || "").slice(0, 60);
       setDraft({ program: r.program, file: null, dirty: true });
       setSt(null);
-      actions.toast("🤖 " + t("aiS2bDone", { n: r.notes.length }));
+      actions.toast("✨ " + t("aiS2bDone", { n: r.notes.length }));
       actions.go({ view: "scripts", builder: true });
     } catch (e) { setSt({ error: t("aiErr", { msg: String(e?.message || e) }) }); }
   };
   return <>
-    <button className="ghost sm" title={t("aiS2bHint")} disabled={!!st?.busy} onClick={go}>🤖 {st?.busy ? t("aiS2bBusy") : t("aiS2b")}</button>
+    <button className="ghost sm" title={t("aiS2bHint")} disabled={!!st?.busy} onClick={go}>✨ {st?.busy ? t("aiS2bBusy") : t("aiS2b")}</button>
     {st?.error && <small className="warn-note">⚠ {st.error}</small>}
   </>;
 }
@@ -131,11 +131,11 @@ export function RunSummary({ log, name, keyId, runAt = 0 }) {
       {ready && (
         <label className="sc-auto"><input type="checkbox" checked={auto !== false} onChange={e => setAuto(e.target.checked)} /> <small>{t("rsAuto")}</small></label>
       )}
-      {ready && !shown && !pending && !st?.busy && <div><button className="primary sm" onClick={go}>🤖 {t("rsBtn")}</button></div>}
+      {ready && !shown && !pending && !st?.busy && <div><button className="primary sm" onClick={go}>✨ {t("rsBtn")}</button></div>}
       {(st?.busy || pending) && <small className="muted">⏳ {t("rsBusy")}</small>}
       {st?.error && <p className="warn-note">⚠ {st.error}</p>}
       {shown?.text && <>
-        <p style={{ whiteSpace: "pre-wrap" }}>🤖 {shown.text}</p>
+        <p style={{ whiteSpace: "pre-wrap" }}>✨ {shown.text}</p>
         {shown.unknown?.length > 0 && <small className="warn-note">⚠ {t("rsUnknown", { n: shown.unknown.slice(0, 5).join(", ") })}</small>}
         <small className="muted">{t("aiExplainNote")}</small>
       </>}

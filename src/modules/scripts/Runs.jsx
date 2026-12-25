@@ -69,7 +69,7 @@ export default function RunsBox({ s, parsed, actions }) {
                     changed[r.id] ? t("cmpInputsChanged", { n: changed[r.id] }) : null].filter(Boolean).join(" · ")}
                 </small>
                 {r.sum?.check?.nBad > 0 && <small className="warn-note" title={r.sum.check.bad.map(b => `${b.label} = ${b.value} (${b.limit})`).join("\n")}>⚠ {t("cmpOutside", { n: r.sum.check.nBad })}</small>}
-                {r.sum?.text && <small className="cmp-sum" title={r.sum.text}>🤖 {r.sum.text}</small>}
+                {r.sum?.text && <small className="cmp-sum" title={r.sum.text}>✨ {r.sum.text}</small>}
                 {!r.sum && r.sumBusy > 0 && Date.now() - r.sumBusy < 180000 && <small className="muted">⏳ {t("rsBusy")}</small>}
               </span>
               <Menu className="ghost sm" label="⋯" title={t("scManage")} align="right" items={() => [

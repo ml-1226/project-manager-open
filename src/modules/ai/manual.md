@@ -14,8 +14,11 @@ Voliteľný malý open-source jazykový model, ktorý beží **priamo na tvojom 
 
 ### Čo vie
 
-- **Vysvetliť chybu skriptu** – v logu behu (Skripty aj Staviteľ) tlačidlo **🤖 Vysvetli chybu**. Doplní vstavané rady o odpoveď k tvojmu konkrétnemu skriptu.
-- **Skript z vety** – v Staviteľovi pole **Opíš, čo chceš** → tlačidlo **🤖 AI**. Model vyberie z existujúcich blokov; výsledok skontroluješ a použiješ tlačidlom „Použiť návrh“.
+- **Vysvetliť chybu skriptu** – v logu behu (Skripty aj Staviteľ) tlačidlo **✨ Vysvetli chybu**. Doplní vstavané rady o odpoveď k tvojmu konkrétnemu skriptu.
+- **Skript z vety** – v Staviteľovi pole **Opíš, čo chceš** → tlačidlo **✨ AI**. Model vyberie z existujúcich blokov; výsledok skontroluješ a použiješ tlačidlom „Použiť návrh“.
+
+### Značky v appke
+**✨** = tlačidlo alebo návrh, ktorý používa AI (alebo ju vie využiť; bez nej fungujú pravidlá). **💡** = návrh len z pravidiel, bez AI. Všetky nastavenia AI sú na jednom mieste: **Nastavenia → AI**. Karty AI sa na Dnes, v poznámkach a v projekte ukážu, až keď je AI zapnutá a stiahnutá – inak nič nezaberajú.
 
 ### Limity
 
@@ -36,3 +39,6 @@ So zapnutou AI model navyše navrhne pár ďalších hľadaných slov a z najlep
 
 ### Ďalšie pomocníci
 - **Návrh odpovede na mail**, **Výťah hodnôt z PDF** a **Čo vyšlo** po behu skriptu – pozri kapitoly Thunderbird a maily, Vstupy a Skripty. Spoločné pravidlo: čísla a fakty pochádzajú z dokumentu / logu / projektu, AI ich iba zaraďuje alebo formuluje, a nič sa neuloží ani neodošle bez tvojho kliknutia.
+
+### Kontrola odpovedí
+Malý model sa občas zacyklí, odpovie v zlom jazyku alebo si niečo vymyslí. Preto appka odpovede kontroluje: zacyklený text sa odreže, **ranný súhrn** si ponechá len vety, ktoré podporujú tvoje údaje (čísla, názvy), a ak nezostane nič spoľahlivé, ukáže sa obyčajný ranný riadok. **Zhrnutie** sa píše v jazyku textu (anglický e-mail → anglické zhrnutie; **🌐 Preložiť** je na jedno kliknutie).

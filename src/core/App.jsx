@@ -21,7 +21,7 @@ import ToolPicker, { builtinTools } from "./ToolPicker.jsx";
 import { Shortcuts, Tour } from "./Help.jsx";
 import { installDrop } from "./drop.js";
 import { monoEmoji } from "./layouts/monoEmoji.js";
-import { COLORS, initials } from "./util.js";
+import { COLORS, initials, coll } from "./util.js";
 
 const CORE_NAV = [
   { id: "today", order: 10, icon: "today", label: "today", view: Today },
@@ -391,7 +391,7 @@ export default function App({ initialRoute }) {
             const open = data.projects.filter(p => p.status !== "done");
             const groups = {};
             for (const p of open) (groups[/^[-–—\s]*$/.test(p.client || "") ? "" : p.client.trim()] ||= []).push(p);
-            const keys = Object.keys(groups).sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b, undefined, { sensitivity: "base" })));
+            const keys = Object.keys(groups).sort((a, b) => (!a ? 1 : !b ? -1 : coll({ sensitivity: "base" }).compare(a, b)));
             const many = keys.length > 1 || (keys.length === 1 && keys[0]);
             return keys.map(k => (
               <div className="sp-group" key={k || "-"}>

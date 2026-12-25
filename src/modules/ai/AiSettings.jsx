@@ -40,7 +40,7 @@ export function AiSettings() {
     else setProg(ev);
   }), []); // eslint-disable-line
   if (!hasNative() || st === null) return st === null && hasNative() ? null : (
-    <section className="panel"><h2>🤖 {t("aiTitle")}</h2><p className="muted">{t("aiDesktopOnly")}</p></section>
+    <section className="panel"><h2>✨ {t("aiTitle")}</h2><p className="muted">{t("aiDesktopOnly")}</p></section>
   );
   const pinsOk = !st.pinsError;
   const total = (st.runtime?.installed && !st.runtime?.update ? 0 : st.runtime?.size || 0) + (st.model?.installed ? 0 : st.model?.size || 0);
@@ -62,7 +62,7 @@ export function AiSettings() {
   };
   return (
     <section className="panel">
-      <h2>🤖 {t("aiTitle")}</h2>
+      <h2>✨ {t("aiTitle")}</h2>
       <p className="muted">{t("aiHelp")}</p>
       <label className="check"><input type="checkbox" checked={!!on} onChange={e => setOn(e.target.checked)} /> {t("aiOn")}</label>
       <table className="kv">
