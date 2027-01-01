@@ -132,6 +132,13 @@ After every run the app keeps the **inputs, the output and the result files** (p
 - **🖥 Output** – lines of the script output and text files: what was added (+) and what disappeared (−).
 A run can be **named**, **📌 pinned** (never deleted) or deleted. The app keeps the last 10 unpinned runs of a script; the copies of the results live in the data folder (`script-runs`), at most 24 MB per run, nothing is sent anywhere.
 
+### Results as a Word table
+On a run: **⋯ → 📋 Copy results as a Word table…** (shown when the run saved CSV / Excel / JSON). A window opens with the table from the script output (with several files and sheets you choose one at the top):
+- **Units** are read from the header – `U [kV]`, `P (MW)`, `Q_Mvar`, `f / Hz` – and written as `U [kV]` (or in a separate row under the header). Fix a wrong or missing unit in the **Unit** column; the header in **Header** (underscores become spaces).
+- **Rounding** is set per column by its unit (kV 2, MW 2, A 0, % 1, p.u. 3 …); without a unit it comes from the values (integers 0, otherwise 1 – 3 places). Choose your own in **Decimals**. Rounding is arithmetic (1.005 → 1.01), text and "n/a" stay as they are.
+- **Decimal comma** or point, a space in thousands, alignment of numbers, full grid or horizontal lines only, an optional caption ("Table 3: …") and the choice of columns.
+- **📋 Copy to Word** puts an HTML table on the clipboard – paste it into Word with Ctrl+V as a real table (bordered, shaded header), into Excel as cells. **⧉ Copy as text** copies tab-separated text. The preview shows the first 40 rows, the whole table is copied. The settings are remembered for the next runs of the same script.
+
 ### When something fails
 Under the output a **💡 What happened** card explains the error in plain words (missing package, wrong path, file open in Excel, missing column …). For a missing package there is a **📦 Install** button; the packages a script needs (`# @pm needs`) can be installed with one click before the run, too. The Python path is hidden under **⚙ Python settings** – normally not needed.
 

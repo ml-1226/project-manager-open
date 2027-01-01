@@ -132,6 +132,13 @@ Tlačidlo **⇄ Porovnať posledné dva behy** (alebo **⋯ pri behu → Porovna
 - **🖥 Výstup** – riadky výstupu skriptu a textové súbory, čo pribudlo (+) a čo zmizlo (−).
 Pri behu môžeš dať **názov**, **📌 pripnúť** (nezmaže sa) alebo ho zmazať. Appka drží posledných 10 nepripnutých behov skriptu; kópie výsledkov sú v dátovom priečinku (`script-runs`), max. 24 MB na beh, nič sa neposiela von.
 
+### Výsledky ako tabuľka do Wordu
+Pri behu: **⋯ → 📋 Skopírovať výsledky ako tabuľku do Wordu…** (ponuka je, keď beh uložil CSV / Excel / JSON). Otvorí sa okno s tabuľkou z výstupu skriptu (pri viacerých súboroch a hárkoch ju vyberieš hore):
+- **Jednotky** appka prečíta z hlavičky – `U [kV]`, `P (MW)`, `Q_Mvar`, `f / Hz` – a zapíše ich ako `U [kV]` (alebo do samostatného riadku pod hlavičkou). Zlú alebo chýbajúcu jednotku prepíšeš v stĺpci **Jednotka**; hlavičku v stĺpci **Hlavička** (podčiarkovníky sa nahradia medzerou).
+- **Zaokrúhlenie** je pre každý stĺpec iné podľa jednotky (kV 2, MW 2, A 0, % 1, p.u. 3 …); bez jednotky sa vyberie z hodnôt (celé čísla 0, inak 1 – 3 miesta). V stĺpci **Desatinné miesta** zvolíš vlastné. Zaokrúhľuje sa matematicky (1,005 → 1,01), text a „n/a“ zostanú, ako sú.
+- **Desatinná čiarka** alebo bodka, medzera v tisícoch, zarovnanie čísel, celá mriežka alebo len vodorovné čiary, nepovinný titulok („Tabuľka 3: …“) a výber stĺpcov.
+- **📋 Kopírovať do Wordu** dá do schránky HTML tabuľku – vo Worde ju vložíš Ctrl+V ako skutočnú tabuľku (orámovaná, tieňovaná hlavička), v Exceli ako bunky. **⧉ Kopírovať ako text** dá tabulátorom oddelený text. Náhľad ukazuje prvých 40 riadkov, kopíruje sa celá tabuľka. Nastavenie sa pamätá pre ďalšie behy rovnakého skriptu.
+
 ### Keď niečo nejde
 Pod výstupom sa ukáže **💡 Čo sa stalo** – chyba po ľudsky (chýbajúci balíček, zlá cesta, súbor otvorený v Exceli, chýbajúci stĺpec …). Pri chýbajúcom balíčku je tlačidlo **📦 Doinštalovať**; balíčky, ktoré skript potrebuje (`# @pm needs`), doinštaluješ jedným klikom aj pred spustením. Cesta k Pythonu je schovaná pod **⚙ Nastavenie Pythonu** – bežne ju netreba.
 
