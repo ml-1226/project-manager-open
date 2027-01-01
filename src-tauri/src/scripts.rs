@@ -107,7 +107,7 @@ pub fn script_run(app: S, python: String, code: Option<String>, name: String, ar
     let out = child.stdout.take();
     let err = child.stderr.take();
     let child = Arc::new(Mutex::new(child));
-    runs().lock().unwrap().insert(id.clone(), child.clone());
+    runs().lock().unwrap_or_else(|e| e.into_inner()).insert(id.clone(), child.clone());
     let h = app.handle.clone();
     let id2 = id.clone();
     std::thread::spawn(move || {
@@ -124,9 +124,9 @@ pub fn script_run(app: S, python: String, code: Option<String>, name: String, ar
         let b = pipe(err.map(|x| Box::new(x) as Box<dyn std::io::Read + Send>), "err", h.clone(), id2.clone());
         let _ = a.join();
         let _ = b.join();
-        let code = child.lock().unwrap().wait().ok().and_then(|s| s.code()).unwrap_or(-1);
+        let code = child.lock().unwrap_or_else(|e| e.into_inner()).wait().ok().and_then(|s| s.code()).unwrap_or(-1);
         let _ = h.emit("script-event", json!({"run": id2, "t": "exit", "code": code}));
-        runs().lock().unwrap().remove(&id2);
+        runs().lock().unwrap_or_else(|e| e.into_inner()).remove(&id2);
         if let Some(f) = tmp_file {
             let _ = std::fs::remove_file(f);
         }
@@ -136,15 +136,15 @@ pub fn script_run(app: S, python: String, code: Option<String>, name: String, ar
 
 #[tauri::command]
 pub fn script_cancel(id: String) {
-    if let Some(c) = runs().lock().unwrap().get(&id).cloned() {
-        let _ = c.lock().unwrap().kill();
+    if let Some(c) = runs().lock().unwrap_or_else(|e| e.into_inner()).get(&id).cloned() {
+        let _ = c.lock().unwrap_or_else(|e| e.into_inner()).kill();
     }
 }
 
 /// the fixed file a ComPython object in PowerFactory runs: <data>/scripts/pm_pf_run.py
 #[tauri::command]
 pub fn script_runner_file(app: S, content: Option<String>) -> Result<String, String> {
-    let dir = app.store.lock().unwrap().dir.join("scripts");
+    let dir = app.store.lock().unwrap_or_else(|e| e.into_inner()).dir.join("scripts");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let f = dir.join("pm_pf_run.py");
     if let Some(c) = content {

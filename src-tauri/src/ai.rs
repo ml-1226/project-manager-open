@@ -946,9 +946,9 @@ HTTPServer(("127.0.0.1", port), H).serve_forever()
         let _ = std::fs::remove_dir_all(&base);
         std::env::set_var("PM_DATA_DIR", &base);
         let seen = std::sync::Mutex::new(Vec::<String>::new());
-        let em = |s: &str, _d: u64, _t: u64| seen.lock().unwrap().push(s.to_string());
+        let em = |s: &str, _d: u64, _t: u64| seen.lock().unwrap_or_else(|e| e.into_inner()).push(s.to_string());
         install_runtime(&em).unwrap();
-        let steps = seen.lock().unwrap().clone();
+        let steps = seen.lock().unwrap_or_else(|e| e.into_inner()).clone();
         assert!(steps.contains(&"runtime".to_string()) && steps.contains(&"verify".to_string()) && steps.contains(&"unpack".to_string()), "{steps:?}");
         let exe = runtime_exe().expect("llama-server found");
         let o = Command::new(&exe).arg("--version").output().unwrap();
@@ -957,13 +957,13 @@ HTTPServer(("127.0.0.1", port), H).serve_forever()
         // second call is a no-op
         install_runtime(&em).unwrap();
         assert!(runtime_current());
-        assert_eq!(seen.lock().unwrap().iter().filter(|x| *x == "unpack").count(), 1);
+        assert_eq!(seen.lock().unwrap_or_else(|e| e.into_inner()).iter().filter(|x| *x == "unpack").count(), 1);
         // an old runtime (no marker, as after 1.2.1) is replaced on the next install
         std::fs::remove_file(pin_marker().unwrap()).unwrap();
         assert!(!runtime_current() && ai_status()["runtime"]["update"] == true);
         install_runtime(&em).unwrap();
         assert!(runtime_current() && ai_status()["runtime"]["update"] == false);
-        assert_eq!(seen.lock().unwrap().iter().filter(|x| *x == "unpack").count(), 2);
+        assert_eq!(seen.lock().unwrap_or_else(|e| e.into_inner()).iter().filter(|x| *x == "unpack").count(), 2);
         // a wrong hash is refused and the file deleted
         let mut bad = pins()["runtime"][plat()].clone();
         bad["sha256"] = json!("0".repeat(64));
@@ -989,7 +989,7 @@ HTTPServer(("127.0.0.1", port), H).serve_forever()
         let t0 = Instant::now();
         let a = ask_blocking("Answer in Slovak, one short sentence.", "What does a power-system engineer study?", None, Some(60)).unwrap();
         eprintln!("first answer (incl. model load) {:.1}s: {a}", t0.elapsed().as_secs_f32());
-        let pid = srv().lock().unwrap().as_ref().unwrap().child.id();
+        let pid = srv().lock().unwrap_or_else(|e| e.into_inner()).as_ref().unwrap().child.id();
         eprintln!("llama-server after first answer: {}", rss(pid));
         let t1 = Instant::now();
         let a = ask_blocking("Answer in Slovak, one short sentence.", "Why is voltage control important in a grid?", None, Some(60)).unwrap();

@@ -101,7 +101,7 @@ pub fn delete_in(base: &Path, dir: &str) -> Result<(), String> {
 }
 
 fn base(app: &S) -> PathBuf {
-    app.store.lock().unwrap().dir.join(FOLDER)
+    app.store.lock().unwrap_or_else(|e| e.into_inner()).dir.join(FOLDER)
 }
 
 /// result files of a run → snapshot folder; { dir, files:[{rel,size,ext,path}], skipped } (dir "" when nothing was copied)
