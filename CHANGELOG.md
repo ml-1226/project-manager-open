@@ -3,6 +3,13 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **✨ AI draft of a response to a DNO / TSO comment** (`plugins/comments` 1.2.0, no core change). ✨ on a comment (and **✨ Draft responses** for all open ones) – the local AI writes 1–4 sentences for the Response cell in the language of the comment,
+  from the data of the project only: confirmed assumptions / decisions, inputs, tasks (also the linked one), milestones, notes and our earlier responses. **✨ Draft from my sentence…** puts your own sentence into words.
+  The draft sits under the comment (editable, ✓ Use / ↻ Again / ✕ Discard, "What it is based on"); nothing is saved as a response, sent or written into their Excel by itself. What the data do not say becomes a visible
+  **[to add: …]** gap (such a response is not marked answered, and Export / "Responses into their file" ask before going on); a sentence with a number that is in neither the comment nor the data is dropped.
+  Tests: `tests/cmtreply.test.js`. **Not verified with the real Qwen3-1.7B** (quality of the wording, speed).
+
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
   right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the

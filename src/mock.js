@@ -58,6 +58,11 @@ const db = {
     { id: "c2", projectId: "p1", round: 1, ref: "1.2", clause: "§12", by: "DNO", comment: "FRT plots for 0 % residual voltage are missing for the 5 s case.", status: "answered", response: "Added in Annex C, figures 14–16.", order: 2, created: now - 9 * D },
     { id: "c3", projectId: "p1", round: 2, ref: "2.1", by: "DNO", comment: "Confirm the harmonic background used for the compliance assessment.", status: "work", order: 3, created: now - 2 * D },
   ],
+  assumptions: [
+    { id: "as1", projectId: "p1", kind: "assumption", text: "The voltage reference point of the PPC is the 33 kV PCC busbar.", status: "confirmed", by: "DNO", on: "2026-11-20", created: now - 30 * D, order: 1 },
+    { id: "as2", projectId: "p1", kind: "decision", text: "The harmonic background is taken from the DNO measurement of 2026-11 (ref. H-12).", status: "confirmed", by: "DNO", on: "2026-11-24", created: now - 25 * D, order: 2 },
+    { id: "as3", projectId: "p1", kind: "assumption", text: "Minimum short-circuit level is taken from the DNO data sheet.", status: "open", created: now - 20 * D, order: 3 },
+  ],
   inputTemplates: [],
   events: [{ id: "e1", title: "Narodeniny – kolega", date: "1980-12-09", repeat: "yearly", emoji: "🎂", color: "#ec4899", showYears: true, remind: 1440 }, { id: "e2", title: "Lekár", date: "2026-12-05", time: "14:30", endTime: "15:00", place: "Mesto", emoji: "🏥", color: "#0ea5e9", repeat: "none", remind: 60, desc: "kontrola" }],
   leave: [{ id: "l1", from: "2026-12-21", to: "2026-12-31", type: "vacation", note: "Vianoce 🎄" }, { id: "l2", from: "2026-08-03", to: "2026-08-07", type: "vacation", note: "Dovolenka" },
@@ -224,6 +229,15 @@ window.pm = {
     if (cmd === "ai_ask" && /summarise the output/.test(a.system || "")) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 800)); return "Skript spracoval 4 uzly a zapísal tabuľku napätí. Najvyššie napätie je 1.12 pu (Wind 3), čo je nad limitom 1.1 pu. Ostatné uzly sú v limitoch."; }
     if (cmd === "ai_ask" && a.schema?.properties?.number) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 500)); const m = /Drawing No:\s*(\S+)/.exec(a.user); const ti = /Drawing title:\s*([^\n]+)/.exec(a.user); return JSON.stringify({ number: m?.[1] || "", title: ti?.[1] || "", certainty: "high" }); }
     // AI at work (plugins/aiwork): the stand-in model works from the lines it is given, so the screenshots show real data
+    // DNO/TSO comment response draft (plugins/comments): the stand-in uses the confirmed assumption / decision it is given, the rest is a placeholder
+    if (cmd === "ai_ask" && a.schema?.properties?.response) {
+      (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 800));
+      const sk = /Write in Slovak/.test(a.system || ""), lines = [...String(a.user).matchAll(/^(\d+)\. (.+)$/gm)];
+      const f = lines.find(m => /^(assumption|decision) \[confirmed/.test(m[2]));
+      const ph = sk ? "doplniť" : "to add";
+      const text = f ? `${sk ? "Potvrdené s" : "As confirmed with"} DNO: ${f[2].replace(/^[^:]*:\s*/, "").replace(/\.$/, "")}. [${ph}: ${sk ? "odkaz na kapitolu a obrázok" : "reference to the chapter and figure"}]` : `[${ph}: ${sk ? "odpoveď" : "the response"}]`;
+      return JSON.stringify({ response: text, sources: f ? [Number(f[1])] : [] });
+    }
     if (cmd === "ai_ask" && a.schema?.properties?.found) {
       (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 700));
       const f = [...String(a.user).matchAll(/^(\d+)\. (.+)$/gm)].filter(m => /^(Vstup|Input) .*\[(chýba|vyžiadané|missing|requested)\]/.test(m[2]));
