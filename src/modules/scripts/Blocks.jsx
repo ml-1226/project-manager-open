@@ -49,6 +49,7 @@ export default function Blocks({ data, actions, route, close }) {
   const [lib, setLib] = useState([]);           // block scripts of My library
   const [tab, setTab] = usePref("blocks-tab", "run");
   const [fullCode, setFullCode] = usePref("blocks-full", false);
+  const [wide, setWide] = usePref("blocks-wide", false);   // wider side panel (more room for the result)
   const [env, setEnv] = usePref("scripts-env", { python: "" });
   const [active, setActive] = useState(null); // the block being edited (target of a click in the data preview)
   const [pv, setPv] = useState(null);          // data preview: null | { busy } | { error } | { data }
@@ -296,11 +297,16 @@ export default function Blocks({ data, actions, route, close }) {
         <div className="bk-head">
           {close && <button className="ghost" title={t("bkBack")} onClick={close}>←</button>}
           <span className="bk-logo">🧩</span>
-          <input className="bk-title" value={program.name} placeholder={t("bkNamePh")} spellCheck={false} onChange={e => edit(p => ({ ...p, name: e.target.value }), "name")} />
+          <div className="bk-titlebox">
+            <input className="bk-title" value={program.name} placeholder={t("bkNamePh")} spellCheck={false} onChange={e => edit(p => ({ ...p, name: e.target.value }), "name")} />
+            <input className="bk-desc" value={program.desc || ""} placeholder={t("bkDescPh")} onChange={e => edit(p => ({ ...p, desc: e.target.value }), "desc")} />
+          </div>
           {!empty && (dirty ? <span className="chip warn bk-state">● {t("bkUnsaved")}</span> : file ? <span className="chip ok bk-state" title={file}>✓ {t("bkSavedState")}</span> : null)}
           <span className="sp" />
-          <button className="ghost bk-ic-btn" title={t("bkUndo") + " (Ctrl+Z)"} disabled={!hist.current.past.length} onClick={undo}>↶</button>
-          <button className="ghost bk-ic-btn" title={t("bkRedo") + " (Ctrl+Y)"} disabled={!hist.current.future.length} onClick={redo}>↷</button>
+          <span className="bk-hgroup">
+            <button className="ghost bk-ic-btn" title={t("bkUndo") + " (Ctrl+Z)"} disabled={!hist.current.past.length} onClick={undo}>↶</button>
+            <button className="ghost bk-ic-btn" title={t("bkRedo") + " (Ctrl+Y)"} disabled={!hist.current.future.length} onClick={redo}>↷</button>
+          </span>
           <Menu className="ghost" label={"⭐ " + t("bkMine")} align="right" items={() => [
             ...(own.length ? own.map(c => ({ label: `${c.icon || "⭐"} ${L(c.name, lang)}`, hint: t("bkEditBlock"), onClick: () => setEditor(c) })) : [{ head: t("bkMineNone") }]),
             { sep: true },
@@ -329,9 +335,8 @@ export default function Blocks({ data, actions, route, close }) {
           <button className="primary" onClick={runNow} disabled={empty}>▶ {t("bkRun")}</button>
         </div>
 
-        <div className="bk-main">
+        <div className={"bk-main" + (wide ? " wide" : "")}>
           <div className="bk-canvas">
-            <input className="bk-desc" value={program.desc || ""} placeholder={t("bkDescPh")} onChange={e => edit(p => ({ ...p, desc: e.target.value }), "desc")} />
             {lessons.on && <LessonCoach L={lessons} b={{ lang, runNow, save, empty }} />}
             {empty && lessons.on ? (
               <div className="bk-lesson-empty"><div className="inline"><button className="primary" onClick={() => setPicker({ parent: null, index: null })}>＋ {t("bkFirst")}</button><small className="muted">{t("bkSlash")}</small></div></div>
@@ -380,6 +385,8 @@ export default function Blocks({ data, actions, route, close }) {
                   <span>{ic}</span> {t(key)}{id === "code" && status === "warn" ? " ⚠" : ""}
                 </button>
               ))}
+              <span className="sp" />
+              <button className="ghost sm bk-widebtn" title={t(wide ? "bkPanelNarrow" : "bkPanelWide")} aria-label={t(wide ? "bkPanelNarrow" : "bkPanelWide")} aria-pressed={wide} onClick={() => setWide(!wide)}>{wide ? "⇥" : "⇤"}</button>
             </div>
             <div className="bk-tabbody">
               <div hidden={tab !== "run"}><BlocksRun onRunEnd={setRunState} debugCode={genDbg.code} stepCode={genStep?.code} stepList={stepList} onPause={setPaused} onSteps={setSteps} hasSteps={!!steps && Object.keys(steps).length > 0} code={gen.code} name={program.name} env={env} setEnv={setEnv} actions={actions} empty={empty} blocked={gen.warnings.length > 0} go={go} onOpenScripts={openInScripts} /></div>
@@ -484,6 +491,7 @@ function BlockCard({ b, parent, i, n, num }) {
         <span className="bk-num" title={t("bkStepNo", { n: num })}>{num}</span>
         <span className="bk-ic">{def.icon || "🧩"}</span>
         <button className="bk-ttl" title={L(def.desc, c.lang)} onClick={() => c.fold(b.uid, !closed)} aria-expanded={!closed}>
+          <small className="bk-cat">{L(cat.name, c.lang)}</small>
           <b className="bk-nm">{L(def.name, c.lang)}</b>
           {sum && (closed || !ins.length) && <span className="bk-sum">{sum}</span>}
         </button>

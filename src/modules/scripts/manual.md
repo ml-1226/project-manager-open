@@ -72,6 +72,7 @@ Názov skriptu sa píše priamo do nadpisu hore. Pod kartou je krok (číslo), i
 | ↶ ↷ (Ctrl+Z / Ctrl+Y) | **späť / znova** – písanie do jedného poľa je jeden krok (v poli pracuje Ctrl+Z s textom) |
 | 🎛 pri políčku | **spýtať sa pri spustení** – políčko sa objaví vo formulári (priečinky a súbory sú takto nastavené hneď) |
 | Záložky vpravo | **▶ Spustiť** · **📊 Dáta** (náhľad súboru) · **🗺 Schéma** (diagram) · **🐍 Kód** (živý Python, ⧉ kopírovať, ⬇ .py) |
+| Vzhľad editora | každý blok má **farbu svojej kategórie** (Súbory modrá, Dáta fialová, Grafy oranžová, Riadenie zelená …) a jej názov nad menom; popis skriptu je pod názvom hore. Panel vpravo je **vysoký a drží sa pri okraji** – ▶ **Spustiť tu**, **⏭ Krok po kroku** a **⏹ Zastaviť** sú stále hore, **výsledok** (log, grafy) pod nimi. Vstupy sa po spustení **zbalia**, aby mal výsledok miesto (klik ich otvorí). Kontrola, medzivýsledky a nastavenie Pythonu sú dole v zbalenom riadku. Tlačidlo **⇤ / ⇥** v záložkách panel **rozšíri / zúži**. |
 
 #### Schéma – ako skript funguje (export diagramu)
 Záložka **🗺 Schéma** kreslí z blokov **vývojový diagram**: Štart → kroky (ikona, názov, jednoriadkový popis, čipy s vytvorenými premennými a 🎛 vstupmi „pýta sa pri spustení“) → Hotovo; cykly a podmienky sú v orámovanom rámčeku (↻ opakuj). Mení sa spolu s blokmi. Tlačidlá: **⬇ PNG** (2× rozlíšenie, biele pozadie), **⬇ SVG** (vektor – do Wordu, PowerPointu, Inkscapu) a **⧉ Kopírovať obrázok** do schránky (na vloženie do e-mailu / dokumentu). Hodí sa do dokumentácie štúdie – ukáže postup bez kódu.

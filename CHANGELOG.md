@@ -4,6 +4,9 @@ Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `
 The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
+- **New script editor look** (block builder, no data or feature changes): each block in the colour of its category (solid icon tile, tinted header, coloured rail, category name above the title), description moved under the
+  title, a calmer status bar, undo/redo grouped. The panel on the right is tall and sticky: **▶ Run here / ⏭ Step by step / ⏹ Stop** always on top, the result (log, plots, summary) right below, inputs fold away after a run
+  starts, check / intermediate results / Python setting folded at the bottom; **⇤ / ⇥** makes the panel wider or narrower. Works in all looks (Studio too), light / dark, compact / airy; single column below ~1000 px.
 - **New look: Studio** (Settings → Appearance → Look → *Studio*). The Workbench structure (project tabs on top, menu on the left, project page with the status panel) in a new skin: a dark ink frame
   (title bar, project tabs, side menu) around a bright canvas; flat and clean – hairlines instead of shadows and glass, plain sentence-case section headings instead of small capitals, bigger page
   titles and numbers, a filled pill for the open menu item, solid dialogs and menus. Works in light and dark theme with any accent colour. Classic, Calm and Workbench are unchanged; no data or
