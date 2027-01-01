@@ -47,6 +47,7 @@ export default {
   },
   // files dragged onto a project → received inputs (one per file), then the Inputs tab opens
   projectDrop: async (paths, project, ctx) => {
+    if (!project) return false;                                              // dropped on nothing: the files have no project yet
     const files = paths.filter(p => /\.[a-z0-9]{1,6}$/i.test(p));
     if (!files.length) return false;
     const today = todayIso();

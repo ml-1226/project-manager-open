@@ -3,6 +3,10 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **📥 Sort dropped files** (new SDK module `plugins/dropsort`, no Rust). Drop a file – or an e-mail saved as `.eml` – on a project **anywhere in the app** (project card, its entry in the side menu or project bar, the project page) or on nothing at all, and a window proposes where each file belongs: an input the project is waiting for, a Document control document (sent file of the last revision), a task from the e-mail, or a new received input. Rules propose at once (file in the project folder, shared words); the optional local AI only picks from that short list (agreement with the rules = high confidence). Nothing is filed until **File them**. Switch it off in Settings to keep the old quick add.
+  Core: `data-drop-project` targets and a drop on nothing (`actions.dropFiles`), manifest key `projectDropOrder`, SDK `suggest` + `pdfText`.
+
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
   right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the
