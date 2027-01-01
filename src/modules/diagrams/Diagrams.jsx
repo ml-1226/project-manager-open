@@ -9,6 +9,7 @@ import { useRecord } from "../../core/useRecord.js";
 import ColorField from "../../core/ColorField.jsx";
 import Boxes, { BoxesBar } from "../../core/Boxes.jsx";
 import Menu from "../../core/Menu.jsx";
+import { registry } from "../../core/registry.js";
 import DiagramChart, { showPt } from "./Chart.jsx";
 import { sheetSpec, bookSpec } from "./excel.js";
 import { Cog } from "../../core/ui.jsx";
@@ -39,6 +40,15 @@ export default function Diagrams({ data, actions }) {
   const templates = useTemplates(data);
   const list = useMemo(() => (data.diagrams || []).filter(c => !pf || c.projectId === pf).sort((a, b) => (a.created || 0) - (b.created || 0)), [data.diagrams, pf]);
   const cur = list.find(c => c.id === sel) || list[0];
+  // opened with a diagram (route.diagramId: link, chart from a table): select it once, even if the project filter hides it
+  const rid = actions.route?.()?.diagramId, seenRid = useRef("");
+  useEffect(() => {
+    const d = rid && rid !== seenRid.current && (data.diagrams || []).find(x => x.id === rid);
+    if (!d) return;
+    seenRid.current = rid;
+    setSel(rid);
+    if (pf && d.projectId !== pf) setPf("");
+  }, [rid, data.diagrams]); // eslint-disable-line
 
   // one-time move of the old PQ cases into diagrams
   const migrating = useRef(false);
@@ -85,6 +95,7 @@ export default function Diagrams({ data, actions }) {
         </div>
         <span className="sp" />
         <Menu className="primary" label={"＋ " + t("dgNew") + " ▾"} items={newItems} align="right" />
+        {registry.overlays?.quickChart && <button className="ghost" title={t("qcCmd")} onClick={() => actions.open("quickChart", { projectId: pf })}>📈 {t("qcTable")}</button>}
         {cur && <button className="ghost" onClick={dup}>⧉ {t("pqDup")}</button>}
         <button className="ghost" onClick={() => setMgr(true)}>📚 {t("dgTemplates")}</button>
         <BoxesBar id="pq" />

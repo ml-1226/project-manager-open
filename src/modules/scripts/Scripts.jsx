@@ -20,6 +20,7 @@ import { ask, askText } from "../../core/dialog.jsx";
 import ProjectBind from "./ProjectBind.jsx";
 import { AiExplain, AiScriptBlocks, RunSummary } from "./AiBits.jsx";
 import RunsBox from "./Runs.jsx";
+import ChartFromDir from "../quickchart/ChartButton.jsx";
 import { trackRun } from "./history.js";
 
 const Blocks = lazy(() => import("./Blocks.jsx"));
@@ -316,6 +317,7 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
         {run ? <button className="danger" onClick={() => window.pm.call("script_cancel", { id: run })}>⏹ {t("scStop")}</button>
           : <button className="primary sc-go" disabled={!py || !!py.error || needDir || todo.length > 0} onClick={() => start(env.python, code)}>▶ {t("scRunHere")}</button>}
         {outDir && <button className="ghost" onClick={() => window.pm.openPath(outDir)}>📂 {t("scOpenOut")}</button>}
+        <ChartFromDir dir={outDir} actions={actions} />
         {py && !py.busy && (py.error ? <span className="chip warn" title={py.error}>⚠ {t("scPyNo")}</span> : <span className="chip ok" title={py.exe}>✓ Python {py.version}</span>)}
       </div>
       {missing.length > 0 && (

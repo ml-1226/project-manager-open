@@ -8,6 +8,7 @@ import { parseScript, defaultOf, applyValues, pick, globRe, missingInputs } from
 import { explainLog } from "./hints.js";
 import { Form, PlotView } from "./Scripts.jsx";
 import { AiExplain, RunSummary } from "./AiBits.jsx";
+import ChartFromDir from "../quickchart/ChartButton.jsx";
 
 const isAbs = x => /^([A-Za-z]:[\\/]|\\\\|\/)/.test(String(x || "").trim());
 
@@ -114,6 +115,7 @@ export default function BlocksRun({ code, name, env, setEnv, actions, empty, blo
               ? <button className="danger" onClick={() => window.pm.call("script_cancel", { id: run })}>⏹ {t("scStop")}</button>
               : <button className="primary sc-go" disabled={!py || !!py.error || needDir || todo.length > 0} onClick={() => start(dbg || final)}>▶ {t("scRunHere")}</button>}
             {outDir && <button className="ghost" onClick={() => window.pm.openPath(outDir)}>📂 {t("scOpenOut")}</button>}
+            <ChartFromDir dir={outDir} actions={actions} />
             {py && !py.busy && (py.error ? <span className="chip warn" title={py.error}>⚠ {t("scPyNo")}</span> : <span className="chip ok" title={py.exe}>✓ Python {py.version}</span>)}
           </div>
           <div className="bk-run-opts">

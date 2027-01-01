@@ -3,6 +3,12 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **📈 Chart in one click** (module `quickchart`, uses the Diagrams chart; no Rust, nothing leaves the PC). From a CSV / TSV / txt or an Excel file (every sheet) the app guesses the X axis (time `hh:mm:ss`, date, or a first column that only grows; otherwise the row number)
+  and the Y columns (numeric, up to 6; columns of a very different size stay off so they do not squash the small ones), draws the chart with axes from the headers (`U [pu]` → unit) and offers **🖼 Copy image** (PNG to the clipboard for Word), **⬇ PNG**, **⬇ SVG** and
+  **📈 Save as a diagram** (kept in Diagrams under a project, tune it there). Title, X and Y can be changed in the window. Start: Ctrl+K → *Chart from a table*, Diagrams → *From a table*, Scripts → *Chart from the result*
+  (tables in the output folder, also in the ▶ Run tab of the builder) and Scripts → Runs → ⋯ → *Chart from the result* (tables of a chosen run). Diagrams can now be opened on a given diagram (`route.diagramId`, also from links). Tests: `tests/quickchart.test.js`.
+
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
   right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the

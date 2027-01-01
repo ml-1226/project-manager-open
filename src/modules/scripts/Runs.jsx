@@ -6,6 +6,8 @@ import Menu from "../../core/Menu.jsx";
 import { ask, askText } from "../../core/dialog.jsx";
 import { readRuns, patchRun, removeRun, EVT } from "./history.js";
 import { diffVals } from "./compare.js";
+import { registry } from "../../core/registry.js";
+import { chartable } from "../quickchart/lib.js";
 
 const Compare = lazy(() => import("./Compare.jsx"));
 
@@ -78,6 +80,7 @@ export default function RunsBox({ s, parsed, actions }) {
                 { sep: true },
                 { label: "✎ " + t("cmpRename"), onClick: () => rename(r) },
                 { label: "📌 " + (r.pin ? t("cmpUnpin") : t("cmpPin")), hint: r.pin ? null : t("cmpPinHint"), onClick: () => patchRun(s.id, r.id, { pin: !r.pin }) },
+                registry.overlays?.quickChart && chartable(r.snap?.files).length > 0 && { label: "📈 " + t("qcChart"), hint: t("qcChartHint"), onClick: () => actions.open("quickChart", { files: chartable(r.snap.files), projectId: s.projectId || "" }) },
                 r.snap?.dir && { label: "📂 " + t("cmpReveal"), onClick: () => window.pm.openPath(r.snap.dir) },
                 { sep: true },
                 { label: "🗑 " + t("delete"), danger: true, onClick: () => remove(r) },
