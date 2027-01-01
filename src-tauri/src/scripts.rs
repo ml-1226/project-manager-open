@@ -116,7 +116,7 @@ pub fn script_run(app: S, python: String, code: Option<String>, name: String, ar
     let out = child.stdout.take();
     let err = child.stderr.take();
     if let Some(si) = child.stdin.take() {
-        stdins().lock().unwrap().insert(id.clone(), si);
+        stdins().lock().unwrap_or_else(|e| e.into_inner()).insert(id.clone(), si);
     }
     let child = Arc::new(Mutex::new(child));
     runs().lock().unwrap_or_else(|e| e.into_inner()).insert(id.clone(), child.clone());
@@ -159,7 +159,7 @@ pub fn script_cancel(id: String) {
 #[tauri::command]
 pub fn script_input(id: String, text: String) -> Result<(), String> {
     let text: String = text.chars().filter(|c| !c.is_control()).take(40).collect();
-    let mut m = stdins().lock().unwrap();
+    let mut m = stdins().lock().unwrap_or_else(|e| e.into_inner());
     let si = m.get_mut(&id).ok_or("the run is not waiting for input")?;
     si.write_all(format!("{text}\n").as_bytes()).and_then(|_| si.flush()).map_err(|e| e.to_string())
 }
