@@ -2,9 +2,10 @@
 // open → confirmed → rejected (who / when / source), export for the report appendix (Markdown, Excel, clipboard) and an e-mail
 // that asks the client / DNO to confirm the open ones (opens as a draft – never sent by itself). Pure parts: logic.js.
 import { forProject, counts, kindOf, statusOf, nextStatus, statusPatch, filterRows, toMarkdown, askMail, sheetOf, KINDS } from "./logic.js";
+import { chunkText, extractPrompt, parseItems, dedupe, isKnown } from "./ai.js";
 
 export default sdk => {
-  const { html, useState, api, t, util, dialog } = sdk;
+  const { html, useState, useEffect, api, t, util, dialog } = sdk;
   const lang = () => (sdk.getLang() === "en" ? "en" : "sk");
   const COL = "assumptions";
   const fmt = x => (x && /^\d{4}-\d{2}-\d{2}$/.test(x) ? util.fmtDate(x) + " " + x.slice(0, 4) : x || "");
@@ -99,12 +100,70 @@ export default sdk => {
     if (s && (await add(r.projectId, s))) { await a.refresh(); a.toast("✓ " + t("asSaved")); }
   };
 
+  // ✨ under a note / an e-mail: find the assumptions and decisions written in the text (local AI, proposals only – you tick what goes into the register)
+  const json = text => { try { return JSON.parse(text); } catch { const i = String(text).search(/[{[]/); if (i < 0) return null; for (let e = String(text).length; e > i; e--) { try { return JSON.parse(String(text).slice(i, e)); } catch { /* shorter */ } } return null; } };
+  function AiFind({ kind, title, text, projectId, data, actions }) {
+    const [ready, setReady] = useState(false);
+    useEffect(() => { let on = true; Promise.resolve(sdk.services.aiReady?.()).then(v => on && setReady(!!v)).catch(() => on && setReady(false)); return () => { on = false; }; }, []);
+    const [pid, setPid] = useState(projectId || "");
+    const [busy, setBusy] = useState(""), [items, setItems] = useState(null), [err, setErr] = useState("");
+    useEffect(() => { setItems(null); setErr(""); }, [text]);
+    useEffect(() => { if (projectId) setPid(projectId); }, [projectId]);
+    if (!ready || String(text || "").trim().length < 80) return null;
+    const projects = (data.projects || []).filter(p => p.status !== "done");
+    const run = async () => {
+      setErr(""); setItems(null);
+      const chunks = chunkText(text).slice(0, 6), all = [];
+      try {
+        for (let i = 0; i < chunks.length; i++) {
+          setBusy(t("asAiPart", { i: i + 1, n: chunks.length }));
+          const p = extractPrompt(chunks[i], { lang: lang() });
+          const r = parseItems(await sdk.services.aiAsk({ system: p.system, user: p.user, schema: p.schema, maxTokens: 500 }), chunks[i], json);
+          if (r) all.push(...r);
+        }
+        setItems(dedupe(all).map((x, i) => ({ ...x, id: i, on: true })));
+      } catch (e) { setErr(t("aiErr", { msg: String(e?.message || e) })); }
+      setBusy("");
+    };
+    const known = x => isKnown(x.text, (data[COL] || []).filter(r => r.projectId === pid));
+    const set = (id, o) => setItems(l => l.map(x => (x.id === id ? { ...x, ...o } : x)));
+    const chosen = (items || []).filter(x => x.on && x.text.trim() && !known(x));
+    const create = async () => {
+      const src = `${kind === "mail" ? t("asAiMail") : t("asAiNote")}: ${title || ""}`.trim().slice(0, 120);
+      let k = 0;
+      for (const x of chosen) await api.save(COL, { projectId: pid, kind: x.kind, text: x.text.trim(), status: "open", created: Date.now() + k++, source: src, by: "", on: "", note: x.quote ? "“" + x.quote + "”" : "" });
+      await actions.refresh();
+      actions.toast("✓ " + t("asAiAdded", { n: chosen.length }));
+      setItems(null);
+    };
+    return html`<div className="as-tt">
+      <div className="inline">
+        <button className="ghost sm" disabled=${!!busy || !pid} onClick=${run}>✨ 📌 ${t("asAiBtn")}</button>
+        ${!projectId && html`<select value=${pid} onChange=${e => setPid(e.target.value)}><option value="">— ${t("project")} —</option>${projects.map(p => html`<option key=${p.id} value=${p.id}>${p.name}</option>`)}</select>`}
+        ${busy && html`<small className="muted">⏳ ${busy}</small>`}
+      </div>
+      ${err && html`<p className="late" style=${{ margin: "4px 0 0" }}>${err}</p>`}
+      ${items && html`<div className="as-ai">
+        ${!items.length && html`<p className="muted" style=${{ margin: 0 }}>${t("asAiNone")}</p>`}
+        ${items.map(x => { const dup = known(x); return html`<div key=${x.id} className=${"as-ai-row" + (x.on && !dup ? "" : " off")}>
+          <input type="checkbox" checked=${x.on && !dup} disabled=${dup} onChange=${e => set(x.id, { on: e.target.checked })} />
+          <div className="as-ai-b">
+            <input value=${x.text} onChange=${e => set(x.id, { text: e.target.value })} />
+            <div className="inline"><select value=${x.kind} onChange=${e => set(x.id, { kind: e.target.value })}>${KINDS.map(k => html`<option key=${k} value=${k}>${t("as_" + k)}</option>`)}</select>
+              ${dup && html`<small className="muted">${t("asAiKnown")}</small>`}${x.quote && html`<small className="muted as-ai-q" title=${x.quote}>“${x.quote}”</small>`}</div>
+          </div></div>`; })}
+        ${items.length > 0 && html`<div className="inline"><button className="primary sm" disabled=${!chosen.length || !pid} onClick=${create}>＋ ${t("asAiCreate", { n: chosen.length })}</button><button className="ghost sm" onClick=${() => setItems(null)}>✕</button><small className="muted">${t("asAiNote2")}</small></div>`}
+      </div>`}
+    </div>`;
+  }
+
   return {
     id: "assume",
     order: 46,
     collections: [COL],
     projectTab: { order: 46, more: true, id: "assume", label: (d, p) => { const c = counts(d[COL], p.id); return `${t("asTab")} ${c.open || ""}`; }, view: Assume },
     overview: [{ order: 14, view: Panel }],
+    textTools: [{ order: 30, slot: "note", view: AiFind }, { order: 30, slot: "mail", view: AiFind }],
     onProjectDelete: pid => api.where(COL, "projectId", pid),
     commands: a => [{ id: "as-new", icon: "📌", label: t("asCmd"), keys: "predpoklad rozhodnutie assumption decision potvrdiť confirm", run: () => quick(a) }],
     morning: d => { const n = (d[COL] || []).filter(r => statusOf(r) === "open" && (d.projects || []).some(p => p.id === r.projectId && p.status === "active")).length; return n ? [t("asMorning", { n })] : []; },
@@ -114,12 +173,14 @@ export default sdk => {
         asF_all: "Všetko", asF_open: "Na potvrdenie", asF_confirmed: "Potvrdené", asF_rejected: "Zamietnuté", asF_decision: "Rozhodnutia", asNext: "Zmeniť stav", asDetail: "Podrobnosti", asBy: "Potvrdil", asOn: "Dňa", asSource: "Zdroj", asSourcePh: "mail, dokument, stretnutie…", asNote: "Poznámka", asKind: "Druh",
         asAsk: "Požiadať o potvrdenie", asNothingOpen: "Nič nečaká na potvrdenie.", asExport: "Export", asCopy: "Kopírovať ako tabuľku", asCopied: "Tabuľka skopírovaná", asCopyFail: "Kopírovanie zlyhalo", asFile: "predpoklady",
         asEmpty: "Zatiaľ nič. Zapíš prvý predpoklad – napr. „Menovitý výkon meniča 4,2 MVA podľa katalógu, dátový list čakáme.“", asNoneHere: "V tomto filtri nič nie je.", asOpenTab: "Otvoriť", asOverview: "Na potvrdenie: {n}, potvrdené: {m}.", asMorning: "predpoklady na potvrdenie: {n}",
+        asAiBtn: "Nájsť predpoklady a rozhodnutia", asAiPart: "časť {i} z {n}", asAiNone: "V texte som nenašiel nič, čo by vyzeralo ako predpoklad alebo rozhodnutie.", asAiKnown: "už je v zozname", asAiCreate: "Pridať do predpokladov ({n})", asAiAdded: "Pridané predpoklady: {n}", asAiMail: "E-mail", asAiNote: "Poznámka", asAiNote2: "Návrh modelu – skontroluj čísla; pridané budú „na potvrdenie“.",
         asCmd: "Nový predpoklad / rozhodnutie", asQuickQ: "Predpoklad alebo rozhodnutie:", asPickProject: "Otvor najprv projekt", asSaved: "Predpoklad uložený" },
       en: { asTab: "Assumptions", asTitle: "Assumptions and decisions", asHelp: "What the study rests on: assumptions (what we took because nobody supplied it) and decisions (what was agreed). Click the state to change it: to be confirmed → confirmed → rejected. Handy for the report appendix.",
         asNewPh: "New assumption or decision… (Enter saves, Shift+Enter new line)", asAdd: "Add", as_assumption: "Assumption", as_decision: "Decision", as_open: "to be confirmed", as_confirmed: "confirmed", as_rejected: "rejected",
         asF_all: "All", asF_open: "To confirm", asF_confirmed: "Confirmed", asF_rejected: "Rejected", asF_decision: "Decisions", asNext: "Change state", asDetail: "Details", asBy: "Confirmed by", asOn: "On", asSource: "Source", asSourcePh: "mail, document, meeting…", asNote: "Note", asKind: "Type",
         asAsk: "Ask for confirmation", asNothingOpen: "Nothing waits for confirmation.", asExport: "Export", asCopy: "Copy as a table", asCopied: "Table copied", asCopyFail: "Copy failed", asFile: "assumptions",
         asEmpty: "Nothing yet. Write the first assumption – e.g. “Inverter rated power 4.2 MVA from the catalogue, data sheet awaited.”", asNoneHere: "Nothing in this filter.", asOpenTab: "Open", asOverview: "To confirm: {n}, confirmed: {m}.", asMorning: "assumptions to confirm: {n}",
+        asAiBtn: "Find assumptions and decisions", asAiPart: "part {i} of {n}", asAiNone: "I found nothing in the text that looks like an assumption or a decision.", asAiKnown: "already in the list", asAiCreate: "Add to assumptions ({n})", asAiAdded: "Assumptions added: {n}", asAiMail: "E-mail", asAiNote: "Note", asAiNote2: "The model only proposes – check the numbers; they are added as “to be confirmed”.",
         asCmd: "New assumption / decision", asQuickQ: "Assumption or decision:", asPickProject: "Open a project first", asSaved: "Assumption saved" },
     },
     css: `.as-new { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: start; margin-bottom: 10px; } .as-new textarea { width: 100%; resize: vertical; font-family: inherit; }
@@ -129,6 +190,8 @@ export default sdk => {
 .as-text:focus { outline: 1px solid var(--accent); border-radius: 4px; } .as-rejected .as-text { text-decoration: line-through; opacity: .65; }
 .as-chip { border: 0; border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; white-space: nowrap; background: var(--card-2); color: var(--muted); } .as-chip-confirmed { color: var(--ok); } .as-chip-open { color: var(--accent); } .as-chip-rejected { color: var(--late); }
 .as-btns { display: flex; gap: 2px; } .as-edit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; } .as-edit label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); min-width: 0; } .as-edit .as-wide { grid-column: 1 / -1; }
+.as-tt { padding: 8px 12px; border-bottom: 1px solid var(--border); display: grid; gap: 6px; } .as-ai { display: grid; gap: 6px; } .as-ai-row { display: flex; gap: 10px; align-items: flex-start; padding: 6px 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); } .as-ai-row.off { opacity: .55; }
+.as-ai-b { flex: 1; min-width: 0; display: grid; gap: 4px; } .as-ai-b > input { width: 100%; } .as-ai-q { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
 @media (max-width: 700px) { .as-new { grid-template-columns: 1fr; } .as-row { grid-template-columns: 1fr auto; } .as-chip { grid-column: 1 / -1; justify-self: start; } .as-edit { grid-template-columns: 1fr 1fr; } }`,
   };
 };

@@ -11,6 +11,9 @@ The app checks the latest Release (Settings → Updates).
   - **🎯 Focus** (`focus`, Today, Ctrl+Shift+F, task panel). One task, 25 / 50 / 90 min (or your own): a countdown bar at the bottom of the window (pause, +10 min, task done, end). **💭 Side thought** – Enter parks it in the Inbox (with the task's project)
     and you keep working. When time is up: a notification and one click **⏱ Log hours** (quarter hours, opens the normal entry window), **☕ Break 5 min**, +10 or Done. Finished blocks are listed on Today (deletable); a running block survives a restart.
     Tests: `tests/focus.test.js`.
+- **✨ Find assumptions and decisions in a text** (module `assume`, under a note and under an e-mail, needs the local AI). The model reads the text and proposes what the study has to take as given and what was agreed (text + type + quote); you edit, untick and press
+  *Add to assumptions* (state "to be confirmed", source = note / e-mail title). **Grounded:** a proposal with a number that is not in the text, or with words that are not in the text, is dropped; proposals already in the project's list are greyed out; nothing is saved by itself.
+  `assume/ai.js` (pure), tests: `tests/assume-ai.test.js`; the browser mock answers the new prompt. Not tried on the real Qwen3-1.7B (quality on Slovak e-mails).
 
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
