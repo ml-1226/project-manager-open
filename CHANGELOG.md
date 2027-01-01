@@ -3,6 +3,9 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **✨ What's new after an update** (`plugins/whatsnew`, SDK module, no Rust). After updating to a newer version the app shows one window with the new things, each with a **Try it** button that opens the feature (a page, a project tab or a module window); *Back to the news* stays in a toast. Open it again with Ctrl+K → *What's new* or Settings → *What's new* (also switch it off there). Every module can declare entries with the new manifest key `whatsNew` (or a row in `plugins/whatsnew/entries.js`: `{ id, since, icon, title, text, try }`, see its manual). The last seen version is remembered per computer; an existing installation without a record counts as coming from 1.6.0, a new one shows nothing. Tests: `tests/whatsnew.test.js`.
+
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
   right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the

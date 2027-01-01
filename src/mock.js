@@ -8,7 +8,7 @@ const db = {
   pqcases: [{ id: "pqold1", created: Date.now() - 864e5, name: "Old POC Charging", title: "Charging", p: 20, pmax: 21.053, axes: {}, tables: [
     { id: "t1", kind: "req", norm: "pmax", name: "G99 req", color: "#1f3b73", marker: false, labels: {}, units: {}, rows: [{ u: 0.95, qn: 0 }, { u: 0.95, qn: 0.33 }, { u: 1.05, qn: 0.33 }, { u: 1.05, qn: -0.33 }] },
     { id: "t2", kind: "model", norm: "p", name: "Model", color: "#e46c0a", marker: true, labels: { qn: "Qmax/P mine" }, units: {}, rows: [{ u: 1, p: "", q: 15 }, { u: 1.05, p: 18, q: -16 }] }] }],
-  version: "0.4.0", dataDir: "C:\\Users\\me\\Documents\\Project Manager Data",
+  version: (typeof localStorage !== "undefined" && localStorage.getItem("pm-mock-version")) || "0.4.0", dataDir: "C:\\Users\\me\\Documents\\Project Manager Data",
   settings: { theme: "auto", accent: "#6366f1", lang: "sk", userName: "Martin" },
   projects: [
     { id: "p1", name: "Hill Wind Farm", color: "#5b5fc7", status: "active", phase: "Grid code compliance study", client: "Acme Energy", grid: "DNO / TSO", framework: "G99", description: "PV + BESS, PPC model a RMS simulácie.", folderPath: "D:\\Projects\\Hill Wind Farm", milestones: [{ id: "m1", title: "PPC model rev 3", date: iso(now - 2 * D), done: true }, { id: "m2", title: "Compliance report draft", date: iso(now + 9 * D), done: false }], mailLinked: true , site: { name: "Elmya", lat: 57.4778, lon: -4.2247 } },
