@@ -18,6 +18,7 @@ export function allCommands(actions, ui) {
     { id: "c-set", icon: "⚙", label: t("settings"), keys: "settings nastavenia options", run: () => actions.go({ view: "settings" }) },
     { id: "c-brand", icon: "🎨", label: t("cmdBrand"), keys: "colours colors farby firemné company brand excel export", run: () => openSettings(actions, "exports") },
     { id: "c-look", icon: "🌓", label: t("cmdLook"), keys: "theme dark light vzhľad tmavý svetlý accent", run: () => openSettings(actions, "look") },
+    actions.cycleDensity && { id: "c-dens", icon: "↕", label: t("cmdDensity"), keys: "density hustota compact kompaktný airy vzdušný priestor spacing rows riadky", run: () => actions.cycleDensity().then(d => actions.toast(t("dens_" + d))) },
     { id: "c-mods", icon: "🧩", label: t("cmdModules"), keys: "modules moduly enable disable", run: () => openSettings(actions, "modules") },
     { id: "c-data", icon: "🛟", label: t("cmdBackup"), keys: "backup záloha trash kôš restore obnoviť data dáta", run: () => openSettings(actions, "data") },
     { id: "c-tools", icon: "🧰", label: t("toolPkAdd"), keys: "tools nástroje add pridať", run: () => actions.openTools() },

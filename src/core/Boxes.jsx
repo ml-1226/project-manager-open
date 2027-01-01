@@ -5,6 +5,7 @@
 // <Boxes id="today" min={330} defaults={{ calendar: 2 }}>{children with keys}</Boxes>
 import React, { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { t } from "./i18n.js";
+import { scaleGap } from "./density.js";
 
 const DEF = { mode: "list", locked: true, order: [], spans: {}, folded: {} };
 const cache = {};
@@ -52,7 +53,9 @@ export function BoxesBar({ id, className = "" }) {
 }
 
 // foldable: a click on the title of a panel folds it to its title (remembered); fold = key prefixes folded at the start
-export default function Boxes({ id, min = 340, gap = 16, defaults = {}, className = "", foldable = false, fold = [], children }) {
+export default function Boxes({ id, min = 340, gap: gap0 = 16, defaults = {}, className = "", foldable = false, fold = [], children }) {
+  const gap = scaleGap(gap0); // the space between boxes follows Settings → Density
+  const gapRef = useRef(gap); gapRef.current = gap;
   const s = useBoxes(id);
   const raw = React.Children.toArray(children).filter(Boolean);
   const keys = raw.map(keyOf);
@@ -108,7 +111,7 @@ export default function Boxes({ id, min = 340, gap = 16, defaults = {}, classNam
         for (const c of el.children) {
           const b = body(c);
           const h = b ? b.getBoundingClientRect().height : 0;
-          next[c.dataset.k] = h > 0 ? Math.ceil((h + gap) / 4) : 0;
+          next[c.dataset.k] = h > 0 ? Math.ceil((h + gapRef.current) / 4) : 0;
         }
         setRows(r => (JSON.stringify(r) === JSON.stringify(next) ? r : next));
       });

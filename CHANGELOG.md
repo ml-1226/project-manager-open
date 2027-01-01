@@ -3,6 +3,11 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Compact / airy density.** One switch for the whole app: *compact* (tighter gaps, lower rows, more on the screen), *normal* (as before) or *airy* (more room around everything). Button in the title bar (cycles the three),
+  **Ctrl+Shift+D**, Ctrl+K → "Density", or Settings → Look → Density. Works in every look (Classic, Calm, Workbench), dark and light; the spacing of pages, panels, rows, cards, tables, fields, side menu and the
+  boxes' gaps follows it (`src/density.css`, `core/density.js`). Saved in the settings as `density`; "normal" changes nothing.
+
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
   right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the

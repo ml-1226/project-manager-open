@@ -1,0 +1,68 @@
+/* ---------- density (loaded last): compact = more rows on the screen, airy = more room. Settings → Look → Density, title-bar button, Ctrl+Shift+D ----------
+   html[data-density] is set by applyLook() (core/App.jsx). "normal" has no rules – the look stays exactly as the layout made it.
+   Everything reads the --d-* tokens below; the boxes' gap is scaled in JS (core/density.js → Boxes). */
+html[data-density="compact"] {
+  --d-line: 1.36; --d-gap: 3px; --d-gap-lg: 12px; --d-row-y: 4px; --d-row-x: 10px; --d-panel-y: 10px; --d-panel-x: 14px;
+  --d-page-y: 14px; --d-page-x: 20px; --d-head-mb: 10px; --d-ctl: 28px; --d-btn-y: 4px; --d-field-y: 4px; --d-nav: 28px; --d-pbar: 26px;
+  --d-td-y: 4px; --d-td-x: 10px; --d-card-y: 6px; --d-pcard-y: 12px; --d-modal: 14px; --d-tl: 28px;
+}
+html[data-density="airy"] {
+  --d-line: 1.6; --d-gap: 9px; --d-gap-lg: 26px; --d-row-y: 13px; --d-row-x: 18px; --d-panel-y: 26px; --d-panel-x: 28px;
+  --d-page-y: 34px; --d-page-x: 44px; --d-head-mb: 28px; --d-ctl: 40px; --d-btn-y: 10px; --d-field-y: 11px; --d-nav: 38px; --d-pbar: 36px;
+  --d-td-y: 15px; --d-td-x: 18px; --d-card-y: 15px; --d-pcard-y: 24px; --d-modal: 28px; --d-tl: 44px;
+}
+
+html:is([data-density="compact"], [data-density="airy"])[data-layout] {
+  & body { line-height: var(--d-line); }
+
+  /* page + headings + panels */
+  & .page:not(.project) { padding-top: var(--d-page-y); padding-inline: var(--d-page-x); }
+  & .page-head { margin-bottom: var(--d-head-mb); gap: var(--d-gap-lg); }
+  & .panel { padding: var(--d-panel-y) var(--d-panel-x); }
+  & .panel h2 { margin-bottom: calc(var(--d-gap) * 2); }
+  & .panel h3 { margin-top: var(--d-gap-lg); }
+  & .grid-today { gap: var(--d-gap-lg); }
+  & .pgrid { gap: var(--d-gap-lg); }
+  & .pgrid.plist { gap: calc(var(--d-gap) * 2.5); }
+
+  /* rows, lists, cards */
+  & .rows, & .stack { gap: var(--d-gap); }
+  & .row { padding: var(--d-row-y) var(--d-row-x); }
+  & .col { padding: calc(var(--d-gap) * 2); }
+  & .col-list { gap: calc(var(--d-gap) * 1.6); }
+  & .card.task { padding-block: var(--d-card-y); }
+  & .task-meta { margin-top: var(--d-gap); }
+  & .pcard { padding-block: var(--d-pcard-y); }
+  & .pgrid.plist .pcard { padding-block: calc(var(--d-pcard-y) * .8); }
+  & .kb-row { padding-block: var(--d-gap); }
+  & .tl-track { min-height: var(--d-tl); }
+  & .tl-head .tl-track { height: calc(var(--d-tl) + 8px); }
+
+  /* tables (not the sheet / markdown ones) */
+  & .page table:not(.sheetv table, .md table, .md-table, .cb-table) td { padding: var(--d-td-y) var(--d-td-x); }
+  & .page table:not(.sheetv table, .md table, .md-table, .cb-table) th { padding: calc(var(--d-td-y) * .8) var(--d-td-x); }
+  & .cal-tab td, & .cb-table td, & .pf-table td { padding-block: var(--d-td-y); }
+
+  /* controls */
+  & button:where(:not([class]), .primary, .danger) { padding-block: var(--d-btn-y); }
+  & button.sm { padding-block: calc(var(--d-btn-y) * .55); }
+  & input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), & textarea, & select { padding-block: var(--d-field-y); }
+  & .page select:not(.badge-select) { min-height: var(--d-ctl); padding-block: calc(var(--d-field-y) - 2px); }
+  & .seg button { padding-block: calc(var(--d-btn-y) * .8); }
+  & .tf-chip { height: var(--d-ctl); }
+  & .tabs button, & .hub-tabs button { padding-block: var(--d-btn-y); }
+  & .main > .hub-tabs { height: auto; min-height: calc(var(--d-ctl) + 20px); }
+  & .hub-tabs button { height: var(--d-ctl); padding-block: 0; }
+  & .modal { padding: var(--d-modal); }
+
+  /* side bar (full width only – the narrow icon rail keeps its round buttons) */
+  & .app:not(.rail) .side nav button, & .app:not(.rail) .side-projects button, & .app:not(.rail) .side-foot > button:not(.tb-status) { height: var(--d-nav); padding-block: 0; }
+  & .app:not(.rail) .side nav, & .app:not(.rail) .side-projects { gap: var(--d-gap); }
+  & .side-sec { margin-top: var(--d-gap-lg); }
+  & .set-cats button { height: var(--d-ctl); }
+  & .page.project > .tabs button { height: var(--d-nav); }
+
+  /* Workbench project bar */
+  & .pbar { height: calc(var(--d-pbar) + 14px); }
+  & .pbar button { height: var(--d-pbar); }
+}

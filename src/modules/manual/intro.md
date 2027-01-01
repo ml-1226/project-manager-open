@@ -43,6 +43,7 @@ Klávesa **?** ukáže všetky skratky. Najdôležitejšie:
 | `Ctrl+Shift+T` | spustiť / zastaviť stopky |
 | `Ctrl+Shift+L` | lístky (globálne `Ctrl+Alt+L`) |
 | `Ctrl+B` | zbaliť / rozbaliť ľavý panel |
+| `Ctrl+Shift+D` | hustota: kompaktná / normálna / vzdušná |
 | `Ctrl+1 … 9` | prepnúť na položku menu |
 | `Esc` | zavrie okno / menu |
 

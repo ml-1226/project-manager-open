@@ -43,6 +43,7 @@ The **?** key shows all shortcuts. The most important ones:
 | `Ctrl+Shift+T` | start / stop the timer |
 | `Ctrl+Shift+L` | sticky notes (anywhere `Ctrl+Alt+L`) |
 | `Ctrl+B` | collapse / expand the left panel |
+| `Ctrl+Shift+D` | density: compact / normal / airy |
 | `Ctrl+1 … 9` | switch to a menu item |
 | `Esc` | close a window / menu |
 
