@@ -8,6 +8,7 @@ import { usePref, ViewSort } from "../../core/ui.jsx";
 import { Pen } from "../../core/ui.jsx";
 import { useFileDrop } from "../../core/drop.js";
 import { registry } from "../../core/registry.js";
+import { ProjectMark } from "../../core/ProjectMark.jsx";
 
 // ---- shared clipboard (copy / cut survives switching folders and pages)
 let clip = { mode: "", paths: [] };
@@ -413,7 +414,7 @@ function Places({ data, favs, placeItem, toggleFav }) {
     <aside className="fm-places">
       {projects.length > 0 && <>
         <div className="fm-ph">{t("fmProjects")}</div>
-        {projects.map(p => placeItem("p" + p.id, <i className="fm-dot" style={{ background: p.color }} />, p.name, p.folderPath))}
+        {projects.map(p => placeItem("p" + p.id, <ProjectMark p={p} />, p.name, p.folderPath))}
       </>}
       <div className="fm-ph">{t("fmFavs")}</div>
       {favs.length ? favs.map(f => (

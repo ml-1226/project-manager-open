@@ -25,6 +25,8 @@ import { normLayout, isBenchLike } from "./layouts/look.js";
 import { applyDensity, nextDensity, normDensity } from "./density.js";
 import { applyTheme, themeById } from "./themes.js";
 import { COLORS, initials, coll } from "./util.js";
+import { ProjectMark } from "./ProjectMark.jsx";
+import { projectIcon } from "./projectIcon.js";
 
 const CORE_NAV = [
   { id: "today", order: 10, icon: "today", label: "today", view: Today },
@@ -430,7 +432,7 @@ export default function App({ initialRoute }) {
                 {many && <div className="sp-client" title={k || t("noClient")}>{k || t("noClient")}</div>}
                 {groups[k].map(p => (
                   <button key={p.id} title={p.name} data-drop data-drop-project={p.id} className={route.view === "project" && route.projectId === p.id ? "on" : ""} style={{ "--pc": p.color }} onClick={() => setRoute({ view: "project", projectId: p.id })}>
-                    <i style={{ background: p.color }} /><b className="sp-ini" aria-hidden="true">{initials(p.name)}</b><span>{p.name}</span>
+                    <ProjectMark p={p} />{!projectIcon(p) && <b className="sp-ini" aria-hidden="true">{initials(p.name)}</b>}<span>{p.name}</span>
                   </button>
                 ))}
               </div>

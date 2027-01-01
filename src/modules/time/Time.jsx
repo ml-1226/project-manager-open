@@ -7,6 +7,7 @@ import { todayIso, isoDay, dtf, nf } from "../../core/util.js";
 import { usePref } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
 import { exportSheets } from "../../core/exporter.jsx";
+import { ProjectMark } from "../../core/ProjectMark.jsx";
 
 export const CR_ST = ["none", "reported", "approved", "rejected"];
 export const parseHours = v => {
@@ -72,7 +73,7 @@ export function TimerButton({ data, actions }) {
   return (
     <button className="tm-side on" title={[p?.name, task?.title, t("hrStopHint")].filter(Boolean).join("\n")} onClick={() => stopTimer(actions, tm)}>
       <b className="tm-ic">■</b><span className="tm-clock">{clock(Date.now() - tm.start)}</span>
-      {p && <i style={{ background: p.color }} />}
+      {p && <ProjectMark p={p} />}
     </button>
   );
 }
@@ -145,7 +146,7 @@ function Row({ x, data, actions, showProject }) {
       <span className="tm-d">{fd(x.date)}</span>
       <b className="tm-h">{fh(x.hours)} h</b>
       <span className="tm-tx">
-        {showProject && p && <span className="chip"><i style={{ background: p.color }} />{p.name}</span>}
+        {showProject && p && <span className="chip"><ProjectMark p={p} />{p.name}</span>}
         {task && <span className="muted">☑ {task.title}</span>}
         <span>{x.note}</span>
       </span>

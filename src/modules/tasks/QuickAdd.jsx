@@ -3,6 +3,7 @@ import { t } from "../../core/i18n.js";
 import { parseQuick } from "./quick.js";
 import { dueLabel, PCOL } from "../../core/util.js";
 import { TagField } from "../../core/TagField.jsx";
+import { ProjectMark } from "../../core/ProjectMark.jsx";
 
 export default function QuickAdd({ data, actions, close, defaultProject }) {
   const [text, setText] = useState("");
@@ -35,7 +36,7 @@ export default function QuickAdd({ data, actions, close, defaultProject }) {
           <kbd>Enter</kbd>
         </div>
         <div className="qa-chips">
-          <span className={"chip" + (pname ? " on" : "")}>{pname ? <><i style={{ background: pname.color }} />{pname.name}</> : t("noProject")}</span>
+          <span className={"chip" + (pname ? " on" : "")}>{pname ? <><ProjectMark p={pname} />{pname.name}</> : t("noProject")}</span>
           <span className={"chip" + (q.due ? " on " + dl.cls : "")}>📅 {q.due ? dl.text : t("due")}</span>
           <span className="chip on"><i style={{ background: PCOL[q.priority] }} />{t("p" + q.priority)}</span>
         </div>

@@ -24,6 +24,10 @@ The start screen: a greeting with your name (Settings → Appearance), the morni
 
 Deleting a project is tucked away at the bottom of the **Overview** tab (**Manage project** → Delete the whole project) and asks three times.
 
+### Project colour and icon
+
+Click the project mark left of the name (or the **Colour and icon** block on the Overview tab): pick a palette colour or **your own colour** (spectrum / HEX) and an icon (zap, battery, sun, hard hat, map …; "HW" = no icon, the initials are shown). You then recognise the project at a glance in the side menu, on cards, in tasks, hours, files and the **calendar** (the icon replaces the type symbol of the project's items).
+
 ### Milestones
 
 Every milestone has a **Due date** and **Submitted** (when you really handed it over). You see whether it is overdue / how many days are left; ticking it on Today fills in today as the submission date.
