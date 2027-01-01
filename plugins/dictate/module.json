@@ -1,0 +1,13 @@
+{
+  "id": "dictate",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Diktovanie (offline)",
+    "en": "Dictation (offline)"
+  },
+  "desc": {
+    "sk": "Nahovoríš úlohu alebo poznámku a appka ju prepíše bez internetu (Whisper v PC, stiahne sa na klik); termín, projekt a prioritu prečíta z vety",
+    "en": "Speak a task or a note and the app writes it down without internet (Whisper on this PC, downloaded on a click); reads the day, project and priority from the sentence"
+  }
+}

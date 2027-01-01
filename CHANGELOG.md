@@ -69,6 +69,13 @@ The app checks the latest Release (Settings → Updates).
   **pasted from Excel**, press ▶ – the script runs once per case and the results of all cases land in **one table** (case, changing inputs, every `name = number` found in the output, status).
   Values outside the script's limits are red, a failed case does not stop the batch (or does, if you tick it), each case gets its own output sub-folder, the table copies into Excel / Word and saves as CSV
   (decimal comma in the Slovak UI). Logic `batch.js` (tested in `tests/batch.test.js`), runs `batchrun.js`, dialog `Batch.jsx`; the table of the last batch is in the doc `script-batches`.
+- **🎙 Offline dictation** (new SDK module `plugins/dictate`, Rust `speech.rs`; Windows). Speak a task or a note – the app transcribes it **without internet** (whisper.cpp + a Whisper model,
+  downloaded on a click in Settings → AI → Dictation, pinned + SHA-256 like the local AI, nothing is sent anywhere). **Ctrl+Shift+M** (or Ctrl+K → Dictate; in a note the 🎙 button dictates to its end).
+  Recording starts at once, Enter stops it; the text lands in an editable box first. *Tasks:* project, day ("do piatku", "zajtra", "15. marca", "o dva týždne") and priority ("vysoká priorita") are read
+  from the sentence by rules (the quick-add parser), several tasks with "ďalšia úloha", every field editable, created only by a click. *Note / text only* as alternatives. Optional ✨ split of a long
+  dictation into tasks by the local AI (only words that were said). Models: **Accurate** (large-v3-turbo Q5, 574 MB) and **Fast** (small Q5, 190 MB – Slovak is weak there). Measured on real Slovak speech
+  (FLEURS sk): 11.1 % wrong words (Accurate, default settings) → 9.5 % and 2.7× faster with greedy decoding and an encoder window that fits the recording; Fast 36.5 %. Fixed language is 2× faster than auto-detect.
+  Core: `tasks` exports `parseQuick` as a service, note text tools get `append`, `ai.rs` shares its download helpers. Tests: `tests/dictate.test.js`, `cargo test speech`.
 
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts

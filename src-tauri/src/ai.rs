@@ -42,7 +42,7 @@ pub fn ai_dir() -> Option<PathBuf> {
 }
 
 /// Windows: the tools that ship with Windows 10+ (System32\curl.exe, tar.exe = bsdtar, which also reads zip) – never a lookalike earlier in PATH
-fn sys_tool(name: &str) -> PathBuf {
+pub(crate) fn sys_tool(name: &str) -> PathBuf {
     if cfg!(windows) {
         if let Some(root) = std::env::var_os("SystemRoot") {
             let p = PathBuf::from(root).join("System32").join(format!("{name}.exe"));
@@ -54,7 +54,7 @@ fn sys_tool(name: &str) -> PathBuf {
     PathBuf::from(name)
 }
 
-fn hide(c: &mut Command) {
+pub(crate) fn hide(c: &mut Command) {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -64,7 +64,7 @@ fn hide(c: &mut Command) {
 }
 
 /// one pinned file: Ok((url, sha256, size)) or why it cannot be used yet
-fn pin_of(v: &Value) -> Result<(String, String, u64), String> {
+pub(crate) fn pin_of(v: &Value) -> Result<(String, String, u64), String> {
     let url = v["url"].as_str().unwrap_or("").to_string();
     let sha = v["sha256"].as_str().unwrap_or("").to_lowercase();
     let size = v["size"].as_u64().unwrap_or(0);
@@ -151,7 +151,7 @@ fn emit(h: &tauri::AppHandle, step: &str, done: u64, total: u64) {
     let _ = h.emit("ai-progress", json!({"step": step, "done": done, "total": total}));
 }
 
-type Emit<'a> = &'a dyn Fn(&str, u64, u64);
+pub(crate) type Emit<'a> = &'a dyn Fn(&str, u64, u64);
 
 fn sha_of_file(path: &Path, emit: Emit, step: &str) -> Result<String, String> {
     let total = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
@@ -210,7 +210,7 @@ fn download(emit: Emit, step: &str, url: &str, size: u64, dest: &Path) -> Result
 }
 
 /// download + verify one pinned file; a wrong hash deletes it
-fn fetch_pinned(emit: Emit, step: &str, v: &Value, dest: &Path) -> Result<(), String> {
+pub(crate) fn fetch_pinned(emit: Emit, step: &str, v: &Value, dest: &Path) -> Result<(), String> {
     let (url, sha, size) = pin_of(v)?;
     if let Some(d) = dest.parent() {
         std::fs::create_dir_all(d).map_err(|e| e.to_string())?;
@@ -305,6 +305,10 @@ pub async fn ai_install(app: tauri::AppHandle) -> Result<(), String> {
 #[tauri::command]
 pub fn ai_cancel() {
     CANCEL.store(true, Ordering::SeqCst);
+}
+/// the speech module shares the download code (and its cancel flag): a new download starts with the flag cleared
+pub(crate) fn ai_cancel_reset() {
+    CANCEL.store(false, Ordering::SeqCst);
 }
 
 /// stop the server and delete everything downloaded (runtime + model)
@@ -413,7 +417,7 @@ fn pick_gpu(devs: &[Dev]) -> Option<Dev> {
 }
 
 /// run a command, collect stdout + stderr, kill it after `limit`
-fn run_capture(c: &mut Command, limit: Duration) -> Result<String, String> {
+pub(crate) fn run_capture(c: &mut Command, limit: Duration) -> Result<String, String> {
     c.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
     hide(c);
     let mut child = c.spawn().map_err(|e| e.to_string())?;
@@ -769,6 +773,9 @@ fn ask_blocking(system: &str, user: &str, schema: Option<Value>, max_tokens: Opt
 }
 
 #[cfg(test)]
+pub(crate) static ENV_LOCK: Mutex<()> = Mutex::new(());
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -851,6 +858,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn fake_server_end_to_end() {
+        let _env = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner()); // the tests share the process environment (PM_DATA_DIR)
         use std::os::unix::fs::PermissionsExt;
         let base = std::env::temp_dir().join(format!("pm-ai-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
@@ -942,6 +950,7 @@ HTTPServer(("127.0.0.1", port), H).serve_forever()
     #[test]
     #[ignore]
     fn real_runtime_download_and_start() {
+        let _env = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner()); // the tests share the process environment (PM_DATA_DIR)
         let base = std::env::temp_dir().join(format!("pm-ai-real-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         std::env::set_var("PM_DATA_DIR", &base);
@@ -980,6 +989,7 @@ HTTPServer(("127.0.0.1", port), H).serve_forever()
     #[test]
     #[ignore]
     fn real_model_download_and_ask() {
+        let _env = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner()); // the tests share the process environment (PM_DATA_DIR)
         let base = std::env::var("PM_AI_TEST_DIR").map(PathBuf::from).unwrap_or_else(|_| std::env::temp_dir().join(format!("pm-ai-real-model-{}", std::process::id())));
         std::env::set_var("PM_DATA_DIR", &base);
         let em = |s: &str, d: u64, t: u64| if s != "verify" || d == t { eprintln!("  {s} {d}/{t}") };
