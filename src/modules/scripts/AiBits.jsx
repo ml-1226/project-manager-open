@@ -8,7 +8,7 @@ import { aiEditPrompt, applyEdit } from "./ai-edit.js";
 import { defsMap } from "./blocks.js";
 import { usePref } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
-import { parseLimits, scanLog, summariseRun } from "./summary.js";
+import { parseLimits, scanLog, summariseRun, badLines, addLimitLine, LIMIT_PRESETS } from "./summary.js";
 import { useRuns } from "./Runs.jsx";
 import { SUM_AUTO } from "./history.js";
 
@@ -89,6 +89,13 @@ export function AiScriptBlocks({ code, name, actions }) {
   </>;
 }
 
+/** the lines of a log; a line with a value outside the limits of the script (pref script-limits-<keyId>, written at "What came out") is red */
+export function LogLines({ log, keyId }) {
+  const [text] = usePref("script-limits-" + keyId, "");
+  const marks = useMemo(() => badLines(log, parseLimits(text).limits), [log, text]);
+  return log.map((l, i) => <div key={i} className={"l-" + l.t + (marks[i] ? " l-bad" : "")} title={marks[i] ? t("rsOutsideLine") : undefined}>{l.line}</div>);
+}
+
 /** after a SUCCESSFUL run: optional limits (one per line) → the program checks the values in the log (no AI needed, shown at once);
  *  the short summary of the local AI is made AUTOMATICALLY (switch below): for scripts of the library the run history makes it and stores it
  *  with the run (runAt = start of the run), the builder asks here. The button stays for a missing / switched-off one. Plain text, never executed. */
@@ -132,6 +139,11 @@ export function RunSummary({ log, name, keyId, runAt = 0 }) {
       )}
       <details open={!!text}>
         <summary>{t("rsLimits")}</summary>
+        <div className="sc-presets">
+          {[["volt", "rsPreVolt"], ["load", "rsPreLoad"], ["sc", "rsPreSc"]].map(([k, key]) => (
+            <button key={k} className="ghost sm" title={LIMIT_PRESETS[getLang() === "en" ? "en" : "sk"][k]} onClick={() => setText(addLimitLine(text, LIMIT_PRESETS[getLang() === "en" ? "en" : "sk"][k]))}>+ {t(key)}</button>
+          ))}
+        </div>
         <textarea rows={3} value={text} placeholder={t("rsLimitsPh")} onChange={e => setText(e.target.value)} />
         {parsed.bad.length > 0 && <small className="warn-note">⚠ {t("rsBadLine")}: {parsed.bad.slice(0, 2).join(" | ")}</small>}
         <small className="muted">{t("rsLimitsHelp")}</small>

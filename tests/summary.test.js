@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseLimits, scanLog, checkText, summaryPrompt } from "../src/modules/scripts/summary.js";
+import { parseLimits, scanLog, checkText, summaryPrompt, badLines, addLimitLine, LIMIT_PRESETS } from "../src/modules/scripts/summary.js";
 
 test("parseLimits: ranges, bounds, comments, bad lines", () => {
   const { limits, bad } = parseLimits("U 0.9 .. 1.1\nI_line <= 100 # A\nTHD < 5\nP >= 0\nUmax: 0,95 – 1,05\nnonsense here");
@@ -67,4 +67,19 @@ test("summariseRun: check without AI, text with AI, the limits stay code", async
   assert.deepEqual(b.unknown, ["9.99"]);
   const c = await summariseRun({ ask: async () => "ok", log, limitsText: "" });
   assert.equal(c.check, null);
+});
+
+test("badLines: only lines with a value outside a limit are marked (aligned with the log); info/ok lines and no limits give none", () => {
+  const { limits } = parseLimits("U 0.9 .. 1.1\nTHD < 5");
+  assert.deepEqual(badLines(log, limits), [false, true, false, false, false]);
+  assert.deepEqual(badLines(log, []), []);
+});
+
+test("addLimitLine: appends once, presets are readable limits", () => {
+  assert.equal(addLimitLine("", "U 0.9 .. 1.1"), "U 0.9 .. 1.1");
+  assert.equal(addLimitLine("THD < 5\n", "U 0.9 .. 1.1"), "THD < 5\nU 0.9 .. 1.1");
+  assert.equal(addLimitLine("U 0.9 .. 1.1 # pu", "U 0.9 .. 1.1"), "U 0.9 .. 1.1 # pu");
+  for (const lang of ["sk", "en"]) for (const l of Object.values(LIMIT_PRESETS[lang])) assert.equal(parseLimits(l).bad.length, 0);
+  const sk = parseLimits(LIMIT_PRESETS.sk.load).limits[0];
+  assert.equal(scanLog([{ t: "out", line: "Zaťaženie trafa T1 = 112 %" }], [sk]).findings[0].ok, false);
 });

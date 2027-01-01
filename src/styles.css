@@ -1212,6 +1212,8 @@ html[data-anim="on"] .tb-gear:hover { transform: rotate(60deg); }
 .sc-code, .sc-log { max-height: 60vh; overflow: auto; font: 12px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--card-2); border-radius: 10px; padding: 10px 12px; margin: 8px 0 0; white-space: pre; }
 .sc-log { white-space: pre-wrap; min-height: 80px; max-height: 320px; }
 .sc-log .l-err { color: var(--late); } .sc-log .l-ok { color: var(--ok); font-weight: 700; } .sc-log .l-info { color: var(--accent-text); }
+.sc-log .l-bad { color: var(--late); font-weight: 700; background: color-mix(in srgb, var(--late) 12%, transparent); border-left: 3px solid var(--late); padding-left: 6px; }
+.sc-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .sc-gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 8px; }
 .sc-gal figure { margin: 0; cursor: zoom-in; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
 .sc-gal img, .sc-gal-ph { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; display: block; }

@@ -11,6 +11,7 @@ import { useAiReady } from "./AiBits.jsx";
 import { useRuns } from "./Runs.jsx";
 import { analyseLog, valueFacts, factsText, valuePrompt, checkAnswer, seriesFacts, seriesText, seriesPrompt, tablesFor, fmt } from "./explainres.js";
 import { parseDelimited } from "./compare.js";
+import { parseLimits, badLines } from "./summary.js";
 import { readXlsx } from "./xlsxread.js";
 
 const MAX_CLICKABLE = 800;   // lines of the log that get clickable numbers (the DOM stays small)
@@ -50,6 +51,8 @@ function AiBlock({ st, ready }) {
 export function ResultLog({ log, run, logRef, keyId, runAt = 0, empty = null }) {
   const an = useMemo(() => (run || !log.length || log.length > MAX_CLICKABLE * 3 ? null : analyseLog(log.slice(0, MAX_CLICKABLE * 3))), [log, run]);
   const [pick, setPick] = useState(null);
+  const [limText] = usePref("script-limits-" + keyId, "");   // a value outside the limits of the script: red line (same limits as "What came out")
+  const marks = useMemo(() => badLines(log, parseLimits(limText).limits), [log, limText]);
   useEffect(() => { setPick(null); }, [runAt, run]);
   const clickable = !!an && an.lines.some(e => e.nums.length);
   const lineOf = (l, i) => {
@@ -68,7 +71,7 @@ export function ResultLog({ log, run, logRef, keyId, runAt = 0, empty = null }) 
     return parts;
   };
   return <>
-    <pre className="sc-log" ref={logRef}>{log.length ? log.map((l, i) => <div key={i} className={"l-" + l.t}>{lineOf(l, i)}</div>) : empty}</pre>
+    <pre className="sc-log" ref={logRef}>{log.length ? log.map((l, i) => <div key={i} className={"l-" + l.t + (marks[i] ? " l-bad" : "")} title={marks[i] ? t("rsOutsideLine") : undefined}>{lineOf(l, i)}</div>) : empty}</pre>
     {clickable && !pick && <small className="muted er-tip">💡 {t("erTip")}</small>}
     {pick && an && <ExplainValue an={an} pick={pick} keyId={keyId} runAt={runAt} onClose={() => setPick(null)} />}
   </>;
