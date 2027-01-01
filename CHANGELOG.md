@@ -8,6 +8,16 @@ The app checks the latest Release (Settings → Updates).
   (title bar, project tabs, side menu) around a bright canvas; flat and clean – hairlines instead of shadows and glass, plain sentence-case section headings instead of small capitals, bigger page
   titles and numbers, a filled pill for the open menu item, solid dialogs and menus. Works in light and dark theme with any accent colour. Classic, Calm and Workbench are unchanged; no data or
   feature changes (no version bump).
+- **Two new SDK modules** (`plugins/`, no core change, no Rust; all local, nothing is sent or logged by itself):
+  - **🧮 Quick calculator in search** (`qcalc`, Ctrl+K). Type a quantity or a sum and the answer is the first row of the list, **Enter copies it**: `50 MVA 33 kV` → I = 874.8 A, Zbase = 21.78 Ω · `5 MW cos 0.95` → S, Q · `10 MW 3 Mvar` → S, cos φ ·
+    `132 kV 1250 A` → S · `Z 21.78 ohm 33 kV` → S · `8 % 100 MVA 33 kV` → Z in Ω · `2500 kVA in MVA` → 2.5 MVA · `33 kV * 1.1` → 36.3 kV · `33*1.1/sqrt(3)`. Three-phase, U line-to-line; decimal comma works; a date or an ordinary word
+    (`5 a 3`, `FRT 150 ms`) is never taken for a calculation. Tests: `tests/qcalc.test.js`.
+  - **🎯 Focus** (`focus`, Today, Ctrl+Shift+F, task panel). One task, 25 / 50 / 90 min (or your own): a countdown bar at the bottom of the window (pause, +10 min, task done, end). **💭 Side thought** – Enter parks it in the Inbox (with the task's project)
+    and you keep working. When time is up: a notification and one click **⏱ Log hours** (quarter hours, opens the normal entry window), **☕ Break 5 min**, +10 or Done. Finished blocks are listed on Today (deletable); a running block survives a restart.
+    Tests: `tests/focus.test.js`.
+- **✨ Find assumptions and decisions in a text** (module `assume`, under a note and under an e-mail, needs the local AI). The model reads the text and proposes what the study has to take as given and what was agreed (text + type + quote); you edit, untick and press
+  *Add to assumptions* (state "to be confirmed", source = note / e-mail title). **Grounded:** a proposal with a number that is not in the text, or with words that are not in the text, is dropped; proposals already in the project's list are greyed out; nothing is saved by itself.
+  `assume/ai.js` (pure), tests: `tests/assume-ai.test.js`; the browser mock answers the new prompt. Not tried on the real Qwen3-1.7B (quality on Slovak e-mails).
 
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts

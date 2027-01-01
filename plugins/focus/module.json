@@ -1,0 +1,13 @@
+{
+  "id": "focus",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Fokus",
+    "en": "Focus"
+  },
+  "desc": {
+    "sk": "Blok sústredenej práce na jednej úlohe: odpočítavanie, „odbočky“ do Inboxu bez opustenia úlohy, na konci jedným klikom zápis hodín alebo prestávka",
+    "en": "A block of focused work on one task: countdown, side thoughts parked in the Inbox without leaving the task, at the end one click logs the hours or starts a break"
+  }
+}
