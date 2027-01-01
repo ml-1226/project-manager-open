@@ -50,6 +50,9 @@ The app checks the latest Release (Settings → Updates).
   **Check** adds a probe in the real Python: syntax error with the line, package not installed (one-click install), a name defined nowhere, a chosen input file / folder that does not exist, and for CSV
   the columns, separator and encoding the script does not match. Before ▶ it runs by itself (switchable) and asks only when it found an error. With the local AI on, **✨ Read with AI** adds what else
   the model expects to fail – every tip must point to a real line and may use only names and numbers from the script / table. Code: `modules/scripts/check.js` (pure), `checkrun.js`, `Check.jsx`; tests in `tests/check.test.js`.
+- **Compact / airy density.** One switch for the whole app: *compact* (tighter gaps, lower rows, more on the screen), *normal* (as before) or *airy* (more room around everything). Button in the title bar (cycles the three),
+  **Ctrl+Shift+D**, Ctrl+K → "Density", or Settings → Look → Density. Works in every look (Classic, Calm, Workbench), dark and light; the spacing of pages, panels, rows, cards, tables, fields, side menu and the
+  boxes' gaps follows it (`src/density.css`, `core/density.js`). Saved in the settings as `density`; "normal" changes nothing.
 
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts

@@ -12,7 +12,7 @@ export function Shortcuts({ close, onTour }) {
   useEffect(() => { window.pm.appOptions?.().then(setG).catch(() => {}); }, []);
   const mod = registry.keys.filter(k => k.label).map(k => [[k.ctrl && "Ctrl", k.shift && "Shift", k.alt && "Alt", k.key.toUpperCase()].filter(Boolean).join("+"), t(k.label)]);
   const groups = [
-    [t("kbApp"), [["Ctrl+K", t("kbSearch")], ["Ctrl+1 … 9", t("kbMenu")], ["Ctrl+B", t("kbRail")], ["?", t("kbHelp")], ["Esc", t("kbEsc")], ...mod]],
+    [t("kbApp"), [["Ctrl+K", t("kbSearch")], ["Ctrl+1 … 9", t("kbMenu")], ["Ctrl+B", t("kbRail")], ["Ctrl+Shift+D", t("kbDens")], ["?", t("kbHelp")], ["Esc", t("kbEsc")], ...mod]],
     [t("kbPages"), [["Alt+← / Alt+→", t("kbCalMonth")], ["Enter", t("kbEnter")], ["Ctrl+V", t("kbPaste")]]],
     ...(g ? [[t("kbGlobal"), [[g.shortcut || "—", t("kbGQuick")], [g.stickyShortcut || "—", t("kbGSticky")]]]] : []),
   ];

@@ -8,6 +8,7 @@ import { usePref } from "../ui.jsx";
 import { extState } from "../extmods.js";
 import { LAYOUTS, normLayout } from "../layouts/look.js";
 import { ask, askText } from "../dialog.jsx";
+import { DENSITIES, normDensity } from "../density.js";
 
 const fmtBytes = n => (n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(0) + " kB" : n < 1073741824 ? (n / 1048576).toFixed(1) + " MB" : (n / 1073741824).toFixed(2) + " GB");
 import TEMPLATE from "../module-template.txt?raw";
@@ -315,6 +316,11 @@ export default function Settings({ data, actions }) {
             {LAYOUTS.map(l => <button key={l} className={normLayout(s.layout) === l ? "on" : ""} onClick={() => save({ layout: l })}>{t("layout_" + l)}</button>)}
           </div>
           <p className="muted">{t("layoutHelp")}</p>
+          <h3>{t("densTitle")}</h3>
+          <div className="seg">
+            {DENSITIES.map(x => <button key={x} className={normDensity(s.density) === x ? "on" : ""} onClick={() => save({ density: x })}>{t("dens_" + x)}</button>)}
+          </div>
+          <p className="muted">{t("densHelp")}</p>
           <label className="check"><input type="checkbox" checked={s.anim !== false} onChange={e => save({ anim: e.target.checked })} /> 🎞 {t("animations")}</label>
         </section>
     </>

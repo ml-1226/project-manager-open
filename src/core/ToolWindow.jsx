@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { t, setLang } from "./i18n.js";
 import { registry } from "./registry.js";
 import { setOnWrite } from "./api.js";
+import { applyDensity } from "./density.js";
 
 export default function ToolWindow({ name }) {
   const tool = registry.windows[name];
@@ -18,6 +19,7 @@ export default function ToolWindow({ name }) {
     const root = document.documentElement;
     root.dataset.theme = dark ? "dark" : "light";
     root.dataset.anim = d.settings.anim === false ? "off" : "on";
+    applyDensity(root, d.settings.density);
     root.style.setProperty("--accent", d.settings.accent || "#6366f1");
     setData(d);
   }, []);

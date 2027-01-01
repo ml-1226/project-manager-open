@@ -13,6 +13,7 @@ import "./emoji.css";
 import "./bench.css";
 import "./bench-premium.css";
 import "./studio.css";
+import "./density.css";
 
 async function boot() {
   if (window.__TAURI_INTERNALS__) await import("./tauri-bridge.js");

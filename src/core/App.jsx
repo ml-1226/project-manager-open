@@ -22,6 +22,7 @@ import { Shortcuts, Tour } from "./Help.jsx";
 import { installDrop } from "./drop.js";
 import { monoEmoji } from "./layouts/monoEmoji.js";
 import { normLayout, isBenchLike } from "./layouts/look.js";
+import { applyDensity, nextDensity, normDensity } from "./density.js";
 import { COLORS, initials, coll } from "./util.js";
 
 const CORE_NAV = [
@@ -86,6 +87,7 @@ function applyLook(settings) {
   root.dataset.charts = ct === "dark" || (ct === "auto" && dark) ? "dark" : "light";
   root.style.setProperty("--accent", settings.accent || "#6366f1");
   root.dataset.anim = settings.anim === false ? "off" : "on";
+  applyDensity(root, settings.density);
   const look = normLayout(settings.layout);
   root.dataset.layout = look === "studio" ? "bench" : look; // Studio = Workbench structure + its own skin
   if (look === "studio") root.dataset.skin = "studio"; else delete root.dataset.skin;
@@ -151,6 +153,14 @@ export default function App({ initialRoute }) {
       api,
       refresh,
       route: () => routeRef.current,
+      // compact → normal → airy (title bar button, Ctrl+Shift+D, Ctrl+K "density"); applied at once, saved after
+      cycleDensity: async () => {
+        const next = nextDensity(dataRef.current?.settings?.density);
+        applyDensity(document.documentElement, next);
+        await window.pm.saveSettings({ density: next });
+        await refresh();
+        return next;
+      },
       go: r => setRoute(r),
       open: (name, props) => setOverlay({ name, props: props || {} }),
       close: () => setOverlay(null),
@@ -298,6 +308,9 @@ export default function App({ initialRoute }) {
       } else if (e.key === "?" && !ctrl && !e.target.closest?.("input, textarea, select, [contenteditable=true], .cm-editor")) {
         e.preventDefault();
         setHelp(h => (h === "keys" ? "" : "keys"));
+      } else if (ctrl && e.shiftKey && k === "d") {
+        e.preventDefault();
+        actions.cycleDensity().then(d => actions.toast(t("dens_" + d)));
       } else if (ctrl && k === "b") {
         e.preventDefault();
         setRail(r => !r);
@@ -366,7 +379,7 @@ export default function App({ initialRoute }) {
     const framed = !window.pm.native; // in the desktop app the window has our own title bar
   return (
     <div className={"shell" + (framed ? " framed" : "")}>
-    {!framed && <TitleBar crumb={crumb} onSearch={() => setPalette(true)} onBack={backRef.current.length ? goBack : null} />}
+    {!framed && <TitleBar crumb={crumb} density={normDensity(data.settings.density)} onDensity={() => actions.cycleDensity()} onSearch={() => setPalette(true)} onBack={backRef.current.length ? goBack : null} />}
     {isBenchLike(layout) && <ProjectBar data={data} route={route} go={setRoute} onNew={actions.newProject} />}
     <div className={"app" + (rail || layout === "calm" ? " rail" : "")}>
       <aside className="side">
