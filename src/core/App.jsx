@@ -23,6 +23,7 @@ import { installDrop } from "./drop.js";
 import { monoEmoji } from "./layouts/monoEmoji.js";
 import { normLayout, isBenchLike } from "./layouts/look.js";
 import { applyDensity, nextDensity, normDensity } from "./density.js";
+import { applyTheme, themeById } from "./themes.js";
 import { COLORS, initials, coll } from "./util.js";
 
 const CORE_NAV = [
@@ -85,7 +86,8 @@ function applyLook(settings) {
   // charts are drawn white (as in PowerFactory / reports); in the dark theme they can be shown inverted
   const ct = settings.chartTheme || "light";
   root.dataset.charts = ct === "dark" || (ct === "auto" && dark) ? "dark" : "light";
-  root.style.setProperty("--accent", settings.accent || "#6366f1");
+  applyTheme(root, settings.palette);
+  root.style.setProperty("--accent", settings.accent || themeById(settings.palette).accent);
   root.dataset.anim = settings.anim === false ? "off" : "on";
   applyDensity(root, settings.density);
   const look = normLayout(settings.layout);
