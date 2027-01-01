@@ -8,6 +8,7 @@ import { ask } from "../dialog.jsx";
 import { passGates } from "../gates.js";
 import { useFileDrop } from "../drop.js";
 import ProjectGlance from "../layouts/ProjectGlance.jsx";
+import { isBenchLike } from "../layouts/look.js";
 import { initials } from "../util.js";
 
 // Project page: header + "Overview" (panels from module.overview) + one tab per module (module.projectTab)
@@ -45,7 +46,7 @@ export default function Project({ data, actions, route }) {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => actions.saveProject(next), 500);
   };
-  const bench = data.settings?.layout === "bench";
+  const bench = isBenchLike(data.settings?.layout);
   // workbench: "Úlohy 3" / "Vstupy 3/6" → name + count pill
   const tabLabel = x => {
     const l = String(x.label(data, p));

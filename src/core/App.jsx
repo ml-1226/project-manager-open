@@ -21,6 +21,7 @@ import ToolPicker, { builtinTools } from "./ToolPicker.jsx";
 import { Shortcuts, Tour } from "./Help.jsx";
 import { installDrop } from "./drop.js";
 import { monoEmoji } from "./layouts/monoEmoji.js";
+import { normLayout, isBenchLike } from "./layouts/look.js";
 import { COLORS, initials, coll } from "./util.js";
 
 const CORE_NAV = [
@@ -85,7 +86,9 @@ function applyLook(settings) {
   root.dataset.charts = ct === "dark" || (ct === "auto" && dark) ? "dark" : "light";
   root.style.setProperty("--accent", settings.accent || "#6366f1");
   root.dataset.anim = settings.anim === false ? "off" : "on";
-  root.dataset.layout = ["calm", "bench"].includes(settings.layout) ? settings.layout : "classic";
+  const look = normLayout(settings.layout);
+  root.dataset.layout = look === "studio" ? "bench" : look; // Studio = Workbench structure + its own skin
+  if (look === "studio") root.dataset.skin = "studio"; else delete root.dataset.skin;
   monoEmoji(root.dataset.layout === "bench");
   root.dataset.glass = settings.glass && settings.glass !== "off" ? "on" : "off";
   root.style.setProperty("--glass-a", String(settings.glassLevel ?? 0.62));
@@ -350,7 +353,7 @@ export default function App({ initialRoute }) {
   return (
     <div className={"shell" + (framed ? " framed" : "")}>
     {!framed && <TitleBar crumb={crumb} onSearch={() => setPalette(true)} onBack={backRef.current.length ? goBack : null} />}
-    {layout === "bench" && <ProjectBar data={data} route={route} go={setRoute} onNew={actions.newProject} />}
+    {isBenchLike(layout) && <ProjectBar data={data} route={route} go={setRoute} onNew={actions.newProject} />}
     <div className={"app" + (rail || layout === "calm" ? " rail" : "")}>
       <aside className="side">
         <div className="brand">
