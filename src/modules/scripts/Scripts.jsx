@@ -19,6 +19,7 @@ import PathField from "../../core/PathField.jsx";
 import { ask, askText } from "../../core/dialog.jsx";
 import ProjectBind from "./ProjectBind.jsx";
 import { AiExplain, AiScriptBlocks, RunSummary } from "./AiBits.jsx";
+import { ResultLog, ChartExplain, ChartExplainButton } from "./ExplainResult.jsx";
 import RunsBox from "./Runs.jsx";
 import ChartFromDir from "../quickchart/ChartButton.jsx";
 import BatchBox from "./Batch.jsx";
@@ -384,7 +385,7 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
     },
     ...plotPanels.map((pp, i) => ({
       id: pp.key, title: <>🖼 {pp.label}</>,
-      children: outDir ? <PlotView dir={outDir} re={pp.re} since={pp.re ? 0 : runAt} tick={tick} /> : <p className="muted">{t("scNeedDir")}</p>,
+      children: outDir ? <PlotView dir={outDir} re={pp.re} since={pp.re ? 0 : runAt} tick={tick} keyId={s.id} /> : <p className="muted">{t("scNeedDir")}</p>,
     })),
     {
       id: "log", title: <>🖥 {t("scLog")}{run ? " ⏳" : ""}</>,
@@ -399,7 +400,7 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
         ))}
         {!run && log.some(l => l.t === "err") && <AiExplain key={runAt} code={code} log={log} line={hints[0]?.line} />}
         {!run && log.some(l => l.t === "ok") && <RunSummary key={"s" + runAt} log={log} name={s.file} keyId={s.id} runAt={runAt} />}
-        <pre className="sc-log" ref={logRef}>{log.length ? log.map((l, i) => <div key={i} className={"l-" + l.t}>{l.line}</div>) : <span className="muted">{t("scLogEmpty")}</span>}</pre>
+        <ResultLog log={log} run={run} logRef={logRef} keyId={s.id} runAt={runAt} empty={<span className="muted">{t("scLogEmpty")}</span>} />
       </>,
     },
     {
@@ -430,8 +431,9 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
 }
 
 // one plot window: newest image matching the pattern (or made by the last run); switch between matches
-export function PlotView({ dir, re, since, tick }) {
+export function PlotView({ dir, re, since, tick, keyId }) {
   const [files, setFiles] = useState(null);
+  const [ex, setEx] = useState(false);
   const [cur, setCur] = useState("");
   const [url, setUrl] = useState("");
   const load = async () => {
@@ -459,10 +461,12 @@ export function PlotView({ dir, re, since, tick }) {
         {files?.length === 1 && <small className="muted sc-plot-name">{f?.rel || f?.name}</small>}
         <span className="sp" />
         <button className="ghost sm" onClick={load} title="↻">↻</button>
+        {cur && <ChartExplainButton open={ex} setOpen={setEx} />}
         {cur && <button className="ghost sm" title={t("open")} onClick={() => window.pm.openPath(cur)}>↗</button>}
         {cur && <button className="ghost sm" title="📂" onClick={() => window.pm.call("reveal_path", { p: cur }).catch(() => {})}>📂</button>}
       </div>
       <div className="sc-plot-img">{url ? <img src={url} alt="" /> : <span className="muted">…</span>}</div>
+      {ex && cur && <ChartExplain image={cur} dir={dir} keyId={keyId} onClose={() => setEx(false)} />}
     </div>
   );
 }

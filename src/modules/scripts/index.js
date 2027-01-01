@@ -11,6 +11,7 @@ import LS from "./lessons-i18n.js";
 import WT from "./wordtable-i18n.js";
 import CHK from "./check-i18n.js";
 import BT from "./batch-i18n.js";
+import ER from "./explainres-i18n.js";
 import { CardScripts } from "./ProjectScripts.jsx";
 import { startScheduler } from "./scheduler.js";
 
@@ -92,6 +93,6 @@ const mod = {
   },
 };
 // block builder + error hints (blocks-i18n.js), run history + comparison (compare-i18n.js), lessons, Word table, check before running (check-i18n.js)
-mod.i18n.sk = { ...mod.i18n.sk, ...BK.sk, ...CMP.sk, ...LS.sk, ...WT.sk, ...CHK.sk, ...BT.sk };
-mod.i18n.en = { ...mod.i18n.en, ...BK.en, ...CMP.en, ...LS.en, ...WT.en, ...CHK.en, ...BT.en };
+mod.i18n.sk = { ...mod.i18n.sk, ...BK.sk, ...CMP.sk, ...LS.sk, ...WT.sk, ...CHK.sk, ...BT.sk, ...ER.sk };
+mod.i18n.en = { ...mod.i18n.en, ...BK.en, ...CMP.en, ...LS.en, ...WT.en, ...CHK.en, ...BT.en, ...ER.en };
 export default mod;

@@ -77,6 +77,11 @@ The app checks the latest Release (Settings → Updates).
   (FLEURS sk): 11.1 % wrong words (Accurate, default settings) → 9.5 % and 2.7× faster with greedy decoding and an encoder window that fits the recording; Fast 36.5 %. Fixed language is 2× faster than auto-detect.
   Core: `tasks` exports `parseQuick` as a service, note text tools get `append`, `ai.rs` shares its download helpers. Tests: `tests/dictate.test.js`, `cargo test speech`.
 - **Today as a dashboard of tiles.** Today opens as a grid (List is one click away). Unlocked (🔓), every tile can be moved (⠿), widened (1 · 2 · 3), given a height cap (↕ auto / S / M / L – the content scrolls) and **hidden** (✕); *＋ Add tile* brings hidden ones back, ↺ resets. Generic option `tiles` of `Boxes` (core), used by Today; Today starts as a grid for new layouts (a saved List/Grid choice is kept).
+- **Scripts: click a number or a chart and get an explanation.** After a successful run the numbers in the output (`U_bus3 = 1.08 pu`, numbers in printed tables) are clickable. A card shows what the number probably is
+  (guessed from the name and unit), whether it is inside the limits of the script, how it compares with the other similar values of the run (min / median / max, far from the others) and with the previous run.
+  All of it is computed by the program, so it works without the AI; with the local AI the same facts are put into words (sentences with numbers that are not in the facts are dropped). The ❔ button of a chart
+  explains it from the CSV / Excel table next to it (same name first): min / max and where, course, large steps, values outside the limits. Works on the Scripts page and in the block builder's Run tab.
+  "Unusual" is judged only against your own data, never against general "normal" ranges. Windows check pending (real PF logs, real Qwen3 answers).
 
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
