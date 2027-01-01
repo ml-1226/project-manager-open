@@ -132,6 +132,7 @@ Tlačidlo **⇄ Porovnať posledné dva behy** (alebo **⋯ pri behu → Porovna
 - **🖥 Výstup** – riadky výstupu skriptu a textové súbory, čo pribudlo (+) a čo zmizlo (−).
 Pri behu môžeš dať **názov**, **📌 pripnúť** (nezmaže sa) alebo ho zmazať. Appka drží posledných 10 nepripnutých behov skriptu; kópie výsledkov sú v dátovom priečinku (`script-runs`), max. 24 MB na beh, nič sa neposiela von.
 
+<<<<<<< HEAD
 ### Výsledky ako tabuľka do Wordu
 Pri behu: **⋯ → 📋 Skopírovať výsledky ako tabuľku do Wordu…** (ponuka je, keď beh uložil CSV / Excel / JSON). Otvorí sa okno s tabuľkou z výstupu skriptu (pri viacerých súboroch a hárkoch ju vyberieš hore):
 - **Jednotky** appka prečíta z hlavičky – `U [kV]`, `P (MW)`, `Q_Mvar`, `f / Hz` – a zapíše ich ako `U [kV]` (alebo do samostatného riadku pod hlavičkou). Zlú alebo chýbajúcu jednotku prepíšeš v stĺpci **Jednotka**; hlavičku v stĺpci **Hlavička** (podčiarkovníky sa nahradia medzerou).
@@ -141,6 +142,15 @@ Pri behu: **⋯ → 📋 Skopírovať výsledky ako tabuľku do Wordu…** (ponu
 ### Kontrola pred spustením (🔍)
 Pri ▶ (na stránke Skripty aj v builderi, záložka Spustiť) je okienko **Kontrola pred spustením**. Skript sa pritom **nespúšťa** – číta sa len jeho text a v Pythone sa overí, či existujú balíčky a súbory. Okamžite (bez Pythonu) ukáže: `input()` (čaká na klávesnicu – skript sa zasekne), `plt.show()`, `while True` bez `break`, cestu typu `"C:\temp\x.csv"` v bežnom reťazci (`\t` je TAB), `import powerfactory` v skripte, ktorý beží v obyčajnom Pythone, a balík, ktorý nie je v `# @pm needs`. Tlačidlo **Skontrolovať** pridá kontrolu v skutočnom Pythone: chybu v zápise (riadok), nenainštalovaný balík (s tlačidlom **📦 Doinštalovať**), meno, ktoré sa nikde nedefinuje (preklep), vybraný vstupný súbor alebo priečinok, ktorý neexistuje, a pri CSV aj **stĺpce, oddeľovač a kódovanie**: upozorní, keď skript číta stĺpec, ktorý v tabuľke nie je (alebo je len inak napísaný), alebo `read_csv` nemá `sep` / `encoding`, ktoré súbor potrebuje.
 Pred ▶ sa kontrola spustí sama (vypnúť: zaškrtávacie políčko v okienku); ak nájde **chybu** (⛔), ukáže zoznam a spýta sa, či spustiť aj tak. Upozornenia (⚠) nezastavia nič. Keď je zapnutá lokálna AI (Nastavenia → AI), je tu aj **✨ Prečítať AI** – model skript prečíta a povie po ľudsky, čo ešte asi zlyhá a ako to opraviť. Každý jeho tip musí ukazovať na skutočný riadok a môže použiť len mená a čísla, ktoré sú v skripte alebo v tabuľke; ostatné sa zahodia. Je to tip, nie istota; kód AI nikdy nespúšťa.
+=======
+### Spustiť pre viac prípadov (🗂)
+Keď chceš ten istý skript pustiť pre **viac variantov vstupov** (napr. výkon 5, 10, 15 MW alebo zima / leto), použi box **🗂 Viac prípadov** → **Spustiť pre viac prípadov…**. Skript prebehne pre každý prípad zvlášť a výsledky skončia v **jednej tabuľke**.
+1. **＋ Vstup** – vyber vstup, ktorý sa medzi prípadmi mení (môže ich byť viac). Všetky ostatné vstupy sa berú z formulára skriptu.
+2. **＋ Prípad** pridá riadok (s hodnotami z formulára), napíšeš hodnoty a názov prípadu. Rýchlejšie: **🔢 Rozsah hodnôt…** (od – do – krok vytvorí riadok za každú hodnotu) alebo **📋 Vložiť z Excelu…** (skopíruj tabuľku s hlavičkou – názvy vstupov – a vlož ju).
+3. **▶ Spustiť N prípadov** – prípady bežia jeden po druhom, **⏹ Zastaviť** ukončí dávku. Zlý zápis (napr. text namiesto čísla) appka ukáže ešte pred spustením.
+Výsledky sú riadky výstupu tvaru `názov = číslo` alebo `názov: číslo` (napr. `U_bus1 = 1.05`, `Straty: 0.52 MW`); ak sa názov v prípade opakuje, platí posledný. Tabuľka má stĺpce: prípad, meniace sa vstupy, všetky nájdené výsledky a stav. Limity napísané pri **Výstupe** (📊 Čo vyšlo) sa použijú aj tu – hodnota mimo limitu je červená. Nevydarený prípad má stav *nevyšlo* (klik ukáže posledné riadky výstupu) a dávka pokračuje, alebo sa zastaví pri prvej chybe, ak to zaškrtneš.
+**⧉ Kopírovať tabuľku** ju vloží ako tabuľku do Excelu aj Wordu, **💾 Uložiť CSV** ju uloží. Každý prípad má (ak je nastavený výstupný priečinok) **vlastný podpriečinok** v priečinku „Batch …“, takže sa výsledky neprepisujú. Dávka sa nezapisuje do histórie behov; appka drží tabuľku poslednej dávky skriptu. Len pre skripty bez PowerFactory.
+>>>>>>> pr60
 
 ### Keď niečo nejde
 Pod výstupom sa ukáže **💡 Čo sa stalo** – chyba po ľudsky (chýbajúci balíček, zlá cesta, súbor otvorený v Exceli, chýbajúci stĺpec …). Pri chýbajúcom balíčku je tlačidlo **📦 Doinštalovať**; balíčky, ktoré skript potrebuje (`# @pm needs`), doinštaluješ jedným klikom aj pred spustením. Cesta k Pythonu je schovaná pod **⚙ Nastavenie Pythonu** – bežne ju netreba.

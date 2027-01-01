@@ -132,6 +132,7 @@ After every run the app keeps the **inputs, the output and the result files** (p
 - **🖥 Output** – lines of the script output and text files: what was added (+) and what disappeared (−).
 A run can be **named**, **📌 pinned** (never deleted) or deleted. The app keeps the last 10 unpinned runs of a script; the copies of the results live in the data folder (`script-runs`), at most 24 MB per run, nothing is sent anywhere.
 
+<<<<<<< HEAD
 ### Results as a Word table
 On a run: **⋯ → 📋 Copy results as a Word table…** (shown when the run saved CSV / Excel / JSON). A window opens with the table from the script output (with several files and sheets you choose one at the top):
 - **Units** are read from the header – `U [kV]`, `P (MW)`, `Q_Mvar`, `f / Hz` – and written as `U [kV]` (or in a separate row under the header). Fix a wrong or missing unit in the **Unit** column; the header in **Header** (underscores become spaces).
@@ -141,6 +142,15 @@ On a run: **⋯ → 📋 Copy results as a Word table…** (shown when the run s
 ### Check before running (🔍)
 Next to ▶ (on the Scripts page and in the builder, tab Run) there is a **Check before running** box. The script is **not run** by it – only its text is read and Python looks up whether the packages and files exist. Instantly (no Python needed) it shows: `input()` (waits for a keyboard – the script hangs), `plt.show()`, `while True` without `break`, a path like `"C:\temp\x.csv"` in a normal string (`\t` is a TAB), `import powerfactory` in a script that runs in plain Python, and a package that is not in `# @pm needs`. The **Check** button adds a check in the real Python: a syntax error (with the line), a package that is not installed (with a **📦 Install** button), a name that is defined nowhere (typo), a chosen input file or folder that does not exist, and for CSV files the **columns, separator and encoding**: it warns when the script reads a column the table does not have (or spells it differently), or `read_csv` lacks the `sep` / `encoding` the file needs.
 Before ▶ the check runs by itself (switch it off with the checkbox in the box); when it finds an **error** (⛔) it shows the list and asks whether to run anyway. Warnings (⚠) stop nothing. When the local AI is on (Settings → AI) there is also **✨ Read with AI** – the model reads the script and says in plain words what will probably fail and how to fix it. Each of its tips must point to a real line and may use only names and numbers that are in the script or the table; the rest is dropped. It is a tip, not a certainty; the AI never runs the code.
+=======
+### Run for several cases (🗂)
+To run the same script for **several variants of its inputs** (e.g. power 5, 10, 15 MW or winter / summer) use the box **🗂 Several cases** → **Run for several cases…**. The script runs once per case and the results land in **one table**.
+1. **＋ Input** – pick the input that changes between the cases (there can be several). All other inputs come from the script's form.
+2. **＋ Case** adds a row (with the values of the form); type the values and a name for the case. Faster: **🔢 Range of values…** (from – to – step creates a row per value) or **📋 Paste from Excel…** (copy a table with a header row – the input names – and paste it).
+3. **▶ Run N cases** – the cases run one after another, **⏹ Stop** ends the batch. A bad entry (e.g. text instead of a number) is shown before the run.
+The results are the output lines of the form `name = number` or `name: number` (e.g. `U_bus1 = 1.05`, `Losses: 0.52 MW`); if a name repeats within a case, the last one counts. The table has the columns: case, the changing inputs, every result found, and the status. The limits written at **Output** (📊 What came out) are used here too – a value outside its limit is red. A failed case gets the status *failed* (click shows the last lines of its output) and the batch goes on, or stops at the first error if you tick that.
+**⧉ Copy the table** pastes as a table into Excel and Word, **💾 Save CSV** saves it. With an output folder set every case gets **its own sub-folder** inside a "Batch …" folder, so results are not overwritten. The batch is not written to the run history; the app keeps the table of the last batch of a script. Scripts without PowerFactory only.
+>>>>>>> pr60
 
 ### When something fails
 Under the output a **💡 What happened** card explains the error in plain words (missing package, wrong path, file open in Excel, missing column …). For a missing package there is a **📦 Install** button; the packages a script needs (`# @pm needs`) can be installed with one click before the run, too. The Python path is hidden under **⚙ Python settings** – normally not needed.
