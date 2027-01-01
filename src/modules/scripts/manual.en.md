@@ -100,6 +100,10 @@ In the **▶ Run** tab, next to **▶ Run here**, there is **⏭ Step by step**.
 - **⏩ Run to the end** – the rest runs without stopping,
 - **⏹ Stop** – the script ends.
 Use it when the result is wrong and you want to find the block where the data went wrong. A block that is running cannot be cancelled halfway – Stop ends the whole script. PowerFactory scripts (runtime ⚡) do not run step by step.
+#### 🎓 Scripting lessons
+On the empty builder page (or in the **⋯ → Scripting lessons** menu) there are seven short lessons (3 – 10 min): **1. Your first script**, **2. Calculations and variables**, **3. Values from a CSV**, **4. Every file in a folder** (a loop), **5. A chart from a CSV**, **6. Your own Python code** and **7. A script for a real job**.
+A lesson is done right in the editor: above the program there is a **lesson card** with the current step. A step ticks itself off when you do it (add a block, fill a field, run the script, save it) – if you delete something, the card goes a step back. Buttons: **👀 Show me** (the app does the step for you so you see what it looks like), **💡 Hint**, **Skip**, **✕ End the lesson**.
+Lessons 1, 2 and 6 need no files. Lesson 3 offers **Create a sample CSV** (columns t, U, I – a voltage dip and recovery) – save it anywhere and pick it when the script runs. A lesson starts from an empty script (if you have one in progress the app asks whether to discard it). Finished lessons are marked ✅; the progress can be reset.
 
 #### Describe what you want (no AI, no internet)
 On the empty page type what you need in Slovak or English – e.g. *"merge all csv of a folder and draw a chart"* – and **Suggest** builds a chain of blocks from keywords (folder, csv / excel, merge, filter, sort, maximum / minimum / average / sum / count, chart, report, save, PowerFactory). You see the suggestion as a list of steps; **Use the suggestion** inserts it and you edit it like any other script. It knows nothing beyond these words – then it tells you which words to try.
