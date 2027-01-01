@@ -62,6 +62,23 @@ export function scanLog(log, limits) {
   };
 }
 
+/** which log lines hold a value OUTSIDE a limit → array of booleans aligned with the log (for the red marking of the log itself) */
+export function badLines(log, limits) {
+  if (!limits?.length) return [];
+  return (log || []).map(l => (((l.t ?? "out") === "out" || l.t === "info") ? scanLog([l], limits).findings.some(f => !f.ok) : false));
+}
+
+/** ready-made limit lines (voltage, loading, short circuit) – a start the user edits; the names are whole words that must appear in the label of the printed value */
+export const LIMIT_PRESETS = {
+  sk: { volt: "U 0.9 .. 1.1", load: "Zaťaženie <= 100", sc: "Ik <= 40" },
+  en: { volt: "U 0.9 .. 1.1", load: "Loading <= 100", sc: "Ik <= 40" },
+};
+/** appends a preset line to the text of the limits (once) */
+export function addLimitLine(text, line) {
+  const have = String(text || "").split("\n").map(x => x.replace(/#.*/, "").trim());
+  return have.includes(line) ? String(text || "") : (String(text || "").replace(/\s+$/, "") + (String(text || "").trim() ? "\n" : "") + line);
+}
+
 /** the result of the check as the lines the model (and the dialog) get */
 export function checkText(res) {
   const bad = res.findings.filter(f => !f.ok);
