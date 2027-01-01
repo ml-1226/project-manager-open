@@ -2,11 +2,12 @@
 import React, { useEffect, useState } from "react";
 import { t } from "./i18n.js";
 import { Icon } from "./ui.jsx";
+import { DENSITY_ICON } from "./density.js";
 
 let win = null;
 const getWin = async () => (win ||= (await import("@tauri-apps/api/window")).getCurrentWindow());
 
-export default function TitleBar({ crumb, onSearch, onBack, right }) {
+export default function TitleBar({ crumb, onSearch, onBack, right, density, onDensity }) {
   const [max, setMax] = useState(false);
   useEffect(() => {
     let off = null, tm = null;
@@ -29,6 +30,7 @@ export default function TitleBar({ crumb, onSearch, onBack, right }) {
       <button className="tb-search" onClick={onSearch}><Icon name="search" size={14} /><span>{t("search")}</span><kbd>Ctrl K</kbd></button>
       <div className="tb-right" data-tauri-drag-region>
         {right}
+        {onDensity && <button className="wbtn tb-dens" title={t("densTitle") + ": " + t("dens_" + density) + "  (Ctrl+Shift+D)"} aria-label={t("densTitle")} onClick={onDensity}><Icon name={DENSITY_ICON[density]} size={15} /></button>}
         <button className="wbtn" title={t("winMin")} onClick={() => act(w => w.minimize())}>
           <svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor" /></svg>
         </button>

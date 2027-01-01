@@ -1,0 +1,13 @@
+{
+  "id": "whatsnew",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Čo je nové",
+    "en": "What's new"
+  },
+  "desc": {
+    "sk": "Po aktualizácii krátka ukážka noviniek s tlačidlom Vyskúšať",
+    "en": "After an update a short tour of the new things with a Try button"
+  }
+}

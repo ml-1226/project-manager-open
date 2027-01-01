@@ -1,0 +1,147 @@
+/* ---------- Studio (Settings → Look → Studio) ----------
+   html[data-layout="bench"][data-skin="studio"]: the Workbench structure (project tabs on top, menu on the left, project page with status panel) in a new skin.
+   Idea: a dark ink frame (title bar, project tabs, side menu) around a bright canvas. Flat and clean – hairlines instead of shadows and glass,
+   sentence-case headings instead of small capitals, bigger titles and numbers. Only colours, shapes and type – no layout of its own, so every page keeps working.
+   Loaded after bench-premium.css; every rule starts with html[data-layout="bench"][data-skin="studio"] to win over it. */
+
+/* ===== tokens ===== */
+html[data-layout="bench"][data-skin="studio"] {
+  --r-1: 9px; --r-2: 12px; --r-3: 16px; --sheet-r: 22px;
+  --hl: 0 0 0 0 transparent;
+  --sh-xs: none; --sh-sm: none;
+  --sh-md: 0 1px 2px rgba(20, 16, 40, .05), 0 10px 28px -16px rgba(20, 16, 40, .22);
+  --sh-lg: 0 2px 6px rgba(20, 16, 40, .08), 0 24px 56px -20px rgba(20, 16, 40, .4);
+  --shadow: none; --shadow-pop: var(--sh-lg);
+  --glass: var(--card);
+  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+/* canvas: warm paper, white cards with a hairline; frame: ink */
+html[data-layout="bench"][data-skin="studio"][data-theme="light"][data-glass="off"] {
+  --chrome: #14161e; --bg: #faf9f7; --side: var(--chrome); --card: #ffffff; --card-2: #f3f1ed; --text: #16171d; --muted: #63626c; --border: rgba(22, 20, 30, .1);
+  --accent-text: color-mix(in srgb, var(--accent) 80%, #000);
+}
+html[data-layout="bench"][data-skin="studio"][data-theme="dark"][data-glass="off"] {
+  --chrome: #08090c; --bg: #111217; --side: var(--chrome); --card: #181a21; --card-2: #20222b; --text: #eeeef3; --muted: #9b9cab; --border: rgba(255, 255, 255, .085);
+  --sh-md: 0 1px 2px rgba(0, 0, 0, .5), 0 12px 30px -14px rgba(0, 0, 0, .8);
+  --sh-lg: 0 2px 6px rgba(0, 0, 0, .5), 0 28px 60px -20px rgba(0, 0, 0, .85);
+}
+/* the frame is always dark: its own colours for everything inside it */
+html[data-layout="bench"][data-skin="studio"][data-glass="off"] :is(.titlebar, .pbar, .side) {
+  --text: #eceef6; --muted: #9ea3b8; --card: rgba(255, 255, 255, .07); --card-2: rgba(255, 255, 255, .05); --border: rgba(255, 255, 255, .1);
+  --accent-text: color-mix(in srgb, var(--accent) 45%, #fff); --soft: color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--text);
+}
+
+/* ===== the frame ===== */
+html[data-layout="bench"][data-skin="studio"] {
+  & .shell { background: var(--chrome); }
+  & .main { margin: 0 10px 10px 0; border: 0; border-radius: var(--sheet-r); box-shadow: none; }
+  & .page { padding: 28px 36px 84px; }
+  & body, & .app { font-size: 14px; }
+
+  /* side menu: quiet items, the open one a soft light pill with an accent icon */
+  & .side nav button, & .side-foot > button { height: 36px; border-radius: 10px; }
+  & .side nav button:hover:not(.on):not(:disabled), & .side-foot > button:hover:not(.on):not(:disabled) { background: rgba(255, 255, 255, .07); color: var(--text); }
+  & .side nav button.on, & .side-foot > button.on { background: rgba(255, 255, 255, .11); color: #fff; border-color: transparent; box-shadow: none; }
+  & .side nav button.on > svg:first-child, & .side-foot > button.on > svg:first-child { color: color-mix(in srgb, var(--accent) 55%, #fff); }
+  & .side nav > button.on::before, & .side-foot > button.on::before { display: none; }
+  & .side nav button em { background: var(--accent); color: #fff; }
+  & .search-btn { background: rgba(255, 255, 255, .06); border-color: transparent; box-shadow: none; }
+  & .search-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .1); border-color: transparent; }
+  & .quick-btn { height: 38px; border-radius: 11px; background: var(--accent-solid); box-shadow: none; border: 0; }
+  & .quick-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-solid) 86%, #fff); }
+  & .side nav .nav-add { border-color: rgba(255, 255, 255, .2); }
+  & .side nav .nav-more-list { border-left-color: rgba(255, 255, 255, .12); }
+  & .side-sec { letter-spacing: .08em; }
+  & .brand-tx b { color: #fff; }
+
+  /* project tabs + title bar on the ink */
+  & .pbar { height: 46px; }
+  & .pbar button { height: 32px; border-radius: 10px; color: var(--muted); }
+  & .pbar button:hover:not(.on):not(:disabled) { background: rgba(255, 255, 255, .08); color: #fff; }
+  & .pbar button.on { background: rgba(255, 255, 255, .13); color: #fff; border-color: transparent; box-shadow: none; }
+  & .pbar button.on i { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc) 35%, transparent); }
+  & .pbar button em { background: color-mix(in srgb, var(--late) 30%, transparent); color: #ffb4c0; }
+  & .tb-back, & .tb-search, & .wbtn { color: var(--muted); }
+  & .tb-search { background: rgba(255, 255, 255, .07); border: 0; }
+  & .tb-search:hover:not(:disabled) { background: rgba(255, 255, 255, .12); border: 0; }
+  & .tb-back:hover:not(:disabled), & .rail-btn:hover:not(:disabled), & .wbtn:hover:not(:disabled) { background: rgba(255, 255, 255, .1); color: #fff; }
+  & .wbtn.close:hover:not(:disabled) { background: #e81123; color: #fff; }
+
+  /* ===== type: clear titles, plain section headings, big numbers ===== */
+  & .page-head { margin-bottom: 22px; }
+  & .page-head h1 { font-size: 30px; font-weight: 720; letter-spacing: -.038em; line-height: 1.1; }
+  & .page-head .sub { font-size: 14px; }
+  & .panel h2 { font-size: 14px; font-weight: 650; letter-spacing: -.01em; text-transform: none; color: var(--text); margin-bottom: 14px; }
+  & .panel h2 em, & .col header em { background: var(--card-2); color: var(--muted); }
+  & .panel h3, & .glance h3 { font-size: 12.5px; font-weight: 650; letter-spacing: 0; text-transform: none; color: var(--muted); }
+  & .focus-eyebrow { letter-spacing: .04em; }
+  & .focus-title { font-size: 28px; font-weight: 700; letter-spacing: -.03em; }
+  & .gl-stat b { font-size: 30px; font-weight: 720; letter-spacing: -.04em; }
+  & .project-head .h1-input { font-size: 22px; font-weight: 720; letter-spacing: -.03em; }
+
+  /* ===== surfaces: flat, a hairline, a little air ===== */
+  & .panel, & .pcard, & .in-table, & .std-table, & .rg-table, & .glance, & .card.task, & .focus-card { box-shadow: none; border-color: var(--border); }
+  & .panel:hover, & .pcard:hover, & .card.task:hover { box-shadow: none; }
+  & .panel { padding: 18px 22px 20px; border-radius: var(--r-3); }
+  & .pcard:hover, & .card.task:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+  & .focus-card { border-radius: 20px; }
+  & .focus-card::before { height: 0; }
+  & .row { background: var(--card-2); }
+  & .row.click:hover { background: color-mix(in srgb, var(--accent) 8%, var(--card-2)); border-color: transparent; }
+  & .glance { border-radius: 20px; padding: 20px; }
+  & .glance .gl-stat { background: var(--card-2); }
+  & .col { background: var(--card-2); border-color: transparent; }
+  & .col header { font-size: 14px; }
+  & .card.task::before { width: 3px; opacity: 1; }
+  & .card.task:hover::before { width: 3px; }
+
+  /* ===== controls: flat, hairline, one solid primary ===== */
+  & .main button:where(:not([class]), .ghost):not(.on, [role="tab"]):not(.seg *, .tabs *, .menu *, .dropdown *, .set-cats *, .glance *, .kanban *, .sc-item *) { background: var(--card); box-shadow: none; }
+  & .main button:where(:not([class]), .ghost):not(.on, [role="tab"]):not(.seg *, .tabs *, .menu *, .dropdown *, .set-cats *, .glance *, .kanban *, .sc-item *):hover:not(:disabled) { background: var(--card-2); border-color: color-mix(in srgb, var(--text) 24%, var(--border)); }
+  & button.primary, & button.primary:hover:not(:disabled) { background: var(--accent-solid); border-color: transparent; box-shadow: none; font-weight: 600; }
+  & button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-solid) 88%, #fff); }
+  & input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], .h1-input), & select, & textarea { background: var(--card); box-shadow: none; }
+  & input:focus, & select:focus, & textarea:focus { box-shadow: var(--ring); }
+  & .seg { background: var(--card-2); border-color: transparent; padding: 3px; }
+  & .seg button.on { background: var(--card); box-shadow: 0 0 0 1px var(--border); color: var(--text); }
+  & .tabs button.on { background: var(--card); box-shadow: 0 0 0 1px var(--border); }
+  & .tf-chip.on, & .tf-chip.on:hover:not(:disabled) { background: var(--text); color: var(--bg); border-color: transparent; }
+  & .tf-chip.late.on, & .tf-chip.late.on:hover:not(:disabled) { background: var(--late); color: #fff; }
+  & .badge { font-weight: 600; }
+  & .chip { background: var(--card-2); border-color: transparent; }
+
+  /* project section menu + settings menu: the open item is a filled pill, not a raised card */
+  & .page.project > .tabs button.on, & .set-cats button.on { background: var(--card-2); border-color: transparent; box-shadow: none; color: var(--text); }
+  & .page.project > .tabs button.on::before { display: none; }
+  & .page.project > .tabs button.on .tab-n { background: var(--accent-solid); color: #fff; }
+  & .page.project > .tabs button.on, & .set-cats button.on { font-weight: 650; }
+  & .project-head { box-shadow: none; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: none; border-bottom: 1px solid var(--border); }
+  & .pdot { box-shadow: none; border-radius: 12px; }
+
+  /* tables: plain, sentence-case header */
+  & .page table:not(.sheetv table, .md table, .md-table, .cb-table) th { font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; background: transparent; padding: 10px 12px; }
+  & .page table:not(.sheetv table, .md table, .md-table, .cb-table) tbody tr:hover td { background: var(--card-2); }
+
+  /* floating things: solid surfaces, one soft shadow (no glass) */
+  & .modal, & .palette { background: var(--card); backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 20px; border-color: var(--border); box-shadow: var(--sh-lg); }
+  & .menu, & .dropdown { background: var(--card); backdrop-filter: none; -webkit-backdrop-filter: none; border-color: var(--border); box-shadow: var(--sh-lg); }
+  & .overlay { background: color-mix(in srgb, #0a0b10 48%, transparent); backdrop-filter: none; }
+  & .toast { backdrop-filter: none; background: var(--text); color: var(--bg); }
+  & .modal-title { font-size: 20px; letter-spacing: -.025em; }
+  & .hub-tabs { border-bottom-color: var(--border); }
+  & .empty.big { background: var(--card); border-style: solid; border-color: var(--border); }
+}
+
+/* the canvas has no faint accent glow in the frame – the ink stays calm */
+html[data-layout="bench"][data-skin="studio"] .shell { background: var(--chrome); }
+
+/* scrollbars inside the ink frame */
+html[data-layout="bench"][data-skin="studio"] .side-scroll { scrollbar-color: rgba(255, 255, 255, .2) transparent; }
+
+/* small motion: the open pill slides in softly, nothing bounces (Settings → Animations) */
+html[data-anim="on"][data-layout="bench"][data-skin="studio"] {
+  & .side nav button, & .side-foot > button, & .pbar button { transition: background-color .16s, color .16s; }
+  & .panel, & .pcard, & .card.task { transition: border-color .16s, background-color .16s; }
+  & .card.task:hover { transform: none; }
+}

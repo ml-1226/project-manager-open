@@ -19,8 +19,12 @@ import PathField from "../../core/PathField.jsx";
 import { ask, askText } from "../../core/dialog.jsx";
 import ProjectBind from "./ProjectBind.jsx";
 import { AiExplain, AiScriptBlocks, RunSummary } from "./AiBits.jsx";
+import { ResultLog, ChartExplain, ChartExplainButton } from "./ExplainResult.jsx";
 import RunsBox from "./Runs.jsx";
+import ChartFromDir from "../quickchart/ChartButton.jsx";
+import BatchBox from "./Batch.jsx";
 import { trackRun } from "./history.js";
+import CheckPanel, { useScriptCheck } from "./Check.jsx";
 
 const Blocks = lazy(() => import("./Blocks.jsx"));
 const lang = () => (loc() === "sk-SK" ? "sk" : "en");
@@ -295,7 +299,9 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
   };
   useEffect(() => { if (runtime === "python" && window.pm.native) checkPython(); }, [runtime, env.python, tick]); // eslint-disable-line
   const hints = useMemo(() => (run ? [] : explainLog(log)), [log, run]);
+  const chk = useScriptCheck({ code, runtime, needs: meta.needs, params, v, outKey, python: env.python });
   const start = async (python, src, args = []) => {
+    if (src && !(await chk.gate())) return;                        // check before running: asks only when an error was found
     setLog([{ t: "info", line: `▶ ${s.file}  (${python || "python"})` }]);
     setRunAt(Date.now() - 2000);
     const t0 = Date.now();
@@ -316,6 +322,7 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
         {run ? <button className="danger" onClick={() => window.pm.call("script_cancel", { id: run })}>⏹ {t("scStop")}</button>
           : <button className="primary sc-go" disabled={!py || !!py.error || needDir || todo.length > 0} onClick={() => start(env.python, code)}>▶ {t("scRunHere")}</button>}
         {outDir && <button className="ghost" onClick={() => window.pm.openPath(outDir)}>📂 {t("scOpenOut")}</button>}
+        <ChartFromDir dir={outDir} actions={actions} />
         {py && !py.busy && (py.error ? <span className="chip warn" title={py.error}>⚠ {t("scPyNo")}</span> : <span className="chip ok" title={py.exe}>✓ Python {py.version}</span>)}
       </div>
       {missing.length > 0 && (
@@ -351,6 +358,7 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
         <Form params={params} v={v} setV={setVals} />
         {needDir && <p className="warn-note">📁 {t("scNeedDir")}</p>}
         {runtime !== "pf" && todo.length > 0 && <p className="warn-note">📁 {t("scNeedFill", { x: todo.map(p => p.label).join(", ") })}</p>}
+        <CheckPanel chk={chk} disabled={!!run} onInstall={pkgs => start(env.python, "", ["-m", "pip", "install", ...pkgs])} />
         <div className={"sc-actions" + (runtime === "pf" ? "" : " stick")}>{runBox}</div>
       </>,
     },
@@ -377,7 +385,7 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
     },
     ...plotPanels.map((pp, i) => ({
       id: pp.key, title: <>🖼 {pp.label}</>,
-      children: outDir ? <PlotView dir={outDir} re={pp.re} since={pp.re ? 0 : runAt} tick={tick} /> : <p className="muted">{t("scNeedDir")}</p>,
+      children: outDir ? <PlotView dir={outDir} re={pp.re} since={pp.re ? 0 : runAt} tick={tick} keyId={s.id} /> : <p className="muted">{t("scNeedDir")}</p>,
     })),
     {
       id: "log", title: <>🖥 {t("scLog")}{run ? " ⏳" : ""}</>,
@@ -392,12 +400,16 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
         ))}
         {!run && log.some(l => l.t === "err") && <AiExplain key={runAt} code={code} log={log} line={hints[0]?.line} />}
         {!run && log.some(l => l.t === "ok") && <RunSummary key={"s" + runAt} log={log} name={s.file} keyId={s.id} runAt={runAt} />}
-        <pre className="sc-log" ref={logRef}>{log.length ? log.map((l, i) => <div key={i} className={"l-" + l.t}>{l.line}</div>) : <span className="muted">{t("scLogEmpty")}</span>}</pre>
+        <ResultLog log={log} run={run} logRef={logRef} keyId={s.id} runAt={runAt} empty={<span className="muted">{t("scLogEmpty")}</span>} />
       </>,
     },
     {
       id: "runs", title: <>⇄ {t("cmpRuns")}</>, className: "sc-runsp",
       children: <RunsBox s={s} parsed={parsed} actions={actions} />,
+    },
+    {
+      id: "batch", title: <>🗂 {t("btBox")}</>, className: "sc-batchp",
+      children: <BatchBox s={s} code={content} parsed={parsed} v={v} env={env} py={py} busy={!!run} actions={actions} runtime={runtime} outKey={outKey} todo={todo} />,
     },
   ];
   // the same boxes as every other page: List / Grid, max. columns, drag to reorder, width in Grid (BoxesBar in the head)
@@ -419,8 +431,9 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
 }
 
 // one plot window: newest image matching the pattern (or made by the last run); switch between matches
-export function PlotView({ dir, re, since, tick }) {
+export function PlotView({ dir, re, since, tick, keyId }) {
   const [files, setFiles] = useState(null);
+  const [ex, setEx] = useState(false);
   const [cur, setCur] = useState("");
   const [url, setUrl] = useState("");
   const load = async () => {
@@ -448,10 +461,12 @@ export function PlotView({ dir, re, since, tick }) {
         {files?.length === 1 && <small className="muted sc-plot-name">{f?.rel || f?.name}</small>}
         <span className="sp" />
         <button className="ghost sm" onClick={load} title="↻">↻</button>
+        {cur && <ChartExplainButton open={ex} setOpen={setEx} />}
         {cur && <button className="ghost sm" title={t("open")} onClick={() => window.pm.openPath(cur)}>↗</button>}
         {cur && <button className="ghost sm" title="📂" onClick={() => window.pm.call("reveal_path", { p: cur }).catch(() => {})}>📂</button>}
       </div>
       <div className="sc-plot-img">{url ? <img src={url} alt="" /> : <span className="muted">…</span>}</div>
+      {ex && cur && <ChartExplain image={cur} dir={dir} keyId={keyId} onClose={() => setEx(false)} />}
     </div>
   );
 }

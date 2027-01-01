@@ -54,11 +54,14 @@ function build(list) {
     textTools: flat("textTools"),
     settings: flat("settings"),
     floating: flat("floating"),
+    /** "What's new" after an update: { id, since: "1.7.0", icon, title, text ({ sk, en } or i18n key), try: { route | overlay, props | run }, order } – see plugins/whatsnew/entries.js */
+    whatsNew: flat("whatsNew"),
     sideFoot: flat("sideFoot"),
     manual: flat("manual"), // chapters of the in-app documentation ({ order, id, title, md })
     keys: list.flatMap(m => m.keys || []),
-    /** files dropped on a project page: [fn(paths, project, ctx) → true when handled] */
-    projectDrop: list.filter(m => m.projectDrop).map(m => m.projectDrop),
+    /** files dropped on a project (page, card, sidebar entry) or on nothing (project = null): [fn(paths, project | null, ctx) → true when handled];
+     *  the first that answers true wins, modules with a lower `projectDropOrder` (default 50) are asked first */
+    projectDrop: list.filter(m => m.projectDrop).sort(by("projectDropOrder")).map(m => m.projectDrop),
     overlays: Object.assign({}, ...list.map(m => m.overlays || {})),
     /** tools that can live in their own always-on-top window: { name: { title (i18n key), view } } */
     windows: Object.assign({}, ...list.map(m => m.windows || {})),

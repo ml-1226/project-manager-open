@@ -3,15 +3,21 @@
 // width (1–3 columns). Locked by default. Remembered per page id.
 // <BoxesBar id="today" />  … toolbar for the page head
 // <Boxes id="today" min={330} defaults={{ calendar: 2 }}>{children with keys}</Boxes>
+// tiles: (Today) editing also lets you hide a box (✕ – bring it back with "+ Add tile" in the bar) and cap its
+// height (↕ auto / S / M / L, the content scrolls); together with order + width this is the tile dashboard.
 import React, { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { t } from "./i18n.js";
+import { scaleGap } from "./density.js";
 
-const DEF = { mode: "list", locked: true, order: [], spans: {}, folded: {} };
+const DEF = { mode: "list", locked: true, order: [], spans: {}, folded: {}, hidden: {}, heights: {} };
+// pages that start as a grid (a dashboard) until the user chooses otherwise
+const START_GRID = new Set(["today"]);
+export const HEIGHTS = ["", "s", "m", "l"];
 const cache = {};
 const subs = new Set();
 const read = id => {
   if (!cache[id]) {
-    try { cache[id] = { ...DEF, ...(JSON.parse(localStorage.getItem("pm-boxes-" + id) || "null") || {}) }; } catch { cache[id] = { ...DEF }; }
+    try { cache[id] = { ...DEF, ...(START_GRID.has(id) ? { mode: "grid" } : {}), ...(JSON.parse(localStorage.getItem("pm-boxes-" + id) || "null") || {}) }; } catch { cache[id] = { ...DEF }; }
   }
   return cache[id];
 };
@@ -30,7 +36,8 @@ const keyOf = el => String(el.key ?? "").replace(/^\.\$?/, "");
 
 export function BoxesBar({ id, className = "" }) {
   const s = useBoxes(id);
-  const custom = s.order.length > 0 || Object.keys(s.spans).length > 0;
+  const hid = Object.entries(s.hidden || {});
+  const custom = s.order.length > 0 || Object.keys(s.spans).length > 0 || hid.length > 0 || Object.keys(s.heights || {}).length > 0;
   return (
     <div className={"bx-bar " + className}>
       <div className="seg sm">
@@ -45,16 +52,28 @@ export function BoxesBar({ id, className = "" }) {
           {[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{t("bxColsMax", { n })}</option>)}
         </select>
       )}
+      {!s.locked && hid.length > 0 && (
+        <select className="sm bx-cols" title={t("bxAddHint")} value="" onChange={e => {
+          if (!e.target.value) return;
+          const h = { ...s.hidden }; delete h[e.target.value]; write(id, { hidden: h });
+        }}>
+          <option value="">{t("bxAdd", { n: hid.length })}</option>
+          {hid.map(([k, title]) => <option key={k} value={k}>{title}</option>)}
+        </select>
+      )}
       <button className={"ghost sm" + (s.locked ? "" : " on")} title={s.locked ? t("bxUnlockHint") : t("bxLockHint")} onClick={() => write(id, { locked: !s.locked })}>{s.locked ? "🔒" : "🔓 " + t("bxEditing")}</button>
-      {!s.locked && custom && <button className="ghost sm" title={t("bxResetHint")} onClick={() => write(id, { order: [], spans: {}, maxCols: null })}>↺</button>}
+      {!s.locked && custom && <button className="ghost sm" title={t("bxResetHint")} onClick={() => write(id, { order: [], spans: {}, maxCols: null, hidden: {}, heights: {} })}>↺</button>}
     </div>
   );
 }
 
 // foldable: a click on the title of a panel folds it to its title (remembered); fold = key prefixes folded at the start
-export default function Boxes({ id, min = 340, gap = 16, defaults = {}, className = "", foldable = false, fold = [], children }) {
+export default function Boxes({ id, min = 340, gap: gap0 = 16, defaults = {}, className = "", foldable = false, fold = [], tiles = false, children }) {
+  const gap = scaleGap(gap0); // the space between boxes follows Settings → Density
+  const gapRef = useRef(gap); gapRef.current = gap;
   const s = useBoxes(id);
-  const raw = React.Children.toArray(children).filter(Boolean);
+  const hiddenMap = tiles ? s.hidden || {} : {};
+  const raw = React.Children.toArray(children).filter(Boolean).filter(el => !(keyOf(el) in hiddenMap));
   const keys = raw.map(keyOf);
   // saved order first, new boxes keep their natural place
   const pos = k => { const i = s.order.indexOf(k); return i < 0 ? 1000 + keys.indexOf(k) : i; };
@@ -108,7 +127,7 @@ export default function Boxes({ id, min = 340, gap = 16, defaults = {}, classNam
         for (const c of el.children) {
           const b = body(c);
           const h = b ? b.getBoundingClientRect().height : 0;
-          next[c.dataset.k] = h > 0 ? Math.ceil((h + gap) / 4) : 0;
+          next[c.dataset.k] = h > 0 ? Math.ceil((h + gapRef.current) / 4) : 0;
         }
         setRows(r => (JSON.stringify(r) === JSON.stringify(next) ? r : next));
       });
@@ -155,6 +174,18 @@ export default function Boxes({ id, min = 340, gap = 16, defaults = {}, classNam
     }
     prevPos.current = next;
   });
+  const hideBox = k => {
+    const c = [...(ref.current?.children || [])].find(x => x.dataset.k === k);
+    const title = (c?.querySelector("h2")?.textContent || "").trim() || k;
+    write(id, { hidden: { ...(s.hidden || {}), [k]: title } });
+  };
+  const cycleHeight = k => {
+    const cur = (s.heights || {})[k] || "";
+    const nx = HEIGHTS[(HEIGHTS.indexOf(cur) + 1) % HEIGHTS.length];
+    const h = { ...(s.heights || {}) };
+    if (nx) h[k] = nx; else delete h[k];
+    write(id, { heights: h });
+  };
   const grid = s.mode === "grid";
   const visible = items.filter(it => rows[keyOf(it)] !== 0).length || items.length;
   const cap = maxColsOf(s);
@@ -191,7 +222,7 @@ export default function Boxes({ id, min = 340, gap = 16, defaults = {}, classNam
       {items.map(it => {
         const k = keyOf(it), hidden = rows[k] === 0, sp = spanOf(k);
         return (
-          <div key={it.key} data-k={k} className={"m-item" + (drag === k ? " bx-drag" : "")}
+          <div key={it.key} data-k={k} className={"m-item" + (drag === k ? " bx-drag" : "") + (tiles && (s.heights || {})[k] ? " bx-h-" + s.heights[k] : "")}
             style={{ gridRowEnd: `span ${Math.max(1, rows[k] ?? 60)}`, gridColumn: sp > 1 ? `span ${sp}` : undefined, display: hidden ? "contents" : undefined }}>
             {it}
             {!s.locked && !hidden && (
@@ -200,6 +231,8 @@ export default function Boxes({ id, min = 340, gap = 16, defaults = {}, classNam
                 {grid && cols > 1 && [1, 2, 3].filter(n => n <= cols).map(n => (
                   <button key={n} className={sp === n ? "on" : ""} title={t("bxWidth", { n })} onClick={() => write(id, { spans: { ...s.spans, [k]: n } })}>{n}</button>
                 ))}
+                {tiles && <button className={(s.heights || {})[k] ? "on" : ""} title={t("bxHeight")} onClick={() => cycleHeight(k)}>↕{((s.heights || {})[k] || "").toUpperCase()}</button>}
+                {tiles && <button title={t("bxHide")} onClick={() => hideBox(k)}>✕</button>}
               </div>
             )}
           </div>

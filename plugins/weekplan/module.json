@@ -1,0 +1,13 @@
+{
+  "id": "weekplan",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Týždeň na jednej stránke",
+    "en": "Week on one page"
+  },
+  "desc": {
+    "sk": "Úlohy, termíny, stretnutia a hodiny týždňa v jednom prehľade – presúvaš ich myšou",
+    "en": "Tasks, deadlines, meetings and hours of the week in one view – move them with the mouse"
+  }
+}

@@ -56,7 +56,7 @@ fn is_due(newest: Option<&str>, now: u64, every_hours: u64) -> bool {
 
 /// the second place must not lie inside the data folder (copying a folder into itself never ends)
 fn mirror_ok(app: &S, m: &Path) -> Result<(), String> {
-    let data_dir = PathBuf::from(app.cfg.lock().unwrap().data_dir.clone());
+    let data_dir = PathBuf::from(app.cfg.lock().unwrap_or_else(|e| e.into_inner()).data_dir.clone());
     let (a, b) = (fs::canonicalize(m).map_err(|e| e.to_string())?, fs::canonicalize(&data_dir).unwrap_or(data_dir));
     if a.starts_with(&b) || b.starts_with(&a) {
         return Err("the second place must not be inside the data folder (or contain it)".into());
@@ -81,7 +81,7 @@ fn copy_to(src: &Path, m: &Path, name: &str) -> std::io::Result<PathBuf> {
 
 /// <data folder>/_backups – the program keeps nothing outside the data folder (copies skip this subfolder)
 fn dir(app: &S) -> PathBuf {
-    PathBuf::from(app.cfg.lock().unwrap().data_dir.clone()).join(datasafe::BACKUPS)
+    PathBuf::from(app.cfg.lock().unwrap_or_else(|e| e.into_inner()).data_dir.clone()).join(datasafe::BACKUPS)
 }
 
 /// versions up to 1.0.3 kept the backups next to config.json (outside the data folder): move them in, once
@@ -139,7 +139,7 @@ fn entries(d: &Path) -> Vec<(String, PathBuf)> {
 }
 
 fn make(app: &S, suffix: &str) -> Result<PathBuf, String> {
-    let src = PathBuf::from(app.cfg.lock().unwrap().data_dir.clone());
+    let src = PathBuf::from(app.cfg.lock().unwrap_or_else(|e| e.into_inner()).data_dir.clone());
     if datasafe::too_big(&src) {
         return Err(format!("the data folder {} is unusually large (more than {} files or 1 GB) – backup skipped; check Settings → Data folder", src.display(), datasafe::MAX_FILES));
     }
@@ -232,7 +232,7 @@ pub fn backup_list(app: S, mirror: Option<String>) -> Value {
 /// copy a backup over the data folder (files missing in the backup stay); the current state is backed up first
 #[tauri::command(async)]
 pub fn backup_restore(app: S, name: String, from: Option<String>) -> Result<String, String> {
-    if name.contains(['/', '\\']) || name.contains("..") {
+    if name.contains(['/', '\\', ':']) || name.contains("..") {
         return Err("bad name".into());
     }
     // `from` = the second place (a USB drive / OneDrive folder): only plain backups made by this program can be restored from there
@@ -250,7 +250,7 @@ pub fn backup_restore(app: S, name: String, from: Option<String>) -> Result<Stri
     }
     let Some(_g) = Guard::take() else { return Err("another backup is running".into()) };
     let safety = make(&app, " pred-obnovou")?;
-    let data_dir = PathBuf::from(app.cfg.lock().unwrap().data_dir.clone());
+    let data_dir = PathBuf::from(app.cfg.lock().unwrap_or_else(|e| e.into_inner()).data_dir.clone());
     copy_all(&src, &data_dir).map_err(|e| e.to_string())?;
     data::reopen(&app, data_dir);
     Ok(safety.to_string_lossy().to_string())
@@ -258,7 +258,7 @@ pub fn backup_restore(app: S, name: String, from: Option<String>) -> Result<Stri
 
 #[tauri::command(async)]
 pub fn backup_delete(app: S, name: String) -> Result<(), String> {
-    if name.contains(['/', '\\']) || name.contains("..") || name.is_empty() {
+    if name.contains(['/', '\\', ':']) || name.contains("..") || name.is_empty() {
         return Err("bad name".into());
     }
     fs::remove_dir_all(dir(&app).join(name)).map_err(|e| e.to_string())

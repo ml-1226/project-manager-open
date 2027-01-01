@@ -11,7 +11,7 @@ fn dirs(app: &crate::App) -> Vec<(&'static str, PathBuf)> {
     if let Some(d) = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.join("modules"))) {
         v.push(("app", d));
     }
-    let data = PathBuf::from(app.cfg.lock().unwrap().data_dir.clone()).join("modules");
+    let data = PathBuf::from(app.cfg.lock().unwrap_or_else(|e| e.into_inner()).data_dir.clone()).join("modules");
     let _ = fs::create_dir_all(&data);
     v.push(("data", data));
     v
@@ -79,7 +79,7 @@ pub fn modules_scaffold(app: S, id: String, files: Value) -> Result<String, Stri
     if id.is_empty() || !id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') {
         return Err("id: a-z, 0-9, -".into());
     }
-    let d = PathBuf::from(app.cfg.lock().unwrap().data_dir.clone()).join("modules").join(&id);
+    let d = PathBuf::from(app.cfg.lock().unwrap_or_else(|e| e.into_inner()).data_dir.clone()).join("modules").join(&id);
     if d.exists() {
         return Err("exists".into());
     }

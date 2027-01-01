@@ -4,6 +4,9 @@ Four small helpers on top of the local AI (**Settings → AI**, switched on and 
 
 Page **Tools → AI at work** (also Ctrl+K: “Ask the project”, “Tasks from meeting notes”, “Weekly report”, “Tidy up a note”) and the **✨ Ask** tab in every project.
 
+## AI assistant in the side panel
+Ask about a project **from any page** without switching: **Ctrl+Shift+A**, the small ✨ on the right edge of the window or Ctrl+K → “AI assistant”. The panel asks about the **open project** (when you leave a project it remembers the last one); in the header pick another project or **All projects**. The conversation is kept per project while the app runs (not saved in your data; 🧹 clears it). A short follow-up (“and from whom?”) is joined with the previous question. Under the answer are the **sources** – a click opens the task or project. Enter sends, Shift+Enter makes a new line, Esc closes the panel. In a wide window the panel sits on the right beside the page; in a narrow one (under 1280 px, or while the task panel is open) it opens over the page. Same data, checks and limits as the **Ask** card; without the AI it still shows the records found.
+
 ## Morning summary (Today)
 Card **Morning summary (AI)** → **Summarise my day**. From tasks, inputs, mails without a reply, meetings and the change history the app selects what matters (overdue, today and the next 3 days, what you wait for, what changed since yesterday) and the AI words it in a few sentences. Below the text, **What it is based on** shows the exact lines the model received. The summary is saved for today, ↻ makes it again.
 

@@ -118,3 +118,47 @@ html .hub-tabs ~ .page-anim .page:not(.page-full):not(.project) { padding-top: 1
 .modal .form-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
 .form-grid label > .inline.nowrap { display: flex; gap: 6px; }
 .form-grid label > .inline.nowrap > select { flex: 1 1 auto; min-width: 0; width: auto; }
+
+/* ---------- Project mark: colour + icon (core/ProjectMark.jsx) ---------- */
+.pmk { --s: 20px; width: var(--s); height: var(--s); flex: none; display: inline-grid; place-items: center; box-sizing: border-box; overflow: hidden;
+  border-radius: calc(var(--s) * .3); font-size: calc(var(--s) * .62); line-height: 1; font-weight: 700; letter-spacing: 0; text-indent: 0;
+  background: color-mix(in srgb, var(--pc) 18%, transparent); color: color-mix(in srgb, var(--pc) 70%, var(--text)); }
+.pmk.ini { font-size: calc(var(--s) * .4); letter-spacing: .02em; background: var(--pc); color: #fff; }
+.chip .pmk, .qa-chips .chip .pmk { --s: 16px; margin-left: -3px; }
+.md-p { display: inline-flex; width: auto; height: auto; border-radius: 0; }
+.md-p .pmk { --s: 16px; }
+.md-p .pmk-dot { width: 8px; height: 8px; border-radius: 50%; }
+.pmk-dot { flex: none; }
+.side-projects button .pmk { --s: 20px; flex: none; }
+.side-projects button.on .pmk:not(.ini) { background: color-mix(in srgb, var(--pc) 28%, transparent); }
+.pbar button .pmk { --s: 18px; }
+.cm-it .pmk { --s: 16px; flex: none; }
+.pcard-t { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.pcard-t .pmk { --s: 26px; }
+.pcard-t > b { min-width: 0; overflow-wrap: anywhere; }
+/* rail: the icon fills the tile (no initials next to it) */
+.app.rail .side-projects button .pmk { display: inline-grid; --s: 30px; background: none; color: inherit; }
+.app.rail .side-projects button .pmk.ini { display: none; }
+.app.rail .side-projects button.on .pmk:not(.ini) { background: none; color: #fff; }
+@media (max-width: 1100px) { .side-projects button .pmk:not(.ini) { display: inline-grid; } }
+
+/* project header: the big mark opens the picker */
+.pk-wrap { position: relative; flex: none; display: inline-flex; }
+.pk-btn, .pk-btn:hover { padding: 0; border: 0; background: transparent; box-shadow: none; min-height: 0; border-radius: 12px; line-height: 0; cursor: pointer; }
+.pk-btn:hover .pmk, .pk-btn:focus-visible .pmk { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc) 30%, transparent); }
+.pk-btn .pmk { --s: 36px; transition: box-shadow .15s; }
+.pk-pop { position: absolute; z-index: 40; top: calc(100% + 8px); left: 0; width: 320px; max-width: calc(100vw - 32px); padding: 14px; border-radius: 14px;
+  background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-pop, 0 12px 40px rgba(0, 0, 0, .3)); }
+.pk { display: grid; gap: 8px; min-width: 0; }
+.pk-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pk-row .pmk { --s: 34px; }
+.pk-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-l { font-size: var(--fs-sm, 12px); color: var(--muted); font-weight: 600; margin-top: 4px; }
+.pk .colors { gap: 6px; }
+.pk-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 4px; }
+.pk-ic { height: 34px; padding: 0; display: grid; place-items: center; font-size: 17px; border: 1px solid transparent; border-radius: 9px; background: var(--card-2); color: var(--text); }
+.pk-ic:hover { border-color: var(--border); }
+.pk-ic.on { background: var(--soft); border-color: var(--accent); color: var(--accent-text); }
+.pk-ini { font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+.focus-chip .pmk, .sticky-proj .pmk, .rg-proj .pmk { --s: 16px; }
+.fm-places .pmk, .fm .pmk { --s: 16px; }

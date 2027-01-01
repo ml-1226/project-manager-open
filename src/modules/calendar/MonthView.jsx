@@ -5,6 +5,8 @@ import { t, loc } from "../../core/i18n.js";
 import { registry } from "../../core/registry.js";
 import { isoDay, todayIso } from "../../core/util.js";
 import { usePref } from "../../core/ui.jsx";
+import { ProjectMark } from "../../core/ProjectMark.jsx";
+import { projectIcon } from "../../core/projectIcon.js";
 import { useCalData, GROUPS } from "./MiniCal.jsx";
 
 const MAX = 4; // items shown per day in the month, the rest as "+n"
@@ -62,7 +64,8 @@ export default function CalendarPage({ data, actions }) {
   };
   const wd = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(loc(), { weekday: "short" }));
   const kinds = registry.timelineKinds;
-  const pcol = id => data.projects.find(p => p.id === id)?.color;
+  const pof = id => data.projects.find(p => p.id === id);
+  const pcol = id => pof(id)?.color;
   const dayItems = iso => (items[iso] || []).filter(x => !pf || x.projectId === pf).slice().sort((a, b) => (a.at || 0) - (b.at || 0) || String(a.title).localeCompare(String(b.title)));
   const openIt = (e, it) => { e.stopPropagation(); it.run ? it.run(actions) : it.route && actions.go(it.route); };
   return (
@@ -77,7 +80,7 @@ export default function CalendarPage({ data, actions }) {
         <div className="ph-end">
           <select value={pf} onChange={e => setPf(e.target.value)}>
             <option value="">{t("all_projects")}</option>
-            {data.projects.filter(p => p.status !== "done").map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+            {data.projects.filter(p => p.status !== "done").map(p => <option key={p.id} value={p.id}>{projectIcon(p) ? projectIcon(p) + " " : ""}{p.name}</option>)}
           </select>
           <button className="ghost" title={t("calIcsHint")} onClick={exportIcs}>⤓ .ics</button>
           <button className="primary" onClick={() => actions.open("event", { date: y === new Date().getFullYear() && m === new Date().getMonth() ? today : isoDay(first) })}>＋ {t("evAdd")}</button>
@@ -103,7 +106,7 @@ export default function CalendarPage({ data, actions }) {
                 <div key={i} className={"cm-it cm-" + (GROUPS[it.k] || "ev") + (it.done ? " done" : "") + (it.move ? " movable" : "")} style={{ "--pc": pcol(it.projectId) || "transparent" }}
                   title={it.title + (it.move ? "\n" + t("calDragHint") : "")} onClick={e => openIt(e, it)}
                   draggable={!!it.move} onDragStart={e => { e.stopPropagation(); e.dataTransfer.setData("text/cal-item", JSON.stringify({ iso, i })); }}>
-                  <span className="cm-sym">{kinds[it.k]?.sym || "•"}</span><span className="cm-t">{it.title}</span>
+                  {projectIcon(pof(it.projectId)) ? <ProjectMark p={pof(it.projectId)} size={16} /> : <span className="cm-sym">{kinds[it.k]?.sym || "•"}</span>}<span className="cm-t">{it.title}</span>
                 </div>
               ))}
               {!week && its.length > MAX && <button className="cm-more" onClick={e => { e.stopPropagation(); setOpen(all ? "" : iso); }}>{all ? "▴" : t("calMore", { n: its.length - MAX })}</button>}

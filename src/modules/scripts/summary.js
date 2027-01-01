@@ -33,8 +33,8 @@ export function parseLimits(text) {
 
 const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** the label has the limit's name as a whole word ("U" matches "U_bus1" and "U bus 2", not "Output") */
-const named = (label, name) => !!name && new RegExp(`(^|[^\\p{L}\\d])${esc(name)}($|[^\\p{L}\\d])`, "iu").test(label);
-const inside = (v, l) => (l.loStrict ? v > l.lo : v >= l.lo) && (l.hiStrict ? v < l.hi : v <= l.hi);
+export const named = (label, name) => !!name && new RegExp(`(^|[^\\p{L}\\d])${esc(name)}($|[^\\p{L}\\d])`, "iu").test(label);
+export const inside = (v, l) => (l.loStrict ? v > l.lo : v >= l.lo) && (l.hiStrict ? v < l.hi : v <= l.hi);
 const LABEL_VAL = new RegExp(String.raw`([\p{L}][\p{L}\d_ .'/%()-]{0,40}?)\s*[:=]\s*(${NUMRE})`, "gu");
 const FLAG = /\b(warn(ing)?|fail(ed|ure)?|violat\w*|exceed\w*|overload\w*|nok|not ok|chyb\w*|prekro[cč]\w*|poru[sš]\w*|upozorn\w*)\b/i;
 
@@ -60,6 +60,23 @@ export function scanLog(log, limits) {
     flags: lines.filter(l => FLAG.test(l)).map(l => l.trim().slice(0, 160)).slice(0, 8),
     checked: findings.length,
   };
+}
+
+/** which log lines hold a value OUTSIDE a limit → array of booleans aligned with the log (for the red marking of the log itself) */
+export function badLines(log, limits) {
+  if (!limits?.length) return [];
+  return (log || []).map(l => (((l.t ?? "out") === "out" || l.t === "info") ? scanLog([l], limits).findings.some(f => !f.ok) : false));
+}
+
+/** ready-made limit lines (voltage, loading, short circuit) – a start the user edits; the names are whole words that must appear in the label of the printed value */
+export const LIMIT_PRESETS = {
+  sk: { volt: "U 0.9 .. 1.1", load: "Zaťaženie <= 100", sc: "Ik <= 40" },
+  en: { volt: "U 0.9 .. 1.1", load: "Loading <= 100", sc: "Ik <= 40" },
+};
+/** appends a preset line to the text of the limits (once) */
+export function addLimitLine(text, line) {
+  const have = String(text || "").split("\n").map(x => x.replace(/#.*/, "").trim());
+  return have.includes(line) ? String(text || "") : (String(text || "").replace(/\s+$/, "") + (String(text || "").trim() ? "\n" : "") + line);
 }
 
 /** the result of the check as the lines the model (and the dialog) get */

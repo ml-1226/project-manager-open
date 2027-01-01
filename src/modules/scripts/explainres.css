@@ -1,0 +1,25 @@
+/* "What does this result mean?" – clickable numbers in the run output + explanation card (ExplainResult.jsx) */
+.er-num { all: unset; cursor: pointer; border-radius: 4px; padding: 0 2px; margin: 0 -2px; text-decoration: underline dotted color-mix(in srgb, var(--accent) 70%, transparent); text-underline-offset: 3px; color: inherit; }
+.er-num:hover, .er-num:focus-visible { background: var(--soft); text-decoration-style: solid; }
+.er-num.on { background: var(--soft); outline: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+.er-tip { margin: 4px 0 0; }
+.er-card { display: grid; gap: 8px; margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--border); font-size: 12.5px; }
+.er-card p, .er-card ul { margin: 0; }
+.er-card ul { padding-left: 18px; display: grid; gap: 3px; }
+.er-card.bad { border-left: 3px solid var(--late); }
+.er-card.stands { border-left: 3px solid var(--soon); }
+.er-card.plain { border-left: 3px solid var(--ok); }
+.er-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.er-head b { overflow-wrap: anywhere; }
+.er-head .sp { flex: 1; }
+.er-verdict { font-weight: 600; }
+.er-verdict.bad { color: var(--late); } .er-verdict.stands { color: var(--soon); } .er-verdict.plain { color: var(--ok); }
+.er-ai { padding-top: 6px; border-top: 1px dashed var(--border); white-space: pre-wrap; overflow-wrap: anywhere; }
+.er-cols { width: 100%; border-collapse: collapse; font-size: 12px; }
+.er-cols th, .er-cols td { text-align: left; padding: 3px 8px 3px 0; vertical-align: top; }
+.er-cols th { color: var(--muted); font-weight: 500; }
+.er-cols .bad { color: var(--late); }
+.er-pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.er-pick select { max-width: 100%; min-width: 0; }
+.er-bad { color: var(--late); font-weight: 600; }
+.er-cols .bad { font-weight: 600; }

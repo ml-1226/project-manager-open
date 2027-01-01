@@ -4,7 +4,7 @@
 import ProjectBar from "./layouts/ProjectBar.jsx";
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { t, setLang } from "./i18n.js";
-import { api, setOnWrite } from "./api.js";
+import { api, setOnWrite, setOnFail } from "./api.js";
 import { registry } from "./registry.js";
 import { Icon, Loading, PageLoading, SafeArea, usePref } from "./ui.jsx";
 import { checkReminders } from "./reminders.js";
@@ -21,7 +21,12 @@ import ToolPicker, { builtinTools } from "./ToolPicker.jsx";
 import { Shortcuts, Tour } from "./Help.jsx";
 import { installDrop } from "./drop.js";
 import { monoEmoji } from "./layouts/monoEmoji.js";
+import { normLayout, isBenchLike } from "./layouts/look.js";
+import { applyDensity, nextDensity, normDensity } from "./density.js";
+import { applyTheme, themeById } from "./themes.js";
 import { COLORS, initials, coll } from "./util.js";
+import { ProjectMark } from "./ProjectMark.jsx";
+import { projectIcon } from "./projectIcon.js";
 
 const CORE_NAV = [
   { id: "today", order: 10, icon: "today", label: "today", view: Today },
@@ -83,9 +88,13 @@ function applyLook(settings) {
   // charts are drawn white (as in PowerFactory / reports); in the dark theme they can be shown inverted
   const ct = settings.chartTheme || "light";
   root.dataset.charts = ct === "dark" || (ct === "auto" && dark) ? "dark" : "light";
-  root.style.setProperty("--accent", settings.accent || "#6366f1");
+  applyTheme(root, settings.palette);
+  root.style.setProperty("--accent", settings.accent || themeById(settings.palette).accent);
   root.dataset.anim = settings.anim === false ? "off" : "on";
-  root.dataset.layout = ["calm", "bench"].includes(settings.layout) ? settings.layout : "classic";
+  applyDensity(root, settings.density);
+  const look = normLayout(settings.layout);
+  root.dataset.layout = look === "studio" ? "bench" : look; // Studio = Workbench structure + its own skin
+  if (look === "studio") root.dataset.skin = "studio"; else delete root.dataset.skin;
   monoEmoji(root.dataset.layout === "bench");
   root.dataset.glass = settings.glass && settings.glass !== "off" ? "on" : "off";
   root.style.setProperty("--glass-a", String(settings.glassLevel ?? 0.62));
@@ -148,6 +157,14 @@ export default function App({ initialRoute }) {
       api,
       refresh,
       route: () => routeRef.current,
+      // compact → normal → airy (title bar button, Ctrl+Shift+D, Ctrl+K "density"); applied at once, saved after
+      cycleDensity: async () => {
+        const next = nextDensity(dataRef.current?.settings?.density);
+        applyDensity(document.documentElement, next);
+        await window.pm.saveSettings({ density: next });
+        await refresh();
+        return next;
+      },
       go: r => setRoute(r),
       open: (name, props) => setOverlay({ name, props: props || {} }),
       close: () => setOverlay(null),
@@ -169,6 +186,13 @@ export default function App({ initialRoute }) {
       },
       settings: () => dataRef.current?.settings || {},
       data: () => dataRef.current,
+      /** files dropped on a project (id) or on nothing (""): the modules' projectDrop decides (registry.js); true when someone took them */
+      dropFiles: async (paths, projectId) => {
+        const p = projectId ? dataRef.current?.projects.find(x => x.id === projectId) : null;
+        for (const fn of registry.projectDrop) if (await fn(paths, p || null, ctx)) return true;
+        ctx.toast("📎 " + t(p ? "dropNoTarget" : "dropWhere"));
+        return false;
+      },
       // tools in the left menu (settings.navTools: [{ id } | { id, name, icon, route }])
       tools: () => dataRef.current?.settings.navTools || [],
       hasTool: id => ctx.tools().some(x => x.id === id),
@@ -232,9 +256,16 @@ export default function App({ initialRoute }) {
       tm = setTimeout(flush, 350);
     };
     setOnWrite(bump);
+    let failAt = 0;
+    setOnFail(e => { if (Date.now() - failAt > 4000) { failAt = Date.now(); actions.toast(t("saveFailed", { e: String(e?.message || e).slice(0, 160) })); } });
     const pm = window.pm, origSave = pm.saveSettings;
-    pm.saveSettings = async s => { const r = await origSave(s); bump({ full: true }); return r; };
-    return () => { clearTimeout(tm); setOnWrite(null); pm.saveSettings = origSave; };
+    pm.saveSettings = async s => {
+      let r;
+      try { r = await origSave(s); } catch (e) { actions.toast(t("saveFailed", { e: String(e?.message || e).slice(0, 160) })); throw e; }
+      bump({ full: true });
+      return r;
+    };
+    return () => { clearTimeout(tm); setOnWrite(null); setOnFail(null); pm.saveSettings = origSave; };
   }, [refresh]);
 
   // module events and start-up hooks: once the enabled modules are known (after the first load)
@@ -243,7 +274,7 @@ export default function App({ initialRoute }) {
     // company colours for every Excel export first, then the modules' hooks (they may wrap pm.call too)
     // global events (quick task, global shortcuts …) are for the main window only – else a project window opens them too
     const events = mainWindow ? registry.events : [];
-    const offs = [installBrand(() => dataRef.current?.settings), installDrop(actions.toast), ...events.map(([ev, fn]) => window.pm.on(ev, payload => fn(actions, payload))), ...registry.init(actions)];
+    const offs = [installBrand(() => dataRef.current?.settings), installDrop(actions.toast, actions.dropFiles), ...events.map(([ev, fn]) => window.pm.on(ev, payload => fn(actions, payload))), ...registry.init(actions)];
     return () => offs.forEach(f => f && f());
   }, [!!data, actions]); // eslint-disable-line
 
@@ -281,6 +312,9 @@ export default function App({ initialRoute }) {
       } else if (e.key === "?" && !ctrl && !e.target.closest?.("input, textarea, select, [contenteditable=true], .cm-editor")) {
         e.preventDefault();
         setHelp(h => (h === "keys" ? "" : "keys"));
+      } else if (ctrl && e.shiftKey && k === "d") {
+        e.preventDefault();
+        actions.cycleDensity().then(d => actions.toast(t("dens_" + d)));
       } else if (ctrl && k === "b") {
         e.preventDefault();
         setRail(r => !r);
@@ -349,8 +383,8 @@ export default function App({ initialRoute }) {
     const framed = !window.pm.native; // in the desktop app the window has our own title bar
   return (
     <div className={"shell" + (framed ? " framed" : "")}>
-    {!framed && <TitleBar crumb={crumb} onSearch={() => setPalette(true)} onBack={backRef.current.length ? goBack : null} />}
-    {layout === "bench" && <ProjectBar data={data} route={route} go={setRoute} onNew={actions.newProject} />}
+    {!framed && <TitleBar crumb={crumb} density={normDensity(data.settings.density)} onDensity={() => actions.cycleDensity()} onSearch={() => setPalette(true)} onBack={backRef.current.length ? goBack : null} />}
+    {isBenchLike(layout) && <ProjectBar data={data} route={route} go={setRoute} onNew={actions.newProject} />}
     <div className={"app" + (rail || layout === "calm" ? " rail" : "")}>
       <aside className="side">
         <div className="brand">
@@ -397,8 +431,8 @@ export default function App({ initialRoute }) {
               <div className="sp-group" key={k || "-"}>
                 {many && <div className="sp-client" title={k || t("noClient")}>{k || t("noClient")}</div>}
                 {groups[k].map(p => (
-                  <button key={p.id} title={p.name} className={route.view === "project" && route.projectId === p.id ? "on" : ""} style={{ "--pc": p.color }} onClick={() => setRoute({ view: "project", projectId: p.id })}>
-                    <i style={{ background: p.color }} /><b className="sp-ini" aria-hidden="true">{initials(p.name)}</b><span>{p.name}</span>
+                  <button key={p.id} title={p.name} data-drop data-drop-project={p.id} className={route.view === "project" && route.projectId === p.id ? "on" : ""} style={{ "--pc": p.color }} onClick={() => setRoute({ view: "project", projectId: p.id })}>
+                    <ProjectMark p={p} />{!projectIcon(p) && <b className="sp-ini" aria-hidden="true">{initials(p.name)}</b>}<span>{p.name}</span>
                   </button>
                 ))}
               </div>

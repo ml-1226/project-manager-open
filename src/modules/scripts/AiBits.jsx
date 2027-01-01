@@ -4,10 +4,11 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { t, getLang } from "../../core/i18n.js";
 import { registry } from "../../core/registry.js";
 import { aiPrompt, programFromAnswer } from "./ai-blocks.js";
+import { aiEditPrompt, applyEdit } from "./ai-edit.js";
 import { defsMap } from "./blocks.js";
 import { usePref } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
-import { parseLimits, scanLog, summariseRun } from "./summary.js";
+import { parseLimits, scanLog, summariseRun, badLines, addLimitLine, LIMIT_PRESETS } from "./summary.js";
 import { useRuns } from "./Runs.jsx";
 import { SUM_AUTO } from "./history.js";
 
@@ -48,6 +49,13 @@ export async function aiBlocksFor(text, defs, lang) {
   return programFromAnswer(answer, defs, text, lang);
 }
 
+/** a described change of the script open in the builder → { program, changes, notes } | null (nothing is applied: the user reviews the changes) */
+export async function aiChangeFor(request, program, defs, lang) {
+  const { system, user, schema } = aiEditPrompt(defs, request, program, lang);
+  const answer = await registry.services.aiAsk({ system, user, schema, maxTokens: 500 });
+  return applyEdit(answer, defs, request, program);
+}
+
 /** an existing .py script → a DRAFT in blocks (what it does, with the existing blocks); the builder opens with it as an unsaved draft */
 export async function aiBlocksFromScript(code, defs, lang) {
   const { system, user, schema } = aiPrompt(defs, code, lang, { script: true });
@@ -79,6 +87,13 @@ export function AiScriptBlocks({ code, name, actions }) {
     <button className="ghost sm" title={t("aiS2bHint")} disabled={!!st?.busy} onClick={go}>✨ {st?.busy ? t("aiS2bBusy") : t("aiS2b")}</button>
     {st?.error && <small className="warn-note">⚠ {st.error}</small>}
   </>;
+}
+
+/** the lines of a log; a line with a value outside the limits of the script (pref script-limits-<keyId>, written at "What came out") is red */
+export function LogLines({ log, keyId }) {
+  const [text] = usePref("script-limits-" + keyId, "");
+  const marks = useMemo(() => badLines(log, parseLimits(text).limits), [log, text]);
+  return log.map((l, i) => <div key={i} className={"l-" + l.t + (marks[i] ? " l-bad" : "")} title={marks[i] ? t("rsOutsideLine") : undefined}>{l.line}</div>);
 }
 
 /** after a SUCCESSFUL run: optional limits (one per line) → the program checks the values in the log (no AI needed, shown at once);
@@ -124,6 +139,11 @@ export function RunSummary({ log, name, keyId, runAt = 0 }) {
       )}
       <details open={!!text}>
         <summary>{t("rsLimits")}</summary>
+        <div className="sc-presets">
+          {[["volt", "rsPreVolt"], ["load", "rsPreLoad"], ["sc", "rsPreSc"]].map(([k, key]) => (
+            <button key={k} className="ghost sm" title={LIMIT_PRESETS[getLang() === "en" ? "en" : "sk"][k]} onClick={() => setText(addLimitLine(text, LIMIT_PRESETS[getLang() === "en" ? "en" : "sk"][k]))}>+ {t(key)}</button>
+          ))}
+        </div>
         <textarea rows={3} value={text} placeholder={t("rsLimitsPh")} onChange={e => setText(e.target.value)} />
         {parsed.bad.length > 0 && <small className="warn-note">⚠ {t("rsBadLine")}: {parsed.bad.slice(0, 2).join(" | ")}</small>}
         <small className="muted">{t("rsLimitsHelp")}</small>

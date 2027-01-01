@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { t } from "../i18n.js";
 
 import { registry } from "../registry.js";
+import { ProjectMark } from "../ProjectMark.jsx";
 import { ViewSort, usePref, cmpText } from "../ui.jsx";
 
 export const PSTAT = ["idea", "active", "hold", "done"];
@@ -35,10 +36,10 @@ export default function Projects({ data, actions }) {
       {!list.length && <div className="empty big"><img src="./cat.svg" alt="" /><p>{t("prNone")}</p><button className="primary" onClick={create}>+ {t("newProject")}</button></div>}
       <div className={"pgrid" + (mode === "grid" ? "" : " plist")}>
         {list.map(p => (
-          <div key={p.id} className="pcard" onClick={() => actions.go({ view: "project", projectId: p.id })}>
+          <div key={p.id} className="pcard" data-drop data-drop-project={p.id} onClick={() => actions.go({ view: "project", projectId: p.id })}>
             <div className="pcard-band" style={{ background: p.color }} />
             <div className="pcard-head">
-              <b>{p.name}</b>
+              <span className="pcard-t"><ProjectMark p={p} tile /><b>{p.name}</b></span>
               <span className={"badge st-" + p.status}>{t("st_" + p.status)}</span>
             </div>
             <div className="pcard-sub">{[p.phase, p.grid, p.framework].filter(Boolean).join(" · ") || "—"}</div>

@@ -6,6 +6,7 @@ import { todayIso, PCOL } from "../../core/util.js";
 import { api } from "../../core/api.js";
 import i18n from "./i18n.js";
 import { TasksView, TaskModal, nextDue, TaskReminders } from "./Tasks.jsx";
+import { parseQuick } from "./quick.js";
 import { panelOn, openInspector } from "./inspector.js";
 import TaskInspector from "./Inspector.jsx";
 import { TodayTasks, ProjectTasks, TaskCardStats, MyDay } from "./widgets.jsx";
@@ -31,7 +32,7 @@ export default {
   remind: (d, now) => (d.tasks || []).filter(x => x.remindAt && x.remindAt <= now && x.remindAt > now - 864e5 && x.status !== "done").map(x => ({ key: "tr" + x.id + x.remindAt, title: "🔔 " + x.title, body: d.projects.find(p => p.id === x.projectId)?.name || "" })),
   projectCard: [{ order: 10, view: TaskCardStats }],
   overlays: { taskEdit: TaskModal, quickAdd: QuickAdd },
-  services: { nextDue },
+  services: { nextDue, parseQuick }, // parseQuick: the quick-add line → title / project / priority / day (the dictation module uses it)
   actions: ctx => ({
     saveTask: async task => {
       const before = task.id && (ctx.data()?.tasks || []).find(x => x.id === task.id);

@@ -43,6 +43,7 @@ The **?** key shows all shortcuts. The most important ones:
 | `Ctrl+Shift+T` | start / stop the timer |
 | `Ctrl+Shift+L` | sticky notes (anywhere `Ctrl+Alt+L`) |
 | `Ctrl+B` | collapse / expand the left panel |
+| `Ctrl+Shift+D` | density: compact / normal / airy |
 | `Ctrl+1 … 9` | switch to a menu item |
 | `Esc` | close a window / menu |
 
@@ -53,7 +54,9 @@ Pages with boxes (Today, project Overview, Settings, tools) have a switch at the
 - **☰ List** (default) – boxes below each other.
 - **▦ Grid** – boxes in columns by the window width; **Columns**: default / Auto / max. 1–6 (the default is set in Settings → Appearance).
 - **🔒 / 🔓 Edit** – unlocked, drag **⠿** to reorder; in the Grid **1 · 2 · 3** sets the width of a box.
-- **↺** restores the original order and widths.
+- **↺** restores the original order, widths, heights and hidden tiles.
+
+**Today as a dashboard.** Today opens as a grid of tiles (use the switch at the top right to go back to a list). Unlocked (**🔓 Edit**) every tile has **⠿** move, **1 · 2 · 3** width, **↕** height (auto → S → M → L, the content scrolls inside the tile) and **✕** hide. Bring a hidden tile back with **＋ Add tile** in the bar. The layout is remembered.
 
 ### Common controls
 

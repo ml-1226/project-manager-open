@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 const BUILTIN: &[(&str, &str)] = &[];
 
 fn lib_dir(app: &S) -> PathBuf {
-    app.store.lock().unwrap().dir.join("scripts").join("library")
+    app.store.lock().unwrap_or_else(|e| e.into_inner()).dir.join("scripts").join("library")
 }
 fn mtime(p: &Path) -> u64 {
     fs::metadata(p).and_then(|m| m.modified()).ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_millis() as u64).unwrap_or(0)

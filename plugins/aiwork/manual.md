@@ -4,6 +4,9 @@ Malé pomocníky nad lokálnou AI (**Nastavenia → AI**, musí byť zapnutá a 
 
 Stránka **Nástroje → AI v práci** (aj Ctrl+K: „Spýtaj sa projektu“, „Úlohy zo zápisu“, „Týždenný report“, „Upratať poznámku“) a karta **✨ Spýtaj sa** v každom projekte.
 
+## AI asistent v bočnom paneli
+Spýtaj sa na projekt **z ktorejkoľvek stránky** bez prepínania: **Ctrl+Shift+A**, malé ✨ na pravom okraji okna alebo Ctrl+K → „AI asistent“. Panel sa pýta na **otvorený projekt** (keď odídeš z projektu, pamätá si posledný); v hlavičke môžeš vybrať iný projekt alebo **Všetky projekty**. Rozhovor sa drží pre každý projekt zvlášť, kým appka beží (neukladá sa do dát; 🧹 ho vymaže). Krátka doplňujúca otázka („a od koho?“) sa spojí s predošlou. Pod odpoveďou sú **zdroje** – klik otvorí úlohu alebo projekt. Enter odošle, Shift+Enter nový riadok, Esc panel zavrie. V širokom okne je panel vpravo vedľa stránky, v úzkom (pod 1280 px alebo keď je otvorený panel úlohy) sa otvorí nad stránkou. Rovnaké údaje, kontroly a limity ako v karte **Spýtaj sa**; bez AI ukáže aspoň nájdené záznamy.
+
 ## Ranný súhrn (stránka Dnes)
 Karta **Ranný súhrn (AI)** → **Zhrň môj deň**. Z úloh, vstupov, čakajúcich mailov, stretnutí a histórie zmien vyberie to dôležité (po termíne, dnes a najbližšie 3 dni, na čo čakáš, čo sa zmenilo od včera) a AI to povie v pár vetách. Pod textom je **Z čoho vychádza** – presné riadky, ktoré model dostal. Súhrn sa uloží na dnešok, ↻ ho vytvorí znova.
 

@@ -14,6 +14,8 @@ import { mergeLib } from "./lib.js";
 import BlocksRun from "./BlocksRun.jsx";
 import { useAiReady, aiBlocksFor } from "./AiBits.jsx";
 import ExplainBlock from "./ExplainBlock.jsx";
+import ChangeAi from "./ChangeAi.jsx";
+import { useLessons, LessonCoach, LessonList, lessonMenu } from "./Lessons.jsx";
 import { flowSvg } from "./flow.js";
 import { listShared, publishBlock, unpublishBlock } from "./shared.js";
 import {
@@ -47,6 +49,7 @@ export default function Blocks({ data, actions, route, close }) {
   const [lib, setLib] = useState([]);           // block scripts of My library
   const [tab, setTab] = usePref("blocks-tab", "run");
   const [fullCode, setFullCode] = usePref("blocks-full", false);
+  const [wide, setWide] = usePref("blocks-wide", false);   // wider side panel (more room for the result)
   const [env, setEnv] = usePref("scripts-env", { python: "" });
   const [active, setActive] = useState(null); // the block being edited (target of a click in the data preview)
   const [pv, setPv] = useState(null);          // data preview: null | { busy } | { error } | { data }
@@ -64,6 +67,10 @@ export default function Blocks({ data, actions, route, close }) {
   const defs = useMemo(() => defsMap(custom, program), [custom, program]);
   const gen = useMemo(() => generate(program, defs, { lang }), [program, defs, lang]);
   const genDbg = useMemo(() => generate(program, defs, { lang, debug: true }), [program, defs, lang]);
+  // step-by-step run (only built while the Run tab is open): the script stops after every top-level block
+  const genStep = useMemo(() => (tab === "run" ? generate(program, defs, { lang, debug: true, step: true }) : null), [program, defs, lang, tab]);
+  const stepList = useMemo(() => (genStep?.stepUids || []).map(uid => { const b = program.blocks.find(x => x.uid === uid); return { uid, name: b ? L(defs.get(b.type)?.name, lang) : "" }; }), [genStep, program, defs, lang]);
+  const [paused, setPaused] = useState(null);     // uid of the block a step-by-step run waits after
   const warns = useMemo(() => { const m = {}; for (const w of gen.warnings) (m[w.uid] ||= []).push(w.msg); return m; }, [gen]);
 
   // ---- data preview of a sample file (read by the same Python helpers as the script)
@@ -170,6 +177,10 @@ export default function Blocks({ data, actions, route, close }) {
     setProgramRaw(p); setDirty(true); setFolded(new Set()); bump(x => x + 1);
   };
 
+  // ---- scripting lessons (coach card above the program)
+  const lessons = useLessons({ program, defs, runState, dirty, file, lang, empty: program.blocks.length === 0, use: useProgram, runNow, save, toast: actions.toast,
+    reset: () => reset(emptyProgram("")), discardOk: async () => !dirty || (await ask(t("bkDiscardQ"))) });
+
   // ---- custom blocks
   const saveCustom = async list => { await api.writeDoc(DOC, { blocks: list.filter(b => !b.shared) }); await actions.refresh?.(); };
   const saveBlock = async c => {
@@ -234,6 +245,13 @@ export default function Blocks({ data, actions, route, close }) {
   const drop = (parent, index) => { if (drag) edit(p => moveBlock(p, drag, parent, index)); drag = null; setOver(null); };
   const toMyBlock = b => setEditor({ name: "", icon: "⭐", desc: "", params: [], code: String(b.vals.code || "") });
   const fold = (uid, on) => setFolded(s => { const n = new Set(s); if (on) n.add(uid); else n.delete(uid); return n; });
+  // step-by-step run: show the block the run waits after (unfolded, in view)
+  useEffect(() => {
+    if (!paused) return undefined;
+    fold(paused, false);
+    const tm = setTimeout(() => document.getElementById("bk-" + paused)?.scrollIntoView?.({ block: "center", behavior: "smooth" }), 60);
+    return () => clearTimeout(tm);
+  }, [paused]); // eslint-disable-line
   const foldAll = on => setFolded(on ? new Set(flat.map(b => b.uid)) : new Set());
 
   // keyboard: Ctrl+Z / Ctrl+Y (not while typing in a field – the browser undoes the text there), "/" = add a block
@@ -268,7 +286,7 @@ export default function Blocks({ data, actions, route, close }) {
     }
     actions.toast("ℹ " + t("bkPvPick"));
   };
-  const ctx = { addType, steps, defs, program, warns, lang, setVal, setAsk, rename, step, dup, del, drop, over, setOver, pick: setPicker, toMyBlock, active, setActive, cols: pvData?.cols || [], folded, fold };
+  const ctx = { addType, steps, paused, defs, program, warns, lang, setVal, setAsk, rename, step, dup, del, drop, over, setOver, pick: setPicker, toMyBlock, active, setActive, cols: pvData?.cols || [], folded, fold };
   const empty = program.blocks.length === 0;
   const status = empty ? null : gen.warnings.length ? "warn" : "ok";
   const kidsAll = flat.some(b => b.children?.length || defs.get(b.type)?.container) || flat.length > 2;
@@ -279,11 +297,16 @@ export default function Blocks({ data, actions, route, close }) {
         <div className="bk-head">
           {close && <button className="ghost" title={t("bkBack")} onClick={close}>←</button>}
           <span className="bk-logo">🧩</span>
-          <input className="bk-title" value={program.name} placeholder={t("bkNamePh")} spellCheck={false} onChange={e => edit(p => ({ ...p, name: e.target.value }), "name")} />
+          <div className="bk-titlebox">
+            <input className="bk-title" value={program.name} placeholder={t("bkNamePh")} spellCheck={false} onChange={e => edit(p => ({ ...p, name: e.target.value }), "name")} />
+            <input className="bk-desc" value={program.desc || ""} placeholder={t("bkDescPh")} onChange={e => edit(p => ({ ...p, desc: e.target.value }), "desc")} />
+          </div>
           {!empty && (dirty ? <span className="chip warn bk-state">● {t("bkUnsaved")}</span> : file ? <span className="chip ok bk-state" title={file}>✓ {t("bkSavedState")}</span> : null)}
           <span className="sp" />
-          <button className="ghost bk-ic-btn" title={t("bkUndo") + " (Ctrl+Z)"} disabled={!hist.current.past.length} onClick={undo}>↶</button>
-          <button className="ghost bk-ic-btn" title={t("bkRedo") + " (Ctrl+Y)"} disabled={!hist.current.future.length} onClick={redo}>↷</button>
+          <span className="bk-hgroup">
+            <button className="ghost bk-ic-btn" title={t("bkUndo") + " (Ctrl+Z)"} disabled={!hist.current.past.length} onClick={undo}>↶</button>
+            <button className="ghost bk-ic-btn" title={t("bkRedo") + " (Ctrl+Y)"} disabled={!hist.current.future.length} onClick={redo}>↷</button>
+          </span>
           <Menu className="ghost" label={"⭐ " + t("bkMine")} align="right" items={() => [
             ...(own.length ? own.map(c => ({ label: `${c.icon || "⭐"} ${L(c.name, lang)}`, hint: t("bkEditBlock"), onClick: () => setEditor(c) })) : [{ head: t("bkMineNone") }]),
             { sep: true },
@@ -305,17 +328,22 @@ export default function Blocks({ data, actions, route, close }) {
             { sep: true },
             { head: t("bkOpen") },
             ...(lib.length ? lib.map(s => ({ label: `${s.parsed.meta.icon} ${s.parsed.meta.name}`, hint: s.file, onClick: () => openScript(s) })) : [{ label: t("bkOpenNone"), disabled: true }]),
+            { sep: true },
+            ...lessonMenu(lessons, lang),
           ]} />
           <button onClick={save} disabled={empty}>💾 {t("bkSave")}</button>
           <button className="primary" onClick={runNow} disabled={empty}>▶ {t("bkRun")}</button>
         </div>
 
-        <div className="bk-main">
+        <div className={"bk-main" + (wide ? " wide" : "")}>
           <div className="bk-canvas">
-            <input className="bk-desc" value={program.desc || ""} placeholder={t("bkDescPh")} onChange={e => edit(p => ({ ...p, desc: e.target.value }), "desc")} />
-            {empty ? (
+            {lessons.on && <LessonCoach L={lessons} b={{ lang, runNow, save, empty }} />}
+            {empty && lessons.on ? (
+              <div className="bk-lesson-empty"><div className="inline"><button className="primary" onClick={() => setPicker({ parent: null, index: null })}>＋ {t("bkFirst")}</button><small className="muted">{t("bkSlash")}</small></div></div>
+            ) : empty ? (
               <div className="bk-welcome">
                 <h2>{t("bkWelcome")}</h2>
+                <LessonList L={lessons} lang={lang} />
                 <p className="muted">{t("bkWelcomeSub")}</p>
                 <div className="bk-recipes">
                   {RECIPES.map(r => (
@@ -346,6 +374,7 @@ export default function Blocks({ data, actions, route, close }) {
                 {flat.length > 4 && <button className="ghost sm" onClick={() => foldAll(folded.size < flat.length)}>{folded.size < flat.length ? "▸ " + t("bkFoldAll") : "▾ " + t("bkUnfoldAll")}</button>}
               </div>
             )}
+            {!empty && <ChangeAi program={program} defs={defs} lang={lang} onUse={useProgram} toast={actions.toast} />}
             <BlockList list={program.blocks} parent={null} prefix="" />
           </div>
 
@@ -356,9 +385,11 @@ export default function Blocks({ data, actions, route, close }) {
                   <span>{ic}</span> {t(key)}{id === "code" && status === "warn" ? " ⚠" : ""}
                 </button>
               ))}
+              <span className="sp" />
+              <button className="ghost sm bk-widebtn" title={t(wide ? "bkPanelNarrow" : "bkPanelWide")} aria-label={t(wide ? "bkPanelNarrow" : "bkPanelWide")} aria-pressed={wide} onClick={() => setWide(!wide)}>{wide ? "⇥" : "⇤"}</button>
             </div>
             <div className="bk-tabbody">
-              <div hidden={tab !== "run"}><BlocksRun onRunEnd={setRunState} debugCode={genDbg.code} onSteps={setSteps} hasSteps={!!steps && Object.keys(steps).length > 0} code={gen.code} name={program.name} env={env} setEnv={setEnv} actions={actions} empty={empty} blocked={gen.warnings.length > 0} go={go} onOpenScripts={openInScripts} /></div>
+              <div hidden={tab !== "run"}><BlocksRun onRunEnd={setRunState} debugCode={genDbg.code} stepCode={genStep?.code} stepList={stepList} onPause={setPaused} onSteps={setSteps} hasSteps={!!steps && Object.keys(steps).length > 0} code={gen.code} name={program.name} env={env} setEnv={setEnv} actions={actions} empty={empty} blocked={gen.warnings.length > 0} go={go} onOpenScripts={openInScripts} /></div>
               {tab === "data" && <DataPreview pv={pv} sample={sample} setSample={v => edit(p => ({ ...p, sample: v }))} hl={hl} target={activeB && activeDef ? activeDef : null} onFill={fill} />}
               {tab === "flow" && <FlowTab program={program} defs={defs} lang={lang} actions={actions} empty={empty} />}
               {tab === "code" && (
@@ -451,7 +482,7 @@ function BlockCard({ b, parent, i, n, num }) {
   const ins = (def.params || []).filter(p => p.type !== "out");
   const sum = summaryOf(def, b, c.lang);
   return (
-    <section id={"bk-" + b.uid} className={"bk-card" + (warns.length ? " warn" : "") + (ov ? " over-" + ov : "") + (c.active === b.uid ? " active" : "") + (closed ? " closed" : "")} style={{ "--c": cat.color }} onDragOver={onDragOver} onDrop={onDrop}
+    <section id={"bk-" + b.uid} className={"bk-card" + (warns.length ? " warn" : "") + (ov ? " over-" + ov : "") + (c.active === b.uid ? " active" : "") + (c.paused === b.uid ? " paused" : "") + (closed ? " closed" : "")} style={{ "--c": cat.color }} onDragOver={onDragOver} onDrop={onDrop}
       onFocusCapture={() => c.setActive(b.uid)} onMouseDownCapture={() => c.setActive(b.uid)}>
       <header className="bk-card-h">
         <span className="bk-grip" draggable="true" title={t("bkDrag")}
@@ -460,6 +491,7 @@ function BlockCard({ b, parent, i, n, num }) {
         <span className="bk-num" title={t("bkStepNo", { n: num })}>{num}</span>
         <span className="bk-ic">{def.icon || "🧩"}</span>
         <button className="bk-ttl" title={L(def.desc, c.lang)} onClick={() => c.fold(b.uid, !closed)} aria-expanded={!closed}>
+          <small className="bk-cat">{L(cat.name, c.lang)}</small>
           <b className="bk-nm">{L(def.name, c.lang)}</b>
           {sum && (closed || !ins.length) && <span className="bk-sum">{sum}</span>}
         </button>

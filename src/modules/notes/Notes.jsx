@@ -129,7 +129,8 @@ export function NotesPane({ data, actions, projectId, initial }) {
             <button className="ghost danger" title={t("delete")} onClick={async () => { if (await ask(t("deleteConfirm"))) { await deleteNote(sel); await actions.refresh(); setSel(""); } }}>🗑</button>
           </div>
           {text !== null && registry.textTools.filter(x => x.slot === "note").map(x => (
-            <x.view key={x.module + x.order + sel} kind="note" id={sel} title={title} text={text} projectId={cur.projectId || ""} data={data} actions={actions} />
+            <x.view key={x.module + x.order + sel} kind="note" id={sel} title={title} text={text} projectId={cur.projectId || ""} data={data} actions={actions}
+              append={md => { const nx = (text ?? "").replace(/\s+$/, "") + (text ? "\n\n" : "") + md; setText(nx); persist(title, nx); }} />
           ))}
           <div className="note-body">
             {text === null ? null : (

@@ -21,6 +21,7 @@ import { headText } from "./pdfask.js";
 import { PdfAsk } from "./PdfAsk.jsx";
 import { ExplainRef } from "./ExplainRef.jsx";
 import { FolderSort, AiFolderBtn } from "./FolderSort.jsx";
+import { ProjectMark } from "../../core/ProjectMark.jsx";
 
 export const STD_ST = ["current", "superseded", "draft"];
 const EXTS = ["pdf", "doc", "docx", "xls", "xlsx", "xlsm", "ppt", "pptx", "zip", "txt", "htm", "html", "epub", "rtf"];
@@ -104,7 +105,7 @@ function StdEditor({ std, data, actions, close }) {
             const on = (v.projectIds || []).includes(p.id);
             return (
               <button key={p.id} className={"chip-btn" + (on ? " on" : "")} onClick={() => patch({ projectIds: on ? v.projectIds.filter(x => x !== p.id) : [...(v.projectIds || []), p.id] })}>
-                <i className="dot" style={{ background: p.color }} /> {p.name}
+                <ProjectMark p={p} /> {p.name}
               </button>
             );
           })}

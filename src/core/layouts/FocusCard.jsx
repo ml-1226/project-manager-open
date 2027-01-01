@@ -1,6 +1,7 @@
 import React from "react";
 import { t } from "../i18n.js";
 import { todayIso, dueLabel } from "../util.js";
+import { ProjectMark } from "../ProjectMark.jsx";
 
 // Layout "Pokoj": one calm card on the Today page – the task to work on now.
 // Priority: today's "My day" (not done) → doing → overdue. Nothing to show = nothing rendered.
@@ -29,7 +30,7 @@ export default function FocusCard({ data, actions }) {
       <div className="focus-eyebrow">{t("focusTitle")}</div>
       <div className="focus-title">{task.title}</div>
       <div className="focus-meta">
-        {p && <span className="focus-chip"><i style={{ background: p.color }} />{p.name}</span>}
+        {p && <span className="focus-chip"><ProjectMark p={p} />{p.name}</span>}
         {due.text && <span className={"focus-chip " + due.cls}>{due.text}</span>}
         {s.n > 0 && <span className="focus-steps">{s.done} / {s.n}</span>}
       </div>

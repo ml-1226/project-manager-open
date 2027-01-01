@@ -23,10 +23,10 @@ fn doc_name(name: &str) -> Result<String, String> {
 /// Everything the UI needs at start: the collections the modules asked for + settings, mirror, bridge.
 #[tauri::command(async)]
 pub fn get_data(app: S, collections: Vec<String>, docs: Option<Vec<String>>) -> Result<Value, String> {
-    let dir = app.cfg.lock().unwrap().data_dir.clone();
+    let dir = app.cfg.lock().unwrap_or_else(|e| e.into_inner()).data_dir.clone();
     let mut out = Map::new();
     {
-        let mut st = app.store.lock().unwrap();
+        let mut st = app.store.lock().unwrap_or_else(|e| e.into_inner());
         for c in &collections {
             let c = check_name(c)?;
             out.insert(c.to_string(), Value::Array(st.list(c)));
@@ -52,18 +52,18 @@ pub fn data_stale(app: S, collections: Vec<String>, docs: Option<Vec<String>>) -
     let mut names: Vec<String> = collections.into_iter().filter(|c| check_name(c).is_ok()).map(|c| format!("{c}.json")).collect();
     names.extend(docs.unwrap_or_default().iter().filter_map(|d| doc_name(d).ok()));
     names.push("settings.json".into());
-    app.store.lock().unwrap().stale(&names)
+    app.store.lock().unwrap_or_else(|e| e.into_inner()).stale(&names)
 }
 
 #[tauri::command(async)]
 pub fn col_list(app: S, col: String) -> Result<Vec<Value>, String> {
-    Ok(app.store.lock().unwrap().list(check_name(&col)?))
+    Ok(app.store.lock().unwrap_or_else(|e| e.into_inner()).list(check_name(&col)?))
 }
 #[tauri::command(async)]
 pub fn col_save(app: S, w: Window, col: String, item: Value) -> Result<Value, String> {
     let r = {
     let c = check_name(&col)?;
-    app.store.lock().unwrap().save(c, item, &prefix(c))
+    app.store.lock().unwrap_or_else(|e| e.into_inner()).save(c, item, &prefix(c))
     };
     if r.is_ok() {
         changed(&app, &w, &col);
@@ -74,7 +74,7 @@ pub fn col_save(app: S, w: Window, col: String, item: Value) -> Result<Value, St
 pub fn col_upsert(app: S, w: Window, col: String, items: Vec<Value>) -> Result<Vec<Value>, String> {
     let r = {
     let c = check_name(&col)?;
-    app.store.lock().unwrap().upsert(c, items, &prefix(c))
+    app.store.lock().unwrap_or_else(|e| e.into_inner()).upsert(c, items, &prefix(c))
     };
     if r.is_ok() {
         changed(&app, &w, &col);
@@ -84,7 +84,7 @@ pub fn col_upsert(app: S, w: Window, col: String, items: Vec<Value>) -> Result<V
 #[tauri::command(async)]
 pub fn col_remove(app: S, w: Window, col: String, ids: Vec<String>) -> Result<usize, String> {
     let r = {
-    app.store.lock().unwrap().remove(check_name(&col)?, &ids)
+    app.store.lock().unwrap_or_else(|e| e.into_inner()).remove(check_name(&col)?, &ids)
     };
     if r.is_ok() {
         changed(&app, &w, &col);
@@ -94,7 +94,7 @@ pub fn col_remove(app: S, w: Window, col: String, ids: Vec<String>) -> Result<us
 #[tauri::command(async)]
 pub fn col_replace(app: S, w: Window, col: String, items: Vec<Value>) -> Result<(), String> {
     let r = {
-    app.store.lock().unwrap().replace(check_name(&col)?, items)
+    app.store.lock().unwrap_or_else(|e| e.into_inner()).replace(check_name(&col)?, items)
     };
     if r.is_ok() {
         changed(&app, &w, &col);
@@ -105,7 +105,7 @@ pub fn col_replace(app: S, w: Window, col: String, items: Vec<Value>) -> Result<
 #[tauri::command(async)]
 pub fn col_where(app: S, w: Window, col: String, field: String, value: Value, set: Option<Value>) -> Result<Vec<String>, String> {
     let r = {
-    app.store.lock().unwrap().where_eq(check_name(&col)?, &field, &value, set.filter(|s| !s.is_null()))
+    app.store.lock().unwrap_or_else(|e| e.into_inner()).where_eq(check_name(&col)?, &field, &value, set.filter(|s| !s.is_null()))
     };
     if r.is_ok() {
         changed(&app, &w, &col);
@@ -115,31 +115,31 @@ pub fn col_where(app: S, w: Window, col: String, field: String, value: Value, se
 
 #[tauri::command(async)]
 pub fn file_read(app: S, col: String, id: String, ext: String) -> Result<String, String> {
-    app.store.lock().unwrap().read_file(&col, &id, &ext)
+    app.store.lock().unwrap_or_else(|e| e.into_inner()).read_file(&col, &id, &ext)
 }
 #[tauri::command(async)]
 pub fn file_write(app: S, col: String, id: String, ext: String, text: String) -> Result<(), String> {
-    app.store.lock().unwrap().write_file(&col, &id, &ext, &text)
+    app.store.lock().unwrap_or_else(|e| e.into_inner()).write_file(&col, &id, &ext, &text)
 }
 #[tauri::command(async)]
 pub fn file_remove(app: S, col: String, id: String, ext: String) -> Result<(), String> {
-    app.store.lock().unwrap().remove_file(&col, &id, &ext)
+    app.store.lock().unwrap_or_else(|e| e.into_inner()).remove_file(&col, &id, &ext)
 }
 #[tauri::command(async)]
 pub fn file_search(app: S, col: String, ext: String, q: String) -> Result<Vec<Value>, String> {
-    app.store.lock().unwrap().search_files(&col, &ext, &q)
+    app.store.lock().unwrap_or_else(|e| e.into_inner()).search_files(&col, &ext, &q)
 }
 
 #[tauri::command(async)]
 pub fn doc_read(app: S, name: String) -> Result<Value, String> {
     let f = doc_name(&name)?;
-    Ok(app.store.lock().unwrap().read_json(&f, Value::Null))
+    Ok(app.store.lock().unwrap_or_else(|e| e.into_inner()).read_json(&f, Value::Null))
 }
 #[tauri::command(async)]
 pub fn doc_write(app: S, w: Window, name: String, value: Value) -> Result<(), String> {
     let r = {
     let f = doc_name(&name)?;
-    app.store.lock().unwrap().write_json(&f, value)
+    app.store.lock().unwrap_or_else(|e| e.into_inner()).write_json(&f, value)
     };
     if r.is_ok() {
         changed(&app, &w, &name);
@@ -157,12 +157,12 @@ fn changed(app: &App, w: &Window, col: &str) {
 const UI_STATE: &str = "ui-state.json";
 #[tauri::command(async)]
 pub fn ui_state_get(app: S) -> Value {
-    app.store.lock().unwrap().read_json(UI_STATE, json!({}))
+    app.store.lock().unwrap_or_else(|e| e.into_inner()).read_json(UI_STATE, json!({}))
 }
 /// patch: key → string (set) or null (remove); keys are merged into the file so several windows do not overwrite each other
 #[tauri::command(async)]
 pub fn ui_state_set(app: S, patch: Map<String, Value>) -> Result<(), String> {
-    let mut st = app.store.lock().unwrap();
+    let mut st = app.store.lock().unwrap_or_else(|e| e.into_inner());
     let mut cur = match st.read_json(UI_STATE, json!({})) {
         Value::Object(o) => o,
         _ => Map::new(),
@@ -185,7 +185,7 @@ pub fn ui_state_set(app: S, patch: Map<String, Value>) -> Result<(), String> {
 }
 
 pub fn reopen(app: &App, dir: std::path::PathBuf) {
-    *app.store.lock().unwrap() = Store::new(dir);
+    *app.store.lock().unwrap_or_else(|e| e.into_inner()) = Store::new(dir);
 }
 
 // ---------- binary media (GIFs, images) stored in <col>/<id>.<ext> ----------
@@ -201,7 +201,7 @@ fn media_path(app: &App, col: &str, id: &str, ext: &str) -> Result<std::path::Pa
     if !ok_id {
         return Err("bad id".into());
     }
-    let dir = app.store.lock().unwrap().dir.join(check_name(col)?);
+    let dir = app.store.lock().unwrap_or_else(|e| e.into_inner()).dir.join(check_name(col)?);
     Ok(dir.join(format!("{id}.{}", media_ext(ext)?)))
 }
 /// copy an image file chosen by the user into the data folder
@@ -214,7 +214,7 @@ pub fn blob_import(app: S, col: String, id: String, path: String) -> Result<Valu
         return Err("file larger than 40 MB".into());
     }
     std::fs::create_dir_all(dst.parent().unwrap()).map_err(|e| e.to_string())?;
-    std::fs::write(&dst, &bytes).map_err(|e| e.to_string())?;
+    crate::store::write_bytes(&dst, &bytes, false).map_err(|e| e.to_string())?;
     Ok(json!({"ext": media_ext(&ext)?, "size": bytes.len()}))
 }
 /// store pasted image data (base64)
@@ -224,7 +224,7 @@ pub fn blob_write(app: S, col: String, id: String, ext: String, b64: String) -> 
     let bytes = base64::engine::general_purpose::STANDARD.decode(b64.as_bytes()).map_err(|e| e.to_string())?;
     let dst = media_path(&app, &col, &id, &ext)?;
     std::fs::create_dir_all(dst.parent().unwrap()).map_err(|e| e.to_string())?;
-    std::fs::write(&dst, &bytes).map_err(|e| e.to_string())?;
+    crate::store::write_bytes(&dst, &bytes, false).map_err(|e| e.to_string())?;
     Ok(bytes.len())
 }
 /// read an image as base64 (the UI turns it into a blob URL; works offline, no extra protocol)

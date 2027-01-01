@@ -8,13 +8,13 @@ const db = {
   pqcases: [{ id: "pqold1", created: Date.now() - 864e5, name: "Old POC Charging", title: "Charging", p: 20, pmax: 21.053, axes: {}, tables: [
     { id: "t1", kind: "req", norm: "pmax", name: "G99 req", color: "#1f3b73", marker: false, labels: {}, units: {}, rows: [{ u: 0.95, qn: 0 }, { u: 0.95, qn: 0.33 }, { u: 1.05, qn: 0.33 }, { u: 1.05, qn: -0.33 }] },
     { id: "t2", kind: "model", norm: "p", name: "Model", color: "#e46c0a", marker: true, labels: { qn: "Qmax/P mine" }, units: {}, rows: [{ u: 1, p: "", q: 15 }, { u: 1.05, p: 18, q: -16 }] }] }],
-  version: "0.4.0", dataDir: "C:\\Users\\me\\Documents\\Project Manager Data",
+  version: (typeof localStorage !== "undefined" && localStorage.getItem("pm-mock-version")) || "0.4.0", dataDir: "C:\\Users\\me\\Documents\\Project Manager Data",
   settings: { theme: "auto", accent: "#6366f1", lang: "sk", userName: "Martin" },
   projects: [
-    { id: "p1", name: "Hill Wind Farm", color: "#5b5fc7", status: "active", phase: "Grid code compliance study", client: "Acme Energy", grid: "DNO / TSO", framework: "G99", description: "PV + BESS, PPC model a RMS simulácie.", folderPath: "D:\\Projects\\Hill Wind Farm", milestones: [{ id: "m1", title: "PPC model rev 3", date: iso(now - 2 * D), done: true }, { id: "m2", title: "Compliance report draft", date: iso(now + 9 * D), done: false }], mailLinked: true , site: { name: "Elmya", lat: 57.4778, lon: -4.2247 } },
-    { id: "p2", name: "Example BESS 50 MW", color: "#e8590c", status: "active", phase: "Model validation", client: "—", grid: "TSO 150 kV", framework: "NC RfG Type C / national grid code", description: "", folderPath: "", milestones: [], mailLinked: true , site: { name: "Cardiff", lat: 51.4816, lon: -3.1791 } },
-    { id: "p3", name: "Harbour Solar", color: "#2f9e44", status: "hold", phase: "Waiting for DNO", client: "", grid: "DNO", framework: "G99", description: "", folderPath: "", milestones: [], mailLinked: true },
-    { id: "p4", name: "Strathruddie Windfarm", color: "#0ea5e9", status: "active", phase: "Connection study", client: "Acme Energy", grid: "DNO 33 kV", framework: "G99", description: "", folderPath: "", milestones: [{ id: "m9", title: "Study report", date: iso(now - 4 * D) }], site: { name: "Aberdeen", lat: 57.1497, lon: -2.0943 }, mailLinked: true },
+    { id: "p1", name: "Hill Wind Farm", color: "#5b5fc7", icon: "⚡", status: "active", phase: "Grid code compliance study", client: "Acme Energy", grid: "DNO / TSO", framework: "G99", description: "PV + BESS, PPC model a RMS simulácie.", folderPath: "D:\\Projects\\Hill Wind Farm", milestones: [{ id: "m1", title: "PPC model rev 3", date: iso(now - 2 * D), done: true }, { id: "m2", title: "Compliance report draft", date: iso(now + 9 * D), done: false }], mailLinked: true , site: { name: "Elmya", lat: 57.4778, lon: -4.2247 } },
+    { id: "p2", name: "Example BESS 50 MW", color: "#e8590c", icon: "🔋", status: "active", phase: "Model validation", client: "—", grid: "TSO 150 kV", framework: "NC RfG Type C / national grid code", description: "", folderPath: "", milestones: [], mailLinked: true , site: { name: "Cardiff", lat: 51.4816, lon: -3.1791 } },
+    { id: "p3", name: "Harbour Solar", color: "#2f9e44", icon: "☀", status: "hold", phase: "Waiting for DNO", client: "", grid: "DNO", framework: "G99", description: "", folderPath: "", milestones: [], mailLinked: true },
+    { id: "p4", name: "Strathruddie Windfarm", color: "#0ea5e9", icon: "🏗", status: "active", phase: "Connection study", client: "Acme Energy", grid: "DNO 33 kV", framework: "G99", description: "", folderPath: "", milestones: [{ id: "m9", title: "Study report", date: iso(now - 4 * D) }], site: { name: "Aberdeen", lat: 57.1497, lon: -2.0943 }, mailLinked: true },
     { id: "p5", name: "Plymouth BESS", color: "#a855f7", status: "hold", phase: "Waiting for DNO", client: "", grid: "DNO", framework: "G99", description: "", folderPath: "", milestones: [], site: { name: "Plymouth", lat: 50.3755, lon: -4.1427 }, mailLinked: true },
     { id: "p6", name: "Cork Solar Park", color: "#14b8a6", status: "active", phase: "Model validation", client: "Acme Energy", grid: "TSO 110 kV", framework: "NC RfG", description: "", folderPath: "", milestones: [], site: { name: "Cork", lat: 51.8985, lon: -8.4756 }, mailLinked: true },
   ],
@@ -57,6 +57,11 @@ const db = {
     { id: "c1", projectId: "p1", round: 1, ref: "1.1", clause: "G99 §10.2", by: "DNO", comment: "Provide the Q(U) characteristic with the PPC settings and the voltage reference point.", status: "open", order: 1, created: now - 9 * D },
     { id: "c2", projectId: "p1", round: 1, ref: "1.2", clause: "§12", by: "DNO", comment: "FRT plots for 0 % residual voltage are missing for the 5 s case.", status: "answered", response: "Added in Annex C, figures 14–16.", order: 2, created: now - 9 * D },
     { id: "c3", projectId: "p1", round: 2, ref: "2.1", by: "DNO", comment: "Confirm the harmonic background used for the compliance assessment.", status: "work", order: 3, created: now - 2 * D },
+  ],
+  assumptions: [
+    { id: "as1", projectId: "p1", kind: "assumption", text: "The voltage reference point of the PPC is the 33 kV PCC busbar.", status: "confirmed", by: "DNO", on: "2026-11-20", created: now - 30 * D, order: 1 },
+    { id: "as2", projectId: "p1", kind: "decision", text: "The harmonic background is taken from the DNO measurement of 2026-11 (ref. H-12).", status: "confirmed", by: "DNO", on: "2026-11-24", created: now - 25 * D, order: 2 },
+    { id: "as3", projectId: "p1", kind: "assumption", text: "Minimum short-circuit level is taken from the DNO data sheet.", status: "open", created: now - 20 * D, order: 3 },
   ],
   inputTemplates: [],
   events: [{ id: "e1", title: "Narodeniny – kolega", date: "1980-12-09", repeat: "yearly", emoji: "🎂", color: "#ec4899", showYears: true, remind: 1440 }, { id: "e2", title: "Lekár", date: "2026-12-05", time: "14:30", endTime: "15:00", place: "Mesto", emoji: "🏥", color: "#0ea5e9", repeat: "none", remind: 60, desc: "kontrola" }],
@@ -177,8 +182,19 @@ window.pm = {
   call: async (cmd, a) => {
     if (cmd === "ai_status") { const m = (window.__mockAi ||= { model: false, run: false }); return { supported: true, ready: m.model, runtime: { installed: m.model, update: !!m.upd, tag: "b0000", license: "MIT", size: 20e6 }, model: { installed: m.model, name: "Qwen3-1.7B (Q4_K_M)", file: "Qwen3-1.7B-Q4_K_M.gguf", license: "Apache-2.0", size: 1107409472 }, pinsError: null, running: m.run, installing: false, idleMin: 2, compute: { mode: "auto", using: m.run ? "gpu" : null, gpu: m.run ? { id: "Vulkan0", name: "AMD Radeon(TM) 780M Graphics", totalMib: 8192 } : null, devices: [{ id: "Vulkan0", name: "AMD Radeon(TM) 780M Graphics", totalMib: 8192, freeMib: 7900 }], fallback: null, probe: "I load_backend: loaded Vulkan backend from ggml-vulkan.dll\nI ggml_vulkan: Found 1 Vulkan devices:\nAvailable devices:\n  Vulkan0: AMD Radeon(TM) 780M Graphics (8192 MiB, 7900 MiB free)", tps: m.run ? 24.3 : null }, dir: "C:\\Users\\me\\AppData\\Local\\sk.lukacin.projectmanager\\ai" }; }
     if (cmd === "ai_install") { const e = window.__mockEmit; [10, 60, 100].forEach((p, i) => setTimeout(() => e?.("ai-progress", { step: "model", done: p, total: 100 }), 200 * (i + 1))); setTimeout(() => { (window.__mockAi ||= {}).model = true; e?.("ai-progress", { step: "done" }); }, 900); return null; }
+    // offline dictation (plugins/dictate): the mock "transcribes" a fixed sentence per language so the UI can be tried without a microphone model
+    if (cmd === "speech_status") { const m = (window.__mockSp ||= { ready: false }); const mod = id => ({ id, name: id, size: id === "fast" ? 190085487 : 574041195, license: "MIT", installed: m.ready && (!m.only || m.only === id) }); return { supported: true, ready: m.ready, runtime: { installed: m.ready, update: false, tag: "v1.9.2", license: "MIT", size: 8194445 }, models: [mod("accurate"), mod("fast")], installing: false, maxSeconds: 300, dir: "C:\\Users\\me\\AppData\\Local\\sk.lukacin.projectmanager\\speech" }; }
+    if (cmd === "speech_install") { const e = window.__mockEmit; [10, 60, 100].forEach((p, i) => setTimeout(() => e?.("speech-progress", { step: "model", done: p, total: 100 }), 200 * (i + 1))); setTimeout(() => { (window.__mockSp ||= {}).ready = true; (window.__mockSp).only = a.model; e?.("speech-progress", { step: "done" }); }, 900); return null; }
+    if (cmd === "speech_remove") { (window.__mockSp ||= {}).ready = false; return null; }
+    if (cmd === "speech_cancel") return null;
+    if (cmd === "speech_transcribe") { await new Promise(r => setTimeout(r, 600)); const n = ((window.__mockSp ||= {}).n = ((window.__mockSp).n || 0) + 1); const sk = a.lang !== "en"; const say = sk ? ["Zavolať DNO kvôli modelu, projekt Hill Wind Farm, do piatku, vysoká priorita. Ďalšia úloha. Poslať report klientovi zajtra.", "Dohodnuté s klientom: termín odovzdania sa posúva o týždeň."] : ["Call the DNO about the model, project Hill Wind Farm, by Friday, high priority. Next task. Send the report to the client tomorrow.", "Agreed with the client: the delivery date moves by a week."]; return { text: say[(n - 1) % say.length], ms: 3400, seconds: 8.2, model: a.model || "accurate" }; }
     if (cmd === "ai_remove") { (window.__mockAi ||= {}).model = false; return null; }
     if (cmd === "ai_stop" || cmd === "ai_cancel") return null;
+    if (cmd === "ai_ask" && a.schema?.properties?.issues) {   // "check before running": the model names a line that is in the script
+      (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 500));
+      const n = (String(a.user).match(/^(\d+)\| .*print\(/m) || [])[1];
+      return JSON.stringify({ issues: n ? [{ line: Number(n), problem: "Premenná `name` je prázdna, ak sa nikto nezadá, a tlač nič neukáže.", fix: "Daj `name` pevnú hodnotu alebo vstup." }, { line: 999, problem: "Tento riadok neexistuje vôbec.", fix: "Nič." }] : [] });
+    }
     if (cmd === "ai_ask" && a.schema?.properties?.folder) {
       // stand-in for the folder choice: a word in the item that matches a folder name → its number, cables / Austria etc. → a NEW folder, else 0
       (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 350));
@@ -220,10 +236,24 @@ window.pm = {
     // stand-in model for the screenshots / UI tests of the AI helpers (answers are canned, shaped like the real schema)
     if (cmd === "ai_ask" && a.schema?.properties?.title) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 900)); return JSON.stringify({ title: "Send updated fault level data", project: "1", due: "1", summary: "Alex asks for the updated fault level data of the Hill Wind Farm connection; the DNO review meeting is only mentioned.", certainty: "high" }); }
     if (cmd === "ai_ask" && a.schema?.properties?.reply) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 900)); return JSON.stringify({ reply: "Dobrý deň, Alex,\n\nďakujem za správu. K projektu Hill Wind Farm nám stále chýbajú harmonické pozadie a impedančné charakteristiky siete (vyžiadané od DNO), model a nastavenia PPC a káblová tabuľka. Aktualizované skratové údaje ešte skontrolujem a pošlem ich, keď budú potvrdené.\n\nS pozdravom" }); }
+    if (cmd === "ai_ask" && a.schema?.properties?.items?.items?.properties?.kind) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 700)); return JSON.stringify({ items: [
+      { kind: "assumption", text: "Zatiaľ sa počíta s 12 meničmi po 4,2 MVA pripojenými na 33 kV rozvodňu", quote: "zatiaľ sa počíta s 12 meničmi po 4,2 MVA" },
+      { kind: "assumption", text: "Regulácia Q(U) so strmosťou 4 %", quote: "" },
+      { kind: "decision", text: "Štúdia pokrýva tri prevádzkové body (10 %, 50 % a 100 % výkonu)", quote: "štúdia pokrýva tri prevádzkové body" },
+      { kind: "assumption", text: "Menovitý výkon meniča je 9,9 MVA", quote: "" } ] }); }
     if (cmd === "ai_ask" && a.schema?.properties?.items) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 700)); const KW = [[/maximum/i, 1], [/minimum/i, 2], [/x\/r/i, 4], [/impedance/i, 5], [/nominal voltage/i, 6], [/frequency/i, 7], [/clearing/i, 8]]; return JSON.stringify({ items: [...String(a.user).matchAll(/^(\d+)\. (.*)$/gm)].map(m => { const mk = m[2].match(/\[\[(.*?)\]\]/); const cut = mk ? m[2].slice(0, m[2].indexOf("[[")) : m[2]; const hit = KW.find(([re]) => re.test(cut.slice(-60))); return { n: m[1], q: String(hit ? hit[1] : 0) }; }) }); }
     if (cmd === "ai_ask" && /summarise the output/.test(a.system || "")) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 800)); return "Skript spracoval 4 uzly a zapísal tabuľku napätí. Najvyššie napätie je 1.12 pu (Wind 3), čo je nad limitom 1.1 pu. Ostatné uzly sú v limitoch."; }
     if (cmd === "ai_ask" && a.schema?.properties?.number) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 500)); const m = /Drawing No:\s*(\S+)/.exec(a.user); const ti = /Drawing title:\s*([^\n]+)/.exec(a.user); return JSON.stringify({ number: m?.[1] || "", title: ti?.[1] || "", certainty: "high" }); }
     // AI at work (plugins/aiwork): the stand-in model works from the lines it is given, so the screenshots show real data
+    // DNO/TSO comment response draft (plugins/comments): the stand-in uses the confirmed assumption / decision it is given, the rest is a placeholder
+    if (cmd === "ai_ask" && a.schema?.properties?.response) {
+      (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 800));
+      const sk = /Write in Slovak/.test(a.system || ""), lines = [...String(a.user).matchAll(/^(\d+)\. (.+)$/gm)];
+      const f = lines.find(m => /^(assumption|decision) \[confirmed/.test(m[2]));
+      const ph = sk ? "doplniť" : "to add";
+      const text = f ? `${sk ? "Potvrdené s" : "As confirmed with"} DNO: ${f[2].replace(/^[^:]*:\s*/, "").replace(/\.$/, "")}. [${ph}: ${sk ? "odkaz na kapitolu a obrázok" : "reference to the chapter and figure"}]` : `[${ph}: ${sk ? "odpoveď" : "the response"}]`;
+      return JSON.stringify({ response: text, sources: f ? [Number(f[1])] : [] });
+    }
     if (cmd === "ai_ask" && a.schema?.properties?.found) {
       (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 700));
       const f = [...String(a.user).matchAll(/^(\d+)\. (.+)$/gm)].filter(m => /^(Vstup|Input) .*\[(chýba|vyžiadané|missing|requested)\]/.test(m[2]));
@@ -259,6 +289,7 @@ window.pm = {
       return /summarise ONE part/.test(a.system) ? pick.slice(0, 2).join(" ") : pick.slice(0, sk ? 4 : 3).join(" ");
     }
     if (cmd === "ai_ask" && a.schema?.properties?.same) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 700)); const n = (String(a.user).match(/^\d+\. /gm) || []).length; return JSON.stringify({ same: Array.from({ length: Math.max(0, n - 1) }, (_, i) => i + 1) }); }
+    if (cmd === "ai_ask" && a.schema?.properties?.ops) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 800)); const req = /Request: (.*)$/m.exec(a.user)?.[1] || ""; const n = (String(a.user).match(/^\d+\. /gm) || []).length; return JSON.stringify({ ops: /excel/i.test(req) ? [{ op: "add", type: "writexlsx", vals: { name: "vysledok.xlsx" } }] : /zostup|desc/i.test(req) ? [{ op: "set", step: +(/^(\d+)\. (sort|filter)/m.exec(a.user)?.[1] || 1), vals: { col: "P", desc: true, op: ">", val: "1.1" } }] : [{ op: "remove", step: n }] }); }
     if (cmd === "ai_ask" && a.schema?.properties?.pick && a.schema?.properties?.reason) { (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 800)); return JSON.stringify({ pick: [/waiting/.test(a.user) ? 1 : 1], reason: "Vstupy od DNO ešte chýbajú, preto sedí najlepšie krok, ktorý ich nepotrebuje." }); }
     if (cmd === "ai_ask" && a.schema?.properties?.terms) { await new Promise(r => setTimeout(r, 500)); return JSON.stringify({ terms: ["fault level", "scl", "short-circuit"] }); }
     if (cmd === "ai_ask" && a.schema?.properties?.new) { await new Promise(r => setTimeout(r, 600)); return JSON.stringify({ pick: [1], new: ["voltage control", "sld"] }); }
@@ -283,9 +314,42 @@ window.pm = {
     if (cmd === "script_python_info") return { version: "3.12.4", exe: "C:\\Python312\\python.exe", mods: { numpy: true, matplotlib: false } };
     if (cmd === "script_runner_file") return "C:\\Users\\me\\Documents\\Project Manager Data\\scripts\\pm_pf_run.py";
     if (cmd === "script_run" && /PMJSON/.test(a.code || "")) { const id = "sr" + Date.now(); const rows = [["Wind 1", 0.98, "ok"], ["Grid", 1.01, null], ["wind 2", 1.05, "x"], ["Wind 3", 1.12, ""]]; setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "PMJSON" + JSON.stringify({ total: 4, cols: ["bus", "U", "note"], rows }) }), 150); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 200); return id; }
+    if (cmd === "script_run" && a.interactive && /_pm_pause\(/.test(a.code || "")) {
+      // step-by-step run: the "script" reports a block, stops (PMPAUSE) and goes on when script_input("next") comes
+      const id = "sr" + Date.now(), uids = [...a.code.matchAll(/^_pm_pause\("([^"]+)"/gm)].map(m => m[1]);
+      (window.__mockSteps ||= {})[id] = { uids, i: 0 };
+      const emit = (t, line, code) => window.__mockEmit?.("script-event", t === "exit" ? { run: id, t, code } : { run: id, t, line });
+      const report = () => {
+        const st = window.__mockSteps[id], u = st.uids[st.i++];
+        emit("out", "step " + st.i + " of " + st.uids.length);
+        emit("out", "PMSTEP" + JSON.stringify({ u, n: 1, v: { table: { k: "table", n: 4 * st.i, cols: ["bus", "U [pu]"], rows: [["Wind 1", 0.98], ["Grid", 1.01], ["Wind 2", 1.05]] } } }));
+        emit("out", "PMPAUSE" + u);
+      };
+      window.__mockStepNext = report;
+      setTimeout(report, 250); return id;
+    }
+    if (cmd === "script_input") {
+      const st = window.__mockSteps?.[a.id]; if (!st) throw new Error("the run is not waiting for input");
+      const emit = (t, line, code) => window.__mockEmit?.("script-event", t === "exit" ? { run: a.id, t, code } : { run: a.id, t, line });
+      setTimeout(() => {
+        if (a.text === "next" && st.i < st.uids.length) window.__mockStepNext();
+        else { emit("out", "done"); emit("exit", null, 0); delete window.__mockSteps[a.id]; }
+      }, 200);
+      return null;
+    }
+    // "check before running" probe (modules/scripts/check.js): the mock only knows a missing package "scipy" and paths under C:\\missing
+    if (cmd === "script_run" && /PMCHK/.test(a.code || "")) {
+      const id = "sr" + Date.now(), D = JSON.parse(decodeURIComponent(escape(atob((a.code.match(/b64decode\("([^"]+)"\)/) || [])[1] || "e30=")))), out = [];
+      String(D.code || "").split("\n").forEach((l, i) => { if (/^\s*import\s+scipy\b/.test(l)) out.push({ id: "module", level: "error", line: i + 1, mod: "scipy" }); });
+      (D.paths || []).forEach(p => { if (/^C:\\missing/i.test(p.path)) out.push({ id: "nopath", level: p.level || "error", line: p.line || 0, label: p.label, path: p.path }); });
+      out.forEach((o, k) => setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "PMCHK " + JSON.stringify(o) }), 40 + k));
+      setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 120); return id;
+    }
     if (cmd === "script_run") {
       const id = "sr" + Date.now(), n = (window.__mockRunN = (window.__mockRunN || 0) + 1); window.__lastScript = a.code;
-      if (a.code) { setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "buses: 14" }), 200); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "total losses: " + (1.52 + 0.09 * n).toFixed(2) + " MW" }), 250); }
+      const sb = a.code && /^SBASE\s*=\s*([-\d.]+)/m.exec(a.code)?.[1];   // results depend on an input (tests of "several cases")
+      if (a.code && sb != null) { setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "U_poc = " + (1.04 - 0.0012 * sb).toFixed(3) + " pu, total losses: " + (0.004 * sb ** 1.4).toFixed(2) + " MW" }), 200); if (+sb > 40) setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "WARNING loading " + (sb * 2.1).toFixed(0) + " %" }), 250); }
+      else if (a.code) { setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "buses: 14" }), 200); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "total losses: " + (1.52 + 0.09 * n).toFixed(2) + " MW" }), 250); }
       setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "done, 0 files" }), 300); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 500); return id;
     }
     // run history: a fake copy of the results of the run (they change with every run so the comparison has something to show)
@@ -358,6 +422,7 @@ window.pm = {
       return { path: a.path.replace("%OneDriveCommercial%", "C:\\Users\\me\\OneDrive - Firma"), name: a.path.split("\\").pop(), size: pdf.length, b64: btoa(pdf) };
     }
     if (cmd === "fs_read_text" && /\.inputs\\/.test(a.path)) { const tx = /notes\.txt$/.test(a.path) ? "Reminder: call the client about parking and the site visit on Friday." : "frequency;harmonic order;impedance\n50;1;0.12\n150;3;0.31"; return { text: tx, truncated: false, size: tx.length }; }
+    if (cmd === "fs_read_text" && /\.eml$/i.test(a.path)) { const tx = "From: Alex Example <alex@example.test>\nSubject: RE: Hill Wind Farm - fault level data\nDate: Tue, 29 Dec 2026 09:15:00 +0000\nContent-Type: text/plain; charset=utf-8\n\nHi, please send the updated fault level data by 2027-01-15. The DNO review follows.\n"; return { text: tx, truncated: false, size: tx.length }; }
     if (cmd === "fs_read_text") { const x = MFS[a.path.toLowerCase()]; if (!x?.text) throw "binary"; return { text: x.text, truncated: false, size: x.text.length }; }
     if (cmd === "file_stats" && a.paths.length === 1 && MFS[a.paths[0].toLowerCase()]) { const x = MFS[a.paths[0].toLowerCase()]; return [{ path: x.path, exists: true, dir: x.dir, size: x.size, modified: x.modified }]; }
     if (cmd === "file_stats" && a.paths.length === 1) return [{ path: a.paths[0], exists: false }];

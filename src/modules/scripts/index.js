@@ -7,6 +7,11 @@ import { PySettings } from "./PySettings.jsx";
 import { scriptTools } from "./lib.js";
 import BK from "./blocks-i18n.js";
 import CMP from "./compare-i18n.js";
+import LS from "./lessons-i18n.js";
+import WT from "./wordtable-i18n.js";
+import CHK from "./check-i18n.js";
+import BT from "./batch-i18n.js";
+import ER from "./explainres-i18n.js";
 import { CardScripts } from "./ProjectScripts.jsx";
 import { startScheduler } from "./scheduler.js";
 
@@ -23,7 +28,7 @@ const mod = {
   projectCard: [{ order: 40, view: CardScripts }],
   init: ctx => startScheduler(ctx),   // scheduled scripts (main window only, while the app is open)
   nav: { order: 75, icon: "scripts", label: "scripts", view: lazy(() => import("./Scripts.jsx")) },
-  docs: ["script-blocks", "script-bind", "script-jobs"],   // own blocks of the builder, values per project, scheduled jobs
+  docs: ["script-blocks", "script-bind", "script-jobs", "script-batches"],   // own blocks of the builder, values per project, scheduled jobs, table of the last batch
   i18n: {
     sk: {
       scLibEmpty: "Zatiaľ žiadny skript. Postav prvý z blokov, alebo načítaj vlastný .py.", scPickOne: "Vyber skript zo zoznamu.",
@@ -87,7 +92,7 @@ const mod = {
     },
   },
 };
-// block builder + error hints (blocks-i18n.js), run history + comparison (compare-i18n.js)
-mod.i18n.sk = { ...mod.i18n.sk, ...BK.sk, ...CMP.sk };
-mod.i18n.en = { ...mod.i18n.en, ...BK.en, ...CMP.en };
+// block builder + error hints (blocks-i18n.js), run history + comparison (compare-i18n.js), lessons, Word table, check before running (check-i18n.js)
+mod.i18n.sk = { ...mod.i18n.sk, ...BK.sk, ...CMP.sk, ...LS.sk, ...WT.sk, ...CHK.sk, ...BT.sk, ...ER.sk };
+mod.i18n.en = { ...mod.i18n.en, ...BK.en, ...CMP.en, ...LS.en, ...WT.en, ...CHK.en, ...BT.en, ...ER.en };
 export default mod;

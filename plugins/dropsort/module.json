@@ -1,0 +1,13 @@
+{
+  "id": "dropsort",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Triedenie pustených súborov",
+    "en": "Sort dropped files"
+  },
+  "desc": {
+    "sk": "Súbor alebo e-mail (.eml) pusti na projekt kdekoľvek v appke – navrhne, kam patrí (vstup, dokument, úloha z e-mailu), ty potvrdíš",
+    "en": "Drop a file or an e-mail (.eml) on a project anywhere in the app – it proposes where it belongs (input, document, task from e-mail) and you confirm"
+  }
+}

@@ -57,7 +57,7 @@ htm rules: attributes `className`, `onClick=${fn}`, a component `<${Component} p
 `today`, `settings`, `floating`, `sideFoot`, `overlays` (windows – `actions.open("name", props)`), `actions`, `services`,
 `commands` (Ctrl+K: `a => [{ id, icon, label, keys, run }]`), `keys`, `events` (napr. `"global-shortcut"`), `search`,
 `searchAsync`, `timeline` (an item with `move(date, actions)` can be dragged in the calendar and on the timeline), `timelineKinds`,
-`morning` (morning summary), `morningAsync` (`async data => text|null` – a richer text for the morning notification, e.g. an AI summary), `remind`, `presetRows` (results of a saved calculation as rows), `init`, `onProjectDelete`,
+`morning` (morning summary), `morningAsync` (`async data => text|null` – a richer text for the morning notification, e.g. an AI summary), `remind`, `presetRows` (results of a saved calculation as rows), `init`, `onProjectDelete`, `projectDrop` (`(paths, project | null, actions) => true` when it took the files; dropped on a project or on nothing = `null`; `projectDropOrder` = who is asked first),
 `requires`, `order`, `css`, `windows` (a tool in its own on-top window: `{ name: { title, view } }`, opened with
 `api.call("tool_window", { name })`; a global shortcut named `tool-<name>` opens it without the app).
 
@@ -75,6 +75,8 @@ htm rules: attributes `className`, `onClick=${fn}`, a component `<${Component} p
 | `saveText(name, ext, text)`, `saveBinary(name, ext, Uint8Array)`, `readBinary(path)` | files |
 | `zip.zipSync / unzipSync / strToU8 / strFromU8` | zip (fflate) |
 | `composeMail(actions, { to, subject, body })` | e-mail in Thunderbird (else the clipboard) |
+| `suggest.rankByWords / combine / fitOptions` | proposals a person confirms (word match, rules + AI combined) |
+| `pdfText(path, null, pages)` | text of the first pages of a PDF |
 | `useRecord(rec, save)`, `useFileDrop(fn)`, `openPreset`, `brandOf`, `registry`, `util`, `expr` | more |
 
 `actions` (in every component): `go(route)`, `open(overlay, props)`, `toast(text, {label, fn})`, `refresh()`,

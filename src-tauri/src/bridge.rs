@@ -124,7 +124,7 @@ fn respond(stream: &mut TcpStream, code: u16, v: &Value) {
 
 /// Projects coming from the add-on are linked by name; unknown names become new projects.
 fn sync_projects(app: &App, list: &Value) -> bool {
-    let mut st = app.store.lock().unwrap();
+    let mut st = app.store.lock().unwrap_or_else(|e| e.into_inner());
     let mut projects = st.list("projects");
     let mut changed = false;
     let n0 = projects.len();
@@ -167,12 +167,12 @@ fn mail_text_event(body: &Value) -> Value {
 
 fn project_id(app: &App, name: &str) -> String {
     let n = name.to_lowercase();
-    app.store.lock().unwrap().list("projects").iter().find(|x| str_of(x, "name").to_lowercase() == n).map(|x| str_of(x, "id")).unwrap_or_default()
+    app.store.lock().unwrap_or_else(|e| e.into_inner()).list("projects").iter().find(|x| str_of(x, "name").to_lowercase() == n).map(|x| str_of(x, "id")).unwrap_or_default()
 }
 
 fn handle(app: &App, mut stream: TcpStream) {
     let _ = stream.set_read_timeout(Some(Duration::from_secs(20)));
-    let token_cfg = app.cfg.lock().unwrap().token.clone();
+    let token_cfg = app.cfg.lock().unwrap_or_else(|e| e.into_inner()).token.clone();
     let Some(req) = read_req(&mut stream, &token_cfg) else {
         return respond(&mut stream, 400, &json!({"ok": false}));
     };
@@ -187,7 +187,7 @@ fn handle(app: &App, mut stream: TcpStream) {
     if req.path == "/api/pair" && req.method == "POST" {
         let body: Value = serde_json::from_slice(&req.body).unwrap_or(json!({}));
         let client: String = str_of(&body, "client").chars().take(60).collect();
-        let mut map = app.pair.lock().unwrap();
+        let mut map = app.pair.lock().unwrap_or_else(|e| e.into_inner());
         map.retain(|_, r| now_ms().saturating_sub(r.1) < 5 * 60_000);
         if map.values().filter(|r| r.0 == "pending").count() >= 3 {
             return respond(&mut stream, 429, &json!({"ok": false, "error": "too many requests"}));
@@ -201,11 +201,11 @@ fn handle(app: &App, mut stream: TcpStream) {
         return respond(&mut stream, 200, &json!({"ok": true, "id": id}));
     }
     if let Some(id) = req.path.strip_prefix("/api/pair/") {
-        let mut map = app.pair.lock().unwrap();
+        let mut map = app.pair.lock().unwrap_or_else(|e| e.into_inner());
         let st = map.get(id).map(|r| r.0.clone()).unwrap_or_else(|| "unknown".into());
         if st == "approved" {
             map.remove(id);
-            let c = app.cfg.lock().unwrap();
+            let c = app.cfg.lock().unwrap_or_else(|e| e.into_inner());
             return respond(&mut stream, 200, &json!({"ok": true, "status": "approved", "token": c.token, "port": c.port}));
         }
         if st == "denied" {
@@ -228,7 +228,7 @@ fn handle(app: &App, mut stream: TcpStream) {
         ("POST", "/api/sync") => {
             let mut mirror = body.clone();
             mirror["received"] = json!(now_ms());
-            let _ = app.store.lock().unwrap().write_json("mail-mirror.json", mirror);
+            let _ = app.store.lock().unwrap_or_else(|e| e.into_inner()).write_json("mail-mirror.json", mirror);
             sync_projects(app, &body["projects"]);
             let _ = app.handle.emit("data-changed", json!({"what": "mirror"}));
             respond(&mut stream, 200, &json!({"ok": true}))
@@ -245,7 +245,7 @@ fn handle(app: &App, mut stream: TcpStream) {
             let title: String = title.chars().take(300).collect();
             let t = json!({"projectId": pid, "title": title, "status": "todo", "priority": 1, "due": str_of(&body, "due"),
                 "notes": str_of(&body, "notes"), "mail": body.get("mail").cloned().unwrap_or(Value::Null), "order": now_ms()});
-            let saved = app.store.lock().unwrap().save("tasks", t, "t");
+            let saved = app.store.lock().unwrap_or_else(|e| e.into_inner()).save("tasks", t, "t");
             match saved {
                 Ok(t) => {
                     let _ = app.handle.emit("data-changed", json!({"what": "tasks"}));
@@ -270,7 +270,7 @@ fn handle(app: &App, mut stream: TcpStream) {
             if let Some(m) = body.get("mail") {
                 item["mail"] = m.clone();
             }
-            let saved = app.store.lock().unwrap().save(&col, item, &col[..1]);
+            let saved = app.store.lock().unwrap_or_else(|e| e.into_inner()).save(&col, item, &col[..1]);
             match saved {
                 Ok(r) => {
                     let _ = app.handle.emit("data-changed", json!({"what": col}));
@@ -287,7 +287,7 @@ fn handle(app: &App, mut stream: TcpStream) {
             }
             let src = if str_of(&body, "source").is_empty() { "thunderbird".to_string() } else { str_of(&body, "source") };
             let r = {
-                let mut st = app.store.lock().unwrap();
+                let mut st = app.store.lock().unwrap_or_else(|e| e.into_inner());
                 st.save("notes", json!({"projectId": pid, "title": title, "source": src}), "n")
                     .and_then(|n| st.write_file("notes", &str_of(&n, "id"), "md", &str_of(&body, "text")).map(|_| n))
             };
@@ -302,7 +302,7 @@ fn handle(app: &App, mut stream: TcpStream) {
         // an attachment the app asked for (request_attachment) – written into the folder the user picked
         ("POST", "/api/attachment") => {
             let req = str_of(&body, "req");
-            let Some(dir) = app.downloads.lock().unwrap().remove(&req) else {
+            let Some(dir) = app.downloads.lock().unwrap_or_else(|e| e.into_inner()).remove(&req) else {
                 return respond(&mut stream, 404, &json!({"ok": false, "error": "unknown request"}));
             };
             let err = str_of(&body, "error");
@@ -329,7 +329,7 @@ fn handle(app: &App, mut stream: TcpStream) {
         // "task from e-mail": the text of one mail the app asked for → straight to the UI (event), not stored
         ("POST", "/api/mail-text") => {
             let req = str_of(&body, "req");
-            if app.mail_req.lock().unwrap().remove(&req).is_none() {
+            if app.mail_req.lock().unwrap_or_else(|e| e.into_inner()).remove(&req).is_none() {
                 return respond(&mut stream, 404, &json!({"ok": false, "error": "unknown request"}));
             }
             let _ = app.handle.emit("mail-text", mail_text_event(&body));
@@ -339,12 +339,12 @@ fn handle(app: &App, mut stream: TcpStream) {
         ("POST", "/api/addon-settings") => {
             let mut v = body.clone();
             v["received"] = json!(now_ms());
-            let _ = app.store.lock().unwrap().write_json("addon-settings.json", v);
+            let _ = app.store.lock().unwrap_or_else(|e| e.into_inner()).write_json("addon-settings.json", v);
             let _ = app.handle.emit("data-changed", json!({"col": "addon-settings"}));
             respond(&mut stream, 200, &json!({"ok": true}))
         }
         ("GET", "/api/commands") => {
-            let out: Vec<Value> = std::mem::take(&mut *app.commands.lock().unwrap());
+            let out: Vec<Value> = std::mem::take(&mut *app.commands.lock().unwrap_or_else(|e| e.into_inner()));
             respond(&mut stream, 200, &json!({"ok": true, "commands": out}))
         }
         _ => respond(&mut stream, 404, &json!({"ok": false})),
@@ -354,14 +354,14 @@ fn handle(app: &App, mut stream: TcpStream) {
 /// (Re)start the listener. A generation counter lets an old listener thread stop after a port change.
 pub fn start(app: Arc<App>) {
     let gen = app.bridge_gen.fetch_add(1, Ordering::SeqCst) + 1;
-    let port = app.cfg.lock().unwrap().port;
+    let port = app.cfg.lock().unwrap_or_else(|e| e.into_inner()).port;
     // wake up a previous listener blocked in accept()
     if let Some(old) = app.bridge_port.swap_port(port) {
         let _ = TcpStream::connect_timeout(&format!("127.0.0.1:{old}").parse().unwrap(), Duration::from_millis(200));
     }
     match TcpListener::bind(("127.0.0.1", port)) {
         Ok(l) => {
-            *app.bridge_error.lock().unwrap() = String::new();
+            *app.bridge_error.lock().unwrap_or_else(|e| e.into_inner()) = String::new();
             std::thread::spawn(move || {
                 for s in l.incoming() {
                     if app.bridge_gen.load(Ordering::SeqCst) != gen {
@@ -375,7 +375,7 @@ pub fn start(app: Arc<App>) {
             });
         }
         Err(e) => {
-            *app.bridge_error.lock().unwrap() =
+            *app.bridge_error.lock().unwrap_or_else(|e| e.into_inner()) =
                 if e.kind() == std::io::ErrorKind::AddrInUse { format!("port {port} is in use") } else { e.to_string() };
             let _ = app.handle.emit("bridge", app.bridge_status());
         }
@@ -388,7 +388,7 @@ impl PortSlot {
         PortSlot(std::sync::Mutex::new(None))
     }
     fn swap_port(&self, p: u16) -> Option<u16> {
-        self.0.lock().unwrap().replace(p)
+        self.0.lock().unwrap_or_else(|e| e.into_inner()).replace(p)
     }
 }
 

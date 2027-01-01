@@ -8,7 +8,9 @@ import { ask } from "../dialog.jsx";
 import { passGates } from "../gates.js";
 import { useFileDrop } from "../drop.js";
 import ProjectGlance from "../layouts/ProjectGlance.jsx";
+import { isBenchLike } from "../layouts/look.js";
 import { initials } from "../util.js";
+import { ProjectLookPop } from "../ProjectMark.jsx";
 
 // Project page: header + "Overview" (panels from module.overview) + one tab per module (module.projectTab)
 export default function Project({ data, actions, route }) {
@@ -26,10 +28,7 @@ export default function Project({ data, actions, route }) {
     return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", close); };
   }, []);
   // files dragged from Windows onto the project → the modules decide (inputs: new received documents)
-  const dropRef = useFileDrop(async paths => {
-    for (const fn of registry.projectDrop) if (await fn(paths, p, actions)) return;
-    actions.toast("📎 " + t("dropNoTarget"));
-  });
+  const dropRef = useFileDrop(paths => actions.dropFiles(paths, p.id));
   useEffect(() => setP(base), [base?.updated]); // eslint-disable-line
   useEffect(() => {
     if (route.tab) setTab(route.tab);
@@ -45,7 +44,7 @@ export default function Project({ data, actions, route }) {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => actions.saveProject(next), 500);
   };
-  const bench = data.settings?.layout === "bench";
+  const bench = isBenchLike(data.settings?.layout);
   // workbench: "Úlohy 3" / "Vstupy 3/6" → name + count pill
   const tabLabel = x => {
     const l = String(x.label(data, p));
@@ -67,7 +66,7 @@ export default function Project({ data, actions, route }) {
   return (
     <div className="page project" ref={dropRef} data-drop style={{ "--pc": p.color }}>
       <div className="page-head project-head">
-        <span className="pdot" style={{ background: p.color }}>{bench && <b className="pdot-ini">{initials(p.name)}</b>}</span>
+        <ProjectLookPop p={p} patch={patch} />
         <input ref={nameRef} className="h1-input" value={p.name} onChange={e => patch({ name: e.target.value })} />
         <select className={"badge-select st-" + p.status} value={p.status} onChange={async e => { const v = e.target.value; if (v === "done" && p.status !== "done" && !(await passGates("project-done", { project: p, data }, actions))) return; patch({ status: v }); }}>
           {PSTAT.map(s => <option key={s} value={s}>{t("st_" + s)}</option>)}

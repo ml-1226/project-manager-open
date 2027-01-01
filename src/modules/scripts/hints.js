@@ -2,7 +2,7 @@
 // explainLog(log) → [{ id, params, line, fix? }] – fix: { pip } = one click installs the missing package.
 
 // import name → package on PyPI (when they differ)
-const PIP = { cv2: "opencv-python-headless", PIL: "pillow", docx: "python-docx", yaml: "pyyaml", sklearn: "scikit-learn", fitz: "pymupdf", dateutil: "python-dateutil", bs4: "beautifulsoup4", serial: "pyserial", Crypto: "pycryptodome" };
+export const PIP = { cv2: "opencv-python-headless", PIL: "pillow", docx: "python-docx", yaml: "pyyaml", sklearn: "scikit-learn", fitz: "pymupdf", dateutil: "python-dateutil", bs4: "beautifulsoup4", serial: "pyserial", Crypto: "pycryptodome" };
 
 const RULES = [
   { id: "pfmod", re: /No module named '?powerfactory/i, params: () => ({}) },

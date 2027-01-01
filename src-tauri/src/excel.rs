@@ -237,7 +237,7 @@ pub fn export(path: &str, projects: &[Value], inputs: &[Value], sk: bool, today:
 pub async fn export_inputs(app: tauri::AppHandle, project_ids: Vec<String>, file_name: String, path: Option<String>) -> Result<String, String> {
     let a = app.state::<Arc<App>>().inner().clone();
     let (projects, inputs, sk, brand) = {
-        let mut st = a.store.lock().unwrap();
+        let mut st = a.store.lock().unwrap_or_else(|e| e.into_inner());
         let all = st.list("projects");
         let ps: Vec<Value> = project_ids.iter().filter_map(|id| all.iter().find(|p| str_of(p, "id") == *id).cloned()).collect();
         let set = st.read_json("settings.json", json!({}));

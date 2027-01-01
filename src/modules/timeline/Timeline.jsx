@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { t, loc } from "../../core/i18n.js";
 import { DAY, isoDay, todayIso, fmtDate } from "../../core/util.js";
 import { registry } from "../../core/registry.js";
+import { ProjectMark } from "../../core/ProjectMark.jsx";
 
 const startOfWeek = ms => {
   const d = new Date(ms);
@@ -133,7 +134,7 @@ export default function Timeline({ data, actions }) {
           {rows.map(r => (
             <div className="tl-row" key={r.p.id || "none"}>
               <button className="tl-name" onClick={() => r.p.id && actions.go({ view: "project", projectId: r.p.id })}>
-                <i style={{ background: r.p.color }} /><span>{r.p.name}</span><em>{r.items.length || ""}</em>
+                <ProjectMark p={r.p} /><span>{r.p.name}</span><em>{r.items.length || ""}</em>
               </button>
               <div className="tl-track" style={{ height: Math.max(44, r.lanes * 19 + 14) }}>
                 {weekCols.map(w => <div key={w} className="tl-grid" style={{ left: pos(w) + "%" }} />)}

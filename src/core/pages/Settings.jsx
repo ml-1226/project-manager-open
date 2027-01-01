@@ -6,7 +6,10 @@ import { pickLogo } from "../logo.js";
 import Boxes, { BoxesBar, setDefaultMaxCols, useDefaultMaxCols } from "../Boxes.jsx";
 import { usePref } from "../ui.jsx";
 import { extState } from "../extmods.js";
+import { LAYOUTS, normLayout } from "../layouts/look.js";
 import { ask, askText } from "../dialog.jsx";
+import { DENSITIES, normDensity } from "../density.js";
+import ThemePicker from "../ThemePicker.jsx";
 
 const fmtBytes = n => (n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(0) + " kB" : n < 1073741824 ? (n / 1048576).toFixed(1) + " MB" : (n / 1073741824).toFixed(2) + " GB");
 import TEMPLATE from "../module-template.txt?raw";
@@ -267,6 +270,8 @@ export default function Settings({ data, actions }) {
           <div className="seg">
             {["auto", "light", "dark"].map(x => <button key={x} className={s.theme === x ? "on" : ""} onClick={() => save({ theme: x })}>{t(x)}</button>)}
           </div>
+          <h3>{t("thmTitle")}</h3>
+          <ThemePicker s={s} save={save} toast={actions.toast} />
           <h3>{t("accent")}</h3>
           <div className="colors">
             {["#6366f1", "#0b7a5c", "#2563eb", "#d946ef", "#e8590c", "#0891b2", "#dc2626"].map(c => (
@@ -311,9 +316,14 @@ export default function Settings({ data, actions }) {
           <p className="muted">{t("bxDefaultColsHelp")}</p>
           <h3>{t("layoutTitle")}</h3>
           <div className="seg">
-            {["classic", "calm", "bench"].map(l => <button key={l} className={(["calm", "bench"].includes(s.layout) ? s.layout : "classic") === l ? "on" : ""} onClick={() => save({ layout: l })}>{t("layout_" + l)}</button>)}
+            {LAYOUTS.map(l => <button key={l} className={normLayout(s.layout) === l ? "on" : ""} onClick={() => save({ layout: l })}>{t("layout_" + l)}</button>)}
           </div>
           <p className="muted">{t("layoutHelp")}</p>
+          <h3>{t("densTitle")}</h3>
+          <div className="seg">
+            {DENSITIES.map(x => <button key={x} className={normDensity(s.density) === x ? "on" : ""} onClick={() => save({ density: x })}>{t("dens_" + x)}</button>)}
+          </div>
+          <p className="muted">{t("densHelp")}</p>
           <label className="check"><input type="checkbox" checked={s.anim !== false} onChange={e => save({ anim: e.target.checked })} /> 🎞 {t("animations")}</label>
         </section>
     </>
@@ -356,7 +366,7 @@ const SET_CATS = [
   { id: "sticky", icon: "🗒" }, { id: "ai", icon: "✨" }, { id: "python", icon: "🐍" }, { id: "updates", icon: "⬆" }, { id: "other", icon: "⋯" },
 ];
 // every setting of the local AI (the model, the helpers on Today / notes / mail, the auto day plan) is one category, so "AI" is one place in the list
-const MOD_CAT = { ai: "ai", aiwork: "ai", dayplan: "ai", mail: "mail", calendar: "calendar", sticky: "sticky", scripts: "python", updater: "updates", files: "files", trash: "data", docreport: "exports", inbox: "general", inputs: "files" };
+const MOD_CAT = { ai: "ai", aiwork: "ai", dayplan: "ai", dictate: "ai", mail: "mail", calendar: "calendar", sticky: "sticky", scripts: "python", updater: "updates", files: "files", trash: "data", docreport: "exports", inbox: "general", inputs: "files" };
 function catOf(key) {
   if (["modules", "exports", "data", "look"].includes(key)) return key;
   if (key === "extmods") return "modules";
