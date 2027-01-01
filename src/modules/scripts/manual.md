@@ -127,3 +127,10 @@ Keď je zapnutá lokálna AI, krátke zhrnutie (3–5 viet: čo sa počítalo, n
 
 ### Čo to robí? (❔)
 Pri každom bloku v skladačke je tlačidlo **❔**. Ukáže, na čo blok je, jeho nastavenia slovami, **premenné, ktoré vytvorí**, a **Python tohto bloku** (rozbaľ „🐍“). Funguje bez AI. S AI je tlačidlo **✨ Vysvetli jednoducho**: model v pár vetách opíše presne tento blok s tvojimi nastaveniami. Vety s číslom, ktoré v nastaveniach nie je, sa vypustia; odpoveď je len text, nič sa nespúšťa.
+
+### Čo znamená toto číslo? (klik na číslo alebo graf)
+Po **úspešnom** behu sú čísla vo výstupe **podčiarknuté bodkami** (`U_bus3 = 1.08 pu`, aj čísla v tabuľke, ktorú skript vypíše). Klikni na číslo a pod výstupom sa otvorí **karta**: čo to pravdepodobne je (odhad z názvu a jednotky – označený ako odhad), či je v **tvojich limitoch** (tie z boxu *Čo vyšlo*), ako sa **porovnáva s ostatnými podobnými hodnotami** toho istého behu (min, medián, max, „je ďaleko od ostatných“) a čo bolo v **minulom behu** toho skriptu. Toto všetko počíta **program** (nie AI), takže to vidíš hneď a aj bez AI. Význam „nezvyčajné“ je vždy len voči **tvojim dátam** – čo je v tvojom projekte normálne, určuje norma alebo projekt, nie appka.
+
+S lokálnou AI (Nastavenia → AI) pribudne pár viet slovami pre začiatočníka. AI dostane len tieto fakty, vety s číslom, ktoré vo faktoch nie je, sa vyhodia. Pri samostatnom stĺpci čísel (napr. pod riadkom `Line loading:`) sa názov stĺpca použije aj na limity.
+
+Pri **grafe** (box *Grafy z výstupného priečinka*) je tlačidlo **❔ Čo znamená graf**. AI obrázok nevidí – číta **tabuľku dát vedľa neho** (CSV / Excel v tom istom priečinku, najprv s rovnakým menom: `plot_1.png` + `plot_1.csv`; inú tabuľku vyberieš v zozname). Program z nej spočíta pre každý stĺpec min / max (a kde), priebeh (rastie / klesá / kolíše), veľké skoky a hodnoty mimo limitov. Ak skript tabuľku neukladá, graf sa vysvetliť nedá – pridaj do skriptu zápis CSV.

@@ -33,8 +33,8 @@ export function parseLimits(text) {
 
 const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** the label has the limit's name as a whole word ("U" matches "U_bus1" and "U bus 2", not "Output") */
-const named = (label, name) => !!name && new RegExp(`(^|[^\\p{L}\\d])${esc(name)}($|[^\\p{L}\\d])`, "iu").test(label);
-const inside = (v, l) => (l.loStrict ? v > l.lo : v >= l.lo) && (l.hiStrict ? v < l.hi : v <= l.hi);
+export const named = (label, name) => !!name && new RegExp(`(^|[^\\p{L}\\d])${esc(name)}($|[^\\p{L}\\d])`, "iu").test(label);
+export const inside = (v, l) => (l.loStrict ? v > l.lo : v >= l.lo) && (l.hiStrict ? v < l.hi : v <= l.hi);
 const LABEL_VAL = new RegExp(String.raw`([\p{L}][\p{L}\d_ .'/%()-]{0,40}?)\s*[:=]\s*(${NUMRE})`, "gu");
 const FLAG = /\b(warn(ing)?|fail(ed|ure)?|violat\w*|exceed\w*|overload\w*|nok|not ok|chyb\w*|prekro[cč]\w*|poru[sš]\w*|upozorn\w*)\b/i;
 

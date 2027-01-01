@@ -3,6 +3,13 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Scripts: click a number or a chart and get an explanation.** After a successful run the numbers in the output (`U_bus3 = 1.08 pu`, numbers in printed tables) are clickable. A card shows what the number probably is
+  (guessed from the name and unit), whether it is inside the limits of the script, how it compares with the other similar values of the run (min / median / max, far from the others) and with the previous run.
+  All of it is computed by the program, so it works without the AI; with the local AI the same facts are put into words (sentences with numbers that are not in the facts are dropped). The ❔ button of a chart
+  explains it from the CSV / Excel table next to it (same name first): min / max and where, course, large steps, values outside the limits. Works on the Scripts page and in the block builder's Run tab.
+  "Unusual" is judged only against your own data, never against general "normal" ranges. Windows check pending (real PF logs, real Qwen3 answers).
+
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
   right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the
