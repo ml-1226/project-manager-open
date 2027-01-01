@@ -95,7 +95,9 @@ impl App {
         if let Some(d) = self.cfg_path.parent() {
             let _ = fs::create_dir_all(d);
         }
-        let _ = fs::write(&self.cfg_path, serde_json::to_string_pretty(&c).unwrap_or_default());
+        // atomic (tmp + rename, previous copy as .bak): a power cut must never leave an empty config.json – the program would
+        // forget the data folder and the add-on token
+        let _ = store::write_bytes(&self.cfg_path, serde_json::to_string_pretty(&c).unwrap_or_default().as_bytes(), false);
     }
     fn close_to_tray(&self) -> bool {
         self.cfg.lock().unwrap().close_to_tray.unwrap_or(true)
@@ -804,7 +806,15 @@ fn load_app(handle: &AppHandle, start_hidden: bool) -> Arc<App> {
         None => handle.path().app_config_dir().unwrap_or_else(|_| PathBuf::from(".")).join("config.json"),
     };
     let read = |p: &Path| fs::read_to_string(p).ok().and_then(|t| serde_json::from_str::<Config>(&t).ok());
-    let mut cfg: Config = read(&cfg_path).unwrap_or_default();
+    let mut bak_path = cfg_path.clone().into_os_string();
+    bak_path.push(".bak");
+    let mut cfg: Config = read(&cfg_path).or_else(|| {
+        // damaged config.json: keep it for a look and continue with the last good copy instead of forgetting the data folder
+        if cfg_path.exists() {
+            let _ = fs::copy(&cfg_path, cfg_path.with_extension("json.corrupt"));
+        }
+        read(Path::new(&bak_path))
+    }).unwrap_or_default();
     if let Some(d) = &dev_dir {
         cfg.data_dir = d.clone();
     }

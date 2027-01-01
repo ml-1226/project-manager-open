@@ -232,7 +232,7 @@ pub fn backup_list(app: S, mirror: Option<String>) -> Value {
 /// copy a backup over the data folder (files missing in the backup stay); the current state is backed up first
 #[tauri::command(async)]
 pub fn backup_restore(app: S, name: String, from: Option<String>) -> Result<String, String> {
-    if name.contains(['/', '\\']) || name.contains("..") {
+    if name.contains(['/', '\\', ':']) || name.contains("..") {
         return Err("bad name".into());
     }
     // `from` = the second place (a USB drive / OneDrive folder): only plain backups made by this program can be restored from there
@@ -258,7 +258,7 @@ pub fn backup_restore(app: S, name: String, from: Option<String>) -> Result<Stri
 
 #[tauri::command(async)]
 pub fn backup_delete(app: S, name: String) -> Result<(), String> {
-    if name.contains(['/', '\\']) || name.contains("..") || name.is_empty() {
+    if name.contains(['/', '\\', ':']) || name.contains("..") || name.is_empty() {
         return Err("bad name".into());
     }
     fs::remove_dir_all(dir(&app).join(name)).map_err(|e| e.to_string())

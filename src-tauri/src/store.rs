@@ -96,6 +96,28 @@ fn worth_backup(file: &Path) -> bool {
 /// `trusted`: the file on disk is the one this program read or wrote last (it parsed then) – no need to parse it again
 /// before keeping it as the .bak
 fn write_atomic(file: &Path, text: &str, trusted: bool) -> std::io::Result<()> {
+    write_bytes(file, text.as_bytes(), trusted)
+}
+
+/// Windows: another program (OneDrive, antivirus, the search indexer) may hold the file open for a moment – renaming
+/// onto it then fails with "access denied" / "sharing violation". Try again a few times before giving up.
+fn retry<T>(mut f: impl FnMut() -> std::io::Result<T>) -> std::io::Result<T> {
+    let mut last = None;
+    for i in 0..6 {
+        match f() {
+            Ok(v) => return Ok(v),
+            Err(e) if matches!(e.kind(), std::io::ErrorKind::NotFound | std::io::ErrorKind::InvalidData) => return Err(e),
+            Err(e) => last = Some(e),
+        }
+        if i < 5 {
+            std::thread::sleep(std::time::Duration::from_millis(40 * (i + 1)));
+        }
+    }
+    Err(last.unwrap())
+}
+
+/// atomic write of a text / binary file (tmp + rename, previous text version kept as .bak)
+pub fn write_bytes(file: &Path, bytes: &[u8], trusted: bool) -> std::io::Result<()> {
     use std::io::Write;
     if let Some(d) = file.parent() {
         fs::create_dir_all(d)?;
@@ -104,14 +126,14 @@ fn write_atomic(file: &Path, text: &str, trusted: bool) -> std::io::Result<()> {
     let res = (|| {
         // flush to disk before the rename, otherwise a power cut can leave an empty file under the final name
         let mut f = fs::File::create(&tmp)?;
-        f.write_all(text.as_bytes())?;
+        f.write_all(bytes)?;
         f.sync_all()?;
         drop(f);
         // never replace the last good .bak with a damaged file
         if file.exists() && (trusted || worth_backup(file)) {
             let _ = fs::copy(file, with_suffix(file, ".bak"));
         }
-        fs::rename(&tmp, file)
+        retry(|| fs::rename(&tmp, file))
     })();
     if res.is_err() {
         let _ = fs::remove_file(&tmp);
@@ -138,12 +160,14 @@ pub struct Store {
     cache: HashMap<String, (Value, Stamp)>,
     /// files whose cached value came from the main file itself (not from the .bak, not a default) – see write_atomic
     clean: std::collections::HashSet<String>,
+    /// files that exist but could not be read (locked by another program): never overwritten with a default / empty list
+    unreadable: std::collections::HashSet<String>,
 }
 
 impl Store {
     pub fn new(dir: PathBuf) -> Self {
         let _ = fs::create_dir_all(&dir);
-        Store { dir, cache: HashMap::new(), clean: Default::default() }
+        Store { dir, cache: HashMap::new(), clean: Default::default(), unreadable: Default::default() }
     }
 
     /// any JSON document in the data folder (settings.json, mail-mirror.json, input-templates.json …)
@@ -160,8 +184,14 @@ impl Store {
         let bak = with_suffix(&f, ".bak");
         let mut v = def;
         self.clean.remove(name);
+        self.unreadable.remove(name);
         for (i, p) in [f.clone(), bak].iter().enumerate() {
-            if let Ok(t) = fs::read_to_string(p) {
+            let read = retry(|| fs::read_to_string(p));
+            if i == 0 && matches!(&read, Err(e) if !matches!(e.kind(), std::io::ErrorKind::NotFound | std::io::ErrorKind::InvalidData)) {
+                // exists, but cannot be read now: do not treat it as empty (the next save would wipe it) and do not cache that
+                self.unreadable.insert(name.to_string());
+            }
+            if let Ok(t) = read {
                 match serde_json::from_str::<Value>(&t) {
                     Ok(j) => {
                         v = j;
@@ -178,13 +208,24 @@ impl Store {
                 }
             }
         }
-        self.cache.insert(name.to_string(), (v.clone(), now));
+        if self.unreadable.contains(name) {
+            self.cache.remove(name);
+        } else {
+            self.cache.insert(name.to_string(), (v.clone(), now));
+        }
         v
     }
 
     pub fn write_json(&mut self, name: &str, v: Value) -> Result<(), String> {
         let text = serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?;
         let f = self.dir.join(name);
+        // the file is there but was locked when we tried to read it: look again, refuse to overwrite what we never saw
+        if self.unreadable.contains(name) {
+            self.read_json(name, Value::Null);
+            if self.unreadable.contains(name) {
+                return Err(format!("{name} is locked by another program (OneDrive / antivirus?) – not saved, try again in a moment"));
+            }
+        }
         let trusted = self.clean.contains(name) && matches!(self.cache.get(name), Some((_, st)) if st.is_some() && *st == stamp_of(&f));
         let r = write_atomic(&f, &text, trusted).map_err(|e| e.to_string());
         // after a failed write the cache must not pretend the disk has the new data
@@ -328,7 +369,12 @@ impl Store {
     }
     pub fn read_file(&self, col: &str, id: &str, ext: &str) -> Result<String, String> {
         let p = self.file_path(col, id, ext)?;
-        Ok(fs::read_to_string(&p).unwrap_or_default())
+        match retry(|| fs::read_to_string(&p)) {
+            Ok(t) => Ok(t),
+            // a missing file is an empty note; an unreadable one must not look empty (saving it would replace the text)
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
+            Err(e) => Err(e.to_string()),
+        }
     }
     pub fn write_file(&self, col: &str, id: &str, ext: &str, text: &str) -> Result<(), String> {
         let p = self.file_path(col, id, ext)?;
@@ -477,6 +523,31 @@ mod tests {
         assert_eq!(fs::read_to_string(d.join("notes").join("n1.md.bak")).unwrap(), "# hi");
         assert!(s.write_file("../x", "n1", "md", "").is_err());
         assert!(s.write_file("notes", "../n1", "md", "").is_err());
+        let _ = fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn unreadable_file_is_never_overwritten_with_an_empty_list() {
+        let d = tmp_dir("lock");
+        // a directory in place of the file: exists, cannot be read (stands in for a file locked by OneDrive / antivirus)
+        fs::create_dir_all(d.join("tasks.json")).unwrap();
+        let mut s = Store::new(d.clone());
+        assert!(s.list("tasks").is_empty());
+        assert!(s.save("tasks", json!({"title": "x"}), "t").is_err(), "not saved over something that was never read");
+        assert!(s.read_file("notes", "n1", "md").unwrap().is_empty(), "missing note = empty");
+        fs::create_dir_all(d.join("notes").join("n2.md")).unwrap();
+        assert!(s.read_file("notes", "n2", "md").is_err(), "unreadable note is an error, not an empty text");
+        let _ = fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn binary_write_is_atomic_and_leaves_no_tmp() {
+        let d = tmp_dir("bin");
+        let f = d.join("media").join("a.png");
+        write_bytes(&f, &[1, 2, 3, 255], false).unwrap();
+        write_bytes(&f, &[9, 9], false).unwrap();
+        assert_eq!(fs::read(&f).unwrap(), vec![9, 9]);
+        assert!(!with_suffix(&f, ".tmp").exists());
         let _ = fs::remove_dir_all(d);
     }
 }

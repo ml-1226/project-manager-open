@@ -214,7 +214,7 @@ pub fn blob_import(app: S, col: String, id: String, path: String) -> Result<Valu
         return Err("file larger than 40 MB".into());
     }
     std::fs::create_dir_all(dst.parent().unwrap()).map_err(|e| e.to_string())?;
-    std::fs::write(&dst, &bytes).map_err(|e| e.to_string())?;
+    crate::store::write_bytes(&dst, &bytes, false).map_err(|e| e.to_string())?;
     Ok(json!({"ext": media_ext(&ext)?, "size": bytes.len()}))
 }
 /// store pasted image data (base64)
@@ -224,7 +224,7 @@ pub fn blob_write(app: S, col: String, id: String, ext: String, b64: String) -> 
     let bytes = base64::engine::general_purpose::STANDARD.decode(b64.as_bytes()).map_err(|e| e.to_string())?;
     let dst = media_path(&app, &col, &id, &ext)?;
     std::fs::create_dir_all(dst.parent().unwrap()).map_err(|e| e.to_string())?;
-    std::fs::write(&dst, &bytes).map_err(|e| e.to_string())?;
+    crate::store::write_bytes(&dst, &bytes, false).map_err(|e| e.to_string())?;
     Ok(bytes.len())
 }
 /// read an image as base64 (the UI turns it into a blob URL; works offline, no extra protocol)
