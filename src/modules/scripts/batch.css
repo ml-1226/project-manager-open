@@ -1,0 +1,44 @@
+/* Run for several cases (Batch.jsx) – calm, shared tokens */
+.bt-box { display: flex; flex-direction: column; gap: var(--sp-3, 12px); }
+.bt-note { margin: 0; line-height: 1.5; }
+.modal.bt { width: min(1100px, 96vw); height: min(860px, 90vh); display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; overflow: hidden; }
+.bt-head { display: flex; align-items: center; gap: 10px; }
+.bt-head h2 { margin: 0; font-size: 18px; }
+.bt-script { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.bt-body { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 18px; padding-right: 2px; }
+.bt-sec { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.bt-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bt-scroll { overflow: auto; max-width: 100%; border: 1px solid var(--border); border-radius: 12px; background: var(--card-2); }
+.bt-tab { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+.bt-tab th, .bt-tab td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; vertical-align: middle; }
+.bt-tab th { position: sticky; top: 0; background: var(--card-2); font-weight: 600; color: var(--muted); z-index: 1; }
+.bt-tab tbody tr:last-child td { border-bottom: 0; }
+.bt-tab .num { text-align: right; font-variant-numeric: tabular-nums; }
+.bt-th { display: inline-flex; align-items: center; gap: 4px; }
+.bt-x { padding: 0 6px; }
+.bt-edit input:not([type=checkbox]), .bt-edit select { width: 100%; min-width: 96px; padding-block: 5px; }
+.bt-edit .bt-name { min-width: 140px; }
+.bt-edit td.bad input, .bt-edit td.bad select { border-color: var(--late); }
+.bt-act { width: 1%; white-space: nowrap; text-align: right; }
+.bt-more summary { cursor: pointer; padding: 4px 0; }
+.bt-more summary small { margin-left: 6px; }
+.bt-range { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; padding: 8px 0 4px; }
+.bt-range label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+.bt-range input { width: 90px; }
+.bt-range select { min-width: 160px; }
+.bt-paste { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding: 8px 0 4px; }
+.bt-paste textarea { width: 100%; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 12.5px; }
+.bt-go { padding-top: 14px; border-top: 1px solid var(--border); }
+.bt-opts { display: flex; gap: 8px 22px; flex-wrap: wrap; }
+.bt-runbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 36px; }
+.bt-prog { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.bt-prog progress { width: 160px; height: 8px; accent-color: var(--accent); }
+.bt-blocker { margin: 0; }
+.bt-probs { margin: 0; padding-left: 20px; font-size: 12.5px; color: var(--muted); }
+.bt-reshead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bt-reshead h3 { margin: 0; }
+.bt-out td.bad { background: color-mix(in srgb, var(--late) 16%, transparent); color: var(--late); font-weight: 600; }
+.bt-out tr.fail td { color: var(--late); }
+.bt-out button.link { color: inherit; font: inherit; text-decoration: underline dotted; background: none; border: 0; padding: 0; cursor: pointer; }
+.bt-tail { margin: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card-2); font-size: 12px; max-height: 160px; overflow: auto; white-space: pre-wrap; }
+@media (max-width: 760px) { .modal.bt { padding: 14px; } .bt-prog progress { width: 100px; } }

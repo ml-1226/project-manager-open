@@ -20,6 +20,7 @@ import { ask, askText } from "../../core/dialog.jsx";
 import ProjectBind from "./ProjectBind.jsx";
 import { AiExplain, AiScriptBlocks, RunSummary } from "./AiBits.jsx";
 import RunsBox from "./Runs.jsx";
+import BatchBox from "./Batch.jsx";
 import { trackRun } from "./history.js";
 
 const Blocks = lazy(() => import("./Blocks.jsx"));
@@ -398,6 +399,10 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
     {
       id: "runs", title: <>⇄ {t("cmpRuns")}</>, className: "sc-runsp",
       children: <RunsBox s={s} parsed={parsed} actions={actions} />,
+    },
+    {
+      id: "batch", title: <>🗂 {t("btBox")}</>, className: "sc-batchp",
+      children: <BatchBox s={s} code={content} parsed={parsed} v={v} env={env} py={py} busy={!!run} actions={actions} runtime={runtime} outKey={outKey} todo={todo} />,
     },
   ];
   // the same boxes as every other page: List / Grid, max. columns, drag to reorder, width in Grid (BoxesBar in the head)

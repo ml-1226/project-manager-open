@@ -285,7 +285,9 @@ window.pm = {
     if (cmd === "script_run" && /PMJSON/.test(a.code || "")) { const id = "sr" + Date.now(); const rows = [["Wind 1", 0.98, "ok"], ["Grid", 1.01, null], ["wind 2", 1.05, "x"], ["Wind 3", 1.12, ""]]; setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "PMJSON" + JSON.stringify({ total: 4, cols: ["bus", "U", "note"], rows }) }), 150); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 200); return id; }
     if (cmd === "script_run") {
       const id = "sr" + Date.now(), n = (window.__mockRunN = (window.__mockRunN || 0) + 1); window.__lastScript = a.code;
-      if (a.code) { setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "buses: 14" }), 200); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "total losses: " + (1.52 + 0.09 * n).toFixed(2) + " MW" }), 250); }
+      const sb = a.code && /^SBASE\s*=\s*([-\d.]+)/m.exec(a.code)?.[1];   // results depend on an input (tests of "several cases")
+      if (a.code && sb != null) { setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "U_poc = " + (1.04 - 0.0012 * sb).toFixed(3) + " pu, total losses: " + (0.004 * sb ** 1.4).toFixed(2) + " MW" }), 200); if (+sb > 40) setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "WARNING loading " + (sb * 2.1).toFixed(0) + " %" }), 250); }
+      else if (a.code) { setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "buses: 14" }), 200); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "total losses: " + (1.52 + 0.09 * n).toFixed(2) + " MW" }), 250); }
       setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "done, 0 files" }), 300); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 500); return id;
     }
     // run history: a fake copy of the results of the run (they change with every run so the comparison has something to show)

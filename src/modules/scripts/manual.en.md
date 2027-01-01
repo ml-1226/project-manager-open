@@ -118,6 +118,14 @@ After every run the app keeps the **inputs, the output and the result files** (p
 - **🖥 Output** – lines of the script output and text files: what was added (+) and what disappeared (−).
 A run can be **named**, **📌 pinned** (never deleted) or deleted. The app keeps the last 10 unpinned runs of a script; the copies of the results live in the data folder (`script-runs`), at most 24 MB per run, nothing is sent anywhere.
 
+### Run for several cases (🗂)
+To run the same script for **several variants of its inputs** (e.g. power 5, 10, 15 MW or winter / summer) use the box **🗂 Several cases** → **Run for several cases…**. The script runs once per case and the results land in **one table**.
+1. **＋ Input** – pick the input that changes between the cases (there can be several). All other inputs come from the script's form.
+2. **＋ Case** adds a row (with the values of the form); type the values and a name for the case. Faster: **🔢 Range of values…** (from – to – step creates a row per value) or **📋 Paste from Excel…** (copy a table with a header row – the input names – and paste it).
+3. **▶ Run N cases** – the cases run one after another, **⏹ Stop** ends the batch. A bad entry (e.g. text instead of a number) is shown before the run.
+The results are the output lines of the form `name = number` or `name: number` (e.g. `U_bus1 = 1.05`, `Losses: 0.52 MW`); if a name repeats within a case, the last one counts. The table has the columns: case, the changing inputs, every result found, and the status. The limits written at **Output** (📊 What came out) are used here too – a value outside its limit is red. A failed case gets the status *failed* (click shows the last lines of its output) and the batch goes on, or stops at the first error if you tick that.
+**⧉ Copy the table** pastes as a table into Excel and Word, **💾 Save CSV** saves it. With an output folder set every case gets **its own sub-folder** inside a "Batch …" folder, so results are not overwritten. The batch is not written to the run history; the app keeps the table of the last batch of a script. Scripts without PowerFactory only.
+
 ### When something fails
 Under the output a **💡 What happened** card explains the error in plain words (missing package, wrong path, file open in Excel, missing column …). For a missing package there is a **📦 Install** button; the packages a script needs (`# @pm needs`) can be installed with one click before the run, too. The Python path is hidden under **⚙ Python settings** – normally not needed.
 

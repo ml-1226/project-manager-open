@@ -27,8 +27,8 @@ export function missingInputs(content, file, vals) {
 }
 
 /** runs the script; resolves { ok, code, lines:[{t,line}] }, rejects when it cannot start (PowerFactory scripts, no Python …).
- *  With `id` (script id) the run is written to the run history (results copied for the comparison), `src` = "job" | "project". */
-export async function runScript({ content, file, vals = {}, python = pref("scripts-env", { python: "" }).python || "", onDone, id: scriptId, src = "manual" }) {
+ *  `onStart(runId)` = the run has started (for Stop). With `id` (script id) the run is written to the run history (results copied for the comparison), `src` = "job" | "project". */
+export async function runScript({ content, file, vals = {}, python = pref("scripts-env", { python: "" }).python || "", onDone, onStart, id: scriptId, src = "manual" }) {
   const { meta, params, v } = valuesOf(content, file, vals);
   if (pick(meta.runtime, v) === "pf") throw new Error("pf");
   const outKey = meta.output ? pick(meta.output, v) : "";
@@ -50,7 +50,7 @@ export async function runScript({ content, file, vals = {}, python = pref("scrip
       resolve(res);
     };
     off = window.pm.on("script-event", ev => { evs.push(ev); check(); });
-    window.pm.call("script_run", { python, code, name: file.replace(/\.py$/i, ""), args: [], cwd }).then(r => { id = r; check(); }).catch(e => { off(); reject(e); });
+    window.pm.call("script_run", { python, code, name: file.replace(/\.py$/i, ""), args: [], cwd }).then(r => { id = r; onStart?.(r); check(); }).catch(e => { off(); reject(e); });
   });
 }
 

@@ -3,6 +3,12 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Scripts: run one script for several cases.** New box **🗂 Several cases** on the script page (no PowerFactory): pick the inputs that change, add cases by hand, as a **range** (from – to – step) or
+  **pasted from Excel**, press ▶ – the script runs once per case and the results of all cases land in **one table** (case, changing inputs, every `name = number` found in the output, status).
+  Values outside the script's limits are red, a failed case does not stop the batch (or does, if you tick it), each case gets its own output sub-folder, the table copies into Excel / Word and saves as CSV
+  (decimal comma in the Slovak UI). Logic `batch.js` (tested in `tests/batch.test.js`), runs `batchrun.js`, dialog `Batch.jsx`; the table of the last batch is in the doc `script-batches`.
+
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
   right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the
