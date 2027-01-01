@@ -3,6 +3,13 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **🗓 Week on one page** (new SDK module `weekplan`, *Plan → Week*, Ctrl+K → Week; no core change, no Rust). Mon–Fri in columns (Sat/Sun appear when something is there, or with the *Weekend* button): tasks due
+  that day, milestones, deadlines, meetings, own events and the hours you logged, with a load bar per day (logged / planned remaining estimate against free capacity = working hours − meetings; holidays and leave = 0).
+  A day that is overbooked turns red, the header sums the week. **Drag** a task, a milestone or an own event to another day (toast with *Undo*); tasks without a date and overdue ones wait in the *No date* tray –
+  drag a task from it onto a day to give it a date, or back to remove the date. Tick a task as done in place, type a title under a day to add a task, ⏱ logs hours on that day, project filter, Alt+← / Alt+→.
+  Working hours per day = the setting of the Day plan (default 7 h). Tests: `tests/weekplan.test.js`.
+
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
   right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the
