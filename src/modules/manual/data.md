@@ -15,7 +15,7 @@ Zálohy, kôš a históriu zmien popisuje kapitola **Kôš a zálohy**.
 
 Nastavenia majú vľavo kategórie a hore hľadanie:
 - **Všeobecné** – zatvoriť do lišty, spustiť po štarte Windows, globálne skratky (rýchla úloha, lístky, Inbox), pripomienky.
-- **Vzhľad** – téma, farba, priehľadnosť (Mica / Acrylic), mierka, grafy (svetlé / tmavé), mriežka, animácie, meno a emoji.
+- **Vzhľad** – téma, farba, rozloženie (Klasik / Pokoj / Pracovná plocha / **Štúdio** – tmavý rám, svetlé plátno, plochý čistý štýl), priehľadnosť (Mica / Acrylic), mierka, grafy (svetlé / tmavé), mriežka, animácie, meno a emoji.
 - **Moduly** – zapnutie / vypnutie modulov, vlastné moduly (SDK).
 - **Exporty a farby** – firemné farby Excel exportov, šablóna reportu do Wordu.
 - **Dáta a zálohy**, **Súbory**, **Thunderbird**, **Kalendár**, **Lístky**, **Python**, **Aktualizácie** – viď príslušné kapitoly.

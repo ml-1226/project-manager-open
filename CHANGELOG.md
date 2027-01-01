@@ -3,6 +3,12 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **New look: Studio** (Settings → Appearance → Look → *Studio*). The Workbench structure (project tabs on top, menu on the left, project page with the status panel) in a new skin: a dark ink frame
+  (title bar, project tabs, side menu) around a bright canvas; flat and clean – hairlines instead of shadows and glass, plain sentence-case section headings instead of small capitals, bigger page
+  titles and numbers, a filled pill for the open menu item, solid dialogs and menus. Works in light and dark theme with any accent colour. Classic, Calm and Workbench are unchanged; no data or
+  feature changes (no version bump).
+
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
   right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the

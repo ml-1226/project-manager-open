@@ -6,6 +6,7 @@ import { pickLogo } from "../logo.js";
 import Boxes, { BoxesBar, setDefaultMaxCols, useDefaultMaxCols } from "../Boxes.jsx";
 import { usePref } from "../ui.jsx";
 import { extState } from "../extmods.js";
+import { LAYOUTS, normLayout } from "../layouts/look.js";
 import { ask, askText } from "../dialog.jsx";
 
 const fmtBytes = n => (n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(0) + " kB" : n < 1073741824 ? (n / 1048576).toFixed(1) + " MB" : (n / 1073741824).toFixed(2) + " GB");
@@ -311,7 +312,7 @@ export default function Settings({ data, actions }) {
           <p className="muted">{t("bxDefaultColsHelp")}</p>
           <h3>{t("layoutTitle")}</h3>
           <div className="seg">
-            {["classic", "calm", "bench"].map(l => <button key={l} className={(["calm", "bench"].includes(s.layout) ? s.layout : "classic") === l ? "on" : ""} onClick={() => save({ layout: l })}>{t("layout_" + l)}</button>)}
+            {LAYOUTS.map(l => <button key={l} className={normLayout(s.layout) === l ? "on" : ""} onClick={() => save({ layout: l })}>{t("layout_" + l)}</button>)}
           </div>
           <p className="muted">{t("layoutHelp")}</p>
           <label className="check"><input type="checkbox" checked={s.anim !== false} onChange={e => save({ anim: e.target.checked })} /> 🎞 {t("animations")}</label>
