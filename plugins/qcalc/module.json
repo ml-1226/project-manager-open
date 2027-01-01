@@ -1,0 +1,13 @@
+{
+  "id": "qcalc",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Rýchly výpočet v hľadaní",
+    "en": "Quick calculator in search"
+  },
+  "desc": {
+    "sk": "Do Ctrl+K napíš „50 MVA 33 kV“, „5 MW cos 0,95“ alebo „33 kV * 1,1“ – hneď vidíš prúd, impedanciu, S/P/Q, prepočet jednotiek. Enter skopíruje výsledok.",
+    "en": "Type “50 MVA 33 kV”, “5 MW cos 0.95” or “33 kV * 1.1” into Ctrl+K – current, impedance, S/P/Q and unit conversion appear at once. Enter copies the result."
+  }
+}
