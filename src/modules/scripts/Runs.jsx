@@ -8,6 +8,8 @@ import { readRuns, patchRun, removeRun, EVT } from "./history.js";
 import { diffVals } from "./compare.js";
 
 const Compare = lazy(() => import("./Compare.jsx"));
+const WordTable = lazy(() => import("./WordTable.jsx"));
+const TABLE_EXT = ["csv", "tsv", "xlsx", "json"];
 
 /** "today 14:32" / "yesterday 09:10" / "12. 12. 14:32" */
 export function whenText(ms, now = new Date()) {
@@ -35,6 +37,7 @@ export function useRuns(scriptId) {
 export default function RunsBox({ s, parsed, actions }) {
   const runs = useRuns(s.id);
   const [cmp, setCmp] = useState(null);   // { a, b } run ids
+  const [wt, setWt] = useState(null);      // run id – "copy as a Word table"
   const params = parsed?.params || [];
   const changed = useMemo(() => Object.fromEntries((runs || []).map((r, i) => {
     const prev = runs[i + 1];
@@ -78,6 +81,7 @@ export default function RunsBox({ s, parsed, actions }) {
                 { sep: true },
                 { label: "✎ " + t("cmpRename"), onClick: () => rename(r) },
                 { label: "📌 " + (r.pin ? t("cmpUnpin") : t("cmpPin")), hint: r.pin ? null : t("cmpPinHint"), onClick: () => patchRun(s.id, r.id, { pin: !r.pin }) },
+                r.snap?.files?.some(f => TABLE_EXT.includes(f.ext)) && { label: "📋 " + t("wtMenu"), hint: t("wtMenuHint"), onClick: () => setWt(r.id) },
                 r.snap?.dir && { label: "📂 " + t("cmpReveal"), onClick: () => window.pm.openPath(r.snap.dir) },
                 { sep: true },
                 { label: "🗑 " + t("delete"), danger: true, onClick: () => remove(r) },
@@ -86,6 +90,7 @@ export default function RunsBox({ s, parsed, actions }) {
           ))}
         </ul>
       )}
+      {wt && runs.find(r => r.id === wt) && <Suspense fallback={null}><WordTable script={s} run={runs.find(r => r.id === wt)} actions={actions} close={() => setWt(null)} /></Suspense>}
       {cmp && <Suspense fallback={null}><Compare script={s} params={params} runs={runs} init={cmp} actions={actions} close={() => setCmp(null)} /></Suspense>}
     </div>
   );
