@@ -9,6 +9,7 @@ import BK from "./blocks-i18n.js";
 import CMP from "./compare-i18n.js";
 import LS from "./lessons-i18n.js";
 import WT from "./wordtable-i18n.js";
+import CHK from "./check-i18n.js";
 import { CardScripts } from "./ProjectScripts.jsx";
 import { startScheduler } from "./scheduler.js";
 
@@ -89,7 +90,7 @@ const mod = {
     },
   },
 };
-// block builder + error hints (blocks-i18n.js), run history + comparison (compare-i18n.js)
-mod.i18n.sk = { ...mod.i18n.sk, ...BK.sk, ...CMP.sk, ...LS.sk, ...WT.sk };
-mod.i18n.en = { ...mod.i18n.en, ...BK.en, ...CMP.en, ...LS.en, ...WT.en };
+// block builder + error hints (blocks-i18n.js), run history + comparison (compare-i18n.js), lessons, Word table, check before running (check-i18n.js)
+mod.i18n.sk = { ...mod.i18n.sk, ...BK.sk, ...CMP.sk, ...LS.sk, ...WT.sk, ...CHK.sk };
+mod.i18n.en = { ...mod.i18n.en, ...BK.en, ...CMP.en, ...LS.en, ...WT.en, ...CHK.en };
 export default mod;

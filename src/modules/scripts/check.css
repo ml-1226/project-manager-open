@@ -1,0 +1,12 @@
+/* Check before running (Check.jsx) */
+.chk { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: color-mix(in srgb, var(--surface, transparent) 70%, transparent); min-width: 0; }
+.chk.bad { border-color: color-mix(in srgb, var(--danger, #d44) 45%, var(--border)); }
+.chk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.chk-head b { margin-right: auto; }
+.chk-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.chk-list li { display: flex; gap: 6px; align-items: baseline; overflow-wrap: anywhere; min-width: 0; }
+.chk-list .chk-ic { flex: none; }
+.chk-list small { white-space: nowrap; }
+.chk-ai { border-top: 1px dashed var(--border); padding-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+.chk-ai p { margin: 0; overflow-wrap: anywhere; }
+.chk-auto { display: flex; gap: 6px; align-items: center; }

@@ -4,7 +4,6 @@ Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `
 The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
-<<<<<<< HEAD
 - **New look: Studio** (Settings → Appearance → Look → *Studio*). The Workbench structure (project tabs on top, menu on the left, project page with the status panel) in a new skin: a dark ink frame
   (title bar, project tabs, side menu) around a bright canvas; flat and clean – hairlines instead of shadows and glass, plain sentence-case section headings instead of small capitals, bigger page
   titles and numbers, a filled pill for the open menu item, solid dialogs and menus. Works in light and dark theme with any accent colour. Classic, Calm and Workbench are unchanged; no data or
@@ -45,9 +44,12 @@ The app checks the latest Release (Settings → Updates).
   and the Y columns (numeric, up to 6; columns of a very different size stay off so they do not squash the small ones), draws the chart with axes from the headers (`U [pu]` → unit) and offers **🖼 Copy image** (PNG to the clipboard for Word), **⬇ PNG**, **⬇ SVG** and
   **📈 Save as a diagram** (kept in Diagrams under a project, tune it there). Title, X and Y can be changed in the window. Start: Ctrl+K → *Chart from a table*, Diagrams → *From a table*, Scripts → *Chart from the result*
   (tables in the output folder, also in the ▶ Run tab of the builder) and Scripts → Runs → ⋯ → *Chart from the result* (tables of a chosen run). Diagrams can now be opened on a given diagram (`route.diagramId`, also from links). Tests: `tests/quickchart.test.js`.
-=======
 - **Scripts: results as a Word table.** Run menu (**⋯ → 📋 Copy results as a Word table…**) for every run that saved a CSV / Excel / JSON: the table of the result with **units read from the header** (`U [kV]`, `P_MW`, `f / Hz`), **rounding by unit** (kV 2, A 0, % 1, p.u. 3 …, or your own per column), decimal comma / point, renamed headers, chosen columns, optional caption, grid or horizontal lines, and a preview. **Copy to Word** puts an HTML table on the clipboard (Word pastes a real table with a shaded header), **Copy as text** tab-separated text. Settings are remembered per script. New: `wordtable.js` (pure, `tests/wordtable.test.js`), `WordTable.jsx`.
->>>>>>> pr52
+- **Scripts: check before running.** A new box *Check before running* at ▶ (Scripts page and the builder's Run tab) says what will probably fail **before** the script runs – the script itself is never
+  executed. Instantly: `input()`, `plt.show()`, a `while True` that never ends, `"C:\temp\…"` in a normal string, `import powerfactory` in plain Python, a package missing from `# @pm needs`.
+  **Check** adds a probe in the real Python: syntax error with the line, package not installed (one-click install), a name defined nowhere, a chosen input file / folder that does not exist, and for CSV
+  the columns, separator and encoding the script does not match. Before ▶ it runs by itself (switchable) and asks only when it found an error. With the local AI on, **✨ Read with AI** adds what else
+  the model expects to fail – every tip must point to a real line and may use only names and numbers from the script / table. Code: `modules/scripts/check.js` (pure), `checkrun.js`, `Check.jsx`; tests in `tests/check.test.js`.
 
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
