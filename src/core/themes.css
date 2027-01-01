@@ -1,0 +1,14 @@
+/* Colour theme picker (Settings → Look) – the themes themselves are built in core/themes.js */
+.thm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.thm-tile { display: grid; gap: 7px; padding: 7px 7px 8px; border-radius: 12px; text-align: left; background: var(--card); border: 1.5px solid var(--border); }
+.thm-tile:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+.thm-tile.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--soft); }
+.thm-name { font-size: 12.5px; font-weight: 600; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thm-tile.on .thm-name { color: var(--accent-text); }
+/* the preview: a tiny window – side menu, canvas with one card and an accent button */
+.thm-mini { display: grid; grid-template-columns: 24% 1fr; height: 58px; border-radius: 8px; overflow: hidden; border: 1px solid; }
+.thm-mini i { display: block; }
+.thm-mini b { display: grid; align-content: start; gap: 4px; margin: 8px 7px; padding: 6px 6px 0; border-radius: 6px; border: 1px solid; position: relative; }
+.thm-mini u { display: block; height: 3px; width: 80%; border-radius: 2px; opacity: .85; text-decoration: none; }
+.thm-mini em { position: absolute; right: 5px; bottom: 5px; width: 16px; height: 7px; border-radius: 3px; }
+.thm + .muted, .thm .muted { margin: 8px 0 0; }

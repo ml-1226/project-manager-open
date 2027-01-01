@@ -3,6 +3,9 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **🎨 Ready-made colour themes** (Settings → Look → Colour theme). Eight matched themes – Indigo (as before), Forest, Ocean, Sunset, Plum, Rose, Sand, Graphite – each with its own light and dark surfaces, text and accent. Each tile shows a small preview of the window; pointing at it shows the theme on the real app (nothing is saved), a click applies it and the toast offers **Undo**. Works in every look (Classic, Calm, Workbench and the Studio frame takes the theme's ink colour); your own accent colour stays free, with transparency on a theme only changes the accent. Contrast is checked in `tests/themes.test.js` (text 7:1, muted text and accent text 4.5:1 on every surface, both modes). Code: `core/themes.js`, `core/ThemePicker.jsx`.
+
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
   right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the

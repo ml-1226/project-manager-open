@@ -21,6 +21,7 @@ import ToolPicker, { builtinTools } from "./ToolPicker.jsx";
 import { Shortcuts, Tour } from "./Help.jsx";
 import { installDrop } from "./drop.js";
 import { monoEmoji } from "./layouts/monoEmoji.js";
+import { applyTheme, themeById } from "./themes.js";
 import { COLORS, initials, coll } from "./util.js";
 
 const CORE_NAV = [
@@ -83,7 +84,8 @@ function applyLook(settings) {
   // charts are drawn white (as in PowerFactory / reports); in the dark theme they can be shown inverted
   const ct = settings.chartTheme || "light";
   root.dataset.charts = ct === "dark" || (ct === "auto" && dark) ? "dark" : "light";
-  root.style.setProperty("--accent", settings.accent || "#6366f1");
+  applyTheme(root, settings.palette);
+  root.style.setProperty("--accent", settings.accent || themeById(settings.palette).accent);
   root.dataset.anim = settings.anim === false ? "off" : "on";
   root.dataset.layout = ["calm", "bench"].includes(settings.layout) ? settings.layout : "classic";
   monoEmoji(root.dataset.layout === "bench");
