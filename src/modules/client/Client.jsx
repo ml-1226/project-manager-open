@@ -6,6 +6,7 @@ import { api } from "../../core/api.js";
 import { todayIso, dtf } from "../../core/util.js";
 import { ask } from "../../core/dialog.jsx";
 import { composeMail } from "../../core/mail.js";
+import { ProjectMark } from "../../core/ProjectMark.jsx";
 
 const useEsc = close => useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
 const FD = { day: "numeric", month: "numeric" };
@@ -35,7 +36,7 @@ export function ContactEdit({ item, data, actions, close }) {
           {data.projects.filter(p => p.status !== "done" || f.projectIds.includes(p.id)).map(p => (
             <label key={p.id} className={"chip ct-pc" + (f.projectIds.includes(p.id) ? " on" : "")}>
               <input type="checkbox" checked={f.projectIds.includes(p.id)} onChange={e => set("projectIds", e.target.checked ? [...f.projectIds, p.id] : f.projectIds.filter(x => x !== p.id))} />
-              <i style={{ background: p.color }} />{p.name}
+              <ProjectMark p={p} />{p.name}
             </label>
           ))}
         </div>

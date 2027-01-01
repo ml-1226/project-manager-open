@@ -25,6 +25,10 @@ Vymazanie projektu je schované dole na karte **Prehľad** (**Správa projektu**
 | Poznámky | poznámky projektu |
 | Tabule | kreslenie (Excalidraw) |
 
+### Farba a ikona projektu
+
+Klikni na znak projektu vľavo od názvu (alebo na karte **Prehľad** blok **Farba a ikona**): vyber farbu z palety alebo **vlastnú farbu** (spektrum / HEX) a ikonu z ponuky (blesk, batéria, slnko, prilba, mapa …; „HW“ = bez ikony, ukážu sa iniciály). Projekt potom poznáš na prvý pohľad v ľavom menu, na kartách, v úlohách, hodinách, súboroch a v **kalendári** (ikona nahradí symbol položky projektu).
+
 ### Míľniky
 
 Každý míľnik má **Termín** (deadline) a **Odovzdané** (kedy si to reálne odovzdal). Pri míľniku vidíš, či je po termíne / koľko dní ostáva; zaškrtnutím na obrazovke Dnes sa vyplní dnešný dátum odovzdania.

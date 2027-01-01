@@ -3,6 +3,9 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Project colour + icon.** Every project has a colour (as before) and now also an **icon** (32 line icons: zap, battery, sun, hard hat, map …, or none = initials). Click the mark in the project header (or use the *Colour and icon* block on the Overview) to pick a palette colour, **your own colour** (spectrum / HEX) and the icon. The mark shows everywhere the project name does: side menu (also in the narrow rail), the project tabs of the Workbench look, project cards, tasks, Today focus card, hours, timeline, client view, document register, files, library and the **calendar** (an icon replaces the type symbol on the project's items; the project filter shows it too). A project without an icon looks as before (coloured dot; initials tile on the cards). Tests: `tests/project-icon.test.js`.
+
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
   right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the

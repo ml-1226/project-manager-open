@@ -12,6 +12,7 @@ import { revLabel, suggestInternal } from "./DocControl.jsx";
 import { Pen } from "../../core/ui.jsx";
 import { exportSheets } from "../../core/exporter.jsx";
 import { ask } from "../../core/dialog.jsx";
+import { ProjectMark } from "../../core/ProjectMark.jsx";
 
 const serial = iso => (Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - Date.UTC(1899, 11, 30)) / 864e5;
 const parseDate = s => {
@@ -139,7 +140,7 @@ export default function Register({ data, actions }) {
                 <span className="rg-label"><b>{e.label || "—"}</b><span className={"rg-src rg-src-" + srcOf(e)}>{t("rgSrc_" + srcOf(e))}</span></span>
                 <span>{e.date ? e.date.slice(8, 10) + "." + e.date.slice(5, 7) + "." + e.date.slice(0, 4) : ""}</span>
                 <span>{e.internal}</span>
-                <span className="rg-proj">{p && <i style={{ background: p.color }} />}{p?.name || ""}</span>
+                <span className="rg-proj">{p && <ProjectMark p={p} />}{p?.name || ""}</span>
                 <span className="muted rg-note">{e.note}{e.own ? <> <Pen size={12} /></> : ""}</span>
               </div>
             </React.Fragment>

@@ -13,6 +13,7 @@ import Presets from "../../core/Presets.jsx";
 import { TagField } from "../../core/TagField.jsx";
 import { tagsOf } from "../../core/tags.js";
 import { registry } from "../../core/registry.js";
+import { ProjectMark } from "../../core/ProjectMark.jsx";
 
 // description on the card: plain lines + "- [ ]" checklist items you can tick right on the card
 function TaskNotes({ task, actions }) {
@@ -114,7 +115,7 @@ export function TaskCard({ task, data, actions, showProject }) {
         <b>{task.title}</b>
       </div>
       <div className="task-meta">
-        {showProject && p && <span className="chip"><i style={{ background: p.color }} />{p.name}</span>}
+        {showProject && p && <span className="chip"><ProjectMark p={p} />{p.name}</span>}
         {due.text && <span className={"due " + due.cls}>📅 {due.text}</span>}
         {task.mail && <span className="chip" title={task.mail.subject}>✉️</span>}
         {tagsOf(task.tags).slice(0, 3).map(g => <span key={g} className="tag mini">#{g}</span>)}

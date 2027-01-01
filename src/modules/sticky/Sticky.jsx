@@ -6,6 +6,7 @@ import { api } from "../../core/api.js";
 import { useRecord } from "../../core/useRecord.js";
 import { MediaImg } from "../media/Picker.jsx";
 import { ask } from "../../core/dialog.jsx";
+import { ProjectMark } from "../../core/ProjectMark.jsx";
 
 const GifPicker = lazy(() => import("../media/Picker.jsx"));
 
@@ -54,7 +55,7 @@ function Note({ n, data, showProject, onDelete, onGif }) {
             <option value="">{t("noProject")}</option>
             {data.projects.filter(x => x.status !== "done" || x.id === v.projectId).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
           </select>
-        ) : p ? <span className="sticky-proj"><i style={{ background: p.color }} />{p.name}</span> : <span />}
+        ) : p ? <span className="sticky-proj"><ProjectMark p={p} />{p.name}</span> : <span />}
         <small>{ago(v.updated || v.created)}</small>
       </div>
     </div>

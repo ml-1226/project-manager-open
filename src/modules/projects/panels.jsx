@@ -1,7 +1,8 @@
 import React, { Suspense, lazy } from "react";
 const RichText = lazy(() => import("../media/RichText.jsx"));
 import { t } from "../../core/i18n.js";
-import { COLORS, isoDay, todayIso, fmtDate } from "../../core/util.js";
+import { ProjectLook } from "../../core/ProjectMark.jsx";
+import { isoDay, todayIso, fmtDate } from "../../core/util.js";
 import { passGates } from "../../core/gates.js";
 
 export function InfoPanel({ project: p, patch, data, actions }) {
@@ -28,9 +29,7 @@ export function InfoPanel({ project: p, patch, data, actions }) {
             floats={p.descFloats || []} onFloats={f => patch({ descFloats: f })} />
         </Suspense>
       </div>
-      <div className="colors">
-        {COLORS.map(c => <button key={c} className={p.color === c ? "on" : ""} style={{ background: c }} onClick={() => patch({ color: c })} />)}
-      </div>
+      <ProjectLook p={p} patch={patch} />
     </section>
   );
 }

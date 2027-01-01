@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { t } from "../../core/i18n.js";
 import { todayIso, isoDay, DAY } from "../../core/util.js";
 import { useLimit } from "../../core/more.jsx";
+import { ProjectMark } from "../../core/ProjectMark.jsx";
 import { TaskCard, Kanban, TasksViewSwitch, FilterBar, PanelSwitch, useTaskFilter } from "./Tasks.jsx";
 
 // Today: "My day" – the tasks you picked for today (drag a task here, or ☀ in the task); suggestions below
@@ -29,7 +30,7 @@ export function MyDay({ data, actions }) {
             <div key={x.id} className={"md-row" + (x.status === "done" ? " done" : "")}>
               <input type="checkbox" checked={x.status === "done"} onChange={e => set(x, { status: e.target.checked ? "done" : "todo" })} />
               <span className="md-t" onClick={() => actions.editTask(x)}>{x.title}</span>
-              {p && <i className="md-p" style={{ background: p.color }} title={p.name} />}
+              {p && <span className="md-p" title={p.name}><ProjectMark p={p} /></span>}
               <button className="ghost sm" title={t("myDayRemove")} onClick={() => set(x, { myDay: "" })}>✕</button>
             </div>
           );
