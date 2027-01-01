@@ -60,6 +60,8 @@ Pravidlá htm: atribúty `className`, `onClick=${fn}`, komponent `<${Komponent} 
 `searchAsync`, `timeline` (položka s `move(date, actions)` sa dá ťahať v kalendári aj na časovej osi), `timelineKinds`,
 `morning` (ranný súhrn), `morningAsync` (`async data => text|null` – bohatší text do rannej notifikácie, napr. AI súhrn), `remind`, `presetRows` (výsledky uloženého výpočtu ako riadky), `init`, `onProjectDelete`,
 `projectDrop` (`(paths, projekt | null, actions) => true`, keď súbory prevzal; pustené na projekt alebo mimo – `null`; `projectDropOrder` = kto sa pýta prvý), `requires`, `order`, `css`, `windows` (nástroj vo vlastnom okne navrchu: `{ meno: { title, view } }`, otvorí sa cez
+`whatsNew` (novinky po aktualizácii: `[{ id, since, icon, title, text, try }]` – viď `plugins/whatsnew/manual.md`), `morning` (ranný súhrn), `morningAsync` (`async data => text|null` – bohatší text do rannej notifikácie, napr. AI súhrn), `remind`, `presetRows` (výsledky uloženého výpočtu ako riadky), `init`, `onProjectDelete`,
+`requires`, `order`, `css`, `windows` (nástroj vo vlastnom okne navrchu: `{ meno: { title, view } }`, otvorí sa cez
 `api.call("tool_window", { name })`; globálna skratka s menom `tool-<meno>` ho otvorí aj bez appky).
 
 ## SDK (`sdk.*`)

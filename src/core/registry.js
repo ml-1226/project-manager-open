@@ -54,6 +54,8 @@ function build(list) {
     textTools: flat("textTools"),
     settings: flat("settings"),
     floating: flat("floating"),
+    /** "What's new" after an update: { id, since: "1.7.0", icon, title, text ({ sk, en } or i18n key), try: { route | overlay, props | run }, order } – see plugins/whatsnew/entries.js */
+    whatsNew: flat("whatsNew"),
     sideFoot: flat("sideFoot"),
     manual: flat("manual"), // chapters of the in-app documentation ({ order, id, title, md })
     keys: list.flatMap(m => m.keys || []),
