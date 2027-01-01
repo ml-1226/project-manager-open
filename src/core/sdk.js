@@ -28,6 +28,7 @@ import { toB64 } from "./util.js";
 import SheetView from "./SheetView.jsx";
 import * as expr from "./expr.js";
 import { queryWords, score as textScore, norm as textNorm, stem as textStem } from "./smartsearch.js";
+import { rankByWords, combine as sugCombine, fitOptions } from "./suggest.js";
 import { zipSync, unzipSync, strToU8, strFromU8 } from "fflate";
 
 const fromB64 = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
@@ -47,6 +48,10 @@ export const sdk = Object.freeze({
   dialog: { ask, askText },
   /** text matching of the Ctrl+K search (Slovak stems + SK/EN synonyms): words = text.queryWords(q); text.score({ title, snippet }, words) → 0 … 1+ */
   text: { queryWords, score: textScore, norm: textNorm, stem: textStem },
+  /** rule-based suggestions a person confirms: rankByWords(text, [{ id, text }]) → [{ id, score }], combine(rule, ai) → { id, conf, src }, fitOptions(options, rankIds, max) */
+  suggest: { rankByWords, combine: sugCombine, fitOptions },
+  /** text of the first pages of a PDF (with a text layer): pdfText(path, null, maxPages) → string */
+  pdfText: (path, onPage, maxPages) => import("./PdfView.jsx").then(m => m.pdfText(path, onPage, maxPages)),
   /** functions other modules offer: healthOf, projectHours, nextDue, mainFile, workDays … */
   get services() { return registry.services; },
   useFileDrop, composeMail, useRecord, openPreset, brandOf, pickLogo,

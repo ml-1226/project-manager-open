@@ -172,6 +172,13 @@ export default function App({ initialRoute }) {
       },
       settings: () => dataRef.current?.settings || {},
       data: () => dataRef.current,
+      /** files dropped on a project (id) or on nothing (""): the modules' projectDrop decides (registry.js); true when someone took them */
+      dropFiles: async (paths, projectId) => {
+        const p = projectId ? dataRef.current?.projects.find(x => x.id === projectId) : null;
+        for (const fn of registry.projectDrop) if (await fn(paths, p || null, ctx)) return true;
+        ctx.toast("📎 " + t(p ? "dropNoTarget" : "dropWhere"));
+        return false;
+      },
       // tools in the left menu (settings.navTools: [{ id } | { id, name, icon, route }])
       tools: () => dataRef.current?.settings.navTools || [],
       hasTool: id => ctx.tools().some(x => x.id === id),
@@ -253,7 +260,7 @@ export default function App({ initialRoute }) {
     // company colours for every Excel export first, then the modules' hooks (they may wrap pm.call too)
     // global events (quick task, global shortcuts …) are for the main window only – else a project window opens them too
     const events = mainWindow ? registry.events : [];
-    const offs = [installBrand(() => dataRef.current?.settings), installDrop(actions.toast), ...events.map(([ev, fn]) => window.pm.on(ev, payload => fn(actions, payload))), ...registry.init(actions)];
+    const offs = [installBrand(() => dataRef.current?.settings), installDrop(actions.toast, actions.dropFiles), ...events.map(([ev, fn]) => window.pm.on(ev, payload => fn(actions, payload))), ...registry.init(actions)];
     return () => offs.forEach(f => f && f());
   }, [!!data, actions]); // eslint-disable-line
 
@@ -407,7 +414,7 @@ export default function App({ initialRoute }) {
               <div className="sp-group" key={k || "-"}>
                 {many && <div className="sp-client" title={k || t("noClient")}>{k || t("noClient")}</div>}
                 {groups[k].map(p => (
-                  <button key={p.id} title={p.name} className={route.view === "project" && route.projectId === p.id ? "on" : ""} style={{ "--pc": p.color }} onClick={() => setRoute({ view: "project", projectId: p.id })}>
+                  <button key={p.id} title={p.name} data-drop data-drop-project={p.id} className={route.view === "project" && route.projectId === p.id ? "on" : ""} style={{ "--pc": p.color }} onClick={() => setRoute({ view: "project", projectId: p.id })}>
                     <i style={{ background: p.color }} /><b className="sp-ini" aria-hidden="true">{initials(p.name)}</b><span>{p.name}</span>
                   </button>
                 ))}

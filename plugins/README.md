@@ -59,7 +59,7 @@ Pravidlá htm: atribúty `className`, `onClick=${fn}`, komponent `<${Komponent} 
 `commands` (Ctrl+K: `a => [{ id, icon, label, keys, run }]`), `keys`, `events` (napr. `"global-shortcut"`), `search`,
 `searchAsync`, `timeline` (položka s `move(date, actions)` sa dá ťahať v kalendári aj na časovej osi), `timelineKinds`,
 `morning` (ranný súhrn), `morningAsync` (`async data => text|null` – bohatší text do rannej notifikácie, napr. AI súhrn), `remind`, `presetRows` (výsledky uloženého výpočtu ako riadky), `init`, `onProjectDelete`,
-`requires`, `order`, `css`, `windows` (nástroj vo vlastnom okne navrchu: `{ meno: { title, view } }`, otvorí sa cez
+`projectDrop` (`(paths, projekt | null, actions) => true`, keď súbory prevzal; pustené na projekt alebo mimo – `null`; `projectDropOrder` = kto sa pýta prvý), `requires`, `order`, `css`, `windows` (nástroj vo vlastnom okne navrchu: `{ meno: { title, view } }`, otvorí sa cez
 `api.call("tool_window", { name })`; globálna skratka s menom `tool-<meno>` ho otvorí aj bez appky).
 
 ## SDK (`sdk.*`)
@@ -77,6 +77,8 @@ Pravidlá htm: atribúty `className`, `onClick=${fn}`, komponent `<${Komponent} 
 | `saveText(meno, prípona, text)`, `saveBinary(meno, prípona, Uint8Array)`, `readBinary(cesta)` | súbory |
 | `zip.zipSync / unzipSync / strToU8 / strFromU8` | zip (fflate) |
 | `composeMail(actions, { to, subject, body })` | e-mail v Thunderbirde (inak schránka) |
+| `suggest.rankByWords / combine / fitOptions` | návrhy, ktoré človek potvrdí (zhoda slov, spojenie pravidiel a AI) |
+| `pdfText(cesta, null, strany)` | text prvých strán PDF |
 | `useRecord(rec, save)`, `useFileDrop(fn)`, `openPreset`, `brandOf`, `registry`, `util`, `expr` | ďalšie |
 
 `actions` (v každom komponente): `go(route)`, `open(overlay, props)`, `toast(text, {label, fn})`, `refresh()`,

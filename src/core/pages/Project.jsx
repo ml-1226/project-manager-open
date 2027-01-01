@@ -27,10 +27,7 @@ export default function Project({ data, actions, route }) {
     return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", close); };
   }, []);
   // files dragged from Windows onto the project → the modules decide (inputs: new received documents)
-  const dropRef = useFileDrop(async paths => {
-    for (const fn of registry.projectDrop) if (await fn(paths, p, actions)) return;
-    actions.toast("📎 " + t("dropNoTarget"));
-  });
+  const dropRef = useFileDrop(paths => actions.dropFiles(paths, p.id));
   useEffect(() => setP(base), [base?.updated]); // eslint-disable-line
   useEffect(() => {
     if (route.tab) setTab(route.tab);

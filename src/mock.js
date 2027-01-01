@@ -387,6 +387,7 @@ window.pm = {
       return { path: a.path.replace("%OneDriveCommercial%", "C:\\Users\\me\\OneDrive - Firma"), name: a.path.split("\\").pop(), size: pdf.length, b64: btoa(pdf) };
     }
     if (cmd === "fs_read_text" && /\.inputs\\/.test(a.path)) { const tx = /notes\.txt$/.test(a.path) ? "Reminder: call the client about parking and the site visit on Friday." : "frequency;harmonic order;impedance\n50;1;0.12\n150;3;0.31"; return { text: tx, truncated: false, size: tx.length }; }
+    if (cmd === "fs_read_text" && /\.eml$/i.test(a.path)) { const tx = "From: Alex Example <alex@example.test>\nSubject: RE: Hill Wind Farm - fault level data\nDate: Tue, 29 Dec 2026 09:15:00 +0000\nContent-Type: text/plain; charset=utf-8\n\nHi, please send the updated fault level data by 2027-01-15. The DNO review follows.\n"; return { text: tx, truncated: false, size: tx.length }; }
     if (cmd === "fs_read_text") { const x = MFS[a.path.toLowerCase()]; if (!x?.text) throw "binary"; return { text: x.text, truncated: false, size: x.text.length }; }
     if (cmd === "file_stats" && a.paths.length === 1 && MFS[a.paths[0].toLowerCase()]) { const x = MFS[a.paths[0].toLowerCase()]; return [{ path: x.path, exists: true, dir: x.dir, size: x.size, modified: x.modified }]; }
     if (cmd === "file_stats" && a.paths.length === 1) return [{ path: a.paths[0], exists: false }];
