@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { t, getLang } from "../../core/i18n.js";
 import { registry } from "../../core/registry.js";
 import { aiPrompt, programFromAnswer } from "./ai-blocks.js";
+import { aiEditPrompt, applyEdit } from "./ai-edit.js";
 import { defsMap } from "./blocks.js";
 import { usePref } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
@@ -46,6 +47,13 @@ export async function aiBlocksFor(text, defs, lang) {
   const { system, user, schema } = aiPrompt(defs, text, lang);
   const answer = await registry.services.aiAsk({ system, user, schema, maxTokens: 700 });
   return programFromAnswer(answer, defs, text, lang);
+}
+
+/** a described change of the script open in the builder → { program, changes, notes } | null (nothing is applied: the user reviews the changes) */
+export async function aiChangeFor(request, program, defs, lang) {
+  const { system, user, schema } = aiEditPrompt(defs, request, program, lang);
+  const answer = await registry.services.aiAsk({ system, user, schema, maxTokens: 500 });
+  return applyEdit(answer, defs, request, program);
 }
 
 /** an existing .py script → a DRAFT in blocks (what it does, with the existing blocks); the builder opens with it as an unsaved draft */

@@ -23,17 +23,20 @@ const paramText = p => {
   return `${p.k}:${p.type}${def}`;
 };
 
+/** one line per offered block: id [container] – meaning | parameter:type=default */
+export const blockLines = blocks => blocks.map(d => {
+  const ps = (d.params || []).filter(p => SETTABLE.has(p.type) || p.type === "var").map(paramText).join(" ");
+  const note = d.container ? " [container: other steps can go inside]" : "";
+  return `${d.id}${note} – ${String(L(d.desc, "en")).split(/\s\(|\.\s/)[0].slice(0, 80)}${ps ? " | " + ps : ""}`;
+});
+
 /** an existing script is read by the model: only this much of it goes in (the context window is ~3000 tokens) */
 export const SCRIPT_MAX = 1800;
 
 /** `opts.script`: `text` is the CODE of an existing script – the model describes what it does with the blocks (a draft to compare with the original) */
 export function aiPrompt(defs, text, lang = "sk", opts = {}) {
   const blocks = offered(defs, text);
-  const lines = blocks.map(d => {
-    const ps = (d.params || []).filter(p => SETTABLE.has(p.type) || p.type === "var").map(paramText).join(" ");
-    const note = d.container ? " [container: other steps can go inside]" : "";
-    return `${d.id}${note} – ${String(L(d.desc, "en")).split(/\s\(|\.\s/)[0].slice(0, 80)}${ps ? " | " + ps : ""}`;
-  });
+  const lines = blockLines(blocks);
   const system = [
     opts.script
       ? "You read a Python script and rebuild what it does as steps chosen from a FIXED list of blocks, for a beginner who wants to see it as blocks. Cover the main flow (read files, process, save / report); leave out what no block can express."
@@ -77,7 +80,7 @@ export const aiSchema = ids => ({
 const clean = (v, max = 120) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
 
 /** one value of the model → a safe value of the parameter, or undefined (= keep the default) */
-function safeVal(p, v, names, made, upto) {
+export function safeVal(p, v, names, made, upto) {
   if (v === undefined || v === null) return undefined;
   if (p.type === "text") return typeof v === "object" ? undefined : clean(v);
   if (p.type === "num") { const n = Number(v); return Number.isFinite(n) ? n : undefined; }

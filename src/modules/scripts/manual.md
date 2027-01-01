@@ -97,6 +97,9 @@ Po spustení v záložke **▶ Spustiť** (zapnuté **🔍 Medzivýsledky**) uk�
 #### Opíš, čo chceš (bez AI, bez internetu)
 Na prázdnej stránke napíš po slovensky alebo anglicky, čo potrebuješ – napr. *„spoj všetky csv z priečinka a spravi graf“* – a **Navrhnúť** poskladá reťaz blokov z kľúčových slov (priečinok, csv / excel, spojiť, filter, zoradiť, maximum / minimum / priemer / súčet / počet, graf, report, uložiť, PowerFactory). Návrh uvidíš ako zoznam krokov; **Použiť návrh** ho vloží a upravíš ho ako každý iný skript. Nepozná nič nad rámec týchto slov – vtedy napíše, ktoré slová skúsiť.
 
+#### Zmeniť skript opisom (lokálna AI)
+Keď je zapnutá lokálna AI a v skladačke je už nejaký skript, nad blokmi je riadok **✨ Zmeniť opisom**. Napíš, čo sa má zmeniť – napr. *„pridaj export do Excelu“*, *„zoraď podľa stĺpca P zostupne“*, *„vyhoď posledný krok“* – a **Navrhnúť zmenu** ukáže zoznam zmien: **➕ pridať** blok (za ktorý krok), **✎ zmeniť** hodnoty bloku (pôvodná → nová) alebo **🗑 vymazať** blok. Nič sa nezmení, kým nestlačíš **Použiť zmenu**; potom ju vrátiš tlačidlom **Späť**. AI vyberá len existujúce bloky a jednoduché hodnoty (text, číslo, áno/nie, voľba zo zoznamu, existujúca premenná) – vzorce, vlastný kód, cesty a názvy výstupných premenných nikdy nenastavuje. Blok, ktorého výsledok používa iný krok, sa nevymaže. Je to malý lokálny model: zmenu si skontroluj.
+
 #### Report do Wordu / HTML
 Skupina blokov **Report**: **Do reportu: text** (nadpis / odsek), **hodnota** (riadok „názov: hodnota“ z premennej), **tabuľka** (prvých N riadkov), **obrázok** (PNG z výstupného priečinka – rovnaký názov súboru ako v bloku Graf) a **Uložiť report**. Formát: **Word (.docx)** (nadpisy, tabuľka s mriežkou, obrázky na šírku strany; funguje bez Wordu aj bez ďalších balíčkov) alebo **HTML** (jeden súbor aj s obrázkami – v prehliadači Ctrl+P → PDF). Hotový recept: **Report z CSV (Word)**.
 

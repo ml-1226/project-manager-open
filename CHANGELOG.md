@@ -3,6 +3,12 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Scripts: change a block script by describing the change (local AI).** In the block builder, the row **✨ Change by describing** (only with the local AI on and a script open): *"add an Excel export"*,
+  *"sort by P descending"*, *"remove the last step"*. The model sees the script as a numbered list and answers with at most 6 operations (add / change / delete a block); they are validated like "script from
+  a sentence" (only existing blocks and simple values, never formulas, code, paths or output names; a block whose result another step uses is not deleted; max 40 blocks), shown as a list of changes, and applied
+  only after **Apply the change** – one step of Undo. New: `ai-edit.js`, `ChangeAi.jsx`; tests `tests/aiedit.test.js`. Not verified with the real Qwen3-1.7B model on Windows.
+
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
   right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the
