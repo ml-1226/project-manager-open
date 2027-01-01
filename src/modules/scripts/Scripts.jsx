@@ -21,6 +21,7 @@ import ProjectBind from "./ProjectBind.jsx";
 import { AiExplain, AiScriptBlocks, RunSummary } from "./AiBits.jsx";
 import RunsBox from "./Runs.jsx";
 import { trackRun } from "./history.js";
+import CheckPanel, { useScriptCheck } from "./Check.jsx";
 
 const Blocks = lazy(() => import("./Blocks.jsx"));
 const lang = () => (loc() === "sk-SK" ? "sk" : "en");
@@ -295,7 +296,9 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
   };
   useEffect(() => { if (runtime === "python" && window.pm.native) checkPython(); }, [runtime, env.python, tick]); // eslint-disable-line
   const hints = useMemo(() => (run ? [] : explainLog(log)), [log, run]);
+  const chk = useScriptCheck({ code, runtime, needs: meta.needs, params, v, outKey, python: env.python });
   const start = async (python, src, args = []) => {
+    if (src && !(await chk.gate())) return;                        // check before running: asks only when an error was found
     setLog([{ t: "info", line: `▶ ${s.file}  (${python || "python"})` }]);
     setRunAt(Date.now() - 2000);
     const t0 = Date.now();
@@ -351,6 +354,7 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
         <Form params={params} v={v} setV={setVals} />
         {needDir && <p className="warn-note">📁 {t("scNeedDir")}</p>}
         {runtime !== "pf" && todo.length > 0 && <p className="warn-note">📁 {t("scNeedFill", { x: todo.map(p => p.label).join(", ") })}</p>}
+        <CheckPanel chk={chk} disabled={!!run} onInstall={pkgs => start(env.python, "", ["-m", "pip", "install", ...pkgs])} />
         <div className={"sc-actions" + (runtime === "pf" ? "" : " stick")}>{runBox}</div>
       </>,
     },

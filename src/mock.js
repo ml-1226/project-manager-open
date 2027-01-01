@@ -179,6 +179,11 @@ window.pm = {
     if (cmd === "ai_install") { const e = window.__mockEmit; [10, 60, 100].forEach((p, i) => setTimeout(() => e?.("ai-progress", { step: "model", done: p, total: 100 }), 200 * (i + 1))); setTimeout(() => { (window.__mockAi ||= {}).model = true; e?.("ai-progress", { step: "done" }); }, 900); return null; }
     if (cmd === "ai_remove") { (window.__mockAi ||= {}).model = false; return null; }
     if (cmd === "ai_stop" || cmd === "ai_cancel") return null;
+    if (cmd === "ai_ask" && a.schema?.properties?.issues) {   // "check before running": the model names a line that is in the script
+      (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 500));
+      const n = (String(a.user).match(/^(\d+)\| .*print\(/m) || [])[1];
+      return JSON.stringify({ issues: n ? [{ line: Number(n), problem: "Premenná `name` je prázdna, ak sa nikto nezadá, a tlač nič neukáže.", fix: "Daj `name` pevnú hodnotu alebo vstup." }, { line: 999, problem: "Tento riadok neexistuje vôbec.", fix: "Nič." }] : [] });
+    }
     if (cmd === "ai_ask" && a.schema?.properties?.folder) {
       // stand-in for the folder choice: a word in the item that matches a folder name → its number, cables / Austria etc. → a NEW folder, else 0
       (window.__mockAi ||= {}).run = true; await new Promise(r => setTimeout(r, 350));
@@ -283,6 +288,14 @@ window.pm = {
     if (cmd === "script_python_info") return { version: "3.12.4", exe: "C:\\Python312\\python.exe", mods: { numpy: true, matplotlib: false } };
     if (cmd === "script_runner_file") return "C:\\Users\\me\\Documents\\Project Manager Data\\scripts\\pm_pf_run.py";
     if (cmd === "script_run" && /PMJSON/.test(a.code || "")) { const id = "sr" + Date.now(); const rows = [["Wind 1", 0.98, "ok"], ["Grid", 1.01, null], ["wind 2", 1.05, "x"], ["Wind 3", 1.12, ""]]; setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "PMJSON" + JSON.stringify({ total: 4, cols: ["bus", "U", "note"], rows }) }), 150); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 200); return id; }
+    // "check before running" probe (modules/scripts/check.js): the mock only knows a missing package "scipy" and paths under C:\\missing
+    if (cmd === "script_run" && /PMCHK/.test(a.code || "")) {
+      const id = "sr" + Date.now(), D = JSON.parse(decodeURIComponent(escape(atob((a.code.match(/b64decode\("([^"]+)"\)/) || [])[1] || "e30=")))), out = [];
+      String(D.code || "").split("\n").forEach((l, i) => { if (/^\s*import\s+scipy\b/.test(l)) out.push({ id: "module", level: "error", line: i + 1, mod: "scipy" }); });
+      (D.paths || []).forEach(p => { if (/^C:\\missing/i.test(p.path)) out.push({ id: "nopath", level: p.level || "error", line: p.line || 0, label: p.label, path: p.path }); });
+      out.forEach((o, k) => setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "PMCHK " + JSON.stringify(o) }), 40 + k));
+      setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 120); return id;
+    }
     if (cmd === "script_run") {
       const id = "sr" + Date.now(), n = (window.__mockRunN = (window.__mockRunN || 0) + 1); window.__lastScript = a.code;
       if (a.code) { setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "buses: 14" }), 200); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "total losses: " + (1.52 + 0.09 * n).toFixed(2) + " MW" }), 250); }

@@ -8,6 +8,7 @@ import { parseScript, defaultOf, applyValues, pick, globRe, missingInputs } from
 import { explainLog } from "./hints.js";
 import { Form, PlotView } from "./Scripts.jsx";
 import { AiExplain, RunSummary } from "./AiBits.jsx";
+import CheckPanel, { useScriptCheck } from "./Check.jsx";
 
 const isAbs = x => /^([A-Za-z]:[\\/]|\\\\|\/)/.test(String(x || "").trim());
 
@@ -56,7 +57,9 @@ export default function BlocksRun({ code, name, env, setEnv, actions, empty, blo
   const checkPython = async () => { setPy({ busy: true }); setPy(await window.pm.call("script_python_info", { python: env.python, modules: meta.needs })); };
   useEffect(() => { if (runtime === "python" && window.pm.native) checkPython(); }, [runtime, env.python, tick, meta.needs.join()]); // eslint-disable-line
   const hints = useMemo(() => (run ? [] : explainLog(log)), [log, run]);
+  const chk = useScriptCheck({ code: final, runtime, needs: meta.needs, params, v, outKey, python: env.python });
   const start = async (src, args = []) => {
+    if (src && !(await chk.gate())) return;                        // check before running: asks only when an error was found
     setLog([{ t: "info", line: `▶ ${name || "script"}  (${env.python || "python"})` }]);
     setRunAt(Date.now() - 2000);
     runningArgs.current = args.join(" ");
@@ -109,6 +112,7 @@ export default function BlocksRun({ code, name, env, setEnv, actions, empty, blo
           {needDir && <p className="warn-note">📁 {t("scNeedDir")}</p>}
           {todo.length > 0 && <p className="warn-note">📁 {t("scNeedFill", { x: todo.map(p => p.label).join(", ") })}</p>}
           {blocked && <p className="warn-note">⚠ {t("bkRunWarn")}</p>}
+          <CheckPanel chk={chk} builder disabled={!!run} onInstall={pkgs => start("", ["-m", "pip", "install", ...pkgs])} />
           <div className="bk-run-go">
             {run
               ? <button className="danger" onClick={() => window.pm.call("script_cancel", { id: run })}>⏹ {t("scStop")}</button>
