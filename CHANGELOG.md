@@ -3,6 +3,15 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **🎙 Offline dictation** (new SDK module `plugins/dictate`, Rust `speech.rs`; Windows). Speak a task or a note – the app transcribes it **without internet** (whisper.cpp + a Whisper model,
+  downloaded on a click in Settings → AI → Dictation, pinned + SHA-256 like the local AI, nothing is sent anywhere). **Ctrl+Shift+D** (or Ctrl+K → Dictate; in a note the 🎙 button dictates to its end).
+  Recording starts at once, Enter stops it; the text lands in an editable box first. *Tasks:* project, day ("do piatku", "zajtra", "15. marca", "o dva týždne") and priority ("vysoká priorita") are read
+  from the sentence by rules (the quick-add parser), several tasks with "ďalšia úloha", every field editable, created only by a click. *Note / text only* as alternatives. Optional ✨ split of a long
+  dictation into tasks by the local AI (only words that were said). Models: **Accurate** (large-v3-turbo Q5, 574 MB) and **Fast** (small Q5, 190 MB – Slovak is weak there). Measured on real Slovak speech
+  (FLEURS sk): 11.1 % wrong words (Accurate, default settings) → 9.5 % and 2.7× faster with greedy decoding and an encoder window that fits the recording; Fast 36.5 %. Fixed language is 2× faster than auto-detect.
+  Core: `tasks` exports `parseQuick` as a service, note text tools get `append`, `ai.rs` shares its download helpers. Tests: `tests/dictate.test.js`, `cargo test speech`.
+
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
   right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the
