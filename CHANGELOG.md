@@ -3,6 +3,9 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Scripts: scripting lessons in the block builder.** Seven short lessons (first script, calculations and variables, values from a CSV, a loop over every file, a chart, own Python code, a script for a real job) on the empty builder page and in the **⋯** menu. The lesson card above the program shows the current step, ticks it off by itself when you do it (block added, field filled, script run, script saved) and goes back if you undo it; **Show me** does the step for you, plus a hint, skip and end. The CSV lesson can create a sample file. New: `Lessons.jsx`, `lessons.js` (lesson data + checks, pure), `lessons.css`, `lessons-i18n.js`; tests `tests/lessons.test.js` (every lesson can be finished with "Show me", generates valid Python and the no-input ones really run).
+
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
   right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the

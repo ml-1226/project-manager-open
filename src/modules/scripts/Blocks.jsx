@@ -14,6 +14,7 @@ import { mergeLib } from "./lib.js";
 import BlocksRun from "./BlocksRun.jsx";
 import { useAiReady, aiBlocksFor } from "./AiBits.jsx";
 import ExplainBlock from "./ExplainBlock.jsx";
+import { useLessons, LessonCoach, LessonList, lessonMenu } from "./Lessons.jsx";
 import { flowSvg } from "./flow.js";
 import { listShared, publishBlock, unpublishBlock } from "./shared.js";
 import {
@@ -170,6 +171,10 @@ export default function Blocks({ data, actions, route, close }) {
     setProgramRaw(p); setDirty(true); setFolded(new Set()); bump(x => x + 1);
   };
 
+  // ---- scripting lessons (coach card above the program)
+  const lessons = useLessons({ program, defs, runState, dirty, file, lang, empty: program.blocks.length === 0, use: useProgram, runNow, save, toast: actions.toast,
+    reset: () => reset(emptyProgram("")), discardOk: async () => !dirty || (await ask(t("bkDiscardQ"))) });
+
   // ---- custom blocks
   const saveCustom = async list => { await api.writeDoc(DOC, { blocks: list.filter(b => !b.shared) }); await actions.refresh?.(); };
   const saveBlock = async c => {
@@ -305,6 +310,8 @@ export default function Blocks({ data, actions, route, close }) {
             { sep: true },
             { head: t("bkOpen") },
             ...(lib.length ? lib.map(s => ({ label: `${s.parsed.meta.icon} ${s.parsed.meta.name}`, hint: s.file, onClick: () => openScript(s) })) : [{ label: t("bkOpenNone"), disabled: true }]),
+            { sep: true },
+            ...lessonMenu(lessons, lang),
           ]} />
           <button onClick={save} disabled={empty}>💾 {t("bkSave")}</button>
           <button className="primary" onClick={runNow} disabled={empty}>▶ {t("bkRun")}</button>
@@ -313,9 +320,13 @@ export default function Blocks({ data, actions, route, close }) {
         <div className="bk-main">
           <div className="bk-canvas">
             <input className="bk-desc" value={program.desc || ""} placeholder={t("bkDescPh")} onChange={e => edit(p => ({ ...p, desc: e.target.value }), "desc")} />
-            {empty ? (
+            {lessons.on && <LessonCoach L={lessons} b={{ lang, runNow, save, empty }} />}
+            {empty && lessons.on ? (
+              <div className="bk-lesson-empty"><div className="inline"><button className="primary" onClick={() => setPicker({ parent: null, index: null })}>＋ {t("bkFirst")}</button><small className="muted">{t("bkSlash")}</small></div></div>
+            ) : empty ? (
               <div className="bk-welcome">
                 <h2>{t("bkWelcome")}</h2>
+                <LessonList L={lessons} lang={lang} />
                 <p className="muted">{t("bkWelcomeSub")}</p>
                 <div className="bk-recipes">
                   {RECIPES.map(r => (

@@ -94,6 +94,11 @@ Blok si definuješ sám: **názov, ikona, popis**, **parametre** (text, číslo,
 #### Medzivýsledky – čo vzniklo po každom bloku
 Po spustení v záložke **▶ Spustiť** (zapnuté **🔍 Medzivýsledky**) ukáže každý blok pod sebou, čo vytvoril: **tabuľku** (prvé riadky a stĺpce), **zoznam** (prvé položky) alebo **číslo / text**. Vidíš presne, kde sa dáta pokazili – aj keď skript spadol uprostred (ukážu sa bloky, ktoré stihli prebehnuť). Cyklus ukáže poslednú iteráciu a počet opakovaní. Pri dlhých tabuľkách je to len ukážka (8 riadkov, 30 stĺpcov). **✕ Skryť medzivýsledky** ich odstráni.
 
+#### 🎓 Lekcie skriptovania
+Na prázdnej stránke staviteľa (alebo v menu **⋯ → Lekcie skriptovania**) je sedem krátkych lekcií (3 – 10 min): **1. Prvý skript**, **2. Výpočet a premenné**, **3. Hodnoty z CSV**, **4. Všetky súbory v priečinku** (cyklus), **5. Graf z CSV**, **6. Vlastný Python kód** a **7. Vlastný skript na úlohu z práce**.
+Lekcia sa robí priamo v editore: nad programom je **karta lekcie** s aktuálnym krokom. Krok sa odškrtne sám, keď ho spravíš (pridáš blok, vyplníš pole, skript sa spustí, uloží) – ak niečo vymažeš, karta sa vráti o krok späť. Tlačidlá: **👀 Ukáž mi** (appka krok spraví za teba, aby si videl, ako vyzerá), **💡 Nápoveda**, **Preskočiť**, **✕ Ukončiť lekciu**.
+Lekcie 1, 2 a 6 nepotrebujú žiadne súbory. Lekcia 3 ponúkne **Vytvoriť ukážkový CSV** (stĺpce t, U, I – pokles a návrat napätia) – uložíš ho kam chceš a vyberieš ho pri spustení. Lekcia sa začína od prázdneho skriptu (ak máš rozpracovaný, appka sa opýta, či ho zahodiť). Hotové lekcie sa označia ✅, postup sa dá vynulovať.
+
 #### Opíš, čo chceš (bez AI, bez internetu)
 Na prázdnej stránke napíš po slovensky alebo anglicky, čo potrebuješ – napr. *„spoj všetky csv z priečinka a spravi graf“* – a **Navrhnúť** poskladá reťaz blokov z kľúčových slov (priečinok, csv / excel, spojiť, filter, zoradiť, maximum / minimum / priemer / súčet / počet, graf, report, uložiť, PowerFactory). Návrh uvidíš ako zoznam krokov; **Použiť návrh** ho vloží a upravíš ho ako každý iný skript. Nepozná nič nad rámec týchto slov – vtedy napíše, ktoré slová skúsiť.
 
