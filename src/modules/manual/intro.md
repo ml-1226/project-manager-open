@@ -53,7 +53,9 @@ Stránky s boxmi (Dnes, Prehľad projektu, Nastavenia, nástroje) majú vpravo h
 - **☰ Zoznam** (predvolené) – boxy pod sebou.
 - **▦ Mriežka** – boxy v stĺpcoch podľa šírky okna; **Stĺpce**: predvolené / Auto / max. 1–6 (predvolenú hodnotu nastavíš v Nastavenia → Vzhľad).
 - **🔒 / 🔓 Úpravy** – po odomknutí ťahaním za **⠿** zmeníš poradie, v Mriežke **1 · 2 · 3** nastaví šírku boxu.
-- **↺** vráti pôvodné poradie a šírky.
+- **↺** vráti pôvodné poradie, šírky, výšky a skryté dlaždice.
+
+**Dnes ako nástenka.** Dnes sa otvára ako mriežka dlaždíc (prepínačom hore vpravo sa dá vrátiť na zoznam). Po **🔓 Úpravy** má každá dlaždica: **⠿** presun, **1 · 2 · 3** šírku, **↕** výšku (auto → S → M → L, obsah sa v dlaždici posúva) a **✕** skrytie. Skrytú dlaždicu vrátiš cez **＋ Pridať dlaždicu** v lište. Rozloženie sa pamätá.
 
 ### Spoločné ovládanie
 

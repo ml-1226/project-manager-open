@@ -128,8 +128,8 @@ export default sdk => {
     css: `
 .ib-cap { width: min(520px, 94vw); } .ib-cap textarea { font-size: 15px; }
 .ib-list { display: flex; flex-direction: column; gap: 4px; }
-.ib-row { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border-radius: 8px; background: var(--card-2); }
-.ib-main { flex: 1; min-width: 0; } .ib-tx { white-space: pre-wrap; font-size: 13px; } .ib-sug { margin-top: 4px; font-size: 12px; }
+.ib-row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: flex-start; padding: 6px 8px; border-radius: 8px; background: var(--card-2); }
+.ib-main { flex: 1 1 180px; min-width: 0; } .ib-tx { white-space: pre-wrap; font-size: 13px; } .ib-sug { margin-top: 4px; font-size: 12px; }
 .ib-act { display: flex; gap: 3px; align-items: center; flex: none; } .ib-act select { max-width: 110px; font-size: 12px; }`,
   };
 };

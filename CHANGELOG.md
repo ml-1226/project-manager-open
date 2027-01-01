@@ -3,6 +3,9 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Today as a dashboard of tiles.** Today opens as a grid (List is one click away). Unlocked (🔓), every tile can be moved (⠿), widened (1 · 2 · 3), given a height cap (↕ auto / S / M / L – the content scrolls) and **hidden** (✕); *＋ Add tile* brings hidden ones back, ↺ resets. Generic option `tiles` of `Boxes` (core), used by Today; Today starts as a grid for new layouts (a saved List/Grid choice is kept).
+
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
   right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the
