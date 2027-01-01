@@ -1450,6 +1450,10 @@ span.pq-c.calc { color: var(--muted); padding: 5px 8px; border-radius: 8px; back
 .bx-ctl button.on { background: var(--accent); color: #fff; }
 .bx-handle { cursor: grab; font-size: 14px !important; letter-spacing: -1px; }
 .m-item.bx-drag > :not(.bx-ctl) { opacity: .55; }
+/* tile height caps (Today): content scrolls inside the tile */
+.m-item.bx-h-s > :not(.bx-ctl) { max-height: 240px; overflow: auto; }
+.m-item.bx-h-m > :not(.bx-ctl) { max-height: 400px; overflow: auto; }
+.m-item.bx-h-l > :not(.bx-ctl) { max-height: 640px; overflow: auto; }
 body.bx-dragging, body.bx-dragging * { cursor: grabbing !important; user-select: none !important; }
 .page-head .bx-bar { margin-left: 4px; }
 .ov-bar { display: flex; justify-content: flex-end; margin: -4px 0 12px; }

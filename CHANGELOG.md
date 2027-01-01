@@ -76,6 +76,7 @@ The app checks the latest Release (Settings → Updates).
   dictation into tasks by the local AI (only words that were said). Models: **Accurate** (large-v3-turbo Q5, 574 MB) and **Fast** (small Q5, 190 MB – Slovak is weak there). Measured on real Slovak speech
   (FLEURS sk): 11.1 % wrong words (Accurate, default settings) → 9.5 % and 2.7× faster with greedy decoding and an encoder window that fits the recording; Fast 36.5 %. Fixed language is 2× faster than auto-detect.
   Core: `tasks` exports `parseQuick` as a service, note text tools get `append`, `ai.rs` shares its download helpers. Tests: `tests/dictate.test.js`, `cargo test speech`.
+- **Today as a dashboard of tiles.** Today opens as a grid (List is one click away). Unlocked (🔓), every tile can be moved (⠿), widened (1 · 2 · 3), given a height cap (↕ auto / S / M / L – the content scrolls) and **hidden** (✕); *＋ Add tile* brings hidden ones back, ↺ resets. Generic option `tiles` of `Boxes` (core), used by Today; Today starts as a grid for new layouts (a saved List/Grid choice is kept).
 
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts

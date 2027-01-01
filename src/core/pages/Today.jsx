@@ -39,7 +39,7 @@ export default function Today({ data, actions }) {
       </div>
       {st.layout === "calm" && <FocusCard data={data} actions={actions} />}
       <Morning data={data} actions={actions} />
-      <Boxes id="today" min={330} foldable fold={["calendar"]}>
+      <Boxes id="today" min={330} foldable tiles fold={["calendar"]}>
         {registry.today.map(w => <w.view key={w.module + w.order} data={data} actions={actions} />)}
       </Boxes>
     </div>
