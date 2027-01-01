@@ -3,7 +3,7 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
-## Unreleased
+## 1.7.0 – 2027-01-01
 - **New script editor look** (block builder, no data or feature changes): each block in the colour of its category (solid icon tile, tinted header, coloured rail, category name above the title), description moved under the
   title, a calmer status bar, undo/redo grouped. The panel on the right is tall and sticky: **▶ Run here / ⏭ Step by step / ⏹ Stop** always on top, the result (log, plots, summary) right below, inputs fold away after a run
   starts, check / intermediate results / Python setting folded at the bottom; **⇤ / ⇥** makes the panel wider or narrower. Works in all looks (Studio too), light / dark, compact / airy; single column below ~1000 px.
