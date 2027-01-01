@@ -13,7 +13,7 @@ Nahovoríš úlohu alebo poznámku a appka ju prepíše do textu. **Bez internet
 Prepisovač sa spúšťa len na čas prepisu, v pamäti nič nezostáva (Presný si na chvíľu vezme ≈ 1 GB RAM). Zatiaľ len **Windows**.
 
 ## Ako sa diktuje
-1. **Ctrl+Shift+D** (alebo Ctrl+K → *Diktovať úlohu alebo poznámku*; v poznámke tlačidlo **🎙 Diktovať**). Nahrávanie začne hneď (dá sa vypnúť v Nastaveniach).
+1. **Ctrl+Shift+M** (alebo Ctrl+K → *Diktovať úlohu alebo poznámku*; v poznámke tlačidlo **🎙 Diktovať**). Nahrávanie začne hneď (dá sa vypnúť v Nastaveniach).
 2. Hovor. **Enter** alebo **Hotovo** nahrávanie ukončí a začne prepis (pár sekúnd; dĺžka nahrávky max. 5 min). Tlačidlo **Nahrať ďalej** pridá ďalší kúsok k textu.
 3. Text je v poli – **uprav ho**. Potom si vyber, čo z neho bude:
    - **Úlohy** – appka vyčíta projekt, termín a prioritu z vety a ukáže zoznam úloh, ktoré môžeš prepísať a odškrtnúť. Vzniknú až po **Vytvoriť úlohy**.

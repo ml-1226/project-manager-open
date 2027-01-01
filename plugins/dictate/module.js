@@ -303,7 +303,7 @@ export default sdk => {
     settings: [{ order: 95, view: Settings }],
     textTools: [{ order: 5, slot: "note", view: NoteTool }],
     commands: a => [{ id: "dc-open", icon: "🎙", label: t("dcCmd"), keys: "dictate dictation voice speech diktovať diktovanie hlas nahrať úloha poznámka mikrofón", run: () => a.open("dictate") }],
-    keys: [{ key: "d", ctrl: true, shift: true, label: "dcTitle", run: a => a.open("dictate") }],
+    keys: [{ key: "m", ctrl: true, shift: true, label: "dcTitle", run: a => a.open("dictate") }],
     i18n: {
       sk: {
         dcTitle: "Diktovanie", dcCmd: "Diktovať úlohu alebo poznámku", dcHelp: "Nahovoríš úlohu alebo poznámku a appka ju prepíše do textu bez internetu (Whisper beží priamo v tomto PC). Stiahne sa až po tvojom kliku, nič sa nikam neodosiela. Po prepise text uvidíš a upravíš – úlohy alebo poznámka vzniknú až po tvojom kliku.",
@@ -313,7 +313,7 @@ export default sdk => {
         dcStep_runtime: "Sťahujem prepisovač…", dcStep_unpack: "Rozbaľujem…", dcStep_model: "Sťahujem model…", dcStep_verify: "Overujem SHA-256…",
         dcDownload: "Stiahnuť ({size})", dcInstallQ: "Stiahnuť prepisovač a model ({size})? Sťahuje sa z github.com a huggingface.co, súbory sa overia kontrolným súčtom SHA-256. Potom diktovanie beží offline.",
         dcRemove: "Odstrániť diktovanie", dcRemoveQ: "Zmazať stiahnutý prepisovač a modely z disku? Môžeš ich znova stiahnuť.", dcReady: "Pripravené", dcUse: "Model", dcLang: "Jazyk diktovania", dcLangAuto: "Rozpoznať sám (pomalšie)", dcAuto: "Nahrávať hneď po otvorení okna",
-        dcKeys: "Skratka: Ctrl+Shift+D (alebo Ctrl+K → Diktovať)", dcMicNote: "Pri prvom použití sa Windows / WebView2 spýta na povolenie mikrofónu.",
+        dcKeys: "Skratka: Ctrl+Shift+M (alebo Ctrl+K → Diktovať)", dcMicNote: "Pri prvom použití sa Windows / WebView2 spýta na povolenie mikrofónu.",
         dcNotReady: "Diktovanie ešte nie je nastavené. Stiahni prepisovač (jednorazovo, potom beží offline):", dcRecord: "Nahrávať", dcMore: "Nahrať ďalej", dcStop: "Hotovo", dcWorking: "Prepisujem…", dcSpeakHint: "Hovor, potom Enter alebo Hotovo.",
         dcPh: "Tu sa objaví prepis – môžeš ho upraviť alebo dopísať.", dcTook: "Prepis trval {s} s (nahrávka {a} s).",
         dcTasks: "Úlohy", dcNote: "Poznámka", dcPlain: "Len text", dcNoTasks: "V texte nie je nič na úlohu.",
@@ -333,7 +333,7 @@ export default sdk => {
         dcStep_runtime: "Downloading the transcriber…", dcStep_unpack: "Unpacking…", dcStep_model: "Downloading the model…", dcStep_verify: "Verifying SHA-256…",
         dcDownload: "Download ({size})", dcInstallQ: "Download the transcriber and the model ({size})? They come from github.com and huggingface.co and are verified by SHA-256. After that dictation runs offline.",
         dcRemove: "Remove dictation", dcRemoveQ: "Delete the downloaded transcriber and models from the disk? You can download them again.", dcReady: "Ready", dcUse: "Model", dcLang: "Dictation language", dcLangAuto: "Detect by itself (slower)", dcAuto: "Start recording as soon as the window opens",
-        dcKeys: "Shortcut: Ctrl+Shift+D (or Ctrl+K → Dictate)", dcMicNote: "The first time, Windows / WebView2 asks for permission to use the microphone.",
+        dcKeys: "Shortcut: Ctrl+Shift+M (or Ctrl+K → Dictate)", dcMicNote: "The first time, Windows / WebView2 asks for permission to use the microphone.",
         dcNotReady: "Dictation is not set up yet. Download the transcriber (once, then it runs offline):", dcRecord: "Record", dcMore: "Record more", dcStop: "Done", dcWorking: "Transcribing…", dcSpeakHint: "Speak, then press Enter or Done.",
         dcPh: "The transcript appears here – you can edit it or type more.", dcTook: "Transcription took {s} s (recording {a} s).",
         dcTasks: "Tasks", dcNote: "Note", dcPlain: "Text only", dcNoTasks: "There is nothing for a task in the text.",

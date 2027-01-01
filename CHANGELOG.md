@@ -5,7 +5,7 @@ The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
 - **🎙 Offline dictation** (new SDK module `plugins/dictate`, Rust `speech.rs`; Windows). Speak a task or a note – the app transcribes it **without internet** (whisper.cpp + a Whisper model,
-  downloaded on a click in Settings → AI → Dictation, pinned + SHA-256 like the local AI, nothing is sent anywhere). **Ctrl+Shift+D** (or Ctrl+K → Dictate; in a note the 🎙 button dictates to its end).
+  downloaded on a click in Settings → AI → Dictation, pinned + SHA-256 like the local AI, nothing is sent anywhere). **Ctrl+Shift+M** (or Ctrl+K → Dictate; in a note the 🎙 button dictates to its end).
   Recording starts at once, Enter stops it; the text lands in an editable box first. *Tasks:* project, day ("do piatku", "zajtra", "15. marca", "o dva týždne") and priority ("vysoká priorita") are read
   from the sentence by rules (the quick-add parser), several tasks with "ďalšia úloha", every field editable, created only by a click. *Note / text only* as alternatives. Optional ✨ split of a long
   dictation into tasks by the local AI (only words that were said). Models: **Accurate** (large-v3-turbo Q5, 574 MB) and **Fast** (small Q5, 190 MB – Slovak is weak there). Measured on real Slovak speech

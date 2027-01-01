@@ -13,7 +13,7 @@ Speak a task or a note and the app writes it down. **No internet**: the transcri
 The transcriber runs only while transcribing, nothing stays in memory (Accurate takes ≈ 1 GB RAM for a moment). **Windows** only for now.
 
 ## How to dictate
-1. **Ctrl+Shift+D** (or Ctrl+K → *Dictate a task or a note*; in a note the **🎙 Dictate** button). Recording starts at once (can be turned off in Settings).
+1. **Ctrl+Shift+M** (or Ctrl+K → *Dictate a task or a note*; in a note the **🎙 Dictate** button). Recording starts at once (can be turned off in Settings).
 2. Speak. **Enter** or **Done** ends the recording and starts the transcription (a few seconds; a recording is at most 5 min). **Record more** adds another piece to the text.
 3. The text is in the box – **edit it**. Then choose what it becomes:
    - **Tasks** – the app reads the project, the day and the priority from the sentence and shows a list of tasks you can rewrite and untick. They are created only with **Create tasks**.
