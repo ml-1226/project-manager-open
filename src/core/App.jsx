@@ -4,7 +4,7 @@
 import ProjectBar from "./layouts/ProjectBar.jsx";
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { t, setLang } from "./i18n.js";
-import { api, setOnWrite } from "./api.js";
+import { api, setOnWrite, setOnFail } from "./api.js";
 import { registry } from "./registry.js";
 import { Icon, Loading, PageLoading, SafeArea, usePref } from "./ui.jsx";
 import { checkReminders } from "./reminders.js";
@@ -235,9 +235,16 @@ export default function App({ initialRoute }) {
       tm = setTimeout(flush, 350);
     };
     setOnWrite(bump);
+    let failAt = 0;
+    setOnFail(e => { if (Date.now() - failAt > 4000) { failAt = Date.now(); actions.toast(t("saveFailed", { e: String(e?.message || e).slice(0, 160) })); } });
     const pm = window.pm, origSave = pm.saveSettings;
-    pm.saveSettings = async s => { const r = await origSave(s); bump({ full: true }); return r; };
-    return () => { clearTimeout(tm); setOnWrite(null); pm.saveSettings = origSave; };
+    pm.saveSettings = async s => {
+      let r;
+      try { r = await origSave(s); } catch (e) { actions.toast(t("saveFailed", { e: String(e?.message || e).slice(0, 160) })); throw e; }
+      bump({ full: true });
+      return r;
+    };
+    return () => { clearTimeout(tm); setOnWrite(null); setOnFail(null); pm.saveSettings = origSave; };
   }, [refresh]);
 
   // module events and start-up hooks: once the enabled modules are known (after the first load)

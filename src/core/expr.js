@@ -87,6 +87,7 @@ export function parse(src) {
   return e;
 }
 
+const fin = r => (Number.isFinite(r) ? r : null);
 const empty = v => v === null || v === undefined || v === "" || (typeof v === "number" && Number.isNaN(v));
 /** value or null (empty input, division by zero, unknown name) */
 export function evaluate(e, vars) {
@@ -94,14 +95,14 @@ export function evaluate(e, vars) {
   const ev = x => evaluate(x, vars);
   switch (e.k) {
     case "num": return e.v;
-    case "var": { const v = vars[e.v]; return empty(v) ? null : Number(v); }
+    case "var": { const v = vars && Object.prototype.hasOwnProperty.call(vars, e.v) ? vars[e.v] : null; if (empty(v)) return null; const n = Number(v); return Number.isFinite(n) ? n : null; }
     case "neg": { const a = ev(e.a); return a == null ? null : -a; }
     case "bin": {
       const a = ev(e.a), b = ev(e.b);
       if (a == null || b == null) return null;
       switch (e.o) {
-        case "+": return a + b; case "-": return a - b; case "*": return a * b;
-        case "/": return b === 0 ? null : a / b;
+        case "+": return fin(a + b); case "-": return fin(a - b); case "*": return fin(a * b);
+        case "/": return b === 0 ? null : fin(a / b);
         case "^": { const r = a ** b; return Number.isFinite(r) ? r : null; }
         case "<": return +(a < b); case "<=": return +(a <= b); case ">": return +(a > b); case ">=": return +(a >= b);
         case "==": return +(a === b); case "!=": return +(a !== b);

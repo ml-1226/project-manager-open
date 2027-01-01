@@ -18,6 +18,13 @@ The app checks the latest Release (Settings → Updates).
 - **✨ Find assumptions and decisions in a text** (module `assume`, under a note and under an e-mail, needs the local AI). The model reads the text and proposes what the study has to take as given and what was agreed (text + type + quote); you edit, untick and press
   *Add to assumptions* (state "to be confirmed", source = note / e-mail title). **Grounded:** a proposal with a number that is not in the text, or with words that are not in the text, is dropped; proposals already in the project's list are greyed out; nothing is saved by itself.
   `assume/ai.js` (pure), tests: `tests/assume-ai.test.js`; the browser mock answers the new prompt. Not tried on the real Qwen3-1.7B (quality on Slovak e-mails).
+- **Reliability pass (no new features).**
+  - **Locked files no longer cost data.** On Windows OneDrive, antivirus or the indexer can hold a data file for a moment. Before, a file that could not be read looked empty and the next save replaced it with just the new record; a note that could not be read opened as empty text. Now reads and the final rename are retried a few times, and if the file is still locked the save is **refused** (nothing is overwritten) and the text opens as an error instead of an empty note.
+  - **Failed saves are visible.** Saving a record, note, document or setting that fails (disk full, locked file, folder gone) shows "Saving failed: …" instead of being lost silently.
+  - **config.json is written atomically** (with a `.bak` copy); a damaged one is kept as `config.json.corrupt` and the last good copy is used – before, an empty config (power cut while writing) made the app forget the data folder and the Thunderbird pairing. Pasted / imported images are written atomically too.
+  - One failed command can no longer lock up the whole backend (a panic under a lock); backup names with `:` are refused (`C:` would have meant "the current folder on C:").
+  - **Formulas:** names like `constructor`, text values and overflow (`1e308*10`) now give an empty value instead of `NaN` / `Infinity`. *Typical next step*: "today" for waiting inputs uses the local date (it was UTC: wrong between midnight and 2:00 in summer).
+  - Tests: unreadable file, atomic binary write, formula edge cases.
 
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts

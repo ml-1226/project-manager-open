@@ -86,26 +86,28 @@ pub struct App {
 
 impl App {
     pub fn bridge_status(&self) -> Value {
-        let c = self.cfg.lock().unwrap();
+        let c = self.cfg.lock().unwrap_or_else(|e| e.into_inner());
         json!({"port": c.port, "token": c.token, "lastSeen": self.bridge_seen.load(Ordering::Relaxed),
-            "error": *self.bridge_error.lock().unwrap(), "pending": self.commands.lock().unwrap().len()})
+            "error": *self.bridge_error.lock().unwrap_or_else(|e| e.into_inner()), "pending": self.commands.lock().unwrap_or_else(|e| e.into_inner()).len()})
     }
     fn save_cfg(&self) {
-        let c = self.cfg.lock().unwrap().clone();
+        let c = self.cfg.lock().unwrap_or_else(|e| e.into_inner()).clone();
         if let Some(d) = self.cfg_path.parent() {
             let _ = fs::create_dir_all(d);
         }
-        let _ = fs::write(&self.cfg_path, serde_json::to_string_pretty(&c).unwrap_or_default());
+        // atomic (tmp + rename, previous copy as .bak): a power cut must never leave an empty config.json – the program would
+        // forget the data folder and the add-on token
+        let _ = store::write_bytes(&self.cfg_path, serde_json::to_string_pretty(&c).unwrap_or_default().as_bytes(), false);
     }
     fn close_to_tray(&self) -> bool {
-        self.cfg.lock().unwrap().close_to_tray.unwrap_or(true)
+        self.cfg.lock().unwrap_or_else(|e| e.into_inner()).close_to_tray.unwrap_or(true)
     }
     fn shortcut(&self) -> String {
-        self.cfg.lock().unwrap().shortcut.clone().unwrap_or_else(|| "CommandOrControl+Alt+Space".into())
+        self.cfg.lock().unwrap_or_else(|e| e.into_inner()).shortcut.clone().unwrap_or_else(|| "CommandOrControl+Alt+Space".into())
     }
     /// global shortcut that opens the sticky-notes window
     fn sticky_shortcut(&self) -> String {
-        self.cfg.lock().unwrap().sticky_shortcut.clone().unwrap_or_else(|| "CommandOrControl+Alt+L".into())
+        self.cfg.lock().unwrap_or_else(|e| e.into_inner()).sticky_shortcut.clone().unwrap_or_else(|| "CommandOrControl+Alt+L".into())
     }
 }
 
@@ -159,7 +161,7 @@ async fn pick_file(app: tauri::AppHandle, def: Option<String>) -> String {
 
 #[tauri::command]
 fn save_settings(app: S, s: Value) -> Result<bool, String> {
-    let mut st = app.store.lock().unwrap();
+    let mut st = app.store.lock().unwrap_or_else(|e| e.into_inner());
     let mut cur = st.read_json("settings.json", json!({}));
     if let (Some(c), Some(n)) = (cur.as_object_mut(), s.as_object()) {
         for (k, v) in n {
@@ -175,7 +177,7 @@ fn save_settings(app: S, s: Value) -> Result<bool, String> {
 }
 
 fn is_sk(app: &AppHandle) -> bool {
-    app.try_state::<Arc<App>>().map(|a| a.store.lock().unwrap().read_json("settings.json", json!({})).get("lang").and_then(|v| v.as_str()) != Some("en")).unwrap_or(true)
+    app.try_state::<Arc<App>>().map(|a| a.store.lock().unwrap_or_else(|e| e.into_inner()).read_json("settings.json", json!({})).get("lang").and_then(|v| v.as_str()) != Some("en")).unwrap_or(true)
 }
 
 /// the colour behind the page – it shows while a window opens or grows (maximize), so it has to match the theme
@@ -210,8 +212,8 @@ fn request_attachment(app: S, hmid: String, part: String, name: String, key: Str
         return Err("folder not found".into());
     }
     let req = uid("r");
-    app.downloads.lock().unwrap().insert(req.clone(), dir);
-    let mut q = app.commands.lock().unwrap();
+    app.downloads.lock().unwrap_or_else(|e| e.into_inner()).insert(req.clone(), dir);
+    let mut q = app.commands.lock().unwrap_or_else(|e| e.into_inner());
     q.push(json!({"id": uid("c"), "t": now_ms(), "type": "saveAttachment", "hmid": hmid, "part": part, "name": name, "key": key, "req": req}));
     Ok(req)
 }
@@ -225,11 +227,11 @@ fn request_mail_text(app: S, hmid: String) -> Result<String, String> {
     let req = uid("m");
     let now = now_ms();
     {
-        let mut m = app.mail_req.lock().unwrap();
+        let mut m = app.mail_req.lock().unwrap_or_else(|e| e.into_inner());
         m.retain(|_, t| now.saturating_sub(*t) < 60_000);
         m.insert(req.clone(), now);
     }
-    app.commands.lock().unwrap().push(json!({"id": uid("c"), "t": now, "type": "mailText", "hmid": hmid.chars().take(300).collect::<String>(), "req": req}));
+    app.commands.lock().unwrap_or_else(|e| e.into_inner()).push(json!({"id": uid("c"), "t": now, "type": "mailText", "hmid": hmid.chars().take(300).collect::<String>(), "req": req}));
     Ok(req)
 }
 #[tauri::command]
@@ -237,7 +239,7 @@ fn bridge_command(app: S, cmd: Value) -> Value {
     let mut c = cmd;
     c["id"] = json!(uid("c"));
     c["t"] = json!(now_ms());
-    let mut q = app.commands.lock().unwrap();
+    let mut q = app.commands.lock().unwrap_or_else(|e| e.into_inner());
     q.push(c);
     let n = q.len();
     if n > 50 {
@@ -248,14 +250,14 @@ fn bridge_command(app: S, cmd: Value) -> Value {
 
 #[tauri::command]
 fn pair_answer(app: S, id: String, ok: bool) {
-    if let Some(r) = app.pair.lock().unwrap().get_mut(&id) {
+    if let Some(r) = app.pair.lock().unwrap_or_else(|e| e.into_inner()).get_mut(&id) {
         r.0 = if ok { "approved".into() } else { "denied".into() };
     }
 }
 
 #[tauri::command]
 fn new_pairing_token(app: S) -> Value {
-    app.cfg.lock().unwrap().token = new_token();
+    app.cfg.lock().unwrap_or_else(|e| e.into_inner()).token = new_token();
     app.save_cfg();
     app.bridge_status()
 }
@@ -263,7 +265,7 @@ fn new_pairing_token(app: S) -> Value {
 #[tauri::command]
 fn set_port(app: S, port: u32) -> Value {
     if (1024..=65535).contains(&port) {
-        app.cfg.lock().unwrap().port = port as u16;
+        app.cfg.lock().unwrap_or_else(|e| e.into_inner()).port = port as u16;
         app.save_cfg();
         bridge::start(app.inner().clone());
     }
@@ -382,7 +384,7 @@ fn copy_missing_in(from: &Path, to: &Path, depth: u32) -> std::io::Result<()> {
 /// size of a folder for the "copy data" confirmation: { files, bytes, tooBig } (counting stops at the backup limits)
 #[tauri::command]
 async fn data_dir_stats(app: S<'_>) -> Result<Value, String> {
-    let cur = PathBuf::from(app.cfg.lock().unwrap().data_dir.clone());
+    let cur = PathBuf::from(app.cfg.lock().unwrap_or_else(|e| e.into_inner()).data_dir.clone());
     let (files, bytes, big) = datasafe::stats(&cur);
     Ok(json!({ "dir": cur.to_string_lossy(), "files": files, "bytes": bytes, "tooBig": big }))
 }
@@ -390,7 +392,7 @@ async fn data_dir_stats(app: S<'_>) -> Result<Value, String> {
 #[tauri::command]
 async fn move_data_dir(app: S<'_>, dir: String, copy: Option<bool>) -> Result<Value, String> {
     if !dir.is_empty() {
-        let cur = PathBuf::from(app.cfg.lock().unwrap().data_dir.clone());
+        let cur = PathBuf::from(app.cfg.lock().unwrap_or_else(|e| e.into_inner()).data_dir.clone());
         // never the Desktop / Documents / home itself – a subfolder of it
         let new = datasafe::safe_dir(Path::new(&dir), &special_dirs(&app.handle));
         fs::create_dir_all(&new).map_err(|e| format!("cannot use the folder {}: {e}", new.display()))?;
@@ -412,11 +414,11 @@ async fn move_data_dir(app: S<'_>, dir: String, copy: Option<bool>) -> Result<Va
                 copy_missing(&cur, &new).map_err(|e| format!("copying the data failed: {e}"))?;
             }
         }
-        app.cfg.lock().unwrap().data_dir = new.to_string_lossy().to_string();
+        app.cfg.lock().unwrap_or_else(|e| e.into_inner()).data_dir = new.to_string_lossy().to_string();
         app.save_cfg();
         data::reopen(&app, new);
     }
-    Ok(json!({"dataDir": app.cfg.lock().unwrap().data_dir.clone()}))
+    Ok(json!({"dataDir": app.cfg.lock().unwrap_or_else(|e| e.into_inner()).data_dir.clone()}))
 }
 
 /// y-m-d h:m from a unix time (UTC), no date crate needed
@@ -438,7 +440,7 @@ pub fn stamp(ms: u64) -> String {
 
 #[tauri::command(async)]
 fn backup(app: S) -> Result<String, String> {
-    let dir = app.cfg.lock().unwrap().data_dir.clone();
+    let dir = app.cfg.lock().unwrap_or_else(|e| e.into_inner()).data_dir.clone();
     if datasafe::too_big(Path::new(&dir)) {
         return Err(format!("the data folder {dir} is unusually large (more than {} files or 1 GB) – not copying it", datasafe::MAX_FILES));
     }
@@ -455,7 +457,7 @@ fn register_shortcuts(h: &AppHandle, app: &App) -> Vec<String> {
     let _ = gs.unregister_all();
     let mut seen = std::collections::HashSet::new();
     let mut list = vec![app.shortcut(), app.sticky_shortcut()];
-    list.extend(app.cfg.lock().unwrap().extra_shortcuts.values().cloned());
+    list.extend(app.cfg.lock().unwrap_or_else(|e| e.into_inner()).extra_shortcuts.values().cloned());
     for s in list {
         if !s.is_empty() && seen.insert(s.clone()) {
             if let Err(e) = gs.register(s.as_str()) {
@@ -474,14 +476,14 @@ fn notify(app: S, title: String, body: String) {
 
 #[tauri::command]
 fn app_options(app: S) -> Value {
-    json!({"closeToTray": app.close_to_tray(), "shortcut": app.shortcut(), "stickyShortcut": app.sticky_shortcut(), "extraShortcuts": app.cfg.lock().unwrap().extra_shortcuts.clone(),
+    json!({"closeToTray": app.close_to_tray(), "shortcut": app.shortcut(), "stickyShortcut": app.sticky_shortcut(), "extraShortcuts": app.cfg.lock().unwrap_or_else(|e| e.into_inner()).extra_shortcuts.clone(),
         "autostart": app.handle.autolaunch().is_enabled().unwrap_or(false), "platform": std::env::consts::OS})
 }
 
 #[tauri::command]
 fn set_app_options(app: S, o: Value) -> Result<Value, String> {
     if let Some(b) = o.get("closeToTray").and_then(|v| v.as_bool()) {
-        app.cfg.lock().unwrap().close_to_tray = Some(b);
+        app.cfg.lock().unwrap_or_else(|e| e.into_inner()).close_to_tray = Some(b);
     }
     let mut failed: Vec<String> = vec![];
     let s1 = o.get("shortcut").and_then(|v| v.as_str()).map(|s| s.trim().to_string());
@@ -500,7 +502,7 @@ fn set_app_options(app: S, o: Value) -> Result<Value, String> {
             }
         }
         {
-            let mut cfg = app.cfg.lock().unwrap();
+            let mut cfg = app.cfg.lock().unwrap_or_else(|e| e.into_inner());
             if let Some(a) = s1 { cfg.shortcut = Some(a); }
             if let Some(b) = s2 { cfg.sticky_shortcut = Some(b); }
             // an empty value is kept: it means "switched off", a module must not put its default back
@@ -640,7 +642,7 @@ pub fn open_note_window(h: &AppHandle, id: &str, mode: &str, locked: bool) -> Re
     let label = note_label(id)?;
     let app = h.state::<Arc<App>>();
     if let Some(w) = h.get_webview_window(&label) {
-        if app.ready_windows.lock().unwrap().contains(&label) {
+        if app.ready_windows.lock().unwrap_or_else(|e| e.into_inner()).contains(&label) {
             apply_note_mode(&w, mode, locked);
             let _ = w.show();
             let _ = w.set_focus();
@@ -649,7 +651,7 @@ pub fn open_note_window(h: &AppHandle, id: &str, mode: &str, locked: bool) -> Re
         // a window whose page never finished loading (empty, stuck) is created again
         let _ = w.destroy();
     }
-    app.ready_windows.lock().unwrap().remove(&label);
+    app.ready_windows.lock().unwrap_or_else(|e| e.into_inner()).remove(&label);
     WebviewWindowBuilder::new(h, &label, WebviewUrl::App(format!("index.html#note={id}").into()))
         .incognito(webview_private())
         .title(if is_sk(h) { "Project Manager – lístok" } else { "Project Manager – sticky note" })
@@ -669,7 +671,7 @@ pub fn open_note_window(h: &AppHandle, id: &str, mode: &str, locked: bool) -> Re
     let h2 = h.clone();
     std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_secs(6));
-        let ready = h2.state::<Arc<App>>().ready_windows.lock().unwrap().contains(&label);
+        let ready = h2.state::<Arc<App>>().ready_windows.lock().unwrap_or_else(|e| e.into_inner()).contains(&label);
         if !ready {
             if let Some(w) = h2.get_webview_window(&label) {
                 let _ = w.show();
@@ -685,7 +687,7 @@ fn destroy_note(app: &App, label: &str) {
     if let Some(w) = app.handle.get_webview_window(label) {
         let _ = w.destroy();
     }
-    app.ready_windows.lock().unwrap().remove(label);
+    app.ready_windows.lock().unwrap_or_else(|e| e.into_inner()).remove(label);
 }
 #[tauri::command]
 fn note_window(app: S, id: String, open: bool, on_top: Option<bool>, mode: Option<String>, locked: Option<bool>) -> Result<(), String> {
@@ -765,7 +767,7 @@ fn restart_app(app: S) {
 /// a secondary window (sticky board / note) shows itself after its first render
 #[tauri::command]
 fn window_ready(app: S, w: tauri::WebviewWindow) {
-    app.ready_windows.lock().unwrap().insert(w.label().to_string());
+    app.ready_windows.lock().unwrap_or_else(|e| e.into_inner()).insert(w.label().to_string());
     let _ = w.show();
     let _ = w.set_focus();
 }
@@ -804,7 +806,15 @@ fn load_app(handle: &AppHandle, start_hidden: bool) -> Arc<App> {
         None => handle.path().app_config_dir().unwrap_or_else(|_| PathBuf::from(".")).join("config.json"),
     };
     let read = |p: &Path| fs::read_to_string(p).ok().and_then(|t| serde_json::from_str::<Config>(&t).ok());
-    let mut cfg: Config = read(&cfg_path).unwrap_or_default();
+    let mut bak_path = cfg_path.clone().into_os_string();
+    bak_path.push(".bak");
+    let mut cfg: Config = read(&cfg_path).or_else(|| {
+        // damaged config.json: keep it for a look and continue with the last good copy instead of forgetting the data folder
+        if cfg_path.exists() {
+            let _ = fs::copy(&cfg_path, cfg_path.with_extension("json.corrupt"));
+        }
+        read(Path::new(&bak_path))
+    }).unwrap_or_default();
     if let Some(d) = &dev_dir {
         cfg.data_dir = d.clone();
     }
@@ -861,7 +871,7 @@ fn is_internal(url: &tauri::Url) -> bool {
 /// first start of a new version: desktop / Start menu / taskbar shortcuts and "start with Windows" follow this exe
 fn adopt_shortcuts(app: Arc<App>) {
     let Ok(exe) = std::env::current_exe() else { return };
-    let linked = app.cfg.lock().unwrap().linked.clone();
+    let linked = app.cfg.lock().unwrap_or_else(|e| e.into_inner()).linked.clone();
     let Some(now) = updater::relink(linked.as_deref(), &exe, env!("CARGO_PKG_VERSION")) else { return };
     std::thread::spawn(move || {
         updater::adopt_folders(linked.as_deref(), &exe);
@@ -870,7 +880,7 @@ fn adopt_shortcuts(app: Arc<App>) {
             let _ = auto.enable();
         }
         if updater::make_shortcuts(&exe) {
-            app.cfg.lock().unwrap().linked = Some(now);
+            app.cfg.lock().unwrap_or_else(|e| e.into_inner()).linked = Some(now);
             app.save_cfg();
         }
     });
@@ -966,7 +976,7 @@ fn main() {
                     // sticky notes → notes window; a module's shortcut → "global-shortcut" {name}; else quick task
                     let me = app.state::<Arc<App>>();
                     let is = |s: &str| s.parse::<tauri_plugin_global_shortcut::Shortcut>().map(|x| &x == sc).unwrap_or(false);
-                    let extra = me.cfg.lock().unwrap().extra_shortcuts.iter().find(|(_, v)| is(v)).map(|(k, _)| k.clone());
+                    let extra = me.cfg.lock().unwrap_or_else(|e| e.into_inner()).extra_shortcuts.iter().find(|(_, v)| is(v)).map(|(k, _)| k.clone());
                     if is(&me.sticky_shortcut()) {
                         let h = app.clone();
                         tauri::async_runtime::spawn(async move {
@@ -996,7 +1006,7 @@ fn main() {
             a.manage(app.clone());
             bridge::start(app.clone());
 
-            let settings = app.store.lock().unwrap().read_json("settings.json", json!({}));
+            let settings = app.store.lock().unwrap_or_else(|e| e.into_inner()).read_json("settings.json", json!({}));
             let sk = settings.get("lang").and_then(|v| v.as_str()) != Some("en");
             let dark = settings.get("theme").and_then(|v| v.as_str()) == Some("dark");
 
@@ -1051,7 +1061,7 @@ fn main() {
             // sticky notes that live on the desktop come back with the app (also when it starts hidden in the tray)
             // experimental (off by default): only when enabled in Settings → Sticky notes
             let desk_on = settings.get("stickyDesktop").and_then(|v| v.as_bool()) == Some(true);
-            for n in if desk_on { app.store.lock().unwrap().list("stickies") } else { vec![] } {
+            for n in if desk_on { app.store.lock().unwrap_or_else(|e| e.into_inner()).list("stickies") } else { vec![] } {
                 if n.get("desktop").and_then(|v| v.as_bool()) == Some(true) {
                     let id = store::str_of(&n, "id");
                     let top = n.get("onTop").and_then(|v| v.as_bool()).unwrap_or(false);
@@ -1069,9 +1079,9 @@ fn main() {
             // request from the UI is never kept waiting for more than one file.
             let app_w = app.clone();
             std::thread::spawn(move || {
-                let names = app_w.store.lock().unwrap().json_files();
+                let names = app_w.store.lock().unwrap_or_else(|e| e.into_inner()).json_files();
                 for n in names {
-                    app_w.store.lock().unwrap().warm(&n);
+                    app_w.store.lock().unwrap_or_else(|e| e.into_inner()).warm(&n);
                 }
             });
             // safety net: show the window even if the UI never reports ready

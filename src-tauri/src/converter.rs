@@ -53,13 +53,13 @@ fn candidates(app: &crate::App, custom: &str) -> Vec<PathBuf> {
             v.push(d.join("converter-engine").join("pm_engine.py"));
         }
     }
-    let data = app.store.lock().unwrap().dir.clone();
+    let data = app.store.lock().unwrap_or_else(|e| e.into_inner()).dir.clone();
     v.push(data.join("converter").join(ENGINE_EXE));
     v
 }
 
 fn find(app: &crate::App) -> Option<PathBuf> {
-    let custom = app.store.lock().unwrap().read_json("settings.json", json!({})).get("converterEngine").and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let custom = app.store.lock().unwrap_or_else(|e| e.into_inner()).read_json("settings.json", json!({})).get("converterEngine").and_then(|v| v.as_str()).unwrap_or("").to_string();
     candidates(app, &custom).into_iter().find(|p| p.is_file())
 }
 
@@ -157,7 +157,7 @@ pub fn conv_run(app: S, job: Value) -> Result<String, String> {
     let stdout = child.stdout.take().ok_or("no stdout")?;
     let stderr = child.stderr.take();
     let child = Arc::new(Mutex::new(child));
-    jobs().lock().unwrap().insert(id.clone(), Job { child: Some(child.clone()), cancel: cancel.clone() });
+    jobs().lock().unwrap_or_else(|e| e.into_inner()).insert(id.clone(), Job { child: Some(child.clone()), cancel: cancel.clone() });
     let id2 = id.clone();
     std::thread::spawn(move || {
         // stderr is drained in its own thread so a chatty library can never block the engine
@@ -165,7 +165,7 @@ pub fn conv_run(app: S, job: Value) -> Result<String, String> {
         let eb = err_buf.clone();
         let et = stderr.map(|s| std::thread::spawn(move || {
             for l in BufReader::new(s).lines().map_while(Result::ok) {
-                let mut b = eb.lock().unwrap();
+                let mut b = eb.lock().unwrap_or_else(|e| e.into_inner());
                 if b.len() < 20000 {
                     b.push_str(&l);
                     b.push('\n');
@@ -179,11 +179,11 @@ pub fn conv_run(app: S, job: Value) -> Result<String, String> {
                 emit(&h, &id2, v);
             }
         }
-        let code = child.lock().unwrap().wait().ok().and_then(|s| s.code()).unwrap_or(-1);
+        let code = child.lock().unwrap_or_else(|e| e.into_inner()).wait().ok().and_then(|s| s.code()).unwrap_or(-1);
         if let Some(t) = et {
             let _ = t.join();
         }
-        let err = err_buf.lock().unwrap().clone();
+        let err = err_buf.lock().unwrap_or_else(|e| e.into_inner()).clone();
         if !ended {
             // crashed before finishing: tell the UI what stderr said
             let tail: String = err.lines().filter(|l| !l.contains("Warning")).collect::<Vec<_>>().join("\n");
@@ -193,14 +193,14 @@ pub fn conv_run(app: S, job: Value) -> Result<String, String> {
         emit(&h, &id2, json!({"t": "exit", "code": code}));
         let _ = std::fs::remove_file(&jf);
         let _ = std::fs::remove_file(&cancel);
-        jobs().lock().unwrap().remove(&id2);
+        jobs().lock().unwrap_or_else(|e| e.into_inner()).remove(&id2);
     });
     Ok(id)
 }
 
 /// CAD Converter v6 has only `--ocr IN OUT [--lang xx] [--force]`; one process per file
 fn legacy(h: AppHandle, id: String, exe: PathBuf, job: Value, cancel: PathBuf) {
-    jobs().lock().unwrap().insert(id.clone(), Job { child: None, cancel: cancel.clone() });
+    jobs().lock().unwrap_or_else(|e| e.into_inner()).insert(id.clone(), Job { child: None, cancel: cancel.clone() });
     std::thread::spawn(move || {
         let tool = job["tool"].as_str().unwrap_or("").to_string();
         let o = job["options"].clone();
@@ -265,14 +265,14 @@ fn legacy(h: AppHandle, id: String, exe: PathBuf, job: Value, cancel: PathBuf) {
         emit(&h, &id, json!({"t": "end", "ok": ok, "failed": failed}));
         emit(&h, &id, json!({"t": "exit", "code": 0}));
         let _ = std::fs::remove_file(&cancel);
-        jobs().lock().unwrap().remove(&id);
+        jobs().lock().unwrap_or_else(|e| e.into_inner()).remove(&id);
     });
 }
 
 /// stop after the current page (the engine checks the cancel file); hard stop after 10 s
 #[tauri::command]
 pub fn conv_cancel(id: String) {
-    let (cancel, child) = match jobs().lock().unwrap().get(&id) {
+    let (cancel, child) = match jobs().lock().unwrap_or_else(|e| e.into_inner()).get(&id) {
         Some(j) => (j.cancel.clone(), j.child.clone()),
         None => return,
     };
