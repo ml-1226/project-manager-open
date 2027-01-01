@@ -40,6 +40,10 @@ The app checks the latest Release (Settings → Updates).
   The draft sits under the comment (editable, ✓ Use / ↻ Again / ✕ Discard, "What it is based on"); nothing is saved as a response, sent or written into their Excel by itself. What the data do not say becomes a visible
   **[to add: …]** gap (such a response is not marked answered, and Export / "Responses into their file" ask before going on); a sentence with a number that is in neither the comment nor the data is dropped.
   Tests: `tests/cmtreply.test.js`. **Not verified with the real Qwen3-1.7B** (quality of the wording, speed).
+- **📈 Chart in one click** (module `quickchart`, uses the Diagrams chart; no Rust, nothing leaves the PC). From a CSV / TSV / txt or an Excel file (every sheet) the app guesses the X axis (time `hh:mm:ss`, date, or a first column that only grows; otherwise the row number)
+  and the Y columns (numeric, up to 6; columns of a very different size stay off so they do not squash the small ones), draws the chart with axes from the headers (`U [pu]` → unit) and offers **🖼 Copy image** (PNG to the clipboard for Word), **⬇ PNG**, **⬇ SVG** and
+  **📈 Save as a diagram** (kept in Diagrams under a project, tune it there). Title, X and Y can be changed in the window. Start: Ctrl+K → *Chart from a table*, Diagrams → *From a table*, Scripts → *Chart from the result*
+  (tables in the output folder, also in the ▶ Run tab of the builder) and Scripts → Runs → ⋯ → *Chart from the result* (tables of a chosen run). Diagrams can now be opened on a given diagram (`route.diagramId`, also from links). Tests: `tests/quickchart.test.js`.
 
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
