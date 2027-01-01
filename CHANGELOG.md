@@ -3,6 +3,11 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Scripts: ⏭ Step by step.** New button next to ▶ in the block builder's Run tab: the script stops after every top-level block, the block is highlighted and shows what it produced (table / list / number), and a panel
+  offers *Next step*, *Run to the end* and *Stop* (it also names the block that comes next). Rust: `script_run` takes `interactive` (stdin piped) and a new command `script_input`; the script side is `_pm_pause` in the
+  builder prelude (also: a variable called `uid` no longer breaks the intermediate results). Test: `tests/blocks.test.js`.
+
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
   right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the

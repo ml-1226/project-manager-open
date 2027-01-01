@@ -115,7 +115,9 @@ def _cmp(a, op, b):
         return obj.GetAttribute(attr)
     except Exception:
         return None` },
-  { id: "pmstep", imports: ["import json", "import atexit"], code: String.raw`_PM_STEPS = {}
+  { id: "pmstep", imports: ["import json", "import atexit", "import sys"], code: String.raw`_PM_STEPS = {}
+_PM_SENT = {}
+_PM_PAUSE = False
 
 
 def _pm_cell(x):
@@ -151,14 +153,33 @@ def _pm_sum(v):
         return {"k": "text", "v": "?"}
 
 
-def _pm_step(uid, **kw):
-    n = _PM_STEPS.get(uid, (0,))[0] + 1
-    _PM_STEPS[uid] = (n, {k: _pm_sum(v) for k, v in kw.items()})
+def _pm_step(_u, **kw):
+    n = _PM_STEPS.get(_u, (0,))[0] + 1
+    _PM_STEPS[_u] = (n, {k: _pm_sum(v) for k, v in kw.items()})
 
 
 def _pm_flush():
-    for uid, (n, vs) in _PM_STEPS.items():
-        print("PMSTEP" + json.dumps({"u": uid, "n": n, "v": vs}, ensure_ascii=False, default=str), flush=True)
+    for uid, (n, vs) in list(_PM_STEPS.items()):
+        if _PM_SENT.get(uid) != n:
+            _PM_SENT[uid] = n
+            print("PMSTEP" + json.dumps({"u": uid, "n": n, "v": vs}, ensure_ascii=False, default=str), flush=True)
+
+
+def _pm_pause(_u, **kw):
+    """Step-by-step run: report the block, then wait for the app ("next" = one more block, anything else = run to the end)."""
+    global _PM_PAUSE
+    if kw:
+        _pm_step(_u, **kw)
+    if not _PM_PAUSE:
+        return
+    _pm_flush()
+    print("PMPAUSE" + _u, flush=True)
+    try:
+        cmd = sys.stdin.readline().strip()
+    except Exception:
+        cmd = ""
+    if cmd != "next":
+        _PM_PAUSE = False
 
 
 atexit.register(_pm_flush)` },
@@ -731,6 +752,7 @@ export function generate(program, defs, o = {}) {
   const ctx = { lang, m: (sk, en) => (lang === "sk" ? sk : en) };
   const imports = [], needs = [], pre = new Set(), consts = [], warns = [], used = new Set(["OUT_DIR"]);
   let runtime = "python", writes = false, plots = false;
+  const stepUids = [];
   const add = (arr, x) => { if (x && !arr.includes(x)) arr.push(x); };
 
   const constName = (b, def, p) => {
@@ -783,12 +805,21 @@ export function generate(program, defs, o = {}) {
       try { code = String(def.gen(v, r, ctx)); } catch (e) { code = "# ?"; warns.push({ uid: b.uid, msg: String(e) }); }
       if (!def.container && depth >= 0 && code.trim() && def.id !== "note") out.push(pad + "# " + lbl(def.name, lang));
       for (const ln of code.split("\n")) out.push(ln ? pad + ln : "");
+      // "step by step" run: the value of every variable the block creates is reported (see _pm_step in the prelude);
+      // with o.step the run also stops after every top-level block (_pm_pause) and waits for the app
+      const dbgHere = o.debug && code.trim() && def.id !== "note";
+      const stepNames = () => [...new Set([...declsOf(def, b).map(d => d.name), ...(def.watch || []).map(k => ident(b.vals?.[k] ?? "", ""))].filter(Boolean))];
+      const pauseHere = dbgHere && o.step && depth === 0;
       if (def.container) {
         const inner = body(b.children || [], [...scope, ...scopedOf(def, b, scope)], depth + 1);
         out.push(...(inner.length ? inner : [pad + "    pass"]));
-      } else if (o.debug && code.trim() && def.id !== "note") {
-        // "step by step" run: the value of every variable the block creates is reported (see _pm_step in the prelude)
-        const names = [...new Set([...declsOf(def, b).map(d => d.name), ...(def.watch || []).map(k => ident(b.vals?.[k] ?? "", ""))].filter(Boolean))];
+      }
+      if (pauseHere) {
+        const names = stepNames();
+        useP("pmstep"); stepUids.push(b.uid);
+        out.push(`_pm_pause(${JSON.stringify(b.uid)}${names.map(n => `, ${n}=${n}`).join("")})`);
+      } else if (dbgHere && !def.container) {
+        const names = stepNames();
         if (names.length) { useP("pmstep"); out.push(pad + `_pm_step(${JSON.stringify(b.uid)}, ${names.map(n => `${n}=${n}`).join(", ")})`); }
       }
       scope = [...scope, ...declsOf(def, b)];
@@ -810,7 +841,7 @@ export function generate(program, defs, o = {}) {
   if (imports.length) parts.push([...imports.filter(i => /^import /.test(i)), ...imports.filter(i => !/^import /.test(i))].join("\n"));
   const inputs = [...(writes ? [`OUT_DIR = r""`.padEnd(38) + `  # @in folder | ${ctx.m("Výstupný priečinok", "Output folder")} | group=${ctx.m("Výstup", "Output")}`] : []), ...consts];
   if (inputs.length) parts.push(inputs.join("\n"));
-  const helpers = [...pre].map(id => PRE.get(id)).sort((a, c) => a.i - c.i).map(e => e.code);
+  const helpers = [...pre].map(id => PRE.get(id)).sort((a, c) => a.i - c.i).map(e => (o.step && e.id === "pmstep" ? e.code.replace("_PM_PAUSE = False", "_PM_PAUSE = True") : e.code));
   if (helpers.length) parts.push(helpers.join("\n\n\n") + "\n");
   const bodyText = lines.length ? lines.join("\n") : `# ${ctx.m("Zatiaľ žiadne bloky", "No blocks yet")}\npass`;
   parts.push(bodyText);
@@ -827,7 +858,7 @@ export function generate(program, defs, o = {}) {
   for (const id of usedIds) { const d = defs.get(id); if (d?.custom) { const { gen, ...plain } = d; custom[id] = plain; } }
   const store = { v: 1, name: program.name || "", desc: program.desc || "", blocks: program.blocks || [], custom };
   const full = code + "\n\n# @blocks v1 " + fnv(code) + " " + b64(JSON.stringify(store));
-  return { code: full, preview: code, short, warnings: warns, inputs: inputs.length, runtime };
+  return { code: full, preview: code, short, warnings: warns, inputs: inputs.length, runtime, stepUids };
 }
 
 /** the program stored in a script by generate() – { program, edited } or null (edited = the code was changed by hand) */

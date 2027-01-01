@@ -283,6 +283,29 @@ window.pm = {
     if (cmd === "script_python_info") return { version: "3.12.4", exe: "C:\\Python312\\python.exe", mods: { numpy: true, matplotlib: false } };
     if (cmd === "script_runner_file") return "C:\\Users\\me\\Documents\\Project Manager Data\\scripts\\pm_pf_run.py";
     if (cmd === "script_run" && /PMJSON/.test(a.code || "")) { const id = "sr" + Date.now(); const rows = [["Wind 1", 0.98, "ok"], ["Grid", 1.01, null], ["wind 2", 1.05, "x"], ["Wind 3", 1.12, ""]]; setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "PMJSON" + JSON.stringify({ total: 4, cols: ["bus", "U", "note"], rows }) }), 150); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 200); return id; }
+    if (cmd === "script_run" && a.interactive && /_pm_pause\(/.test(a.code || "")) {
+      // step-by-step run: the "script" reports a block, stops (PMPAUSE) and goes on when script_input("next") comes
+      const id = "sr" + Date.now(), uids = [...a.code.matchAll(/^_pm_pause\("([^"]+)"/gm)].map(m => m[1]);
+      (window.__mockSteps ||= {})[id] = { uids, i: 0 };
+      const emit = (t, line, code) => window.__mockEmit?.("script-event", t === "exit" ? { run: id, t, code } : { run: id, t, line });
+      const report = () => {
+        const st = window.__mockSteps[id], u = st.uids[st.i++];
+        emit("out", "step " + st.i + " of " + st.uids.length);
+        emit("out", "PMSTEP" + JSON.stringify({ u, n: 1, v: { table: { k: "table", n: 4 * st.i, cols: ["bus", "U [pu]"], rows: [["Wind 1", 0.98], ["Grid", 1.01], ["Wind 2", 1.05]] } } }));
+        emit("out", "PMPAUSE" + u);
+      };
+      window.__mockStepNext = report;
+      setTimeout(report, 250); return id;
+    }
+    if (cmd === "script_input") {
+      const st = window.__mockSteps?.[a.id]; if (!st) throw new Error("the run is not waiting for input");
+      const emit = (t, line, code) => window.__mockEmit?.("script-event", t === "exit" ? { run: a.id, t, code } : { run: a.id, t, line });
+      setTimeout(() => {
+        if (a.text === "next" && st.i < st.uids.length) window.__mockStepNext();
+        else { emit("out", "done"); emit("exit", null, 0); delete window.__mockSteps[a.id]; }
+      }, 200);
+      return null;
+    }
     if (cmd === "script_run") {
       const id = "sr" + Date.now(), n = (window.__mockRunN = (window.__mockRunN || 0) + 1); window.__lastScript = a.code;
       if (a.code) { setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "buses: 14" }), 200); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "total losses: " + (1.52 + 0.09 * n).toFixed(2) + " MW" }), 250); }

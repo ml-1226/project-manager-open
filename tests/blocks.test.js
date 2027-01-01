@@ -349,6 +349,36 @@ test("step by step: debug code reports the variables of every block; normal code
   assert.deepEqual(generate(p, defs, { debug: true }).warnings, []);
 });
 
+test("step by step run: stops after every top-level block, reports it first and goes on when the app says so", { skip: !python }, () => {
+  const p = RECIPES.find(r => r.id === "mergecsv").build(defs, "en");
+  const g = generate(p, defs, { debug: true, step: true });
+  assert.ok(g.stepUids.length >= 3 && g.stepUids.every(u => p.blocks.some(b => b.uid === u)), "only top-level blocks pause");
+  assert.ok(g.code.includes("_PM_PAUSE = True") && !generate(p, defs, { debug: true }).code.includes("_PM_PAUSE = True"));
+  assert.deepEqual(g.warnings, []);
+  const run = input => {
+    const d = mkdtempSync(join(tmpdir(), "pmb-")); twoCsv(d);
+    const sp = parseScript(g.code);
+    const vals = Object.fromEntries(sp.params.map(q => [q.key, /OUT/.test(q.key) ? join(d, "out") : q.type === "folder" ? join(d, "in") : q.type === "file" ? join(d, "a.csv") : defaultOf(q)]));
+    writeFileSync(join(d, "s.py"), applyValues(g.code, sp.params, vals));
+    const r = spawnSync(python, ["-I", join(d, "s.py")], { encoding: "utf8", cwd: d, input });
+    return { r, lines: r.stdout.split("\n") };
+  };
+  // 2 × next, then the input ends → the run goes to the end after the 3rd pause
+  const a = run("next\nnext\n");
+  assert.equal(a.r.status, 0, a.r.stderr);
+  const pauses = a.lines.filter(l => l.startsWith("PMPAUSE")).map(l => l.slice(7));
+  assert.deepEqual(pauses, g.stepUids.slice(0, 3));
+  const firstPause = a.lines.findIndex(l => l.startsWith("PMPAUSE"));
+  assert.ok(a.lines.slice(0, firstPause).some(l => l.startsWith("PMSTEP")), "the block is reported before the pause");
+  // "all" = no more pauses
+  const b = run("all\n");
+  assert.equal(b.lines.filter(l => l.startsWith("PMPAUSE")).length, 1);
+  assert.ok(b.lines.some(l => l.startsWith("PMSTEP") && JSON.parse(l.slice(6)).v.all_rows?.n === 3));
+  // a step sent twice is not repeated at the end
+  const all = a.lines.filter(l => l.startsWith("PMSTEP")).map(l => JSON.parse(l.slice(6)));
+  assert.equal(new Set(all.map(x => x.u + ":" + x.n)).size, all.length);
+});
+
 const hasMpl = !!python && spawnSync(python, ["-c", "import matplotlib"]).status === 0;
 test("report: Word file opens (valid XML parts), HTML is self-contained (with a chart)", { skip: !hasMpl }, () => {
   const p = RECIPES.find(r => r.id === "csvreport").build(defs, "en");
