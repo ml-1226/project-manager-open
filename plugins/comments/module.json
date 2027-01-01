@@ -1,13 +1,13 @@
 {
   "id": "comments",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "sdk": 1,
   "title": {
     "sk": "Pripomienky DNO/TSO",
     "en": "DNO/TSO comments"
   },
   "desc": {
-    "sk": "Register pripomienok s odpoveďami a exportom",
-    "en": "Comment register with responses and export"
+    "sk": "Register pripomienok s odpoveďami, exportom a návrhom odpovede od AI",
+    "en": "Comment register with responses, export and AI draft of a response"
   }
 }
