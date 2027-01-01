@@ -219,3 +219,9 @@
 .bk-ex-code { margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--card-2); border: 1px solid var(--border); font-size: 12px; max-height: 180px; overflow: auto; white-space: pre; }
 .bk-explain summary { cursor: pointer; user-select: none; color: var(--muted); }
 .bk-ex-ai { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+
+.bk-chg { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--accent) 40%, var(--border)); background: var(--soft); }
+.bk-chg .inline input { min-width: 0; }
+.bk-chg-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.bk-chg-list li { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.bk-chg-list s { opacity: .6; }

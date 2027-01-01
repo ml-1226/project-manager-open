@@ -14,6 +14,7 @@ import { mergeLib } from "./lib.js";
 import BlocksRun from "./BlocksRun.jsx";
 import { useAiReady, aiBlocksFor } from "./AiBits.jsx";
 import ExplainBlock from "./ExplainBlock.jsx";
+import ChangeAi from "./ChangeAi.jsx";
 import { flowSvg } from "./flow.js";
 import { listShared, publishBlock, unpublishBlock } from "./shared.js";
 import {
@@ -346,6 +347,7 @@ export default function Blocks({ data, actions, route, close }) {
                 {flat.length > 4 && <button className="ghost sm" onClick={() => foldAll(folded.size < flat.length)}>{folded.size < flat.length ? "▸ " + t("bkFoldAll") : "▾ " + t("bkUnfoldAll")}</button>}
               </div>
             )}
+            {!empty && <ChangeAi program={program} defs={defs} lang={lang} onUse={useProgram} toast={actions.toast} />}
             <BlockList list={program.blocks} parent={null} prefix="" />
           </div>
 

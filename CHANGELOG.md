@@ -25,6 +25,10 @@ The app checks the latest Release (Settings → Updates).
   - One failed command can no longer lock up the whole backend (a panic under a lock); backup names with `:` are refused (`C:` would have meant "the current folder on C:").
   - **Formulas:** names like `constructor`, text values and overflow (`1e308*10`) now give an empty value instead of `NaN` / `Infinity`. *Typical next step*: "today" for waiting inputs uses the local date (it was UTC: wrong between midnight and 2:00 in summer).
   - Tests: unreadable file, atomic binary write, formula edge cases.
+- **Scripts: change a block script by describing the change (local AI).** In the block builder, the row **✨ Change by describing** (only with the local AI on and a script open): *"add an Excel export"*,
+  *"sort by P descending"*, *"remove the last step"*. The model sees the script as a numbered list and answers with at most 6 operations (add / change / delete a block); they are validated like "script from
+  a sentence" (only existing blocks and simple values, never formulas, code, paths or output names; a block whose result another step uses is not deleted; max 40 blocks), shown as a list of changes, and applied
+  only after **Apply the change** – one step of Undo. New: `ai-edit.js`, `ChangeAi.jsx`; tests `tests/aiedit.test.js`. Not verified with the real Qwen3-1.7B model on Windows.
 
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
