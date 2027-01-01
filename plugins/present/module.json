@@ -1,0 +1,13 @@
+{
+  "id": "present",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Prezentácia projektu",
+    "en": "Project presentation"
+  },
+  "desc": {
+    "sk": "Projekt na celú obrazovku – čisté snímky (prehľad, míľniky, úlohy, vstupy, hodiny) na ukázanie na porade, ovládanie šípkami, režim pre klienta bez hodín",
+    "en": "A project in full screen – clean slides (overview, milestones, tasks, inputs, hours) to show at a meeting, arrow-key control, client mode without hours"
+  }
+}

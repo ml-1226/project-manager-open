@@ -60,6 +60,10 @@ The app checks the latest Release (Settings → Updates).
   A day that is overbooked turns red, the header sums the week. **Drag** a task, a milestone or an own event to another day (toast with *Undo*); tasks without a date and overdue ones wait in the *No date* tray –
   drag a task from it onto a day to give it a date, or back to remove the date. Tick a task as done in place, type a title under a day to add a task, ⏱ logs hours on that day, project filter, Alt+← / Alt+→.
   Working hours per day = the setting of the Day plan (default 7 h). Tests: `tests/weekplan.test.js`.
+- **▶ Presentation mode** (module `present`, no core change). A project in full screen, clean and ready to show at a meeting: button **▶ Present** in the project header or Ctrl+K → *Present project: …*.
+  Slides (empty ones are left out): overview (status, health, phase, client, three key numbers), milestones timeline, tasks by column with progress, inputs still missing, assumptions waiting for confirmation, hours vs budget with the last 6 weeks.
+  Keys: arrows / space / click = next, 1–9 = slide, **C** = client view (hides the hours), **D** = light / dark, **F** = full screen, Esc = exit. The control bar and the pointer fade out while idle; the text scales from a small laptop to 4K.
+  Read-only – it saves and changes nothing. Adds the window permission `set-fullscreen` (capabilities). Tests: `tests/present.test.js`.
 
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
