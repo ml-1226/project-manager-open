@@ -94,6 +94,13 @@ Blok si definuješ sám: **názov, ikona, popis**, **parametre** (text, číslo,
 #### Medzivýsledky – čo vzniklo po každom bloku
 Po spustení v záložke **▶ Spustiť** (zapnuté **🔍 Medzivýsledky**) ukáže každý blok pod sebou, čo vytvoril: **tabuľku** (prvé riadky a stĺpce), **zoznam** (prvé položky) alebo **číslo / text**. Vidíš presne, kde sa dáta pokazili – aj keď skript spadol uprostred (ukážu sa bloky, ktoré stihli prebehnuť). Cyklus ukáže poslednú iteráciu a počet opakovaní. Pri dlhých tabuľkách je to len ukážka (8 riadkov, 30 stĺpcov). **✕ Skryť medzivýsledky** ich odstráni.
 
+#### ⏭ Krok po kroku – skript sa po každom bloku zastaví
+V záložke **▶ Spustiť** vedľa **▶ Spustiť tu** je tlačidlo **⏭ Krok po kroku**. Skript sa rozbehne a **po každom bloku najvyššej úrovne sa zastaví** (cyklus alebo podmienka sa berie ako jeden blok – zastaví sa až po nich). Zastavený blok je vľavo zvýraznený a pod ním vidíš, čo vzniklo (tabuľka, zoznam, číslo); čo sa vypísalo, je v logu. Panel v záložke ukáže, ktorý blok je hotový a ktorý ide ďalší:
+- **⏭ Ďalší krok** – pustí ďalší blok (posledný krok sa volá **✓ Dokončiť**),
+- **⏩ Dobehnúť do konca** – zvyšok prebehne bez zastavovania,
+- **⏹ Zastaviť** – skript sa ukončí.
+Hodí sa, keď výsledok nesedí a chceš nájsť blok, v ktorom sa dáta pokazili. Blok, ktorý sa práve vykonáva, nejde zrušiť v polovici – Zastaviť ukončí celý skript. Skript v PowerFactory (runtime ⚡) sa krok po kroku nespúšťa.
+
 #### Opíš, čo chceš (bez AI, bez internetu)
 Na prázdnej stránke napíš po slovensky alebo anglicky, čo potrebuješ – napr. *„spoj všetky csv z priečinka a spravi graf“* – a **Navrhnúť** poskladá reťaz blokov z kľúčových slov (priečinok, csv / excel, spojiť, filter, zoradiť, maximum / minimum / priemer / súčet / počet, graf, report, uložiť, PowerFactory). Návrh uvidíš ako zoznam krokov; **Použiť návrh** ho vloží a upravíš ho ako každý iný skript. Nepozná nič nad rámec týchto slov – vtedy napíše, ktoré slová skúsiť.
 

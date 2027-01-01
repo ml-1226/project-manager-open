@@ -11,7 +11,7 @@ import { AiExplain, RunSummary } from "./AiBits.jsx";
 
 const isAbs = x => /^([A-Za-z]:[\\/]|\\\\|\/)/.test(String(x || "").trim());
 
-export default function BlocksRun({ code, name, env, setEnv, actions, empty, blocked, go = 0, onOpenScripts, debugCode, onSteps, hasSteps, onRunEnd }) {
+export default function BlocksRun({ code, name, env, setEnv, actions, empty, blocked, go = 0, onOpenScripts, debugCode, stepCode, stepList = [], onPause, onSteps, hasSteps, onRunEnd }) {
   const parsed = useMemo(() => parseScript(code, "builder.py"), [code]);
   const { meta, params } = parsed;
   const [vals, setVals0] = usePref("blocks-run-vals", {});
@@ -25,6 +25,15 @@ export default function BlocksRun({ code, name, env, setEnv, actions, empty, blo
   const [stepsOn, setStepsOn] = usePref("blocks-steps", true);
   const dbg = useMemo(() => (stepsOn && debugCode ? applyValues(debugCode, parseScript(debugCode, "b.py").params, v) : null), [stepsOn, debugCode, v]);
 
+  // "step by step": the same script, but it stops after every top-level block (see _pm_pause) and waits for "next"
+  const stepFinal = useMemo(() => (stepCode ? applyValues(stepCode, parseScript(stepCode, "b.py").params, v) : null), [stepCode, v]);
+  const [paused, setPaused] = useState(null);      // uid of the block the run is waiting after
+  const [stepping, setStepping] = useState(false); // the current run is a step-by-step run
+  const stepListRef = useRef(stepList);
+  stepListRef.current = stepList;
+  const onPauseRef = useRef(onPause);
+  onPauseRef.current = onPause;
+
   const [run, setRun] = useState(null);
   const [log, setLog] = useState([]);
   const [py, setPy] = useState(null);
@@ -37,8 +46,14 @@ export default function BlocksRun({ code, name, env, setEnv, actions, empty, blo
     if (!runRef.current || ev.run !== runRef.current) return;
     if (ev.t === "exit") {
       setLog(l => [...l, { t: ev.code === 0 ? "ok" : "err", line: ev.code === 0 ? "✓ " + t("scDone") : `✗ ${t("scExit")} ${ev.code}` }]);
-      setRun(null); setTick(x => x + 1);
+      setRun(null); setTick(x => x + 1); setPaused(null); setStepping(false); onPauseRef.current?.(null);
       if (!String(runningArgs.current || "").includes("pip")) onRunEndRef.current?.(ev.code === 0 ? "ok" : "err");
+      return;
+    }
+    if (ev.t === "out" && String(ev.line).startsWith("PMPAUSE")) {
+      const u = String(ev.line).slice(7).trim(), list = stepListRef.current, i = list.findIndex(x => x.uid === u);
+      setPaused(u); onPauseRef.current?.(u);
+      setLog(l => [...l.slice(-3000), { t: "info", line: `⏸ ${i + 1}/${list.length}  ${list[i]?.name || ""}` }]);
       return;
     }
     if (ev.t === "out" && String(ev.line).startsWith("PMSTEP")) {
@@ -56,14 +71,22 @@ export default function BlocksRun({ code, name, env, setEnv, actions, empty, blo
   const checkPython = async () => { setPy({ busy: true }); setPy(await window.pm.call("script_python_info", { python: env.python, modules: meta.needs })); };
   useEffect(() => { if (runtime === "python" && window.pm.native) checkPython(); }, [runtime, env.python, tick, meta.needs.join()]); // eslint-disable-line
   const hints = useMemo(() => (run ? [] : explainLog(log)), [log, run]);
-  const start = async (src, args = []) => {
-    setLog([{ t: "info", line: `▶ ${name || "script"}  (${env.python || "python"})` }]);
+  const start = async (src, args = [], step = false) => {
+    setLog([{ t: "info", line: `${step ? "⏭" : "▶"} ${name || "script"}  (${env.python || "python"})` }]);
+    setStepping(step); setPaused(null);
     setRunAt(Date.now() - 2000);
     runningArgs.current = args.join(" ");
     if (src) onSteps?.({});
-    try { setRun(await window.pm.call("script_run", { python: env.python, code: src, name: (name || "script").replace(/[^\w.-]+/g, "_"), args, cwd: outDir || null })); }
+    try { setRun(await window.pm.call("script_run", { python: env.python, code: src, name: (name || "script").replace(/[^\w.-]+/g, "_"), args, cwd: outDir || null, interactive: step })); }
     catch (e) { setLog(l => [...l, { t: "err", line: String(e) }]); }
   };
+  // stepping: "next" = the script goes on to the next block, "all" = it runs to the end without stopping
+  const answer = async text => {
+    if (!run) return;
+    setPaused(null); onPause?.(null);
+    try { await window.pm.call("script_input", { id: run, text }); } catch (e) { setLog(l => [...l, { t: "err", line: String(e) }]); }
+  };
+  const pausedAt = paused ? stepList.findIndex(x => x.uid === paused) : -1;
   const missing = (meta.needs || []).filter(m => py?.mods && !py.mods[m]);
   const needDir = outKey && !outDir;
   // ▶ in the builder header = run at once. Folders / files still to choose → say which (the form is on the right);
@@ -113,9 +136,25 @@ export default function BlocksRun({ code, name, env, setEnv, actions, empty, blo
             {run
               ? <button className="danger" onClick={() => window.pm.call("script_cancel", { id: run })}>⏹ {t("scStop")}</button>
               : <button className="primary sc-go" disabled={!py || !!py.error || needDir || todo.length > 0} onClick={() => start(dbg || final)}>▶ {t("scRunHere")}</button>}
+            {!run && stepFinal && stepList.length > 0 && <button className="ghost" title={t("bkStepRunHint")} disabled={!py || !!py.error || needDir || todo.length > 0 || blocked} onClick={() => start(stepFinal, [], true)}>⏭ {t("bkStepRun")}</button>}
             {outDir && <button className="ghost" onClick={() => window.pm.openPath(outDir)}>📂 {t("scOpenOut")}</button>}
             {py && !py.busy && (py.error ? <span className="chip warn" title={py.error}>⚠ {t("scPyNo")}</span> : <span className="chip ok" title={py.exe}>✓ Python {py.version}</span>)}
           </div>
+          {run && stepping && (
+            <div className="bk-stepbar" role="status">
+              {paused ? (
+                <>
+                  <div className="bk-stepbar-t"><b>⏸ {t("bkPausedAt", { n: pausedAt + 1, total: stepList.length })}</b> · {stepList[pausedAt]?.name}</div>
+                  <p className="muted">{t("bkPausedHint")}</p>
+                  {stepList[pausedAt + 1] && <p className="bk-stepbar-n">{t("bkNextBlock")}: <b>{stepList[pausedAt + 1].name}</b></p>}
+                  <div className="inline">
+                    <button className="primary" autoFocus onClick={() => answer("next")}>{pausedAt + 1 >= stepList.length ? "✓ " + t("bkStepFinish") : "⏭ " + t("bkStepNext")}</button>
+                    {pausedAt + 1 < stepList.length && <button className="ghost" onClick={() => answer("all")}>⏩ {t("bkStepToEnd")}</button>}
+                  </div>
+                </>
+              ) : <div className="bk-stepbar-t">⏳ {t("bkStepWorking")}</div>}
+            </div>
+          )}
           <div className="bk-run-opts">
             <label className="check" title={t("bkStepsHint")}><input type="checkbox" checked={stepsOn} onChange={e => setStepsOn(e.target.checked)} /> 🔍 {t("bkSteps")}</label>
             {hasSteps && <button className="ghost sm" onClick={() => onSteps?.(null)}>✕ {t("bkStepClear")}</button>}

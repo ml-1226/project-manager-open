@@ -65,6 +65,10 @@ export default function Blocks({ data, actions, route, close }) {
   const defs = useMemo(() => defsMap(custom, program), [custom, program]);
   const gen = useMemo(() => generate(program, defs, { lang }), [program, defs, lang]);
   const genDbg = useMemo(() => generate(program, defs, { lang, debug: true }), [program, defs, lang]);
+  // step-by-step run (only built while the Run tab is open): the script stops after every top-level block
+  const genStep = useMemo(() => (tab === "run" ? generate(program, defs, { lang, debug: true, step: true }) : null), [program, defs, lang, tab]);
+  const stepList = useMemo(() => (genStep?.stepUids || []).map(uid => { const b = program.blocks.find(x => x.uid === uid); return { uid, name: b ? L(defs.get(b.type)?.name, lang) : "" }; }), [genStep, program, defs, lang]);
+  const [paused, setPaused] = useState(null);     // uid of the block a step-by-step run waits after
   const warns = useMemo(() => { const m = {}; for (const w of gen.warnings) (m[w.uid] ||= []).push(w.msg); return m; }, [gen]);
 
   // ---- data preview of a sample file (read by the same Python helpers as the script)
@@ -235,6 +239,13 @@ export default function Blocks({ data, actions, route, close }) {
   const drop = (parent, index) => { if (drag) edit(p => moveBlock(p, drag, parent, index)); drag = null; setOver(null); };
   const toMyBlock = b => setEditor({ name: "", icon: "⭐", desc: "", params: [], code: String(b.vals.code || "") });
   const fold = (uid, on) => setFolded(s => { const n = new Set(s); if (on) n.add(uid); else n.delete(uid); return n; });
+  // step-by-step run: show the block the run waits after (unfolded, in view)
+  useEffect(() => {
+    if (!paused) return undefined;
+    fold(paused, false);
+    const tm = setTimeout(() => document.getElementById("bk-" + paused)?.scrollIntoView?.({ block: "center", behavior: "smooth" }), 60);
+    return () => clearTimeout(tm);
+  }, [paused]); // eslint-disable-line
   const foldAll = on => setFolded(on ? new Set(flat.map(b => b.uid)) : new Set());
 
   // keyboard: Ctrl+Z / Ctrl+Y (not while typing in a field – the browser undoes the text there), "/" = add a block
@@ -269,7 +280,7 @@ export default function Blocks({ data, actions, route, close }) {
     }
     actions.toast("ℹ " + t("bkPvPick"));
   };
-  const ctx = { addType, steps, defs, program, warns, lang, setVal, setAsk, rename, step, dup, del, drop, over, setOver, pick: setPicker, toMyBlock, active, setActive, cols: pvData?.cols || [], folded, fold };
+  const ctx = { addType, steps, paused, defs, program, warns, lang, setVal, setAsk, rename, step, dup, del, drop, over, setOver, pick: setPicker, toMyBlock, active, setActive, cols: pvData?.cols || [], folded, fold };
   const empty = program.blocks.length === 0;
   const status = empty ? null : gen.warnings.length ? "warn" : "ok";
   const kidsAll = flat.some(b => b.children?.length || defs.get(b.type)?.container) || flat.length > 2;
@@ -360,7 +371,7 @@ export default function Blocks({ data, actions, route, close }) {
               ))}
             </div>
             <div className="bk-tabbody">
-              <div hidden={tab !== "run"}><BlocksRun onRunEnd={setRunState} debugCode={genDbg.code} onSteps={setSteps} hasSteps={!!steps && Object.keys(steps).length > 0} code={gen.code} name={program.name} env={env} setEnv={setEnv} actions={actions} empty={empty} blocked={gen.warnings.length > 0} go={go} onOpenScripts={openInScripts} /></div>
+              <div hidden={tab !== "run"}><BlocksRun onRunEnd={setRunState} debugCode={genDbg.code} stepCode={genStep?.code} stepList={stepList} onPause={setPaused} onSteps={setSteps} hasSteps={!!steps && Object.keys(steps).length > 0} code={gen.code} name={program.name} env={env} setEnv={setEnv} actions={actions} empty={empty} blocked={gen.warnings.length > 0} go={go} onOpenScripts={openInScripts} /></div>
               {tab === "data" && <DataPreview pv={pv} sample={sample} setSample={v => edit(p => ({ ...p, sample: v }))} hl={hl} target={activeB && activeDef ? activeDef : null} onFill={fill} />}
               {tab === "flow" && <FlowTab program={program} defs={defs} lang={lang} actions={actions} empty={empty} />}
               {tab === "code" && (
@@ -453,7 +464,7 @@ function BlockCard({ b, parent, i, n, num }) {
   const ins = (def.params || []).filter(p => p.type !== "out");
   const sum = summaryOf(def, b, c.lang);
   return (
-    <section id={"bk-" + b.uid} className={"bk-card" + (warns.length ? " warn" : "") + (ov ? " over-" + ov : "") + (c.active === b.uid ? " active" : "") + (closed ? " closed" : "")} style={{ "--c": cat.color }} onDragOver={onDragOver} onDrop={onDrop}
+    <section id={"bk-" + b.uid} className={"bk-card" + (warns.length ? " warn" : "") + (ov ? " over-" + ov : "") + (c.active === b.uid ? " active" : "") + (c.paused === b.uid ? " paused" : "") + (closed ? " closed" : "")} style={{ "--c": cat.color }} onDragOver={onDragOver} onDrop={onDrop}
       onFocusCapture={() => c.setActive(b.uid)} onMouseDownCapture={() => c.setActive(b.uid)}>
       <header className="bk-card-h">
         <span className="bk-grip" draggable="true" title={t("bkDrag")}

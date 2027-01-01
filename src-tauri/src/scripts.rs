@@ -5,7 +5,7 @@
 use crate::S;
 use serde_json::{json, Value};
 use std::collections::HashMap;
-use std::io::{BufRead, BufReader};
+use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -13,6 +13,12 @@ use tauri::Emitter;
 
 fn runs() -> &'static Mutex<HashMap<String, Arc<Mutex<Child>>>> {
     static R: OnceLock<Mutex<HashMap<String, Arc<Mutex<Child>>>>> = OnceLock::new();
+    R.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+/// stdin of runs started with `interactive` (step-by-step run: the script waits for a line from the app)
+fn stdins() -> &'static Mutex<HashMap<String, std::process::ChildStdin>> {
+    static R: OnceLock<Mutex<HashMap<String, std::process::ChildStdin>>> = OnceLock::new();
     R.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
@@ -87,9 +93,12 @@ pub async fn script_python_info(python: String, modules: Vec<String>) -> Value {
 
 /// run `python [-u] <code as file name> args…` (or `python args…` when code is empty, e.g. pip install)
 #[tauri::command]
-pub fn script_run(app: S, python: String, code: Option<String>, name: String, args: Vec<String>, cwd: Option<String>) -> Result<String, String> {
+pub fn script_run(app: S, python: String, code: Option<String>, name: String, args: Vec<String>, cwd: Option<String>, interactive: Option<bool>) -> Result<String, String> {
     let id = crate::store::uid("sr");
     let mut c = command(&python);
+    if interactive.unwrap_or(false) {
+        c.stdin(Stdio::piped());
+    }
     let mut tmp_file: Option<PathBuf> = None;
     if let Some(code) = code.filter(|c| !c.is_empty()) {
         let dir = crate::tmpdir::sub("scripts");
@@ -106,6 +115,9 @@ pub fn script_run(app: S, python: String, code: Option<String>, name: String, ar
     let mut child = c.spawn().map_err(|e| format!("Python could not be started ({}): {e}", interpreter(&python).0))?;
     let out = child.stdout.take();
     let err = child.stderr.take();
+    if let Some(si) = child.stdin.take() {
+        stdins().lock().unwrap().insert(id.clone(), si);
+    }
     let child = Arc::new(Mutex::new(child));
     runs().lock().unwrap_or_else(|e| e.into_inner()).insert(id.clone(), child.clone());
     let h = app.handle.clone();
@@ -127,6 +139,7 @@ pub fn script_run(app: S, python: String, code: Option<String>, name: String, ar
         let code = child.lock().unwrap_or_else(|e| e.into_inner()).wait().ok().and_then(|s| s.code()).unwrap_or(-1);
         let _ = h.emit("script-event", json!({"run": id2, "t": "exit", "code": code}));
         runs().lock().unwrap_or_else(|e| e.into_inner()).remove(&id2);
+        stdins().lock().unwrap_or_else(|e| e.into_inner()).remove(&id2);
         if let Some(f) = tmp_file {
             let _ = std::fs::remove_file(f);
         }
@@ -136,9 +149,19 @@ pub fn script_run(app: S, python: String, code: Option<String>, name: String, ar
 
 #[tauri::command]
 pub fn script_cancel(id: String) {
+    stdins().lock().unwrap_or_else(|e| e.into_inner()).remove(&id);
     if let Some(c) = runs().lock().unwrap_or_else(|e| e.into_inner()).get(&id).cloned() {
         let _ = c.lock().unwrap_or_else(|e| e.into_inner()).kill();
     }
+}
+
+/// one line to the stdin of a step-by-step run ("next" = one more block, "all" = to the end)
+#[tauri::command]
+pub fn script_input(id: String, text: String) -> Result<(), String> {
+    let text: String = text.chars().filter(|c| !c.is_control()).take(40).collect();
+    let mut m = stdins().lock().unwrap();
+    let si = m.get_mut(&id).ok_or("the run is not waiting for input")?;
+    si.write_all(format!("{text}\n").as_bytes()).and_then(|_| si.flush()).map_err(|e| e.to_string())
 }
 
 /// the fixed file a ComPython object in PowerFactory runs: <data>/scripts/pm_pf_run.py

@@ -94,6 +94,13 @@ You define a block yourself: **name, icon, description**, **parameters** (text, 
 #### Intermediate results – what exists after each block
 After a run in the **▶ Run** tab (with **🔍 Intermediate results** on) every block shows below itself what it produced: a **table** (first rows and columns), a **list** (first items) or a **number / text**. You see exactly where the data went wrong – even if the script crashed halfway (the blocks that got to run are shown). A loop shows its last iteration and the number of repeats. Long tables are only a sample (8 rows, 30 columns). **✕ Hide intermediate results** removes them.
 
+#### ⏭ Step by step – the script stops after every block
+In the **▶ Run** tab, next to **▶ Run here**, there is **⏭ Step by step**. The script starts and **stops after every top-level block** (a loop or a condition counts as one block – it stops after it). The block it stopped after is highlighted on the left and shows what it produced (table, list, number); what was printed is in the log. The panel in the tab says which block is done and which one comes next:
+- **⏭ Next step** – runs the next block (the last step is called **✓ Finish**),
+- **⏩ Run to the end** – the rest runs without stopping,
+- **⏹ Stop** – the script ends.
+Use it when the result is wrong and you want to find the block where the data went wrong. A block that is running cannot be cancelled halfway – Stop ends the whole script. PowerFactory scripts (runtime ⚡) do not run step by step.
+
 #### Describe what you want (no AI, no internet)
 On the empty page type what you need in Slovak or English – e.g. *"merge all csv of a folder and draw a chart"* – and **Suggest** builds a chain of blocks from keywords (folder, csv / excel, merge, filter, sort, maximum / minimum / average / sum / count, chart, report, save, PowerFactory). You see the suggestion as a list of steps; **Use the suggestion** inserts it and you edit it like any other script. It knows nothing beyond these words – then it tells you which words to try.
 

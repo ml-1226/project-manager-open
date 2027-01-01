@@ -38,6 +38,7 @@
 .bk-card::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c); }
 .bk-card:hover { box-shadow: var(--bk-sh); }
 .bk-card.active { border-color: color-mix(in srgb, var(--c) 60%, var(--border)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent), var(--bk-sh); }
+.bk-card.paused { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent), var(--bk-sh); }
 .bk-card.warn { border-color: color-mix(in srgb, var(--soon) 55%, var(--border)); }
 .bk-card.over-before { box-shadow: 0 -3px 0 var(--accent), var(--bk-sh); }
 .bk-card.over-after { box-shadow: 0 3px 0 var(--accent), var(--bk-sh); }
@@ -225,3 +226,8 @@
 .bk-chg-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .bk-chg-list li { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
 .bk-chg-list s { opacity: .6; }
+/* step-by-step run */
+.bk-stepbar { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: var(--bk-r); background: color-mix(in srgb, var(--accent) 8%, var(--card, transparent)); }
+.bk-stepbar p { margin: 0; font-size: 12.5px; }
+.bk-stepbar-t { font-size: 13px; }
+.bk-stepbar-n { color: var(--muted); }
