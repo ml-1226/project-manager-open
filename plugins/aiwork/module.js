@@ -2,6 +2,7 @@
 // meeting notes → proposed tasks, a weekly report. Optional (nothing appears when the AI is off), local, and it never changes anything by itself:
 // answers are text, proposed tasks are created only after a click. Pure parts (facts, prompts, checks) are in logic.js (tests/aiwork.test.js).
 import { SUM_MIN, SUM_MAX_PARTS, direction, hashText, plainLen, pruneSums, sumState, summarize, translate, warnCount } from "./text.js";
+import { ALL, sideProject, followUp, pushTurn, turnText } from "./side.js";
 import { buildFacts, pickFacts, askPrompt, parseAsk, dayFacts, briefPrompt, cleanText, groundBrief, chunkText, findDates, tasksPrompt, parseTasks, dedupeTasks, isMine, reportData, reportMarkdown, reportPrompt, isoOf, tidyPrompt, cleanTidy, tableHeader, checkTidy, notifyText } from "./logic.js";
 
 export default sdk => {
@@ -107,6 +108,28 @@ export default sdk => {
   const TAB = { input: "inputs", comment: "comments", note: "notes", rfi: "", sticky: "", milestone: "", hours: "", project: "", meeting: "", deadline: "", mail: "" };
   const ICON = { task: "☑", input: "📥", comment: "💬", rfi: "❓", mail: "✉", meeting: "📅", milestone: "◆", note: "📝", sticky: "📌", change: "🕘", hours: "⏱", project: "📁", deadline: "⏰" };
 
+  /** one question about the data (the page and the side panel share it): { picked, none } | { picked, ans, err } */
+  async function runAsk({ data, projectId, question, ready }) {
+    const [notes, changes] = await Promise.all([loadNotes(data, projectId), loadChanges()]);
+    const facts = buildFacts(data, { projectId, notes, changes, today: todayIso(), lang: lang() });
+    const picked = pickFacts(question, facts, sdk.text);
+    if (!picked.length) return { picked, none: true };
+    let ans = null, err = "";
+    if (ready) {
+      try {
+        const p = askPrompt(question, picked, { lang: lang(), project: data.projects.find(x => x.id === projectId)?.name || "" });
+        ans = parseAsk(await askAi({ ...p, maxTokens: 360 }), picked, json);
+        if (!ans) err = t("awNoAnswer");
+      } catch (e) { err = t("aiErr", { msg: errMsg(e) }); }
+    }
+    return { picked, ans, err };
+  }
+  const openFact = (f, data, actions) => {
+    const tk = f.kind === "task" || f.kind === "change" ? (data.tasks || []).find(x => x.id === f.id) : null;
+    if (tk) return actions.editTask(tk);
+    if (f.pid) actions.go({ view: "project", projectId: f.pid, ...(TAB[f.kind] ? { tab: TAB[f.kind] } : {}) });
+  };
+
   function Ask({ data, actions, projectId, ready }) {
     const [q, setQ] = useState("");
     const [busy, setBusy] = useState(false), [res, setRes] = useState(null);
@@ -114,28 +137,10 @@ export default sdk => {
       const question = (text ?? q).trim();
       if (!question || busy) return;
       setQ(question); setBusy(true); setRes(null);
-      try {
-        const [notes, changes] = await Promise.all([loadNotes(data, projectId), loadChanges()]);
-        const facts = buildFacts(data, { projectId, notes, changes, today: todayIso(), lang: lang() });
-        const picked = pickFacts(question, facts, sdk.text);
-        if (!picked.length) { setRes({ picked, none: true }); setBusy(false); return; }
-        let ans = null, err = "";
-        if (ready) {
-          try {
-            const p = askPrompt(question, picked, { lang: lang(), project: data.projects.find(x => x.id === projectId)?.name || "" });
-            ans = parseAsk(await askAi({ ...p, maxTokens: 360 }), picked, json);
-            if (!ans) err = t("awNoAnswer");
-          } catch (e) { err = t("aiErr", { msg: errMsg(e) }); }
-        }
-        setRes({ picked, ans, err });
-      } catch (e) { setRes({ picked: [], err: t("aiErr", { msg: errMsg(e) }) }); }
+      try { setRes(await runAsk({ data, projectId, question, ready })); } catch (e) { setRes({ picked: [], err: t("aiErr", { msg: errMsg(e) }) }); }
       setBusy(false);
     };
-    const open = f => {
-      const tk = f.kind === "task" || f.kind === "change" ? (data.tasks || []).find(x => x.id === f.id) : null;
-      if (tk) return actions.editTask(tk);
-      if (f.pid) actions.go({ view: "project", projectId: f.pid, ...(TAB[f.kind] ? { tab: TAB[f.kind] } : {}) });
-    };
+    const open = f => openFact(f, data, actions);
     const shown = res ? (res.ans?.sources?.length ? res.ans.sources.map(n => res.picked.find(f => f.n === n)).filter(Boolean) : res.picked.slice(0, 6)) : [];
     const examples = [t("awEx1"), t("awEx2"), t("awEx3"), t("awEx4")];
     return html`<div className="aw-ask">
@@ -474,6 +479,108 @@ export default sdk => {
       <small className="muted">${t("awSetHelp")}</small></section>`;
   }
 
+  // ---------- side panel: ask about the open project from any page ----------
+  // Docked on the right (like the task panel) in a wide window, floating over the page in a narrow one. Follows the project page that is open
+  // (or the last one seen; a pin in the header keeps one project / all projects). Same facts, same checks and same limits as the page "Ask".
+  const turns = new Map(); // project id ("" = all) → [{ q, answer, found, sources: [text], facts: [fact], err }] – kept while the app runs, not saved
+  let lastProject = "";
+  const SIDE_KEY = "aiwork-side";
+  const sideToggle = v => dispatchEvent(new CustomEvent("aiwork-side", { detail: v }));
+  const sideWide = () => typeof innerWidth === "number" && innerWidth >= 1280 && !document.documentElement.classList.contains("has-ix");
+
+  function SidePanel({ data, actions }) {
+    const { usePref } = sdk.ui;
+    const [open, setOpen] = usePref(SIDE_KEY, false);
+    const [pin, setPin] = useState("");
+    const [q, setQ] = useState(""), [busy, setBusy] = useState(false);
+    const [, bump] = useState(0);
+    const [wide, setWide] = useState(sideWide());
+    const ready = useReady();
+    const end = useRef(null), input = useRef(null);
+    const route = actions.route?.() || {};
+    if (route.view === "project" && data.projects.some(p => p.id === route.projectId)) lastProject = route.projectId;
+    const cur = sideProject(route, data.projects, { pin, last: lastProject });
+    const list = turns.get(cur.id) || [];
+    const project = data.projects.find(p => p.id === cur.id);
+
+    useEffect(() => { const f = e => setOpen(e.detail === undefined || e.detail === "toggle" ? !open : !!e.detail); addEventListener("aiwork-side", f); return () => removeEventListener("aiwork-side", f); }, [open]);
+    useEffect(() => {
+      const r = () => setWide(sideWide());
+      addEventListener("resize", r);
+      const mo = new MutationObserver(r); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+      return () => { removeEventListener("resize", r); mo.disconnect(); };
+    }, []);
+    // makes room for the other floating widgets (calculator, cat, reminders) while docked
+    useEffect(() => { document.documentElement.classList.toggle("has-aiside", open && wide); return () => document.documentElement.classList.remove("has-aiside"); }, [open, wide]);
+    useEffect(() => { if (open) { input.current?.focus(); } }, [open, cur.id]);
+    useEffect(() => { end.current?.scrollIntoView?.({ block: "end" }); }, [list.length, busy, open]);
+    useEffect(() => {
+      if (!open) return;
+      const k = e => { if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".overlay, .menu-pop, .dlg") && !document.querySelector(".inspector")) setOpen(false); };
+      addEventListener("keydown", k);
+      return () => removeEventListener("keydown", k);
+    }, [open]);
+
+    const ask = async text => {
+      const question = (text ?? q).trim();
+      if (!question || busy) return;
+      const id = cur.id;
+      const prev = (turns.get(id) || []).slice(-1)[0]?.q || "";
+      setQ(""); setBusy(true);
+      let turn;
+      try {
+        const r = await runAsk({ data, projectId: id, question: followUp(question, prev), ready });
+        const shown = r.ans?.sources?.length ? r.ans.sources.map(n => r.picked.find(f => f.n === n)).filter(Boolean) : r.picked.slice(0, 5);
+        turn = { q: question, answer: r.ans?.answer || "", found: r.ans ? r.ans.found : true, none: !!r.none, err: r.err || "", facts: shown, sources: shown.map(f => f.text), grounded: !!r.ans };
+      } catch (e) { turn = { q: question, answer: "", found: true, err: t("aiErr", { msg: errMsg(e) }), facts: [], sources: [] }; }
+      turns.set(id, pushTurn(turns.get(id) || [], turn));
+      setBusy(false); bump(n => n + 1);
+    };
+    const clear = () => { turns.delete(cur.id); bump(n => n + 1); };
+    const copy = async turn => { try { await navigator.clipboard.writeText(turnText(turn, lang())); actions.toast("✓ " + t("awCopied")); } catch { actions.toast(t("awCopyFail")); } };
+
+    if (!open) return html`<button className="aw-side-tab" title=${t("awSideOpen") + " (Ctrl+Shift+A)"} aria-label=${t("awSideOpen")} onClick=${() => setOpen(true)}><span>✨</span></button>`;
+    const examples = [t("awEx1"), t("awEx2"), t("awEx3"), t("awEx4")];
+    return html`<aside className=${"aw-side" + (wide ? "" : " float")} aria-label=${t("awSideT")}>
+      <header className="aw-side-h">
+        <b>✨ ${t("awSideT")}</b><span className="sp"></span>
+        ${list.length > 0 && html`<button className="ghost sm" title=${t("awSideClear")} onClick=${clear}>🧹</button>`}
+        <button className="ghost sm" title=${t("close") + " (Esc)"} onClick=${() => setOpen(false)}>✕</button>
+      </header>
+      <div className="aw-side-ctx">
+        <label className="aw-lab">${t("awSideAbout")}
+          <select value=${pin === ALL ? ALL : pin || ""} onChange=${e => setPin(e.target.value)}>
+            <option value="">${cur.follow ? t("awSideFollow") + (project ? ": " + project.name : "") : t("awSideFollow")}</option>
+            <option value=${ALL}>${t("awAllProjects")}</option>
+            ${data.projects.filter(p => p.status !== "done").map(p => html`<option key=${p.id} value=${p.id}>${p.name}</option>`)}
+          </select></label>
+      </div>
+      <div className="aw-side-log">
+        ${!list.length && !busy && html`<div className="aw-side-empty">
+          <p className="muted">${project ? t("awSideHelpP", { n: project.name }) : t("awSideHelpAll")}</p>
+          <div className="aw-ex">${examples.map(x => html`<button key=${x} className="chip" onClick=${() => ask(x)}>${x}</button>`)}</div>
+          ${ready === false && html`<${Off} />`}</div>`}
+        ${list.map((turn, i) => html`<div key=${i} className="aw-turn">
+          <p className="aw-me">${turn.q}</p>
+          ${turn.none ? html`<p className="muted">${t("awNoFacts")}</p>`
+            : turn.answer ? html`<div className=${"aw-answer" + (turn.found ? "" : " nf")}><p className="aw-text">${turn.answer}</p><small className="muted">${t("awNote")}</small></div>` : null}
+          ${turn.err && html`<p className="late">${turn.err}</p>`}
+          ${turn.facts.length > 0 && html`<details className="aw-src" open=${!turn.grounded}><summary>${turn.grounded ? t("awSources") : t("awFound")} (${turn.facts.length})</summary>
+            <div className="rows">${turn.facts.map(f => html`<div key=${f.n} className=${"row aw-fact" + (f.pid || f.kind === "task" ? " click" : "")} onClick=${() => openFact(f, data, actions)}>
+              <span className="aw-ic">${ICON[f.kind] || "•"}</span><div className="row-tx"><span className="aw-ft">${f.text}</span></div></div>`)}</div></details>`}
+          ${(turn.answer || turn.facts.length > 0) && html`<div className="aw-side-act"><button className="ghost sm" onClick=${() => copy(turn)}>⧉ ${t("awCopy")}</button></div>`}
+        </div>`)}
+        ${busy && html`<${Busy} text=${t("awThinking")} />`}
+        <div ref=${end}></div>
+      </div>
+      <form className="aw-side-f" onSubmit=${e => { e.preventDefault(); ask(); }}>
+        <textarea ref=${input} rows="2" value=${q} placeholder=${t("awQPh")} disabled=${busy}
+          onChange=${e => setQ(e.target.value)} onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(); } }}></textarea>
+        <button className="primary" disabled=${busy || !q.trim()}>${ready ? "✨ " + t("awAskBtn") : "🔎 " + t("awFind")}</button>
+      </form>
+    </aside>`;
+  }
+
   // ---------- the page (also a project tab) ----------
   let wantTab = null;
   const TABS = [["ask", "awTabAsk"], ["min", "awTabMin"], ["rep", "awTabRep"], ["tidy", "awTabTidy"], ["tr", "awTabTr"]];
@@ -507,10 +614,13 @@ export default sdk => {
     nav: { section: "tools", order: 45, icon: ICON_NAV, label: "awTitle", desc: "awDesc", view: Workspace },
     projectTab: { order: 62, more: true, id: "aiwork", label: () => "✨ " + t("awTabAsk"), view: ({ data, actions, project }) => html`<${Workspace} data=${data} actions=${actions} project=${project} />` },
     today: [{ order: 3, view: Brief }],
+    floating: [{ order: 30, view: SidePanel }],
+    keys: [{ key: "a", ctrl: true, shift: true, label: "awSideT", run: () => sideToggle("toggle") }],
     textTools: [{ order: 20, slot: "note", view: TextTools }, { order: 20, slot: "mail", view: TextTools }],
     settings: [{ order: 97, view: AutoSettings }, { order: 98, view: TextSettings }],
     morningAsync: morningBrief,
     commands: a => [
+      { id: "aw-side", icon: "✨", label: t("awCmdSide"), keys: "ai side panel assistant ask project panel asistent bočný panel opýtať sa", run: () => sideToggle("toggle") },
       { id: "aw-ask", icon: "✨", label: t("awCmdAsk"), keys: "ai ask question project otázka opýtať sa spýtaj sa projekt asistent", run: () => open("ask")(a) },
       { id: "aw-min", icon: "📝", label: t("awCmdMin"), keys: "ai meeting notes minutes tasks zápis porada úlohy", run: () => open("min")(a) },
       { id: "aw-tidy", icon: "🧹", label: t("awCmdTidy"), keys: "ai tidy note poznámka upratať zoznam tabuľka clean", run: () => open("tidy")(a) },
@@ -518,7 +628,9 @@ export default sdk => {
       { id: "aw-rep", icon: "📋", label: t("awCmdRep"), keys: "ai weekly report týždenný report hodiny", run: () => open("rep")(a) },
     ],
     i18n: {
-      sk: { awTitle: "AI v práci", awDesc: "Opýtaj sa projektu, zápis z porady na úlohy, týždenný report, upratanie poznámky", awTabAsk: "Spýtaj sa", awCmdTidy: "Upratať poznámku (AI)", awTabTidy: "Upratať poznámku", awPasteOwn: "– vlastný text –", awTidyAs: "Spraviť z toho", awTidy_auto: "Prehľadný text", awTidy_list: "Zoznam", awTidy_table: "Tabuľku", awTidyPh: "Chaotická poznámka…", awTidyBtn: "Upratať", awTidyBusy: "AI upratuje poznámku…",
+      sk: { awSideT: "AI asistent", awSideOpen: "Opýtať sa AI na projekt", awSideClear: "Vymazať rozhovor", awSideAbout: "Pýtaš sa na", awSideFollow: "Otvorený projekt", awCmdSide: "AI asistent – bočný panel (Ctrl+Shift+A)",
+        awSideHelpP: "Opýtaj sa čokoľvek o projekte „{n}“ – nemusíš prepínať stránky. Panel číta úlohy, vstupy, komentáre, poznámky a históriu zmien.", awSideHelpAll: "Opýtaj sa čokoľvek o svojich projektoch – nemusíš prepínať stránky. Vyber projekt hore, ak chceš pýtať len jeden.",
+        awTitle: "AI v práci", awDesc: "Opýtaj sa projektu, zápis z porady na úlohy, týždenný report, upratanie poznámky", awTabAsk: "Spýtaj sa", awCmdTidy: "Upratať poznámku (AI)", awTabTidy: "Upratať poznámku", awPasteOwn: "– vlastný text –", awTidyAs: "Spraviť z toho", awTidy_auto: "Prehľadný text", awTidy_list: "Zoznam", awTidy_table: "Tabuľku", awTidyPh: "Chaotická poznámka…", awTidyBtn: "Upratať", awTidyBusy: "AI upratuje poznámku…",
         awTidyHelp: "AI zo zle čitateľnej poznámky spraví prehľadný zoznam alebo tabuľku. Dostaneš návrh – poznámka sa zmení až po tvojom kliku a stará verzia ostane v Histórii zmien.", awTidyProposal: "Návrh", awTidyMissing: "V návrhu chýbajú čísla z originálu: {n}.", awTidyAdded: "Pribudli čísla, ktoré v origináli nie sú: {n}.",
         awTidyReplace: "Nahradiť poznámku", awTidyReplaceQ: "Nahradiť text poznámky „{n}“ návrhom? Pôvodný text ostane v Histórii zmien.", awTidyDone: "Poznámka upratená", awTidyNewBtn: "Uložiť ako novú poznámku", awTidyNewDone: "Nová poznámka uložená", awTidyNew: "Poznámka", awTidyTidy: "upratané", awTidyNote: "Návrh môžeš ešte upraviť.", awDiscard: "Zahodiť", awTabMin: "Zápis → úlohy", awTabRep: "Týždenný report", awAllProjects: "Všetky projekty", awAllActive: "Všetky aktívne",
         awCmdAsk: "Spýtaj sa projektu (AI)", awCmdMin: "Úlohy zo zápisu z porady (AI)", awCmdRep: "Týždenný report (AI)",
@@ -536,7 +648,9 @@ export default sdk => {
         awSumT: "Zhrnutie (AI)", awSumBtn: "Zhrnúť", awSumBusy: "AI zhŕňa…", awSumNone: "AI nenapísala použiteľné zhrnutie – skús ↻.", awSumStale: "text sa zmenil – ↻ pre nové zhrnutie",
         awSumNote: "Zhrnutie malého lokálneho modelu – originál ostáva nezmenený, dôležité údaje si skontroluj.", awSumCut: "Zhrnutá je len prvá časť dlhého textu.", awSumDropped: "Vety s číslami, ktoré v texte nie sú, boli vynechané ({n}).",
         awSetT: "Preklad a zhrnutie (AI)", awSetAuto: "Dlhú poznámku alebo e-mail zhrnúť automaticky (do pár viet, pod textom)", awSetMin: "Automaticky od dĺžky (znakov; e-mail od polovice)", awSetHelp: "Zhrnutie sa vytvorí raz, keď prestaneš písať, a uloží sa k poznámke; pri väčšej zmene textu sa urobí nové. Beží lokálne, originál sa nemení. E-mail sa nikam neukladá." },
-      en: { awTitle: "AI at work", awDesc: "Ask the project, meeting notes to tasks, weekly report, tidy a note", awTabAsk: "Ask", awCmdTidy: "Tidy up a note (AI)", awTabTidy: "Tidy a note", awPasteOwn: "– my own text –", awTidyAs: "Turn it into", awTidy_auto: "Clear text", awTidy_list: "A list", awTidy_table: "A table", awTidyPh: "A messy note…", awTidyBtn: "Tidy up", awTidyBusy: "The AI is tidying the note…",
+      en: { awSideT: "AI assistant", awSideOpen: "Ask the AI about the project", awSideClear: "Clear the conversation", awSideAbout: "Asking about", awSideFollow: "Open project", awCmdSide: "AI assistant – side panel (Ctrl+Shift+A)",
+        awSideHelpP: "Ask anything about the project “{n}” – no need to switch pages. The panel reads tasks, inputs, comments, notes and the change history.", awSideHelpAll: "Ask anything about your projects – no need to switch pages. Pick a project above to ask about one only.",
+        awTitle: "AI at work", awDesc: "Ask the project, meeting notes to tasks, weekly report, tidy a note", awTabAsk: "Ask", awCmdTidy: "Tidy up a note (AI)", awTabTidy: "Tidy a note", awPasteOwn: "– my own text –", awTidyAs: "Turn it into", awTidy_auto: "Clear text", awTidy_list: "A list", awTidy_table: "A table", awTidyPh: "A messy note…", awTidyBtn: "Tidy up", awTidyBusy: "The AI is tidying the note…",
         awTidyHelp: "The AI turns a hard-to-read note into a clear list or table. You get a proposal – the note changes only after your click and the old version stays in the Change history.", awTidyProposal: "Proposal", awTidyMissing: "Numbers of the original missing in the proposal: {n}.", awTidyAdded: "Numbers that are not in the original: {n}.",
         awTidyReplace: "Replace the note", awTidyReplaceQ: "Replace the text of the note “{n}” with the proposal? The original stays in the Change history.", awTidyDone: "Note tidied", awTidyNewBtn: "Save as a new note", awTidyNewDone: "New note saved", awTidyNew: "Note", awTidyTidy: "tidied", awTidyNote: "You can still edit the proposal.", awDiscard: "Discard", awTabMin: "Notes → tasks", awTabRep: "Weekly report", awAllProjects: "All projects", awAllActive: "All active",
         awCmdAsk: "Ask the project (AI)", awCmdMin: "Tasks from meeting notes (AI)", awCmdRep: "Weekly report (AI)",
@@ -580,6 +694,21 @@ export default sdk => {
 .tt .aw-answer { margin: 0; padding: 9px 12px; } .tt-h { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-bottom: 4px; } .tt-h .sp { flex: 1; }
 .tt-sum.stale .aw-text { opacity: .65; } .tt .aw-text { margin: 0 0 4px; } .tt-out { width: 100%; max-height: 220px; box-sizing: border-box; margin: 4px 0; } .tt-tr small, .tt-sum small { display: block; }
 .aw-tr textarea { width: 100%; } .aw-tr .tt { border: 0; padding: 0; background: none; max-height: none; overflow: visible; }
-@media (max-width: 760px) { .aw-q { flex-wrap: wrap; } }`,
+@media (max-width: 760px) { .aw-q { flex-wrap: wrap; } }
+.aw-side-tab { position: fixed; right: 0; top: 46%; z-index: 58; width: 28px; height: 56px; padding: 0; border-radius: 12px 0 0 12px; background: var(--card); border: 1px solid var(--border); border-right: 0; box-shadow: 0 4px 14px rgba(0,0,0,.18); opacity: .55; transition: opacity .15s, width .15s; cursor: pointer; }
+.aw-side-tab:hover, .aw-side-tab:focus-visible { opacity: 1; width: 36px; border-color: var(--accent); }
+html.has-ix .aw-side-tab { margin-right: var(--ix-w); }
+.aw-side { flex: 0 0 clamp(320px, 26vw, 400px); width: clamp(320px, 26vw, 400px); min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--card); border-left: 1px solid var(--border); animation: ixIn .18s ease-out backwards; }
+.aw-side.float { position: fixed; z-index: 60; right: 0; top: 0; bottom: 0; width: min(400px, 94vw); box-shadow: -12px 0 32px rgba(0,0,0,.28); }
+@media (prefers-reduced-motion: reduce) { .aw-side { animation: none; } }
+.aw-side-h { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--border); flex: none; } .aw-side-h .sp { flex: 1; }
+.aw-side-ctx { padding: 8px 12px; border-bottom: 1px solid var(--border); flex: none; } .aw-side-ctx select { width: 100%; }
+.aw-side-log { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px; display: grid; gap: 14px; align-content: start; }
+.aw-turn { display: grid; gap: 8px; } .aw-me { margin: 0; justify-self: end; max-width: 92%; padding: 7px 11px; border-radius: 12px 12px 3px 12px; background: var(--accent); color: #fff; font-size: 13px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.aw-side .aw-answer { overflow-wrap: anywhere; } .aw-side .aw-src { margin-top: 0; } .aw-side .aw-src summary { font-weight: 600; } .aw-side .rows { margin-top: 6px; }
+.aw-side-act { display: flex; justify-content: flex-end; }
+.aw-side-f { display: grid; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--border); flex: none; } .aw-side-f textarea { width: 100%; box-sizing: border-box; resize: none; }
+html.has-aiside .sticky-cat, html.has-aiside .clc-fab, html.has-aiside .rem-stack { margin-right: clamp(320px, 26vw, 400px); }
+html.has-aiside.has-ix .sticky-cat, html.has-aiside.has-ix .clc-fab, html.has-aiside.has-ix .rem-stack { margin-right: calc(var(--ix-w) + clamp(320px, 26vw, 400px)); }`,
   };
 };
