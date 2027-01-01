@@ -3,6 +3,15 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Reliability pass (no new features).**
+  - **Locked files no longer cost data.** On Windows OneDrive, antivirus or the indexer can hold a data file for a moment. Before, a file that could not be read looked empty and the next save replaced it with just the new record; a note that could not be read opened as empty text. Now reads and the final rename are retried a few times, and if the file is still locked the save is **refused** (nothing is overwritten) and the text opens as an error instead of an empty note.
+  - **Failed saves are visible.** Saving a record, note, document or setting that fails (disk full, locked file, folder gone) shows "Saving failed: …" instead of being lost silently.
+  - **config.json is written atomically** (with a `.bak` copy); a damaged one is kept as `config.json.corrupt` and the last good copy is used – before, an empty config (power cut while writing) made the app forget the data folder and the Thunderbird pairing. Pasted / imported images are written atomically too.
+  - One failed command can no longer lock up the whole backend (a panic under a lock); backup names with `:` are refused (`C:` would have meant "the current folder on C:").
+  - **Formulas:** names like `constructor`, text values and overflow (`1e308*10`) now give an empty value instead of `NaN` / `Infinity`. *Typical next step*: "today" for waiting inputs uses the local date (it was UTC: wrong between midnight and 2:00 in summer).
+  - Tests: unreadable file, atomic binary write, formula edge cases.
+
 ## 1.6.0 – 2026-12-25
 - **Design pass 3 (no new features).** Page titles are plain text on every page (the side menu already shows the icon – before, half of the pages had an icon in the title and half did not); the page starts
   right under the hub tabs (no extra gap); the right-hand controls of a toolbar (Hours, Calendar) move together to a second row at the right edge in a narrow window instead of breaking up; the cat and the

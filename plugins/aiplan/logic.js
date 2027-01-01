@@ -180,7 +180,7 @@ export function nextSteps(data, project, text, { templates = [], today, dismisse
     out.sort((a, b) => rank(a) - rank(b));
   }
   // inputs that are waited for
-  const day = today || new Date().toISOString().slice(0, 10);
+  const day = today || (() => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`; })();
   for (const i of data.inputs || []) {
     if (i.projectId !== project.id || !["missing", "requested"].includes(i.status)) continue;
     const wait = i.requested ? daysBetween(i.requested, day) : 0, late = i.due && i.due < day ? daysBetween(i.due, day) : 0;
