@@ -6,8 +6,17 @@ const pm = () => window.pm;
 let onWrite = null;
 /** called by the app shell: what to do after a write – gets { col } or { doc } (reload just that) */
 export const setOnWrite = f => { onWrite = f; };
+let onFail = null;
+/** called by the app shell: a write failed (disk full, file locked by OneDrive …) – shown to the user instead of silently lost */
+export const setOnFail = f => { onFail = f; };
 // which(…args) tells what changed: a collection, a document, or nothing the loaded data contains (per-record files)
-const w = (fn, which = col => ({ col })) => async (...a) => { const r = await fn(...a); const h = which(...a); if (h) onWrite?.(h); return r; };
+const w = (fn, which = col => ({ col })) => async (...a) => {
+  let r;
+  try { r = await fn(...a); } catch (e) { try { onFail?.(e); } catch { /* the message must never hide the error */ } throw e; }
+  const h = which(...a);
+  if (h) onWrite?.(h);
+  return r;
+};
 const doc = name => ({ doc: name });
 const none = () => null;
 // the trash module (modules/trash) is told what is about to be deleted, so it can keep a copy for 30 days + Undo

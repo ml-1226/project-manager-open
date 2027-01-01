@@ -242,3 +242,13 @@ test("repeating tasks: monthly step keeps the last day of a short month", () => 
   assert.equal(nextDue("2026-12-11", "workday"), "2026-12-14");
   assert.equal(nextDue("", "day", "2026-12-31"), "2027-01-01");
 });
+
+import { parse as _parse, evaluate as _evaluate } from "../src/core/expr.js";
+test("expr: names of Object.prototype and text are empty values, overflow is empty, never NaN / Infinity", () => {
+  const ev = (s, v = {}) => _evaluate(_parse(s), v);
+  assert.equal(ev("constructor"), null);
+  assert.equal(ev("__proto__ + 1"), null);
+  assert.equal(ev("a + 1", { a: "abc" }), null);
+  assert.equal(ev("a * 10", { a: 1e308 }), null);
+  assert.equal(ev("a + 1", { a: "2" }), 3);
+});
