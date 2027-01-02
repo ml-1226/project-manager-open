@@ -1,6 +1,9 @@
 ## Tasks
 
-- **Quick task** (`Ctrl+N` or the button in the left panel) – title, project, due date.
+- **Quick add** (`Ctrl+N`, the button in the left panel or the global shortcut from Settings, also outside the app) – one window for a **task, a note and hours**. Switch the kind with **Tab** (or `Alt+1/2/3`, or click on top); Enter saves, `Ctrl+Enter` saves and keeps the window open for the next entry. Also via Ctrl+K: “Quick note”, “Quick log hours”.
+  - **Task:** `Send G99 forms #bess !2 tomorrow` – title, `#project`, `!` priority, due date (tomorrow, friday, `@mon`, 15.1., `+3d`).
+  - **Note:** `DNO meeting: they want Q(U) curves by Friday #bess` – the text before the colon (or the first line) is the title, the rest the content; `Shift+Enter` = new line. The note lands in the project's Notes at once (the toast has “Open”).
+  - **Hours:** `1.5h #bess model review yesterday` – hours (`1.5`, `1:30`, `90min`), `#project`, day (today, yesterday, `-2d`, `3.1.`), the rest is the description; the **➕ Extra work** button logs extra work (add the CR number later in Hours). The Note / Hours cards show only while the Notes / Time tracking modules are on.
 - Page **Tasks** – kanban (To do / Doing / Waiting / Done) across all projects, project filter. Drag a card to another column.
 - A task can have a **checklist** (sub-items with progress), due date, estimate (h), reminder, note and a link to a Thunderbird mail (✉).
 - Tasks with a due date show on the **Timeline**, in the calendar and in the reminders (“tasks today”).

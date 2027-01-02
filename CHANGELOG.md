@@ -20,6 +20,9 @@ The app checks the latest Release (Settings → Updates).
 - **🧭 First-launch guide** (module `welcome`, no Rust). On the very first start a short guide replaces the plain welcome cards: **1 data folder** (shows where the data lives and whether it is synchronised; choosing another folder only switches to it – nothing is copied or overwritten, data from another PC opens at once),
   **2 look** (language, light / dark, colour theme, layout – every change is live and saved), **3 first project** (name, client, first task + due date, or pick a study template), **4 done** (Ctrl+K, `?`, Settings, the old short tour). Every step can be skipped.
   Again any time: Ctrl+K → *Initial setup*. New generic manifest key `firstRun` (core/registry.js) – the guide of a module replaces the first-start tour; without the module the old tour is shown. Tests: `tests/welcome.test.js`.
+- **Quick add for a task, a note and hours** (Ctrl+N, the left-panel button or the global shortcut): the quick-task window now has three kinds – **Task / Note / Hours**. Tab (or Alt+1/2/3) switches; the text is
+  understood while you type: `Note title: text #project` (first line or text before the colon = title), `1,5h #project review yesterday` (hours `1,5` / `1:30` / `90min`, day today / yesterday / `-2d` / `3.1.`, ➕ Extra work toggle).
+  Ctrl+Enter saves and keeps the window open. Ctrl+K gets "Quick note" and "Quick log hours". Note / Hours appear only when those modules are on. No new shortcut (nothing clashes with the shortcut unification).
 
 ## 1.7.0 – 2027-01-01
 - **New script editor look** (block builder, no data or feature changes): each block in the colour of its category (solid icon tile, tinted header, coloured rail, category name above the title), description moved under the

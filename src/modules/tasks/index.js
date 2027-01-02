@@ -69,11 +69,16 @@ export default {
     },
     // an existing task opens in the docked panel (wide windows, Tasks → ◨ Panel), a new one in the modal window
     editTask: task => (task?.id && panelOn() ? openInspector(task.id) : ctx.open("taskEdit", { task })),
-    quickAdd: () => {
+    // one window for a task, a note and hours; mode = "task" | "note" | "hours" (onClick passes an event → ignored)
+    quickAdd: mode => {
       const r = ctx.route();
-      ctx.open("quickAdd", { defaultProject: r.view === "project" ? r.projectId : "" });
+      ctx.open("quickAdd", { defaultProject: r.view === "project" ? r.projectId : "", mode: typeof mode === "string" ? mode : "task" });
     },
   }),
+  commands: a => [
+    !(a.data().settings?.modulesOff || []).includes("notes") && { id: "qa-note", icon: "📝", label: t("cmdQuickNote"), keys: "note poznámka quick rýchla zapísať", run: () => a.quickAdd("note") },
+    a.logTime && { id: "qa-hours", icon: "⏱", label: t("cmdQuickHours"), keys: "hours hodiny quick rýchlo zapísať log", run: () => a.quickAdd("hours") },
+  ].filter(Boolean),
   keys: [{ key: "n", ctrl: true, label: "cmdNewTask", run: a => a.quickAdd() }],
   events: { "quick-add": a => a.quickAdd() },
   search: (d, q) => {

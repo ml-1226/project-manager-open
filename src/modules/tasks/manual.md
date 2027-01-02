@@ -1,6 +1,9 @@
 ## Úlohy
 
-- **Rýchla úloha** (`Ctrl+N` alebo tlačidlo v ľavom paneli) – názov, projekt, termín.
+- **Rýchle pridanie** (`Ctrl+N`, tlačidlo v ľavom paneli alebo globálna skratka z Nastavení, aj mimo aplikácie) – jedno okno na **úlohu, poznámku aj hodiny**. Druh prepneš klávesom **Tab** (alebo `Alt+1/2/3`, alebo klikom navrchu); Enter uloží, `Ctrl+Enter` uloží a nechá okno otvorené na ďalší záznam. Aj cez Ctrl+K: „Rýchla poznámka“, „Rýchlo zapísať hodiny“.
+  - **Úloha:** `Poslať G99 formuláre #bess !2 zajtra` – názov, `#projekt`, `!` priorita, termín (zajtra, piatok, `@po`, 15.1., `+3d`).
+  - **Poznámka:** `Stretnutie DNO: chcú Q(U) krivky do piatka #bess` – text pred dvojbodkou (alebo prvý riadok) je názov, zvyšok obsah; `Shift+Enter` = nový riadok. Poznámka je hneď v Poznámkach projektu (toast má „Otvoriť“).
+  - **Hodiny:** `1,5h #bess review modelu včera` – hodiny (`1,5`, `1:30`, `90min`), `#projekt`, deň (dnes, včera, predvčerom, `-2d`, `3.1.`), zvyšok je popis; tlačidlo **➕ Extra práca** zapíše extra prácu (CR doplníš neskôr v Hodinách). Karty Poznámka / Hodiny sa ukážu, len ak sú zapnuté moduly Poznámky / Evidencia hodín.
 - Stránka **Úlohy** – kanban (Treba urobiť / Robím / Čakám / Hotovo) cez všetky projekty, filter podľa projektu. Kartu presunieš ťahaním do iného stĺpca.
 - Úloha môže mať **checklist** (podúlohy s priebehom), termín, poznámku a väzbu na mail z Thunderbirdu (✉).
 - Úlohy s termínom sa zobrazujú na **Časovej osi**, v mini kalendári a v pripomienkach („úlohy na dnes“).
