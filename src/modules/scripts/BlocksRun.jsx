@@ -188,7 +188,7 @@ export default function BlocksRun({ code, name, env, setEnv, actions, empty, blo
                 </div>
               ))}
               {!run && log.some(l => l.t === "err") && <AiExplain key={runAt} code={final} log={log} line={hints[0]?.line} />}
-              {!run && log.some(l => l.t === "ok") && !String(runningArgs.current || "").includes("pip") && <RunSummary key={"s" + runAt} log={log} name={name} keyId="builder" />}
+              {!run && log.some(l => l.t === "ok") && !String(runningArgs.current || "").includes("pip") && <RunSummary key={"s" + runAt} log={log} name={name} keyId="builder" runAt={runAt} outDir={outDir} />}
               <ResultLog log={log} run={run} logRef={logRef} keyId="builder" runAt={runAt} />
             </div>
           ) : <p className="bk-run-idle">▶ {t("bkRunIdle")}</p>}

@@ -4,6 +4,7 @@
 import { api } from "../../core/api.js";
 import { getLang } from "../../core/i18n.js";
 import { summariseRun } from "./summary.js";
+import { loadResultTables } from "./filecheck.js";
 
 export const RUNS = "script-runs";
 export const MAX_RUNS = 10;     // unpinned runs per script; older ones are dropped together with their snapshot
@@ -74,7 +75,9 @@ export function autoSummary(run, scriptId, name, lines) {
     await (sumChain = sumChain.then(async () => {
       let sum = null;
       try {
-        const r = await summariseRun({ ask: ready ? registry.services.aiAsk : null, log: lines, name, lang: getLang(), limitsText: limitsOf(scriptId) });
+        const limitsText = limitsOf(scriptId);
+        const tables = limitsText.trim() && run.snap?.files?.length ? await loadResultTables({ files: run.snap.files }).catch(() => []) : [];   // CSV / Excel results of the run
+        const r = await summariseRun({ ask: ready ? registry.services.aiAsk : null, log: lines, name, lang: getLang(), limitsText, tables });
         if (r.text || r.check) sum = { text: r.text, check: r.check, unknown: r.unknown, at: Date.now() };
       } catch (e) { console.warn("auto summary", e); }
       if (sum || ready) await patchRun(scriptId, run.id, { sum, sumBusy: 0 }).catch(() => {});

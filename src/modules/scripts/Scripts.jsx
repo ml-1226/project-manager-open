@@ -399,7 +399,7 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
           </div>
         ))}
         {!run && log.some(l => l.t === "err") && <AiExplain key={runAt} code={code} log={log} line={hints[0]?.line} />}
-        {!run && log.some(l => l.t === "ok") && <RunSummary key={"s" + runAt} log={log} name={s.file} keyId={s.id} runAt={runAt} />}
+        {!run && log.some(l => l.t === "ok") && <RunSummary key={"s" + runAt} log={log} name={s.file} keyId={s.id} runAt={runAt} outDir={outDir} />}
         <ResultLog log={log} run={run} logRef={logRef} keyId={s.id} runAt={runAt} empty={<span className="muted">{t("scLogEmpty")}</span>} />
       </>,
     },

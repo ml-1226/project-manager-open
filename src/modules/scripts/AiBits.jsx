@@ -8,7 +8,8 @@ import { aiEditPrompt, applyEdit } from "./ai-edit.js";
 import { defsMap } from "./blocks.js";
 import { usePref } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
-import { parseLimits, scanLog, summariseRun, badLines, addLimitLine, LIMIT_PRESETS } from "./summary.js";
+import { parseLimits, scanLog, summariseRun, badLines, addLimitLine, LIMIT_PRESETS, tableFindings, mergeChecks } from "./summary.js";
+import { loadResultTables } from "./filecheck.js";
 import { useRuns } from "./Runs.jsx";
 import { SUM_AUTO } from "./history.js";
 
@@ -99,7 +100,7 @@ export function LogLines({ log, keyId }) {
 /** after a SUCCESSFUL run: optional limits (one per line) → the program checks the values in the log (no AI needed, shown at once);
  *  the short summary of the local AI is made AUTOMATICALLY (switch below): for scripts of the library the run history makes it and stores it
  *  with the run (runAt = start of the run), the builder asks here. The button stays for a missing / switched-off one. Plain text, never executed. */
-export function RunSummary({ log, name, keyId, runAt = 0 }) {
+export function RunSummary({ log, name, keyId, runAt = 0, outDir = "" }) {
   const ready = useAiReady();
   const [text, setText] = usePref("script-limits-" + keyId, "");
   const [auto, setAuto] = usePref(SUM_AUTO, true);
@@ -109,14 +110,25 @@ export function RunSummary({ log, name, keyId, runAt = 0 }) {
   const stored = rec?.sum?.text ? rec.sum : null;
   const stRef = useRef({ busy: false });
   const parsed = useMemo(() => parseLimits(text), [text]);
-  const res = useMemo(() => (parsed.limits.length ? scanLog(log, parsed.limits) : null), [log, parsed]);
+  // CSV / Excel results written by THIS run into the output folder (only when limits exist; a run without a known start time checks none)
+  const [tables, setTables] = useState([]);
+  const hasLimits = parsed.limits.length > 0;
+  useEffect(() => {
+    let off = false;
+    if (!hasLimits || !outDir || !runAt) { setTables([]); return undefined; }
+    loadResultTables({ dir: outDir, since: runAt }).then(x => { if (!off) setTables(x); }).catch(() => {});
+    return () => { off = true; };
+  }, [hasLimits, outDir, runAt]);
+  const res = useMemo(() => (hasLimits ? mergeChecks(scanLog(log, parsed.limits), tables.length ? tableFindings(tables, parsed.limits) : null) : null), [log, parsed, tables, hasLimits]);
   const bad = res ? res.findings.filter(f => !f.ok) : [];
+  const nFile = res ? res.findings.filter(f => f.file).length : 0;
   const go = async () => {
     if (stRef.busy) return;
     stRef.busy = true;
     setSt({ busy: true });
     try {
-      const r = await summariseRun({ ask: registry.services.aiAsk, log, name, lang: getLang(), limitsText: text });
+      const tb = tables.length || !hasLimits || !outDir || !runAt ? tables : await loadResultTables({ dir: outDir, since: runAt }).catch(() => []);   // the builder asks right at the start, before the effect above has loaded them
+      const r = await summariseRun({ ask: registry.services.aiAsk, log, name, lang: getLang(), limitsText: text, tables: tb });
       setSt(r.text ? { text: r.text, unknown: r.unknown } : { error: t("rsNone") });
     } catch (e) { setSt({ error: t("aiErr", { msg: String(e?.message || e) }) }); }
     stRef.busy = false;
@@ -131,8 +143,9 @@ export function RunSummary({ log, name, keyId, runAt = 0 }) {
       {res && (
         <div className={"sc-check " + (bad.length || res.missing.length ? "bad" : "ok")}>
           {bad.length === 0 && res.checked > 0 && <p>✓ {t("rsAllOk", { n: res.checked })}</p>}
-          {bad.slice(0, 12).map((f, i) => <p key={i} className="warn-note">⚠ {f.label} = <b>{f.value}</b> <small className="muted">({f.limit.text})</small></p>)}
-          {bad.length > 12 && <small className="muted">+ {bad.length - 12}</small>}
+          {bad.slice(0, 12).map((f, i) => <p key={i} className="warn-note">⚠ {f.label} = <b>{f.value}</b> <small className="muted">({f.limit.text}{f.file ? " · " + t("rsFile", { f: f.file }) : ""})</small></p>)}
+          {bad.length > 12 && <small className="muted">{t("rsMore", { n: bad.length - 12 })}</small>}
+          {nFile > 0 && <p className="muted"><small>{t("rsTables", { n: nFile })}</small></p>}
           {res.missing.map((l, i) => <p key={"m" + i} className="muted">? {t("rsNoValue", { l: l.text })}</p>)}
           {res.flags.length > 0 && <p className="muted">⚠ {t("rsFlags")}: {res.flags.slice(0, 3).join(" · ")}</p>}
         </div>

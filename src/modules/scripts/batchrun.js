@@ -4,6 +4,8 @@ import { api } from "../../core/api.js";
 import { parseScript, pick } from "./spec.js";
 import { runScript } from "./runner.js";
 import { planCases, extractValues, sanitize, caseFolders } from "./batch.js";
+import { parseLimits, tableFindings } from "./summary.js";
+import { loadResultTables } from "./filecheck.js";
 
 export const BATCHES = "script-batches";
 const isAbs = x => /^([A-Za-z]:[\\/]|\\\\|\/)/.test(String(x || "").trim());
@@ -19,7 +21,8 @@ export async function writeBatch(scriptId, batch) {
 
 /** runs every case; `ctl` = { stop: false, runId } lets the caller stop it (ctl.stop = true + script_cancel of ctl.runId).
  *  onRow(row, i, total) is called after every case (rows so far). Resolves { rows, dir, stopped }. Never throws for a failed case – the case is marked failed. */
-export async function runBatch({ script, base, cols, cases, sub = true, stopOnError = false, python, ctl = {}, onRow, onStart }) {
+export async function runBatch({ script, base, cols, cases, sub = true, stopOnError = false, python, ctl = {}, onRow, onStart, limitsText = "" }) {
+  const limits = parseLimits(limitsText).limits;
   const { meta, params } = parseScript(script.content, script.file);
   const outKey = meta.output ? pick(meta.output, base) : "";
   const outDir = outKey && isAbs(base[outKey]) ? String(base[outKey]).trim() : "";
@@ -45,6 +48,11 @@ export async function runBatch({ script, base, cols, cases, sub = true, stopOnEr
       row.tail = res.lines.slice(-8).map(l => String(l.line ?? "").slice(0, 200));
     } catch (e) { row.tail = [String(e?.message || e).slice(0, 200)]; }
     ctl.runId = null;
+    if (row.ok && limits.length && cdir) {   // CSV / Excel results of this case (the case folder, or the output folder when the cases share it) against the limits
+      const tb = await loadResultTables({ dir: cdir, since: t0 - 2000 }).catch(() => []);
+      const bad = tb.length ? tableFindings(tb, limits).findings.filter(f => !f.ok) : [];
+      if (bad.length) { row.fileBad = bad.length; row.fileBadList = bad.slice(0, 5).map(f => `${f.label} = ${f.value} (${f.limit.text}; ${f.file})`); }
+    }
     if (ctl.stop && !row.ok) break;   // stopped in the middle of this case: its result would be half a result
     row.ms = Date.now() - t0;
     rows.push(row);

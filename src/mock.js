@@ -312,7 +312,17 @@ window.pm = {
         : { file: i, pages: 1, sample: "", items: [{ p: 1, kind: "drawing", w: 2384, h: 1684, chars: 83, tb, head: "Hill Wind Farm" }] }));
     }
     if (cmd === "script_python_info") return { version: "3.12.4", exe: "C:\\Python312\\python.exe", mods: { numpy: true, matplotlib: false } };
-    if (cmd === "script_runner_file") return "C:\\Users\\me\\Documents\\Project Manager Data\\scripts\\pm_pf_run.py";
+    if (cmd === "script_runner_file") { if (a?.content != null) { window.__pfRunner = { code: a.content, at: Date.now() }; window.__pfGo = false; window.__pfGo0 = 0; } return "C:\\Users\\me\\Documents\\Project Manager Data\\scripts\\pm_pf_run.py"; }
+    if (cmd === "fs_read_text" && /pm_batch_results\.json$/.test(a.path) && window.__pfRunner) {   // the results file of a "several cases in PowerFactory" run: one case per 1.5 s after the script was "run" (window.__pfGo = true)
+      const code = window.__pfRunner.code, tok = /_PM_TOKEN = "([^"]*)"/.exec(code)?.[1];
+      let cases; try { cases = JSON.parse(JSON.parse(/_json\.loads\((".*")\)\n/.exec(code)[1])); } catch { throw "not found"; }
+      if (!window.__pfGo) throw "not found";
+      window.__pfGo0 = window.__pfGo0 || Date.now();
+      const n = Math.min(cases.length, Math.floor((Date.now() - window.__pfGo0) / 1500));
+      const rows = cases.slice(0, n).map((c, i) => { const p = +(/^P_MW\s*=\s*([-\d.]+)/m.exec(c.code)?.[1] ?? 10); return { i, name: c.name, ok: p !== 13, ms: 1400, err: p === 13 ? "Traceback...\nZeroDivisionError: division by zero" : "", lines: p === 13 ? ["U_poc = 1.02"] : ["U_poc = " + (1.05 - 0.004 * p).toFixed(3) + " pu", "Losses: " + (0.01 * p ** 1.3).toFixed(2) + " MW"] }; });
+      const tx = JSON.stringify({ v: 1, token: tok, total: cases.length, done: n, at: Date.now(), finished: n >= cases.length, cases: rows });
+      return { text: tx, truncated: false, size: tx.length };
+    }
     if (cmd === "script_run" && /PMJSON/.test(a.code || "")) { const id = "sr" + Date.now(); const rows = [["Wind 1", 0.98, "ok"], ["Grid", 1.01, null], ["wind 2", 1.05, "x"], ["Wind 3", 1.12, ""]]; setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "PMJSON" + JSON.stringify({ total: 4, cols: ["bus", "U", "note"], rows }) }), 150); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 200); return id; }
     if (cmd === "script_run" && a.interactive && /_pm_pause\(/.test(a.code || "")) {
       // step-by-step run: the "script" reports a block, stops (PMPAUSE) and goes on when script_input("next") comes
@@ -345,9 +355,19 @@ window.pm = {
       out.forEach((o, k) => setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "PMCHK " + JSON.stringify(o) }), 40 + k));
       setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 120); return id;
     }
+    if (cmd === "script_run" && /_PM_CASES = _json\.loads/.test(a.code || "")) {   // engine-mode run of "several cases in PowerFactory": the same fake results file, the run ends after the last case
+      const id = "sr" + Date.now(), n = (JSON.parse(JSON.parse(/_json\.loads\((".*")\)\n/.exec(a.code)[1])) || []).length;
+      window.__pfRunner = { code: a.code, at: Date.now() }; window.__pfGo = true; window.__pfGo0 = Date.now();
+      setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), n * 1500 + 400);
+      return id;
+    }
     if (cmd === "script_run") {
       const id = "sr" + Date.now(), n = (window.__mockRunN = (window.__mockRunN || 0) + 1); window.__lastScript = a.code;
       const sb = a.code && /^SBASE\s*=\s*([-\d.]+)/m.exec(a.code)?.[1];   // results depend on an input (tests of "several cases")
+      if (a.cwd && a.code) {   // a script writes a results table into its output folder (for the limit check of CSV / Excel results)
+        const u = sb != null ? 1.04 - 0.0012 * sb : 1.0 + 0.03 * (n % 3);
+        mfsAdd(String(a.cwd).replace(/\\$/, "") + "\\results.csv", { text: `bus;U [pu];P [MW]\nWind 1;${(u - 0.02).toFixed(3).replace(".", ",")};10,0\nGrid;${u.toFixed(3).replace(".", ",")};5,0\nWind 2;${(u + 0.05).toFixed(3).replace(".", ",")};7,0`, modified: Date.now() });
+      }
       if (a.code && sb != null) { setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "U_poc = " + (1.04 - 0.0012 * sb).toFixed(3) + " pu, total losses: " + (0.004 * sb ** 1.4).toFixed(2) + " MW" }), 200); if (+sb > 40) setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "WARNING loading " + (sb * 2.1).toFixed(0) + " %" }), 250); }
       else if (a.code) { setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "buses: 14" }), 200); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "total losses: " + (1.52 + 0.09 * n).toFixed(2) + " MW" }), 250); }
       setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "out", line: "done, 0 files" }), 300); setTimeout(() => window.__mockEmit?.("script-event", { run: id, t: "exit", code: 0 }), 500); return id;
