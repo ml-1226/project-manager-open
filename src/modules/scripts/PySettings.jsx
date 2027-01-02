@@ -1,4 +1,4 @@
-// Settings → Python: the Python shipped with the app (converter, scripts) – packages, updates, extra packages.
+// Settings → Modules and scripts → Python: the Python shipped with the app (converter, scripts) – packages, updates, extra packages.
 import React, { useEffect, useRef, useState } from "react";
 import { t } from "../../core/i18n.js";
 import { ask } from "../../core/dialog.jsx";

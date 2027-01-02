@@ -2,7 +2,7 @@
 
 ### Kde sú dáta
 
-Priečinok s dátami (predvolene `Dokumenty\Project Manager Data`, často v OneDrive) vidíš v **Nastavenia → Dáta a zálohy**. Obsahuje JSON súbory kolekcií (projekty, úlohy, vstupy, …), poznámky ako `.md`, tabule ako `.excalidraw`, knižnicu skriptov `scripts\library` a vlastné moduly `modules`.
+Priečinok s dátami (predvolene `Dokumenty\Project Manager Data`, často v OneDrive) vidíš v **Nastavenia → Súbory a dáta**. Obsahuje JSON súbory kolekcií (projekty, úlohy, vstupy, …), poznámky ako `.md`, tabule ako `.excalidraw`, knižnicu skriptov `scripts\library` a vlastné moduly `modules`.
 
 | Tlačidlo | Čo robí |
 |---|---|

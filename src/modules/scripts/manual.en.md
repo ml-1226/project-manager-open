@@ -46,7 +46,7 @@ Types: `str float int bool folder file choice multi plots floats list`. Keys: `g
 
 ### Python
 
-The app has its own Python 3.12 with all libraries (folder `python` next to the exe). **Settings → Python**: package list, check and update, install more (e.g. `scipy pandas`).
+The app has its own Python 3.12 with all libraries (folder `python` next to the exe). **Settings → Modules and scripts → Python**: package list, check and update, install more (e.g. `scipy pandas`).
 
 ### Choosing a folder or file
 The field is one big button – a click opens the picker. Right below it you see whether the folder exists and what is in it (e.g. `12× CSV`).

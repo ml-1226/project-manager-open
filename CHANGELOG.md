@@ -3,6 +3,12 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Simpler menu and settings** (tuning, no new features). The menu has 7 items: **Contacts** moved into **Projects** (tabs), **Documents** (Files, Register, Library) joined **Notes** as **Notes & documents**.
+  Rarely used tabs (Workload, Project map, Trackers, Invoice basis, Register, Library) hide behind a **⋯** button next to the tabs (the open one stays visible; `nav.rare` in a module manifest).
+  Settings: 13 → 7 categories (Application, Appearance, Files and data, Mail and calendar, AI, Exports and colours, Modules and scripts); panels sorted sensibly inside a category;
+  scale, glass, chart theme, default columns and animations moved to a folded panel *Appearance – advanced*. Manuals updated; no data changes.
+
 ## 1.7.0 – 2027-01-01
 - **New script editor look** (block builder, no data or feature changes): each block in the colour of its category (solid icon tile, tinted header, coloured rail, category name above the title), description moved under the
   title, a calmer status bar, undo/redo grouped. The panel on the right is tall and sticky: **▶ Run here / ⏭ Step by step / ⏹ Stop** always on top, the result (log, plots, summary) right below, inputs fold away after a run

@@ -30,16 +30,16 @@ import { projectIcon } from "./projectIcon.js";
 
 const CORE_NAV = [
   { id: "today", order: 10, icon: "today", label: "today", view: Today },
-  { id: "projects", order: 20, icon: "projects", label: "projects", view: Projects },
+  { id: "projects", order: 20, hub: "projects", icon: "projects", label: "projects", view: Projects },
 ];
 // every page of the enabled modules (also tools that are not in the menu – reachable by route / Ctrl+K)
 const allNav = () => [...CORE_NAV, ...registry.nav].sort((a, b) => (a.order ?? 50) - (b.order ?? 50));
 // pages that belong together share one menu item; tabs on top of the page switch between them (module: nav.hub)
 const HUBS = {
+  projects: { icon: "projects", label: "projects" },
   plan: { icon: "calendar", label: "hubPlan" },
   hours: { icon: "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", label: "hubHours" },
-  notes: { icon: "notes", label: "hubNotes" },
-  docs: { icon: "files", label: "hubDocs" },
+  notes: { icon: "notes", label: "hubNotes" }, // notes, boards, knowledge base + files, register, library
 };
 const lastTab = {}; // hub → the page opened there last
 const navItem = n => ({ key: n.id, section: n.section, icon: n.icon, label: t(n.label), route: { view: n.id }, badge: n.badge });
@@ -108,6 +108,7 @@ export default function App({ initialRoute }) {
   const [toast, setToast] = useState(null);
   const [rail, setRail] = useState(!!initialRoute); // a project window starts with the narrow menu
   const [toolPick, setToolPick] = useState(false);
+  const [hubMore, setHubMore] = usePref("hub-more", {}); // hub → rarely used tabs (nav.rare) shown
   const [toolsOpen, setToolsOpen] = usePref("nav-tools", true); // the group "Tools" of the menu (the tools the user added)
   const [help, setHelp] = useState(""); // "keys" | "tour"
   const [bootErr, setBootErr] = useState("");
@@ -451,7 +452,8 @@ export default function App({ initialRoute }) {
       <main className="main">
         {hubTabs.length > 1 && (
           <div className="tabs hub-tabs" role="tablist">
-            {hubTabs.map(n => <button key={n.id} role="tab" className={n.id === page.id ? "on" : ""} onClick={() => setRoute({ view: n.id })}>{t(n.label)}</button>)}
+            {hubTabs.filter(n => !n.rare || n.id === page.id || hubMore[page.hub]).map(n => <button key={n.id} role="tab" className={n.id === page.id ? "on" : ""} onClick={() => setRoute({ view: n.id })}>{t(n.label)}</button>)}
+            {hubTabs.some(n => n.rare) && <button className="tab-more" aria-expanded={!!hubMore[page.hub]} title={t(hubMore[page.hub] ? "tabsLess" : "tabsMore")} onClick={() => setHubMore({ ...hubMore, [page.hub]: !hubMore[page.hub] })}>{hubMore[page.hub] ? "‹" : "⋯"}</button>}
           </div>
         )}
         <Suspense fallback={<PageLoading />}>

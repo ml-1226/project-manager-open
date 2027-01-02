@@ -162,3 +162,7 @@ html .hub-tabs ~ .page-anim .page:not(.page-full):not(.project) { padding-top: 1
 .pk-ini { font-size: 11px; font-weight: 700; letter-spacing: .02em; }
 .focus-chip .pmk, .sticky-proj .pmk, .rg-proj .pmk { --s: 16px; }
 .fm-places .pmk, .fm .pmk { --s: 16px; }
+
+/* hub tabs: the rarely used tabs (nav.rare) sit behind a "⋯" button */
+.hub-tabs .tab-more { opacity: .6; min-width: 32px; padding-inline: 8px; }
+.hub-tabs .tab-more:hover, .hub-tabs .tab-more[aria-expanded="true"] { opacity: 1; }

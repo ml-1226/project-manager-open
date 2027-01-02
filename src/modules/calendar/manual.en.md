@@ -2,8 +2,8 @@
 
 - **Mini calendar** on Today: dots for deadlines, meetings and events, highlighted holidays and leave; a click on a day shows its items.
 - **Name days and holidays** (SK) – box on Today, search “When is the name day of…”.
-- **Leave** (Settings → Calendar): allowance, carry-over, usage; edit or cancel leave / time off directly in the list.
-- **My events** (Settings → Calendar): birthdays, doctor …, also repeating; shown in the calendar and on the timeline.
+- **Leave** (Settings → Mail and calendar): allowance, carry-over, usage; edit or cancel leave / time off directly in the list.
+- **My events** (Settings → Mail and calendar): birthdays, doctor …, also repeating; shown in the calendar and on the timeline.
 
 ## Calendar page
 Menu **Planning** → tab **Calendar** – the whole month or a week with every date (tasks, milestones, inputs, meetings, events), holidays and leave.

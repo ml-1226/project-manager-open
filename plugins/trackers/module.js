@@ -165,7 +165,7 @@ export default sdk => {
         trkGroup: "Group", trkInput: "Input", trkProvider: "Provided by", trkRequested: "Requested", trkWaitingH: "Waiting (days)", trkMailSubject: "{project} – missing inputs", trkMailHello: "Hello,", trkMailIntro: "for the project {project} we still miss these inputs:", trkMailBye: "Thank you in advance.",
         trkMarked: "Requested by e-mail: {n} (status “requested”)", trkAllRounds: "All rounds", trkAnswered: "answered ({a} of {b})", trkOldestOpen: "oldest open", trkAge: "Age (days)", trkOpenN: "open: {n}", trkNoAnswer: "no answer yet" },
     },
-    nav: { hub: "plan", order: 44, icon: "M4 20h16M7 16V9M12 16V5M17 16v-4", label: "trkTitle", view: Trackers, badge: d => open(d) || 0 },
+    nav: { hub: "plan", rare: true, order: 44, icon: "M4 20h16M7 16V9M12 16V5M17 16v-4", label: "trkTitle", view: Trackers, badge: d => open(d) || 0 },
     commands: a => [{ id: "trk-open", icon: "📊", label: t("trkTitle"), keys: "tracker vstupy pripomienky inputs comments overview prehľad", run: () => a.go({ view: "trackers" }) }],
     css: `
 .trk-tiles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }

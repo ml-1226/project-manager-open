@@ -2,7 +2,7 @@
 
 ### Where the data are
 
-The data folder (by default `Documents\Project Manager Data`, often in OneDrive) is shown in **Settings → Data and backups**. It holds the JSON files of the collections (projects, tasks, inputs, …), notes as `.md`, boards as `.excalidraw`, the script library `scripts\library` and your own modules `modules`.
+The data folder (by default `Documents\Project Manager Data`, often in OneDrive) is shown in **Settings → Files and data**. It holds the JSON files of the collections (projects, tasks, inputs, …), notes as `.md`, boards as `.excalidraw`, the script library `scripts\library` and your own modules `modules`.
 
 | Button | What it does |
 |---|---|

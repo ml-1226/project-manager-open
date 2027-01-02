@@ -18,7 +18,7 @@ export default {
   pkg: "basic", title: { sk: "Súbory", en: "Files" }, desc: { sk: "Vlastný správca súborov a okná výberu", en: "Own file manager and file dialogs" },
   order: 47,
   manual: [{ order: 18, id: "files", title: "Súbory", md: MANUAL }],
-  nav: { hub: "docs", order: 70, icon: "files", label: "files", view: FilesPage, full: true },
+  nav: { hub: "notes", order: 70, icon: "files", label: "files", view: FilesPage, full: true },
   projectTab: { order: 45, label: () => t("files"), view: ProjectFiles, full: true },
   settings: [{ order: 45, view: FilesSettings }],
   floating: [{ order: 90, view: PickerHost }],

@@ -279,8 +279,22 @@ export default function Settings({ data, actions }) {
             ))}
             <input type="color" value={s.accent || "#6366f1"} onChange={e => save({ accent: e.target.value })} />
           </div>
+          <h3>{t("layoutTitle")}</h3>
+          <div className="seg">
+            {LAYOUTS.map(l => <button key={l} className={normLayout(s.layout) === l ? "on" : ""} onClick={() => save({ layout: l })}>{t("layout_" + l)}</button>)}
+          </div>
+          <p className="muted">{t("layoutHelp")}</p>
+          <h3>{t("densTitle")}</h3>
+          <div className="seg">
+            {DENSITIES.map(x => <button key={x} className={normDensity(s.density) === x ? "on" : ""} onClick={() => save({ density: x })}>{t("dens_" + x)}</button>)}
+          </div>
+          <p className="muted">{t("densHelp")}</p>
+        </section>
+
+        <section key="look2" className="panel">
+          <h2>⚙ {t("lookMore")}</h2>
           {window.pm.setZoom && <>
-            <h3>{t("uiScale")}</h3>
+            <h3 style={{ marginTop: 0 }}>{t("uiScale")}</h3>
             <div className="seg">
               {[0.85, 0.9, 1, 1.1, 1.25, 1.4].map(z => (
                 <button key={z} className={(s.uiScale || 1) === z ? "on" : ""} onClick={async () => { await window.pm.setZoom(z); save({ uiScale: z }); }}>{Math.round(z * 100)} %</button>
@@ -314,16 +328,6 @@ export default function Settings({ data, actions }) {
             {[0, 1, 2, 3, 4].map(n => <button key={n} className={maxCols === n ? "on" : ""} onClick={() => setDefaultMaxCols(n)}>{n ? n : t("bxColsAuto")}</button>)}
           </div>
           <p className="muted">{t("bxDefaultColsHelp")}</p>
-          <h3>{t("layoutTitle")}</h3>
-          <div className="seg">
-            {LAYOUTS.map(l => <button key={l} className={normLayout(s.layout) === l ? "on" : ""} onClick={() => save({ layout: l })}>{t("layout_" + l)}</button>)}
-          </div>
-          <p className="muted">{t("layoutHelp")}</p>
-          <h3>{t("densTitle")}</h3>
-          <div className="seg">
-            {DENSITIES.map(x => <button key={x} className={normDensity(s.density) === x ? "on" : ""} onClick={() => save({ density: x })}>{t("dens_" + x)}</button>)}
-          </div>
-          <p className="muted">{t("densHelp")}</p>
           <label className="check"><input type="checkbox" checked={s.anim !== false} onChange={e => save({ anim: e.target.checked })} /> 🎞 {t("animations")}</label>
         </section>
     </>
@@ -331,8 +335,8 @@ export default function Settings({ data, actions }) {
   // categories on the left (each panel belongs to one), search over the text of all panels
   const items = React.Children.toArray(content.props.children).filter(Boolean).map(el => {
     const key = String(el.key).replace(/^.*\$/, ""); // ".$app" / ".2:$mail~10" → "app" / "mail~10"
-    return { el, key, cat: catOf(key) };
-  });
+    return { el, key, cat: catOf(key), w: weightOf(key) };
+  }).sort((a, b) => a.w - b.w); // stable: the panels of a category in a sensible order (profile first, data folder early, the rest by module order)
   const cats = SET_CATS.filter(c => items.some(i => i.cat === c.id));
   const cur = q.trim() ? null : cats.find(c => c.id === cat)?.id || cats[0]?.id;
   const shown = cur ? items.filter(i => i.cat === cur) : items;
@@ -351,7 +355,7 @@ export default function Settings({ data, actions }) {
         </nav>
         <div className="set-main" ref={mainRef}>
           {q.trim() && <small className="muted">{t("setSearchHint", { q: q.trim() })}</small>}
-          <Boxes id="settings" min={380} className="settings-m" foldable fold={["extmods"]}>{shown.map(i => i.el)}</Boxes>
+          <Boxes id="settings" min={380} className="settings-m" foldable fold={["extmods", "look2"]}>{shown.map(i => i.el)}</Boxes>
           {q.trim() && <p className="muted set-none" style={{ display: "none" }}>{t("setNone")}</p>}
         </div>
       </div>
@@ -359,19 +363,29 @@ export default function Settings({ data, actions }) {
   );
 }
 
-// which category a panel belongs to (core panels by key, module panels by module id)
+// which category a panel belongs to (core panels by key, module panels by module id). Seven categories; "other" only for modules not listed here
 const SET_CATS = [
-  { id: "general", icon: "🖥" }, { id: "look", icon: "🎨" }, { id: "modules", icon: "🧩" }, { id: "exports", icon: "📊" },
-  { id: "files", icon: "📁" }, { id: "data", icon: "💾" }, { id: "mail", icon: "✉️" }, { id: "calendar", icon: "📅" },
-  { id: "sticky", icon: "🗒" }, { id: "ai", icon: "✨" }, { id: "python", icon: "🐍" }, { id: "updates", icon: "⬆" }, { id: "other", icon: "⋯" },
+  { id: "general", icon: "🖥" }, { id: "look", icon: "🎨" }, { id: "files", icon: "📁" }, { id: "mail", icon: "✉️" },
+  { id: "ai", icon: "✨" }, { id: "exports", icon: "📊" }, { id: "modules", icon: "🧩" }, { id: "other", icon: "⋯" },
 ];
-// every setting of the local AI (the model, the helpers on Today / notes / mail, the auto day plan) is one category, so "AI" is one place in the list
-const MOD_CAT = { ai: "ai", aiwork: "ai", dayplan: "ai", dictate: "ai", mail: "mail", calendar: "calendar", sticky: "sticky", scripts: "python", updater: "updates", files: "files", trash: "data", docreport: "exports", inbox: "general", inputs: "files" };
+// AI = the model, the helpers on Today / notes / mail, dictation, the auto day plan and auto hours
+const MOD_CAT = {
+  ai: "ai", aiwork: "ai", dayplan: "ai", dictate: "ai", autohours: "ai",
+  mail: "mail", calendar: "mail",
+  files: "files", inputs: "files", dropsort: "files", chaser: "files", trash: "files", office: "files",
+  docreport: "exports",
+  scripts: "modules", licenses: "modules",
+  sticky: "general", inbox: "general", updater: "general", calc: "general", whatsnew: "general", frolic: "general",
+};
 function catOf(key) {
-  if (["modules", "exports", "data", "look"].includes(key)) return key;
+  if (["modules", "exports", "look"].includes(key)) return key;
+  if (key === "look2") return "look";
+  if (key === "data") return "files";
   if (key === "extmods") return "modules";
   if (key === "app" || key === "profile") return "general";
   if (key === "company") return "exports";
   const mod = key.split("~")[0];
   return MOD_CAT[mod] || "other";
 }
+const CORE_W = { profile: 0, app: 1, look: 0, look2: 1, modules: 0, company: 0, exports: 1, data: 5, extmods: 80 };
+const weightOf = key => CORE_W[key] ?? (Number(key.split("~")[1]) || 50);

@@ -46,7 +46,7 @@ Typy: `str float int bool folder file choice multi plots floats list`. Kľúče:
 
 ### Python
 
-Appka má vlastný Python 3.12 so všetkými knižnicami (priečinok `python` vedľa exe). **Nastavenia → Python**: zoznam balíčkov, kontrola a aktualizácia, inštalácia ďalších (napr. `scipy pandas`).
+Appka má vlastný Python 3.12 so všetkými knižnicami (priečinok `python` vedľa exe). **Nastavenia → Moduly a skripty → Python**: zoznam balíčkov, kontrola a aktualizácia, inštalácia ďalších (napr. `scipy pandas`).
 
 ### Výber priečinka a súboru
 Pole je jedno veľké tlačidlo – klik otvorí výber. Hneď pod ním vidíš, či priečinok existuje a čo v ňom je (napr. `12× CSV`).

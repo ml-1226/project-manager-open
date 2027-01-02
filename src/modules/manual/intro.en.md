@@ -18,6 +18,12 @@ Project Manager is a local app for study projects (grid code compliance, PowerFa
 | Tools | only the ones you add (see below) |
 | Documentation | this manual (bottom left next to Settings) |
 
+### Menu and tabs
+
+The menu has seven items. Related pages share one item with tabs on top: **Projects** (Projects, Contacts), **Planning** (Calendar, Week, Timeline …), **Hours & reports**, **Notes & documents** (Notes, Boards, Knowledge, Files …). Rarely used tabs (Workload, Project map, Trackers, Invoice basis, Handed-over documents, Standards library) are tucked behind **⋯** to the right of the tabs; the open tab always stays visible. Everything is also found with `Ctrl+K`.
+
+Settings has seven categories: Application, Appearance, Files and data, Mail and calendar, AI, Exports and colours, Modules and scripts. Rarely used appearance options (scale, glass, charts, columns, animations) are in the folded panel **Appearance – advanced**.
+
 ### Tools in the menu
 
 Tools are hidden by default so the menu stays clear. Under **Tools** click **＋ Add a tool** and switch on what you use:

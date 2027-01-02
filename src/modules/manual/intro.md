@@ -18,6 +18,12 @@ Project Manager je lokálna aplikácia pre projekty štúdií (grid code complia
 | Nástroje | iba tie, ktoré si pridáš (pozri nižšie) |
 | Dokumentácia | tento návod (vľavo dole pri Nastaveniach) |
 
+### Menu a záložky
+
+Menu má sedem položiek. Súvisiace stránky sú v jednej položke so záložkami navrchu: **Projekty** (Projekty, Kontakty), **Plán** (Kalendár, Týždeň, Časová os …), **Hodiny a prehľady**, **Poznámky a dokumenty** (Poznámky, Tabule, Znalosti, Súbory …). Zriedka používané záložky (Vyťaženie, Mapa projektov, Trackery, Podklad k faktúre, Odovzdané dokumenty, Knižnica noriem) sú schované za **⋯** vpravo od záložiek; aktívna záložka ostane viditeľná. Všetko sa nájde aj cez `Ctrl+K`.
+
+Nastavenia majú sedem kategórií: Aplikácia, Vzhľad, Súbory a dáta, Pošta a kalendár, AI, Exporty a farby, Moduly a skripty. Zriedka používané možnosti vzhľadu (mierka, sklo, grafy, stĺpce, animácie) sú v zbalenom paneli **Vzhľad – rozšírené**.
+
 ### Nástroje v menu
 
 Nástroje sú predvolene skryté, aby menu zostalo prehľadné. Pod nadpisom **Nástroje** klikni na **＋ Pridať nástroj** a zapni, čo používaš:

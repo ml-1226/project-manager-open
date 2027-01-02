@@ -371,7 +371,7 @@ export default sdk => {
         mpHollow: "on hold / preparation", mpNoSiteList: "No site", mpOpen: "Open project",
       },
     },
-    nav: { hub: "plan", order: 44, icon: "🗺", label: "mpTitle", view: MapPage, full: true },
+    nav: { hub: "plan", rare: true, order: 44, icon: "🗺", label: "mpTitle", view: MapPage, full: true },
     overview: [{ order: 14, view: SitePanel }],
     overlays: { mapSite: SiteDialog },
   };
