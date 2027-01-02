@@ -25,6 +25,7 @@ export function AiSettings() {
   const [on, setOn] = usePref("ai-on", false);
   const [idle, setIdle] = usePref("ai-idle", 2);
   const [dev, setDev] = usePref("ai-device", "auto");
+  const [mdl, setMdl] = usePref("ai-model", "default");
   const [st, setSt] = useState(null);
   const [prog, setProg] = useState(null);   // { step, done, total } | { error }
   const [test, setTest] = useState(null);
@@ -49,6 +50,20 @@ export function AiSettings() {
     setProg({ step: "runtime", done: 0, total: 1 });
     window.pm.call("ai_install").catch(() => {});
   };
+  // the optional bigger model ("Quality"): downloaded on its own, after the default one
+  const q = st.quality || {};
+  const installQ = async () => {
+    if (!(await ask(t("aiQualityQ", { size: mb(q.size || 0), name: q.name })))) return;
+    setProg({ step: "model", done: 0, total: 1 });
+    window.pm.call("ai_install", { quality: true }).catch(() => {});
+  };
+  const removeQ = async () => {
+    if (!(await ask(t("aiQualityRemoveQ")))) return;
+    await window.pm.call("ai_remove_quality");
+    if (mdl === "quality") setMdl("default");
+    setTest(null); load();
+  };
+  const pickModel = v => { setMdl(v); setTest(null); window.pm.call("ai_stop").catch(() => {}).then(() => setTimeout(load, 300)); };
   const remove = async () => { if (await ask(t("aiRemoveQ"))) { await window.pm.call("ai_remove"); setTest(null); load(); } };
   const tryIt = async () => {
     setTest({ busy: true });
@@ -68,6 +83,7 @@ export function AiSettings() {
       <table className="kv">
         <tbody>
           <tr><td>{t("aiModel")}</td><td>{st.model?.name} · {st.model?.size ? mb(st.model.size) : "?"} · {st.model?.license} {st.model?.installed ? <span className="chip ok">✓</span> : null}</td></tr>
+          {st.ready && q.available && <tr><td>{t("aiQualityModel")}</td><td>{q.name} · {q.size ? mb(q.size) : "?"} · {q.license} {q.installed ? <span className="chip ok">✓</span> : <span className="muted">{t("aiQualityOptional")}</span>}</td></tr>}
           <tr><td>{t("aiRuntime")}</td><td>llama.cpp {st.runtime?.tag || "?"} · {st.runtime?.size ? mb(st.runtime.size) : "?"} · {st.runtime?.license} {st.runtime?.installed ? <span className="chip ok">✓</span> : null}</td></tr>
           <tr><td>{t("aiWhere")}</td><td><code className="path" title={st.dir}>{st.dir}</code></td></tr>
           <tr><td>{t("aiState")}</td><td>{st.running ? "🟢 " + t("aiLoaded") : st.ready ? "⚪ " + t("aiUnloaded") : "—"}</td></tr>
@@ -80,10 +96,23 @@ export function AiSettings() {
       <div className="inline">
         {!st.ready && <button className="primary" disabled={!pinsOk || !!prog || st.installing} onClick={install}>⬇ {t("aiDownload", { size: mb(total) })}</button>}
         {st.ready && st.runtime?.update && <button className="primary" disabled={!pinsOk || !!prog || st.installing} title={t("aiUpdateHint")} onClick={install}>⬆ {t("aiUpdate", { size: mb(total) })}</button>}
+        {st.ready && q.available && !q.installed && <button disabled={!pinsOk || !!prog || st.installing} title={t("aiQualityHint")} onClick={installQ}>⬇ {t("aiQualityDownload", { size: mb(q.size || 0) })}</button>}
         {st.ready && <button disabled={!on || test?.busy} onClick={tryIt}>🧪 {t("aiTry")}</button>}
         {st.running && <button onClick={() => window.pm.call("ai_stop").then(load)}>⏏ {t("aiUnload")}</button>}
         {(st.runtime?.installed || st.model?.installed) && <button className="ghost danger" disabled={!!prog} onClick={remove}>🗑 {t("aiRemove")}</button>}
       </div>
+      {st.ready && q.installed && (
+        <>
+          <label className="inl">{t("aiModelPick")}{" "}
+            <select value={mdl === "quality" ? "quality" : "default"} onChange={e => pickModel(e.target.value)}>
+              <option value="default">{t("aiModelDefault", { name: st.model?.name })}</option>
+              <option value="quality">{t("aiModelQuality", { name: q.name })}</option>
+            </select>
+            {" "}<button className="ghost danger sm" disabled={!!prog} onClick={removeQ}>🗑 {t("aiQualityRemove")}</button>
+          </label>
+          <small className="muted">{t("aiQualityHint")}</small>
+        </>
+      )}
       {st.runtime?.installed && (
         <label className="inl">{t("aiDevice")}{" "}
           <select value={dev === "cpu" ? "cpu" : "auto"} onChange={e => { setDev(e.target.value); setTest(null); setTimeout(load, 300); }}>

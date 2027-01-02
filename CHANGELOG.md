@@ -3,6 +3,9 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Optional bigger AI model "Quality" (Qwen3.5-4B, Apache-2.0).** Settings → AI can download a second model next to the default Qwen3-1.7B (2.7 GB, pinned URL + SHA-256 in `ai-pins.json`, `ai-pin.mjs` refreshes both) and a selector *Model that answers* switches between them; the default stays the default, and while the Quality model is not downloaded the default answers (never an error). A running server is replaced when the choice changes; the Quality model can be removed alone. Measured on the CPU (4 threads, llama.cpp b13417, Q4_K_M) over the real prompts of the app: Slovak translations, summaries and error explanations are clearly cleaner than Qwen3-1.7B; script blocks hit 93 % vs 85 %; about 6 vs 12 tok/s (2–4× longer per answer, e.g. task from an e-mail 22 s vs 5 s) and 3.1 vs 1.4 GB of RAM. The repo eval scripts (mail / search) gave the same or better results on it (e-mail due date 75 → 90 %, search 90 vs 93 %, sorting suggestions: inputs 89 % vs 81 %, standards 93 % vs 86 % right overall). **Not measured: speed on a graphics card (Radeon 780M).** Rust: `ai_install { quality }`, `ai_remove_quality`, `ai_ask { quality }`; tests in `ai.rs`.
+
 ## 1.8.0 – 2027-01-02
 - **Simpler menu and settings** (tuning, no new features). The menu has 7 items: **Contacts** moved into **Projects** (tabs), **Documents** (Files, Register, Library) joined **Notes** as **Notes & documents**.
   Rarely used tabs (Workload, Project map, Trackers, Invoice basis, Register, Library) hide behind a **⋯** button next to the tabs (the open one stays visible; `nav.rare` in a module manifest).

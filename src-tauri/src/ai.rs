@@ -99,13 +99,28 @@ pub(crate) fn pin_of(v: &Value) -> Result<(String, String, u64), String> {
     Ok((url, sha, size))
 }
 
-fn model_file() -> Option<PathBuf> {
-    let f = pins()["model"]["file"].as_str()?.to_string();
+/// the pin of a model: the default one, or the optional bigger one ("quality", Settings → AI)
+fn model_pin(quality: bool) -> Value {
+    pins()[if quality { "model_quality" } else { "model" }].clone()
+}
+fn model_file_of(quality: bool) -> Option<PathBuf> {
+    let f = model_pin(quality)["file"].as_str()?.to_string();
     if f.is_empty() || f.contains(['/', '\\']) || !f.ends_with(".gguf") {
         return None;
     }
     Some(ai_dir()?.join("model").join(f))
 }
+fn model_file() -> Option<PathBuf> {
+    model_file_of(false)
+}
+fn quality_installed() -> bool {
+    model_file_of(true).is_some_and(|f| f.is_file())
+}
+/// which model answers: the quality one only when the user chose it AND it is downloaded (else the default – never an error)
+fn pick_quality(want: bool, installed: bool) -> bool {
+    want && installed
+}
+static WANT_QUALITY: AtomicBool = AtomicBool::new(false);
 
 /// `<ai>/runtime/.pm-pin` holds the SHA-256 of the archive the runtime was unpacked from. A runtime without it (1.2.1 CPU build) or with
 /// another hash is OUTDATED: it still works, but Settings offers the update (the new pin may be a different build, e.g. Vulkan instead of CPU).
@@ -153,6 +168,7 @@ pub fn ai_status() -> Value {
         "ready": model_ok && rt_ok,
         "runtime": { "installed": rt_ok, "update": rt_ok && rt.is_ok() && !runtime_current(), "tag": p["runtime"]["tag"], "license": p["runtime"]["license"], "size": p["runtime"][plat()]["size"] },
         "model": { "installed": model_ok, "name": p["model"]["name"], "file": p["model"]["file"], "license": p["model"]["license"], "size": p["model"]["size"], "source": p["model"]["source"] },
+        "quality": { "available": !p["model_quality"].is_null() && pin_of(&p["model_quality"]).is_ok(), "installed": quality_installed(), "name": p["model_quality"]["name"], "file": p["model_quality"]["file"], "license": p["model_quality"]["license"], "size": p["model_quality"]["size"], "source": p["model_quality"]["source"], "using": running_quality() },
         "pinsError": rt.err().or(md.err()),
         "running": running(),
         "compute": compute_status(),
@@ -287,17 +303,18 @@ fn install_runtime(emit: Emit) -> Result<(), String> {
     Ok(())
 }
 
-fn install_model(emit: Emit) -> Result<(), String> {
-    let mf = model_file().ok_or("bad model pin")?;
+fn install_model(emit: Emit, quality: bool) -> Result<(), String> {
+    let mf = model_file_of(quality).ok_or("bad model pin")?;
     if mf.is_file() {
         return Ok(());
     }
-    fetch_pinned(emit, "model", &pins()["model"], &mf)
+    fetch_pinned(emit, "model", &model_pin(quality), &mf)
 }
 
 /// download the runtime (zip / tar.gz) and the model, verify both, unpack the runtime
 #[tauri::command]
-pub async fn ai_install(app: tauri::AppHandle) -> Result<(), String> {
+pub async fn ai_install(app: tauri::AppHandle, quality: Option<bool>) -> Result<(), String> {
+    let quality = quality.unwrap_or(false);
     if INSTALLING.swap(true, Ordering::SeqCst) {
         return Err("already installing".into());
     }
@@ -306,7 +323,7 @@ pub async fn ai_install(app: tauri::AppHandle) -> Result<(), String> {
     let r = tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
         let em = |step: &str, done: u64, total: u64| emit(&h, step, done, total);
         install_runtime(&em)?;
-        install_model(&em)
+        install_model(&em, quality)
     })
     .await
     .map_err(|e| e.to_string())
@@ -330,7 +347,22 @@ pub(crate) fn ai_cancel_reset() {
     CANCEL.store(false, Ordering::SeqCst);
 }
 
-/// stop the server and delete everything downloaded (runtime + model)
+/// delete only the optional quality model (the default model and the runtime stay)
+#[tauri::command]
+pub fn ai_remove_quality() -> Result<(), String> {
+    if INSTALLING.load(Ordering::SeqCst) {
+        return Err("installing".into());
+    }
+    if running_quality() {
+        stop();
+    }
+    match model_file_of(true) {
+        Some(f) if f.is_file() => std::fs::remove_file(f).map_err(|e| e.to_string()),
+        _ => Ok(()),
+    }
+}
+
+/// stop the server and delete everything downloaded (runtime + models)
 #[tauri::command]
 pub fn ai_remove() -> Result<(), String> {
     if INSTALLING.load(Ordering::SeqCst) {
@@ -350,6 +382,8 @@ struct Srv {
     key: String,
     /// the GPU this server uses (None = CPU)
     gpu: Option<Dev>,
+    /// it holds the quality model
+    quality: bool,
 }
 fn srv() -> &'static Mutex<Option<Srv>> {
     static S: OnceLock<Mutex<Option<Srv>>> = OnceLock::new();
@@ -361,6 +395,10 @@ fn ask_lock() -> &'static Mutex<()> {
 }
 static LAST_USE: AtomicU64 = AtomicU64::new(0);
 static IDLE_MS: AtomicU64 = AtomicU64::new(120_000);
+
+fn running_quality() -> bool {
+    srv().lock().map(|mut g| g.as_mut().is_some_and(|s| s.quality && s.child.try_wait().ok().flatten().is_none())).unwrap_or(false)
+}
 
 fn running() -> bool {
     srv().lock().map(|mut g| g.as_mut().is_some_and(|s| s.child.try_wait().ok().flatten().is_none())).unwrap_or(false)
@@ -560,14 +598,20 @@ fn set_mode(mode: &str) {
 /// GPU first (setting "auto" and a Vulkan GPU found); when it does not start, the same model on the CPU.
 fn ensure_server() -> Result<(u16, String), String> {
     let mut g = srv().lock().map_err(|e| e.to_string())?;
+    let quality = pick_quality(WANT_QUALITY.load(Ordering::SeqCst), quality_installed());
     if let Some(s) = g.as_mut() {
         if s.child.try_wait().ok().flatten().is_none() {
-            return Ok((s.port, s.key.clone()));
+            if s.quality == quality {
+                return Ok((s.port, s.key.clone()));
+            }
+            // another model was chosen in Settings: the old server goes, the next start loads the chosen one
+            let _ = s.child.kill();
+            let _ = s.child.wait();
         }
         *g = None;
     }
     let exe = runtime_exe().ok_or("not-installed")?;
-    let model = model_file().filter(|f| f.is_file()).ok_or("not-installed")?;
+    let model = model_file_of(quality).filter(|f| f.is_file()).ok_or("not-installed")?;
     let (mode, failed) = compute().lock().map(|c| (c.mode.clone(), c.fallback.is_some())).unwrap_or(("auto".into(), false));
     let mut gpu = None;
     if mode != "cpu" && !failed {
@@ -580,16 +624,16 @@ fn ensure_server() -> Result<(u16, String), String> {
     }
     let t0 = Instant::now();
     let started = match gpu.clone() {
-        Some(d) => match spawn_server(&exe, &model, Some(&d)) {
+        Some(d) => match spawn_server(&exe, &model, Some(&d), quality) {
             Ok(s) => Ok(s),
             Err(e) => {
                 if let Ok(mut c) = compute().lock() {
                     c.fallback = Some(e.chars().take(300).collect());
                 }
-                spawn_server(&exe, &model, None)
+                spawn_server(&exe, &model, None, quality)
             }
         },
-        None => spawn_server(&exe, &model, None),
+        None => spawn_server(&exe, &model, None, quality),
     };
     let s = started?;
     if let Ok(mut c) = compute().lock() {
@@ -600,7 +644,7 @@ fn ensure_server() -> Result<(u16, String), String> {
     Ok(r)
 }
 
-fn spawn_server(exe: &Path, model: &Path, gpu: Option<&Dev>) -> Result<Srv, String> {
+fn spawn_server(exe: &Path, model: &Path, gpu: Option<&Dev>, quality: bool) -> Result<Srv, String> {
     let p = pins();
     let port = free_port()?;
     let key = crate::updater::sha256_hex(format!("{}-{}-{:p}-{}", crate::store::now_ms(), std::process::id(), &port, port).as_bytes());
@@ -669,7 +713,7 @@ fn spawn_server(exe: &Path, model: &Path, gpu: Option<&Dev>) -> Result<Srv, Stri
         }
         std::thread::sleep(Duration::from_millis(400));
     }
-    Ok(Srv { child, port, key, gpu: gpu.cloned() })
+    Ok(Srv { child, port, key, gpu: gpu.cloned(), quality })
 }
 
 // ---------------------------------------------------------------------------------------------------- local HTTP
@@ -718,7 +762,7 @@ fn dechunk(mut b: &[u8]) -> Result<Vec<u8>, String> {
 /// one question to the local model → the text of the answer. `schema` (JSON schema) forces a valid JSON answer.
 /// `device`: "auto" (GPU when there is one, else CPU) | "cpu"
 #[tauri::command]
-pub async fn ai_ask(system: String, user: String, schema: Option<Value>, max_tokens: Option<u32>, idle_min: Option<u64>, device: Option<String>) -> Result<String, String> {
+pub async fn ai_ask(system: String, user: String, schema: Option<Value>, max_tokens: Option<u32>, idle_min: Option<u64>, device: Option<String>, quality: Option<bool>) -> Result<String, String> {
     if system.len() + user.len() > 24_000 {
         return Err("prompt too long".into());
     }
@@ -727,6 +771,7 @@ pub async fn ai_ask(system: String, user: String, schema: Option<Value>, max_tok
     }
     tauri::async_runtime::spawn_blocking(move || {
         set_mode(device.as_deref().unwrap_or("auto"));
+        WANT_QUALITY.store(quality.unwrap_or(false), Ordering::SeqCst);
         ask_blocking(&system, &user, schema, max_tokens)
     })
     .await
@@ -818,10 +863,20 @@ mod tests {
         let p = pins();
         assert!(p["model"]["file"].as_str().is_some_and(|f| f.ends_with(".gguf")));
         assert!(p["settings"]["args"].is_array());
-        for v in [&p["runtime"]["win"], &p["runtime"]["linux"], &p["model"]] {
+        assert!(p["model_quality"]["file"].as_str().is_some_and(|f| f.ends_with(".gguf")));
+        assert_ne!(p["model"]["file"], p["model_quality"]["file"]);
+        for v in [&p["runtime"]["win"], &p["runtime"]["linux"], &p["model"], &p["model_quality"]] {
             let u = v["url"].as_str().unwrap_or("");
             assert!(u.is_empty() || HOSTS.iter().any(|h| u.starts_with(h)), "{u}");
         }
+    }
+    #[test]
+    fn quality_model_only_when_chosen_and_downloaded() {
+        assert!(!pick_quality(false, true));
+        assert!(!pick_quality(true, false));
+        assert!(pick_quality(true, true));
+        assert_ne!(model_pin(true)["file"], model_pin(false)["file"]);
+        assert!(pin_of(&model_pin(true)).is_ok());
     }
     #[test]
     fn empty_or_bad_pin_is_refused() {
@@ -1028,7 +1083,7 @@ HTTPServer(("127.0.0.1", port), H).serve_forever()
         std::env::set_var("PM_DATA_DIR", &base);
         let em = |s: &str, d: u64, t: u64| if s != "verify" || d == t { eprintln!("  {s} {d}/{t}") };
         install_runtime(&em).unwrap();
-        install_model(&em).unwrap();
+        install_model(&em, false).unwrap();
         let rss = |pid: u32| std::fs::read_to_string(format!("/proc/{pid}/status")).unwrap_or_default().lines().find(|l| l.starts_with("VmRSS")).unwrap_or("").to_string();
         let t0 = Instant::now();
         let a = ask_blocking("Answer in Slovak, one short sentence.", "What does a power-system engineer study?", None, Some(60)).unwrap();

@@ -5,6 +5,7 @@ Voliteľný malý open-source jazykový model, ktorý beží **priamo na tvojom 
 | | |
 |---|---|
 | Model | Qwen3-1.7B (Q4_K_M, Apache-2.0), cca 1,1 GB |
+| Model Kvalita (voliteľný) | Qwen3.5-4B (Q4_K_M, Apache-2.0), cca 2,7 GB – lepšia slovenčina a presnejšie bloky skriptov, na procesore 2–4× pomalší (podľa dĺžky vstupu) a berie okolo 3 GB pamäte. Stiahne sa zvlášť tlačidlom **Stiahnuť model Kvalita** (po štandardnom), prepínaš ho v **Nastavenia → AI → Model, ktorý odpovedá**; štandardný model ostáva. Ak nie je stiahnutý, odpovedá štandardný. Merané na procesore, rýchlosť na grafickej karte nie je overená. |
 | Spúšťač | llama.cpp `llama-server` (MIT), vo Windowse zostava s Vulkanom (grafické karty AMD, Intel, NVIDIA) |
 | Kde beží | **Nastavenia → AI → Kde sa model počíta**: *Automaticky* = prvá grafická karta, ktorú nájde Vulkan, inak procesor; *Iba procesor* = nikdy grafika. Pri integrovanej grafike (napr. Radeon 780M) si model berie zdieľanú pamäť RAM. Ak sa model na grafike nespustí alebo požiadavka spadne, appka ho spustí na procesore a v nastaveniach napíše prečo. Rýchlosť poslednej odpovede (tok/s) je v riadku **Výpočet**. NPU sa nepoužíva (pozri ADR-0005). |
 | Odkiaľ | github.com a huggingface.co – pevné odkazy a kontrolné súčty SHA-256 sú v `ai-pins.json`; súbor s iným súčtom sa zmaže |
