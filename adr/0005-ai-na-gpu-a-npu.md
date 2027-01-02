@@ -19,7 +19,7 @@ Martin chce, aby AI model bežal **na GPU, nie na CPU** (číslo jedna), ak sa d
 | KV cache | GPU: predvolené f16 a `-fa auto`; CPU: ako doteraz (`--no-repack -fa on -ctk q8_0 -ctv q8_0`) | kvantizovaná KV cache s Vulkan flash attention na AMD nie je overená; f16 stojí navyše asi 0,2 GB zdieľanej pamäte |
 | Model | **ostáva Qwen3-1.7B Q4_K_M** | pozri meranie nižšie |
 | NPU | **nepoužije sa** | pozri nižšie |
-| Linux | ostáva CPU zostava (pin sa nemení) | Martin používa Windows; Vulkan zostava pre Linux sa dá doplniť rovnakým spôsobom |
+| Linux | Vulkan zostava `ubuntu-vulkan-x64` (od 1.8.1; Steam Deck, AMD), bez Vulkanu beží na CPU | Martin používa Windows; Vulkan zostava pre Linux sa dá doplniť rovnakým spôsobom |
 | Skript → bloky | nové tlačidlo **🤖 Ukáž ako bloky (AI)** pri skriptoch, ktoré nie sú z blokov | pozri nižšie |
 
 ## NPU (XDNA v Ryzen 7 8845HS)

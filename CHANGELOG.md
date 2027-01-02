@@ -3,6 +3,9 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Local AI on the GPU under Linux (Steam Deck).** The Linux runtime was the llama.cpp CPU build, so Settings → AI said *graphics card with Vulkan not found – the processor is used* even on the Steam Deck's AMD GPU. The pin now points to the `ubuntu-vulkan-x64` build (same llama.cpp b13417, GPU backend + all CPU backends in one archive; no Vulkan loader / driver = the model runs on the CPU as before). After updating, Settings → AI offers **Update the runtime**; then *Automatic* picks the GPU. `scripts/ai-pin.mjs` pins the Vulkan archive for Linux too. **Not tried on a real Steam Deck yet** – the diagnostics panel in Settings → AI shows what `llama-server --list-devices` found.
+
 ## 1.8.0 – 2027-01-02
 - **Simpler menu and settings** (tuning, no new features). The menu has 7 items: **Contacts** moved into **Projects** (tabs), **Documents** (Files, Register, Library) joined **Notes** as **Notes & documents**.
   Rarely used tabs (Workload, Project map, Trackers, Invoice basis, Register, Library) hide behind a **⋯** button next to the tabs (the open one stays visible; `nav.rare` in a module manifest).
