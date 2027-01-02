@@ -10,6 +10,7 @@ import Menu from "../../core/Menu.jsx";
 import PathField from "../../core/PathField.jsx";
 import { ask, askText } from "../../core/dialog.jsx";
 import { api } from "../../core/api.js";
+import { undoToast } from "../../core/undo.js";
 import { mergeLib } from "./lib.js";
 import BlocksRun from "./BlocksRun.jsx";
 import { useAiReady, aiBlocksFor } from "./AiBits.jsx";
@@ -189,8 +190,19 @@ export default function Blocks({ data, actions, route, close }) {
   };
   const deleteCustom = async c => {
     if (!(await ask(t("bkDelBlockQ", { name: L(c.name, lang) })))) return;
-    if (c.shared) { await unpublishBlock(c._path).catch(e => actions.toast("⚠ " + e)); await loadShared(); return; }
+    const nm = L(c.name, lang);
+    if (c.shared) {
+      await unpublishBlock(c._path).catch(e => actions.toast("⚠ " + e));
+      await loadShared();
+      undoToast(actions, "🗑 " + t("trDeleted", { n: nm }), t("trUndo"), nm, async () => { await window.pm.call("fs_untrash", { paths: [c._path] }); await loadShared(); });
+      return;
+    }
     await saveCustom(own.filter(x => x.id !== c.id));
+    // the block is put back into the stored list as it is now (other blocks may have changed since)
+    undoToast(actions, "🗑 " + t("trDeleted", { n: nm }), t("trUndo"), nm, async () => {
+      const now = (await api.readDoc(DOC))?.blocks || [];
+      await saveCustom(now.some(x => x.id === c.id) ? now : [...now, c]);
+    });
   };
   const publish = async c => {
     try { await publishBlock(sharedDir, c); await loadShared(); actions.toast("✓ " + t("bkSharedPublished", { name: L(c.name, lang) })); }

@@ -3,6 +3,9 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Ctrl+Z undoes the last delete or move** (not while typing in a field – there it still undoes the text; not over an open dialog; the script block editor keeps its own undo). Repeating it goes back step by step; the same is the **↶ Undo** button in the toast and the Ctrl+K command *Undo the last change*. Covered: deleted records (from the trash, also after the toast is gone), task moves between statuses / My day / days (board, calendar, week, bulk changes), library standards moved between folders (drag, AI sorting, moving a file), document revision order, script rename / delete, custom block delete, file manager operations, a tool removed from the menu. Entries are kept for an hour in the open window. New core `core/undo.js` (`undoable(label, run)` records every record / document written through `api` while `run` executes), offered to modules as `sdk.undo`. Manual: Trash and backups.
+
 ## 1.7.0 – 2027-01-01
 - **New script editor look** (block builder, no data or feature changes): each block in the colour of its category (solid icon tile, tinted header, coloured rail, category name above the title), description moved under the
   title, a calmer status bar, undo/redo grouped. The panel on the right is tall and sticky: **▶ Run here / ⏭ Step by step / ⏹ Stop** always on top, the result (log, plots, summary) right below, inputs fold away after a run

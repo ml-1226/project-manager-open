@@ -7,6 +7,7 @@ import { t, getLang } from "../../core/i18n.js";
 import { coll } from "../../core/util.js";
 const NUM = { numeric: true };
 import { api } from "../../core/api.js";
+import { undoable } from "../../core/undo.js";
 import { groupFiles, keyOf, cmpEd, parseName } from "./parse.js";
 import { FullTextBar, FullTextHits } from "./FullText.jsx";
 import { useFileDrop } from "../../core/drop.js";
@@ -55,11 +56,11 @@ function StdEditor({ std, data, actions, close }) {
       const p = parseName(baseName(f.path));
       const n = { code: p.display || "", title: p.title || baseName(f.path), edition: f.edition || p.edition, year: f.year || p.year, status: "current", projectIds: [],
         files: [f], flags: suggestFlags({ code: p.display, title: p.title }), source: "manual" };
-      await api.upsert("standards", [me, n]);
+      await undoable(baseName(f.path), () => api.upsert("standards", [me, n]));
     } else {
       const tgt = all.find(s => s.id === targetId);
       if (!tgt) return;
-      await api.upsert("standards", [me, { ...tgt, files: sortFiles([...(tgt.files || []).filter(x => x.path !== f.path), f]) }]);
+      await undoable(baseName(f.path), () => api.upsert("standards", [me, { ...tgt, files: sortFiles([...(tgt.files || []).filter(x => x.path !== f.path), f]) }]));
     }
     setV(me);
     await actions.refresh();
@@ -242,9 +243,10 @@ function Folders({ data, actions, list, folder, setFolder, onSort }) {
     const sid = e.dataTransfer.getData("text/std");
     const s = list.find(x => x.id === sid);
     if (!s || !id || id === "*") return;
-    if (id === "") return api.save("standards", { ...s, flags: [] }).then(actions.refresh);
+    const msg = { ctx: actions, msg: "📁 " + (s.code || s.title || "") };
+    if (id === "") return undoable(s.code || s.title || "", () => api.save("standards", { ...s, flags: [] }), msg).then(actions.refresh);
     if (!(s.flags || []).includes(id)) {
-      await api.save("standards", { ...s, flags: [...(s.flags || []), id] });
+      await undoable(s.code || s.title || "", () => api.save("standards", { ...s, flags: [...(s.flags || []), id] }), msg);
       actions.refresh();
     }
   };

@@ -4,6 +4,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { t, getLang } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
+import { undoable } from "../../core/undo.js";
 import { registry } from "../../core/registry.js";
 import { useAiReady, SugRun } from "../../core/suggest.jsx";
 import { baseName } from "../inputs/stats.js";
@@ -59,10 +60,12 @@ export function FolderSort({ data, flags, close, actions }) {
   const usedNew = pending.filter(p => chosen.some(r => r.target === p.id));
   const apply = async () => {
     const plan = applyPlan(chosen, pending, flags);
-    if (plan.created) await api.writeDoc("library-flags", plan.flags);
-    if (plan.updates.length) await api.upsert("standards", plan.updates);
+    const msg = `✨ ${t("lbAutoDone", { n: plan.updates.length })}${plan.created ? " · " + t("fsCreated", { n: plan.created }) : ""}`;
+    await undoable(t("lbAutoDone", { n: plan.updates.length }), async () => {
+      if (plan.created) await api.writeDoc("library-flags", plan.flags);
+      if (plan.updates.length) await api.upsert("standards", plan.updates);
+    }, { ctx: actions, msg });
     await actions.refresh();
-    actions.toast(`✨ ${t("lbAutoDone", { n: plan.updates.length })}${plan.created ? " · " + t("fsCreated", { n: plan.created }) : ""}`);
     close();
   };
   const label = id => flags.find(f => f.id === id)?.name || pending.find(p => p.id === id)?.name || "";

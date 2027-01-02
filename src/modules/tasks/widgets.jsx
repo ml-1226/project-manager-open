@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { t } from "../../core/i18n.js";
 import { todayIso, isoDay, DAY } from "../../core/util.js";
 import { useLimit } from "../../core/more.jsx";
+import { undoable } from "../../core/undo.js";
 import { ProjectMark } from "../../core/ProjectMark.jsx";
 import { TaskCard, Kanban, TasksViewSwitch, FilterBar, PanelSwitch, useTaskFilter } from "./Tasks.jsx";
 
@@ -17,7 +18,7 @@ export function MyDay({ data, actions }) {
     e.preventDefault();
     setOver(false);
     const x = data.tasks.find(y => y.id === e.dataTransfer.getData("text/task"));
-    if (x) set(x, { myDay: today });
+    if (x) undoable(x.title, () => set(x, { myDay: today }), { ctx: actions, msg: "☀ " + t("myDay") + ": " + x.title });
   };
   return (
     <section className={"panel myday" + (over ? " over" : "")} onDragOver={e => (e.preventDefault(), setOver(true))} onDragLeave={() => setOver(false)} onDrop={drop}>
@@ -31,7 +32,7 @@ export function MyDay({ data, actions }) {
               <input type="checkbox" checked={x.status === "done"} onChange={e => set(x, { status: e.target.checked ? "done" : "todo" })} />
               <span className="md-t" onClick={() => actions.editTask(x)}>{x.title}</span>
               {p && <span className="md-p" title={p.name}><ProjectMark p={p} /></span>}
-              <button className="ghost sm" title={t("myDayRemove")} onClick={() => set(x, { myDay: "" })}>✕</button>
+              <button className="ghost sm" title={t("myDayRemove")} onClick={() => undoable(x.title, () => set(x, { myDay: "" }), { ctx: actions, msg: "☀ " + t("myDayRemove") + ": " + x.title })}>✕</button>
             </div>
           );
         })}

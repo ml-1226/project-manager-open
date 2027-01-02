@@ -1,6 +1,7 @@
 // The app's file manager: places on the left, the folder as a List (default) or Grid, preview on the right.
 // Keyboard: Enter open · Backspace up · Alt+←/→ · F2 rename · Del to the Recycle Bin · Ctrl+C / X / V / A · F5.
 // Drag items onto a folder (or a place) = move, with Ctrl = copy.
+import { undoToast } from "../../core/undo.js";
 import { dtf, coll } from "../../core/util.js";
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { t, loc } from "../../core/i18n.js";
@@ -151,7 +152,8 @@ export function FileBrowser({ data, actions, start, select, at, places = false, 
   }, [deep, q, path]);
 
   // ---- actions
-  const toast = (msg, undo) => actions.toast(msg, undo ? { label: t("fmUndo"), fn: undo } : undefined);
+  // an Undo toast is also on Ctrl+Z (core/undo.js)
+  const toast = (msg, undo) => (undo ? undoToast(actions, msg, t("fmUndo"), String(msg).replace(/^[^\p{L}\p{N}]+/u, ""), undo) : actions.toast(msg));
   const open = e => (e.dir ? go(e.path) : pick ? pick.onChoose(e) : window.pm.openPath(e.path));
   // dialog: report the selection and the current folder
   useEffect(() => { pick?.onSel(entries.filter(e => selSet.has(e.path)), path); }, [sel, path, entries]); // eslint-disable-line

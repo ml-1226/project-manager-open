@@ -57,7 +57,7 @@ export default sdk => {
     const kinds = registry.timelineKinds;
     const taskById = id => (data.tasks || []).find(x => x.id === id);
 
-    const moved = (iso, undo) => actions.toast("📅 " + t("wpMoved", { d: dayName(iso, { weekday: "long", day: "numeric", month: "numeric" }) }), { label: t("wpUndo"), fn: undo });
+    const moved = iso => ({ ctx: actions, msg: "📅 " + t("wpMoved", { d: dayName(iso, { weekday: "long", day: "numeric", month: "numeric" }) }) });
     const drop = async (e, iso) => {
       e.preventDefault();
       setOver("");
@@ -66,13 +66,10 @@ export default sdk => {
       if (p.task) {
         const x = taskById(p.task);
         if (!x || (x.due || "") === iso) return;
-        const before = x.due || "";
-        await actions.saveTask(dropTask(x, iso));
-        if (iso) moved(iso, () => actions.saveTask(dropTask(taskById(x.id) || x, before)));
-        else actions.toast("📅 " + t("wpCleared"), { label: t("wpUndo"), fn: () => actions.saveTask(dropTask(taskById(x.id) || x, before)) });
+        await sdk.undo.undoable(x.title, () => actions.saveTask(dropTask(x, iso)), iso ? moved(iso) : { ctx: actions, msg: "📅 " + t("wpCleared") });
       } else if (iso) {
         const it = (others[p.iso] || [])[p.i];
-        if (it?.move && p.iso !== iso) { await it.move(iso, actions); moved(iso, () => it.move(p.iso, actions)); }
+        if (it?.move && p.iso !== iso) await sdk.undo.undoable(it.title || "", () => it.move(iso, actions), moved(iso));
       }
     };
     const dnd = iso => ({

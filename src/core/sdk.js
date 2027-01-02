@@ -6,6 +6,7 @@
 import React from "react";
 import htm from "htm";
 import { api } from "./api.js";
+import { undoable, pushUndo, undoToast } from "./undo.js";
 import { t, loc, getLang, addStrings } from "./i18n.js";
 import { registry } from "./registry.js";
 import * as util from "./util.js";
@@ -46,6 +47,8 @@ export const sdk = Object.freeze({
   links: { openLink, LINK_TYPES },
   charts: { refLinesSvg, refValues, newRefLine },
   dialog: { ask, askText },
+  /** Ctrl+Z for your own deletes / moves: undoable(label, async () => { …api.save / api.upsert / api.writeDoc… }, { ctx: actions, msg }) puts every record the function changed back; pushUndo({ label, fn }) for anything else */
+  undo: { undoable, pushUndo, undoToast },
   /** text matching of the Ctrl+K search (Slovak stems + SK/EN synonyms): words = text.queryWords(q); text.score({ title, snippet }, words) → 0 … 1+ */
   text: { queryWords, score: textScore, norm: textNorm, stem: textStem },
   /** rule-based suggestions a person confirms: rankByWords(text, [{ id, text }]) → [{ id, score }], combine(rule, ai) → { id, conf, src }, fitOptions(options, rankIds, max) */

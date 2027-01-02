@@ -7,6 +7,7 @@ import { useLimit } from "../../core/more.jsx";
 import { nextDue } from "../../core/dates.js";
 import { usePref, ViewSort } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
+import { undoable } from "../../core/undo.js";
 import { applyFilter, activeCount, isActive, EMPTY, DUES, loggedHours, estHours } from "./filter.js";
 import { openInspector, useInspected, setInspectorOrder, panelOn } from "./inspector.js";
 import Presets from "../../core/Presets.jsx";
@@ -138,7 +139,8 @@ export function BulkBar({ data, actions }) {
   useEffect(() => () => selSet(new Set()), []);
   if (!sel.size) return null;
   const list = data.tasks.filter(x => sel.has(x.id));
-  const apply = async o => {
+  const apply = o => undoable(t("bkDone", { n: list.length }), () => applyNow(o), { ctx: actions, msg: "✓ " + t("bkDone", { n: list.length }) });
+  const applyNow = async o => {
     // repeating tasks that get done and tasks that others follow go through saveTask (next occurrence, shifting);
     // they first, so that a date set here wins over a shifted one
     const special = list.filter(x => (o.status === "done" && x.repeat) || (o.due && data.tasks.some(y => y.after === x.id)));
@@ -146,7 +148,6 @@ export function BulkBar({ data, actions }) {
     const rest = list.filter(x => !special.includes(x));
     if (rest.length) await api.upsert("tasks", rest.map(x => ({ id: x.id, ...o })));
     await actions.refresh();
-    actions.toast("✓ " + t("bkDone", { n: list.length }));
   };
   return (
     <div className="bulk-bar">
@@ -189,7 +190,7 @@ export function Kanban({ tasks, data, actions, projectId, showProject }) {
     setOver("");
     const id = e.dataTransfer.getData("text/task");
     const task = byId(data.tasks).get(id);
-    if (task && task.status !== status) await actions.saveTask({ ...task, status, order: Date.now() });
+    if (task && task.status !== status) await undoable(task.title, () => actions.saveTask({ ...task, status, order: Date.now() }), { ctx: actions, msg: "✓ " + t("s_" + status) + ": " + task.title });
   };
   return (
     <>
