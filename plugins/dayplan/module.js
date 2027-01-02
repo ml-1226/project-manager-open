@@ -36,7 +36,7 @@ export default sdk => {
       setBusy(true); setErr("");
       try {
         const p = planPrompt(cands, { lang: lang(), today, cap });
-        const r = parsePlan(await services.aiAsk({ ...p, maxTokens: 220 }), cands, json);
+        const r = parsePlan(await services.aiAsk({ ...p, maxTokens: 220 }), cands, json, lang());
         if (r) await write({ ids: idsOf(cands, r.order), note: r.note, ai: true, accepted: false });
         else setErr(t("dpNoAnswer"));
       } catch (e) { setErr(t("aiErr", { msg: String(e?.message || e) })); }

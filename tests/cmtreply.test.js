@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { queryWords, score, norm, stem } from "../src/core/smartsearch.js";
 import { parseJson } from "../src/modules/ai/ai.js";
-import { detectLang, kindOf, buildFacts, pickFacts, replyPrompt, parseReply, cleanResponse, dropUnsupported, hasPlaceholder, countPlaceholders, todo, chunkNote, FACT_CHARS, RESP_MAX } from "../plugins/comments/reply.js";
+import { detectLang, kindOf, buildFacts, pickFacts, replyPrompt, parseReply, cleanResponse, dropUnsupported, hasPlaceholder, countPlaceholders, fixPlaceholders, todo, chunkNote, FACT_CHARS, RESP_MAX } from "../plugins/comments/reply.js";
 
 const text = { queryWords, score, norm, stem };
 const data = {
@@ -131,4 +131,13 @@ test("chunkNote: pieces within the limit, markup marks removed", () => {
   const ch = chunkNote("# Title\n\n- one point\n- second point\n" + "word ".repeat(200), 100);
   assert.ok(ch.every(x => x.length <= 100));
   assert.ok(!/^[#-]/.test(ch[0]));
+});
+
+test("fixPlaceholders: only real gaps stay, a copied example gap becomes a plain one", () => {
+  const about = "FRT plots for 0 % residual voltage are missing.";
+  assert.equal(fixPlaceholders("Will be added [to add: the Q(U) settings]. Noted [confirmed by DNO 2026-11-20] [missing].", about, "en"), "Will be added [to add]. Noted .".replace(" .", "."));
+  assert.equal(fixPlaceholders("See figures [to add: FRT plots at 0 %].", about, "en"), "See figures [to add: FRT plots at 0 %].");
+  assert.equal(fixPlaceholders("A [doplniť: nastavenia] and again [doplniť: nastavenia].", "Doplňte nastavenia regulácie", "sk"), "A [doplniť: nastavenia] and again .".replace(" .", "."));
+  assert.equal(fixPlaceholders("No gaps here.", about), "No gaps here.");
+  assert.match(replyPrompt(c1, [], { lang: "en" }).system, /name of the missing item/);
 });

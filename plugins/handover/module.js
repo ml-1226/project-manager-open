@@ -37,7 +37,7 @@ export default sdk => {
       try {
         const d = await build();
         const raw = await services.aiAsk({ ...handoverPrompt(d, { lang: lang() }), maxTokens: 320 });
-        const sum = vetSummary(raw, handoverFacts(d, { lang: lang() }));
+        const sum = vetSummary(raw, handoverFacts(d, { lang: lang() }), 900, lang());
         if (sum) setMd(handoverMarkdown(d, { lang: lang(), fmt, summary: sum })); else setErr(t("hoNoSummary"));
       } catch (e) { setErr(t("aiErr", { msg: String(e?.message || e) })); }
       setBusy(false);

@@ -6,7 +6,7 @@ export default {
     chkNoPy: "Python sa nespustil – bežala len kontrola textu.", chkStale: "Skript alebo vstupy sa zmenili – skontroluj znova.", chkGateQ: "Kontrola našla chyby ({n}) – skript asi zlyhá. Spustiť aj tak?", chkRunAnyway: "Spustiť aj tak",
     chkPip: "Doinštalovať {pkgs}", chkAi: "Prečítať AI", chkAiHint: "Lokálna AI si skript prečíta a povie, čo ešte asi zlyhá (tip, nie istota)", chkAiBusy: "AI číta skript…",
     chkAiNone: "AI nenašla nič ďalšie, čo by malo zlyhať.", chkAiTitle: "AI si myslí, že ešte môže zlyhať", chkAiFix: "Oprava", chkAiDropped: "Vypustené nápady, ktoré skript nepotvrdzuje: {n}",
-    chkAiNote: "Tip malého lokálneho modelu – môže sa mýliť. Kód nikdy nespúšťa.", chkBuilder: "Čísla riadkov sú z karty Kód.",
+    chkAiNote: "Tip malého lokálneho modelu – môže sa mýliť. Kód nikdy nespúšťa. Píše po anglicky: po slovensky o kóde píše zle.", chkBuilder: "Čísla riadkov sú z karty Kód.",
     chk_syntax: "Chyba v zápise Pythonu: {msg}", chk_module: "Balík „{mod}“ nie je nainštalovaný – skript sa hneď zastaví.",
     chk_undef: "Meno „{name}“ sa v skripte nikde nedefinuje (preklep?).", chk_input: "input() čaká na klávesnicu, ktorá tu nie je – skript sa zasekne alebo skončí chybou. Hodnotu daj do vstupu (# @in).",
     chk_show: "plt.show() otvorí okno a čaká – v appke ulož graf cez savefig.", chk_pfpy: "Skript importuje powerfactory, ale beží v obyčajnom Pythone – zlyhá. Spusti ho v PowerFactory (# @pm runtime: pf).",

@@ -322,7 +322,9 @@ export function aiCheckPrompt({ code, findings = [], heads = [], lang = "sk" }) 
   const system = [
     "You review a Python script of a beginner who works with power-system data (CSV/Excel tables, charts, PowerFactory) BEFORE it runs. Find at most 4 places that will probably FAIL or silently give a WRONG result.",
     'Reply with JSON only: {"issues": [{"line": number, "problem": one plain sentence, "fix": one plain sentence or a one-line code}]}. "line" is a line number from the numbered listing.',
-    `Write problem and fix in ${lang === "en" ? "English" : "Slovak"}. Use only lines, names, columns and numbers that are in the data. Do not repeat the known problems. Do not comment on style. If nothing is likely to fail, reply {"issues": []}.`,
+    // always English: measured on Qwen3-1.7B, the Slovak answers about code were gibberish that still passed the checks ("výsledok nie je významný a nezabudovaný"),
+    // the English ones found the real problems (wrong column name, division by zero, undefined out_path)
+    `Write problem and fix in English. Use only lines, names, columns and numbers that are in the data. Do not repeat the known problems. Do not comment on style. If nothing is likely to fail, reply {"issues": []}.`,
     GUARD,
   ].join(" ");
   const user = [
@@ -331,6 +333,7 @@ export function aiCheckPrompt({ code, findings = [], heads = [], lang = "sk" }) 
     heads.length ? `<data kind="columns of the chosen tables">\n${headsText(heads)}\n</data>` : "",
     `<data kind="python script (numbered lines)">\n${n.text}\n</data>`,
     n.shown < n.total ? `(only lines 1–${n.shown} of ${n.total} are shown)` : "",
+    'Write "problem" and "fix" in English, in short simple words.',
   ].filter(Boolean).join("\n");
   const schema = { type: "object", properties: { issues: { type: "array", maxItems: 4, items: { type: "object", properties: { line: { type: "integer", minimum: 1 }, problem: { type: "string", maxLength: 220 }, fix: { type: "string", maxLength: 220 } }, required: ["line", "problem", "fix"] } } }, required: ["issues"] };
   return { system, user, schema };
@@ -355,7 +358,7 @@ export function checkAiAnswer(answer, { code, findings = [], heads = [] }) {
     const ok = Number.isInteger(line) && line >= 1 && line <= Math.min(shown, lines.length) && lines[line - 1].trim() && problem.length >= 8
       && !known.has(line) && !used.has(line)
       && !dropUnsupported(problem + ". " + fix, src).dropped.length
-      && ticks.every(x => idents.has(x) || source.includes(x));
+      && ticks.every(x => idents.has(x) || source.includes(x) || source.includes(x.replace(/'/g, '"')));   // the model writes df['U'] for df["U"]
     if (ok) { used.add(line); out.push({ line, problem, fix }); } else dropped++;
     if (out.length >= 4) break;
   }

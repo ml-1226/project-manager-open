@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { detectLang, direction, splitText, joinChunks, glossaryFor, translatePrompt, cleanTranslation, checkTranslation, translate, hashText, sumState, cleanSummary, summarize, pruneSums, sumPrompt, SUM_MIN } from "../plugins/aiwork/text.js";
+import { detectLang, direction, splitText, joinChunks, glossaryFor, translatePrompt, cleanTranslation, checkTranslation, warnCount, translate, hashText, sumState, cleanSummary, summarize, pruneSums, sumPrompt, SUM_MIN } from "../plugins/aiwork/text.js";
 import { bodyKeepLines, normalizeMail } from "../src/modules/mail/mailtask.js";
 
 const SK = "Dobrý deň, posielam vám aktualizované údaje o skratovom výkone v bode pripojenia. Prosím o potvrdenie do piatku.";
@@ -167,4 +167,13 @@ test("mail: the whole body keeps its lines, quotes and the reply tail are cut", 
   const m = normalizeMail({ req: "r", text: raw });
   assert.match(m.full, /\n\nplease send the data\./);
   assert.ok(!/\n/.test(m.text));
+});
+
+test("checkTranslation: a line that comes out twice is a warning (and the glossary knows the short-circuit voltage / minutes)", () => {
+  const orig = "Zápis z porady\n- Martin pošle správu rev 1\n- DNO potvrdí skratové výkony";
+  const out = "Meeting minutes\n- Martin sends the revision 1\n- DNO confirms the short-circuit powers\n- DNO confirms the short-circuit powers";
+  const w = checkTranslation(orig, out, { from: "sk" });
+  assert.equal(w.repeated, true); assert.equal(warnCount(w), 1);
+  assert.equal(checkTranslation(orig, out.split("\n").slice(0, 3).join("\n"), { from: "sk" }).repeated, false);
+  assert.ok(glossaryFor("Transformátor má skratové napätie 12 %, zápis z porady", "sk").map(x => x[1]).some(x => /short-circuit voltage/.test(x)));
 });

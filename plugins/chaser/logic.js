@@ -93,15 +93,27 @@ export function introPrompt(g, lang = "sk") {
   const system = [
     `You write the OPENING (2–3 sentences, ${language}) of a reminder e-mail from an engineer of power-system grid-connection studies to the party that owes him study inputs. The list of the inputs is added separately – do not list them and do not write a greeting, a closing or a signature.`,
     ["This is the first reminder: polite and friendly.", "This is the second reminder: polite, a little firmer.", "This is the third or later reminder: polite but clear that the work is waiting and that a date is needed."][lv],
-    "Use ONLY the facts given. Never invent dates, names, numbers or promises. Plain words, no marketing.",
+    "Use ONLY the facts given. Never invent dates, names, numbers or promises; do not mention earlier reminders unless the facts say some were sent. Plain words, no marketing, no \"I hope you are well\".",
     'Reply with JSON only: {"intro": "<text>"}.', GUARD,
   ].join(" ");
-  const user = `<data kind="facts">\nproject: ${clip(g.project.name, 90)}\nto: ${clip(g.provider, 60) || "(unknown)"}\ninputs overdue: ${g.rows.length}\nmost overdue by: ${g.late} days\nreminders sent before: ${g.level || 0}\n</data>`;
+  // the language line first (measured: the Slovak opening came out in English), the "sent before" line only when there was one (at level 0 the model wrote "5 days since the last reminder")
+  const user = `${lang === "en" ? "Write in English." : "Napíš po slovensky."}\n<data kind="facts">\nproject: ${clip(g.project.name, 90)}\nto: ${clip(g.provider, 60) || "(unknown)"}\ninputs overdue: ${g.rows.length}\nmost overdue by: ${g.late} days${g.level ? `\nreminders sent before: ${g.level}` : ""}\n</data>`;
   return { system, user, schema: { type: "object", properties: { intro: { type: "string", maxLength: 420 } }, required: ["intro"] } };
 }
 
-/** answer (text or object) → a clean one-paragraph opening or null */
-export function parseIntro(answer) {
+// Slovak from a 1.7B model is gibberish for free writing (measured: "Výskumové vstupy sú zvyšované…", one answer looped "záverečnej" 40×) and this text goes to an
+// outside party: a Slovak opening is taken only when most of its long words (5+ letters, first 5 letters, no diacritics) stand in the ready-made Slovak draft
+// (`source` = the draft body), otherwise the template opening stays (same idea as plugins/aiwork/logic.js)
+const plainOf = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const stemsOf = s => plainOf(s).split(/[^a-z0-9]+/).filter(w => w.length >= 5 && !/^\d/.test(w)).map(w => w.slice(0, 5));
+export function vocabShare(text, source) {
+  const known = new Set(stemsOf(source)), w = stemsOf(text);
+  return w.length ? w.filter(x => known.has(x)).length / w.length : 1;
+}
+const loops = text => { const c = {}; for (const w of plainOf(text).split(/[^a-z0-9]+/).filter(x => x.length >= 4)) if ((c[w] = (c[w] || 0) + 1) >= 4) return true; return false; };
+
+/** answer (text or object) → a clean one-paragraph opening or null. ctx = { lang, source } – see above */
+export function parseIntro(answer, ctx = {}) {
   let o = answer;
   if (typeof o === "string") {
     try { o = JSON.parse(o); } catch {
@@ -112,7 +124,8 @@ export function parseIntro(answer) {
   const s = o && typeof o === "object" && !Array.isArray(o) ? o.intro : null;
   if (typeof s !== "string") return null;
   const out = s.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 420);
-  return out.length >= 20 && !/<\/?data/i.test(out) ? out : null;
+  if (out.length < 20 || /<\/?data/i.test(out) || loops(out)) return null;
+  return ctx.lang === "sk" && ctx.source && vocabShare(out, ctx.source) < 0.75 ? null : out;
 }
 
 /** what is written onto the inputs when a reminder is taken: the date, the count (the tone) and – for "missing" – the request date */
