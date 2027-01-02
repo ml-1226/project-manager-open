@@ -1,5 +1,9 @@
 /* Colour theme picker (Settings → Look) – the themes themselves are built in core/themes.js */
-.thm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.thm { container: thm / inline-size; }
+/* 8 themes: one row, two even rows of 4 or 2 × 4 – never 6 + 2 */
+.thm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@container thm (min-width: 440px) { .thm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container thm (min-width: 1000px) { .thm-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 .thm-tile { display: grid; gap: 7px; padding: 7px 7px 8px; border-radius: 12px; text-align: left; background: var(--card); border: 1.5px solid var(--border); }
 .thm-tile:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
 .thm-tile.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--soft); }

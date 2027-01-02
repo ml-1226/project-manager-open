@@ -3,6 +3,9 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Look pass (no new features):** Today – the Inbox row no longer overflows its box (action buttons wrap, stay quiet until hover / focus), titles in *Day plan* and *Milestones* (and every list row) wrap to two lines instead of "Upraviť PP…"; Settings → Look – the 8 colour themes sit in an even grid (4 + 4, or one row of 8) instead of 6 + 2. Checked all pages × Classic / Calm / Workbench / Studio × light / dark × compact / normal / airy × 1366 / 1024 / 760 px and all 8 colour themes: no horizontal overflow, no console errors.
+
 ## 1.7.0 – 2027-01-01
 - **New script editor look** (block builder, no data or feature changes): each block in the colour of its category (solid icon tile, tinted header, coloured rail, category name above the title), description moved under the
   title, a calmer status bar, undo/redo grouped. The panel on the right is tall and sticky: **▶ Run here / ⏭ Step by step / ⏹ Stop** always on top, the result (log, plots, summary) right below, inputs fold away after a run

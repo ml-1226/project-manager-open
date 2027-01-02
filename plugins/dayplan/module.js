@@ -136,6 +136,15 @@ export default sdk => {
 .dp-p { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; } .dp-h { font-size: 12.5px; color: var(--muted); flex: none; min-width: 42px; text-align: right; }
 .dp-btns { display: flex; gap: 2px; flex: none; opacity: .35; transition: opacity .12s; } .dp-row:hover .dp-btns, .dp-row:focus-within .dp-btns { opacity: 1; }
 .dp-cut { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 11.5px; color: var(--muted); } .dp-cut::before, .dp-cut::after { content: ""; flex: 1; border-top: 1px dashed var(--border); }
-.dp-foot { margin-top: 10px; flex-wrap: wrap; }`,
+.dp-foot { margin-top: 10px; flex-wrap: wrap; }
+/* narrow box (3 columns on Today): titles wrap to two lines instead of "Upravi…", the buttons get tighter */
+.dp-card { container: dpc / inline-size; }
+@container dpc (max-width: 420px) {
+  .dp-t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .dp-tx small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+  .dp-row { gap: 6px; padding-inline: 2px; }
+  .dp-btns { gap: 0; } .dp-btns button { padding-inline: 6px; min-width: 0; }
+  .dp-h { min-width: 0; }
+}`,
   };
 };

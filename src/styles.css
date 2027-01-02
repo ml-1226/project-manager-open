@@ -105,8 +105,8 @@ kbd { font: 11px/1 ui-monospace, Consolas, monospace; padding: 3px 6px; border-r
 .row.click:hover { border-color: var(--accent); }
 .row .bar { width: 4px; align-self: stretch; border-radius: 4px; flex: none; }
 .row-tx { flex: 1; min-width: 0; }
-.row-tx b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row-tx small { color: var(--muted); font-size: 12px; }
+.row-tx b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: 600; overflow: hidden; overflow-wrap: anywhere; } /* long titles wrap to two lines in narrow boxes instead of "Study re…" */
+.row-tx small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .mini-prog { width: 70px; height: 6px; border-radius: 99px; background: var(--border); overflow: hidden; flex: none; }
 .mini-prog i { display: block; height: 100%; }
 .grid-today { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; align-items: start; }
