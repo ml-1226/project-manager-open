@@ -9,6 +9,8 @@ export const hasNative = () => !!(window.pm?.native || window.pm?.mockAi);
 export const aiIdleMin = () => Math.min(60, Math.max(1, Number(pref("ai-idle", 2)) || 2));
 /** "auto" = the graphics card (Vulkan) when there is one, else the processor | "cpu" = never the graphics card */
 export const aiDevice = () => (pref("ai-device", "auto") === "cpu" ? "cpu" : "auto");
+/** "quality" = the bigger optional model (Settings → AI, when downloaded), else the small default one */
+export const aiQuality = () => pref("ai-model", "default") === "quality";
 
 export async function aiStatus() {
   if (!hasNative()) return { supported: false, ready: false };
@@ -26,7 +28,7 @@ export async function aiReady() {
  *  schema (JSON schema) → the model can only answer with matching JSON. */
 export async function aiAsk({ system, user, schema = null, maxTokens = 512 }) {
   if (!aiEnabled()) throw new Error("AI is off");
-  const a = await window.pm.call("ai_ask", { system, user, schema, maxTokens, idleMin: aiIdleMin(), device: aiDevice() });
+  const a = await window.pm.call("ai_ask", { system, user, schema, maxTokens, idleMin: aiIdleMin(), device: aiDevice(), quality: aiQuality() });
   return schema ? a : trimLoop(a);
 }
 

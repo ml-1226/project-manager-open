@@ -57,15 +57,21 @@ try { rt = await runtimeFromApi(); } catch (e) { console.error("GitHub API not u
 next.runtime.tag = rt.tag;
 for (const os of Object.keys(NAMES)) next.runtime[os] = { ...pins.runtime[os], ...rt[os] };
 
-// ---- model: the pinned revision, hash + size of the LFS file
-const m = pins.model;
-const rev = check ? m.revision : (await j(`https://huggingface.co/api/models/${m.repo}`)).sha;
-const url = `https://huggingface.co/${m.repo}/resolve/${rev}/${m.file}`;
-const head = await fetch(url, { method: "HEAD", redirect: "manual", headers: { "User-Agent": H["User-Agent"] } });
-const sha = (head.headers.get("x-linked-etag") || "").replace(/"/g, "");
-const size = Number(head.headers.get("x-linked-size") || 0);
-if (!/^[0-9a-f]{64}$/.test(sha) || !size) throw new Error(`${url}: no X-Linked-ETag / size (status ${head.status})`);
-next.model = { ...m, revision: rev, url, sha256: sha, size };
+// ---- models: the pinned revision, hash + size of the LFS file (default model + the optional "quality" one)
+let rev0 = "";
+for (const key of ["model", "model_quality"]) {
+  const m = pins[key];
+  if (!m) continue;
+  const rev = check ? m.revision : (await j(`https://huggingface.co/api/models/${m.repo}`)).sha;
+  const url = `https://huggingface.co/${m.repo}/resolve/${rev}/${m.file}`;
+  const head = await fetch(url, { method: "HEAD", redirect: "manual", headers: { "User-Agent": H["User-Agent"] } });
+  const sha = (head.headers.get("x-linked-etag") || "").replace(/"/g, "");
+  const size = Number(head.headers.get("x-linked-size") || 0);
+  if (!/^[0-9a-f]{64}$/.test(sha) || !size) throw new Error(`${url}: no X-Linked-ETag / size (status ${head.status})`);
+  next[key] = { ...m, revision: rev, url, sha256: sha, size };
+  rev0 ||= rev;
+}
+const rev = rev0;
 
 if (check) {
   const a = JSON.stringify(pins), b = JSON.stringify(next);
