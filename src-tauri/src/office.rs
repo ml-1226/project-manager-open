@@ -168,6 +168,7 @@ fn unpack(app: &AppHandle, e: &Editor, version: Option<String>) -> Result<(), St
     // Windows' own tar reads zip files
     let tar = std::env::var_os("SystemRoot").map(|r| PathBuf::from(r).join("System32").join("tar.exe")).unwrap_or_else(|| "tar".into());
     let mut c = std::process::Command::new(tar);
+    crate::ai::clean_env(&mut c);
     c.arg("-xf").arg(&zip).arg("-C").arg(&files);
     #[cfg(windows)]
     {

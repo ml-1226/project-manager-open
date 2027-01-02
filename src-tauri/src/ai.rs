@@ -54,7 +54,26 @@ pub(crate) fn sys_tool(name: &str) -> PathBuf {
     PathBuf::from(name)
 }
 
+/// Linux AppImage: AppRun puts its own (older) libraries first in LD_LIBRARY_PATH; system tools (curl, tar, python, llama-server…)
+/// started from here would load them and fail ("undefined symbol: nghttp2_…"). Drop the entries that point inside $APPDIR for child processes.
+pub(crate) fn clean_env(c: &mut Command) {
+    #[cfg(unix)]
+    {
+        let Some(appdir) = std::env::var_os("APPDIR").filter(|d| !d.is_empty()).map(PathBuf::from) else { return };
+        for var in ["LD_LIBRARY_PATH", "LD_PRELOAD", "PYTHONHOME", "PYTHONPATH", "GIO_EXTRA_MODULES", "GST_PLUGIN_PATH", "GST_PLUGIN_SYSTEM_PATH"] {
+            let Some(val) = std::env::var_os(var) else { continue };
+            let keep: Vec<PathBuf> = std::env::split_paths(&val).filter(|p| !p.as_os_str().is_empty() && !p.starts_with(&appdir)).collect();
+            match std::env::join_paths(keep) {
+                Ok(v) if !v.is_empty() => c.env(var, v),
+                _ => c.env_remove(var),
+            };
+        }
+    }
+    let _ = c;
+}
+
 pub(crate) fn hide(c: &mut Command) {
+    clean_env(c);
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -777,6 +796,21 @@ pub(crate) static ENV_LOCK: Mutex<()> = Mutex::new(());
 
 #[cfg(test)]
 mod tests {
+    #[cfg(unix)]
+    #[test]
+    fn clean_env_drops_appdir_libs() {
+        std::env::set_var("APPDIR", "/tmp/pm-appdir");
+        std::env::set_var("LD_LIBRARY_PATH", "/tmp/pm-appdir/usr/lib:/opt/x/lib:/tmp/pm-appdir/lib64");
+        let mut c = std::process::Command::new("sh");
+        super::clean_env(&mut c);
+        let o = c.args(["-c", "printf %s \"$LD_LIBRARY_PATH\""]).output().unwrap();
+        assert_eq!(String::from_utf8_lossy(&o.stdout), "/opt/x/lib");
+        std::env::set_var("LD_LIBRARY_PATH", "/tmp/pm-appdir/usr/lib");
+        let mut c = std::process::Command::new("sh");
+        super::clean_env(&mut c);
+        let o = c.args(["-c", "printf %s \"${LD_LIBRARY_PATH-unset}\""]).output().unwrap();
+        assert_eq!(String::from_utf8_lossy(&o.stdout), "unset");
+    }
     use super::*;
 
     #[test]

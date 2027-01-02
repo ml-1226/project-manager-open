@@ -3,6 +3,10 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Linux AppImage: AI model download fixed** (`curl: symbol lookup error … libcurl.so.4: undefined symbol: nghttp2_…`). The AppImage's own library folder was passed on to the programs the app starts, so the system `curl` loaded
+  the wrong (older) libraries. Child programs (curl, tar, Python, llama-server, whisper, update helper) now get the library path without the AppImage folders. No version bump.
+
 ## 1.7.0 – 2027-01-01
 - **New script editor look** (block builder, no data or feature changes): each block in the colour of its category (solid icon tile, tinted header, coloured rail, category name above the title), description moved under the
   title, a calmer status bar, undo/redo grouped. The panel on the right is tall and sticky: **▶ Run here / ⏭ Step by step / ⏹ Stop** always on top, the result (log, plots, summary) right below, inputs fold away after a run
