@@ -164,7 +164,7 @@ export function StickyWidget({ data, actions }) {
   const right = pos.r < innerWidth / 2;
   return (
     <>
-      <button className={"sticky-cat" + (open ? " on" : "")} style={{ right: pos.r, bottom: pos.b }} title={t("stTitle") + " (Ctrl+Shift+L)"}
+      <button className={"sticky-cat" + (open ? " on" : "") + (pos.r === 22 && pos.b === 22 && !localStorage.getItem("pm-sticky-pos") ? " docked" : "")} style={{ right: pos.r, bottom: pos.b }} title={t("stTitle") + " (Ctrl+Shift+L)"}
         onPointerDown={drag} onClick={() => !moved.current && setOpen(o => !o)}>
         <img src="./cat.svg" alt="" draggable={false} />
         {count > 0 && <em>{count}</em>}

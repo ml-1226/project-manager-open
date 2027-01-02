@@ -130,7 +130,9 @@ export default sdk => {
 .ib-cap { width: min(520px, 94vw); } .ib-cap textarea { font-size: 15px; }
 .ib-list { display: flex; flex-direction: column; gap: 4px; }
 .ib-row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: flex-start; padding: 6px 8px; border-radius: 8px; background: var(--card-2); }
-.ib-main { flex: 1 1 180px; min-width: 0; } .ib-tx { white-space: pre-wrap; font-size: 13px; } .ib-sug { margin-top: 4px; font-size: 12px; }
-.ib-act { display: flex; gap: 3px; align-items: center; flex: none; } .ib-act select { max-width: 110px; font-size: 12px; }`,
+.ib-main { flex: 1 1 180px; min-width: 0; } .ib-tx { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; } .ib-sug { margin-top: 4px; font-size: 12px; }
+.ib-act { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; flex: 0 1 auto; max-width: 100%; } .ib-act select { max-width: 110px; min-width: 0; font-size: 12px; }
+/* the five icon buttons stay quiet until the row is hovered or focused (the project select stays visible) */
+.ib-act button { opacity: .38; transition: opacity .12s; } .ib-row:hover .ib-act button, .ib-row:focus-within .ib-act button { opacity: 1; }`,
   };
 };

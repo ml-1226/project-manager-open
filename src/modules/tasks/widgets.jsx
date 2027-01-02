@@ -4,6 +4,7 @@ import { Empty } from "../../core/ui.jsx";
 import { todayIso, isoDay, DAY } from "../../core/util.js";
 import { useLimit } from "../../core/more.jsx";
 import { undoable } from "../../core/undo.js";
+import { useBoxes, isArranged } from "../../core/Boxes.jsx";
 import { ProjectMark } from "../../core/ProjectMark.jsx";
 import { setOrder as setSelOrder } from "./bulk.js";
 import { TaskCard, Kanban, BulkBar, TasksViewSwitch, FilterBar, PanelSwitch, useTaskFilter } from "./Tasks.jsx";
@@ -16,6 +17,9 @@ export function MyDay({ data, actions }) {
   const sugg = data.tasks.filter(x => x.status !== "done" && x.myDay !== today && ((x.due && x.due <= today) || x.status === "doing")).slice(0, 5);
   const done = mine.filter(x => x.status === "done").length;
   const set = (x, o) => actions.saveTask({ ...x, ...o });
+  // default layout: the tile shows up once a task is in it (☀ in a task, or "Accept the plan"); an arranged or unlocked layout keeps it always
+  const bx = useBoxes("today");
+  if (!mine.length && bx.locked && !isArranged(bx)) return null;
   const drop = e => {
     e.preventDefault();
     setOver(false);
