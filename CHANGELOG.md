@@ -5,6 +5,7 @@ The app checks the latest Release (Settings → Updates).
 
 ## Unreleased
 - **Look pass (no new features):** Today – the Inbox row no longer overflows its box (action buttons wrap, stay quiet until hover / focus), titles in *Day plan* and *Milestones* (and every list row) wrap to two lines instead of "Upraviť PP…"; Settings → Look – the 8 colour themes sit in an even grid (4 + 4, or one row of 8) instead of 6 + 2. Checked all pages × Classic / Calm / Workbench / Studio × light / dark × compact / normal / airy × 1366 / 1024 / 760 px and all 8 colour themes: no horizontal overflow, no console errors.
+- **Today:** *My day* no longer shows as an empty tile in the default layout – it appears as soon as a task is in it (☀ in a task, or *Accept the plan*); a layout you arranged or are editing keeps it as it is. The cat and the calculator button start docked at the right window edge (over the page padding, so they never cover content) and slide out when pointed at; drag them anywhere and they stay there. Settings panels: a warning / error box and the small print under a button row keep a gap (AI assistant panel).
 
 ## 1.7.0 – 2027-01-01
 - **New script editor look** (block builder, no data or feature changes): each block in the colour of its category (solid icon tile, tinted header, coloured rail, category name above the title), description moved under the

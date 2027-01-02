@@ -6,7 +6,7 @@
 - Úlohy s termínom sa zobrazujú na **Časovej osi**, v mini kalendári a v pripomienkach („úlohy na dnes“).
 
 ## Môj deň
-Na **Dnes** je panel **☀ Môj deň** – pretiahni doň úlohy, ktoré chceš dnes urobiť (alebo ☀ v úlohe). Odškrtávaš ich priamo tam; pod zoznamom sú návrhy (po termíne, rozpracované).
+Na **Dnes** je panel **☀ Môj deň** – pretiahni doň úlohy, ktoré chceš dnes urobiť (alebo ☀ v úlohe). Odškrtávaš ich priamo tam; pod zoznamom sú návrhy (po termíne, rozpracované). V predvolenom rozložení sa panel ukáže, až keď je v ňom aspoň jedna úloha (☀ v úlohe alebo **Prijať plán** v Pláne dňa); ak si Dnes upravíš (Mriežka → odomknúť), zostane stále viditeľný.
 
 ## Opakované úlohy
 V úlohe pole **Opakovať** (každý deň, pracovný deň, týždeň, 2 týždne, mesiac, štvrťrok, rok). Keď úlohu označíš ako hotovú, hneď sa vytvorí ďalšia s novým termínom.

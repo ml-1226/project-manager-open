@@ -415,7 +415,7 @@ export default sdk => {
     };
     const pop = () => { api.call("tool_window", { name: "calc" }).then(() => setOpen(false)).catch(e => actions.toast("⚠ " + e)); };
     return html`<${sdk.Fragment}>
-      ${!hidden && html`<button className=${"clc-fab" + (open ? " on" : "")} style=${{ right: pos.r, bottom: pos.b }} title=${t("clcTitle") + " (Ctrl+Shift+C)"}
+      ${!hidden && html`<button className=${"clc-fab" + (open ? " on" : "") + (pos.r === 24 && pos.b === 74 && load("pm-calc-pos", null) == null ? " docked" : "")} style=${{ right: pos.r, bottom: pos.b }} title=${t("clcTitle") + " (Ctrl+Shift+C)"}
         onPointerDown=${e => drag(e, pos, setPos, "pm-calc-pos", 40, 40)} onClick=${() => !moved.current && setOpen(o => !o)}>🧮</button>`}
       ${open && html`<div className="clc-pop" style=${{ right: Math.min(panel.r, Math.max(6, innerWidth - 400)), bottom: Math.min(panel.b, Math.max(6, innerHeight - 300)) }} onKeyDown=${e => e.key === "Escape" && setOpen(false)}>
         <div className="clc-head" onPointerDown=${e => drag(e, panel, setPanel, "pm-calc-panel", 120, 120)}>

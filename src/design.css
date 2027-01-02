@@ -162,3 +162,15 @@ html .hub-tabs ~ .page-anim .page:not(.page-full):not(.project) { padding-top: 1
 .pk-ini { font-size: 11px; font-weight: 700; letter-spacing: .02em; }
 .focus-chip .pmk, .sticky-proj .pmk, .rg-proj .pmk { --s: 16px; }
 .fm-places .pmk, .fm .pmk { --s: 16px; }
+
+/* the cat + calculator start docked: half tucked into the right window edge (over the page padding), so they never cover content;
+   they slide out when pointed at, and once dragged anywhere they stay where they were put (the class goes away) */
+html .sticky-cat.docked, html .clc-fab.docked { transition: right .16s ease, opacity .15s; }
+html .sticky-cat.docked { right: -20px !important; }
+html .clc-fab.docked { right: -18px !important; }
+html .sticky-cat.docked:is(:hover, :focus-visible, .on), html .clc-fab.docked:is(:hover, :focus-visible, .on) { right: 16px !important; opacity: 1; }
+
+/* rhythm inside a settings panel: a note / warning and the buttons after it keep a gap, a small print under a button row is not glued to it */
+.panel > :is(p, .warn-note, table, label) + .inline { margin-top: 10px; }
+.panel > :is(.inline, p, label, .warn-note) + small { display: block; margin-top: 10px; }
+.panel > .warn-note + .warn-note { margin-top: 0; }
