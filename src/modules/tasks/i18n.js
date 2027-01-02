@@ -17,6 +17,9 @@ export default {
     tfMail: "Z e-mailu", tfMyDay: "Môj deň", tfHideDone: "Skryť hotové", tfDue: "Termín", tfPrio: "Priorita", tfSaved: "Uložené pohľady",
     ixPanel: "Panel", ixWindow: "Okno", ixPanelTip: "Detail úlohy: panel vpravo alebo okno", ixClose: "Zavrieť (Esc)", ixPrev: "Predchádzajúca (Alt+↑)", ixNext: "Nasledujúca (Alt+↓)",
     ixLogged: "Odpracované", ixOf: "z odhadu {e} h", ixNoEst: "bez odhadu", ixFollow: "Nadväzujú", ixDone: "Hotovo", ixReopen: "Znovu otvoriť", ixSaved: "uložené", ixAddLog: "Zapísať hodiny", ixOver: "nad odhadom",
+    bkPick: "Vybrať úlohu", bkColumn: "Vybrať celý stĺpec", bkClear: "Zrušiť výber (Esc)", bkNone: "Nič sa nemení – úlohy to už majú", bkSame: "bez zmeny: {n}",
+    bkDue: "Termín", bkDate: "Presný dátum", bkd_today: "Dnes", bkd_tomorrow: "Zajtra", bkd_monday: "Budúci pondelok", "bkd_+1d": "Odložiť o deň", "bkd_+1w": "Odložiť o týždeň", "bkd_+1m": "Odložiť o mesiac", bkd_clear: "Bez termínu",
+    bkTagAdd: "štítok", bkTagDel: "Odobrať štítok",
   },
   en: {
     taskNotesHint: "Description… every line starting with “- [ ] ” is a checklist item you can tick on the card",
@@ -35,5 +38,8 @@ export default {
     tfMail: "From e-mail", tfMyDay: "My day", tfHideDone: "Hide done", tfDue: "Due", tfPrio: "Priority", tfSaved: "Saved views",
     ixPanel: "Panel", ixWindow: "Window", ixPanelTip: "Task detail: side panel or window", ixClose: "Close (Esc)", ixPrev: "Previous (Alt+↑)", ixNext: "Next (Alt+↓)",
     ixLogged: "Logged", ixOf: "of {e} h estimate", ixNoEst: "no estimate", ixFollow: "Follow-up tasks", ixDone: "Done", ixReopen: "Reopen", ixSaved: "saved", ixAddLog: "Log hours", ixOver: "over estimate",
+    bkPick: "Select task", bkColumn: "Select the whole column", bkClear: "Clear selection (Esc)", bkNone: "Nothing to change – the tasks already have it", bkSame: "unchanged: {n}",
+    bkDue: "Due", bkDate: "Exact date", bkd_today: "Today", bkd_tomorrow: "Tomorrow", bkd_monday: "Next Monday", "bkd_+1d": "Postpone by a day", "bkd_+1w": "Postpone by a week", "bkd_+1m": "Postpone by a month", bkd_clear: "No due date",
+    bkTagAdd: "tag", bkTagDel: "Remove tag",
   },
 };

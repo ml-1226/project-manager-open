@@ -4,7 +4,8 @@ import { todayIso, isoDay, DAY } from "../../core/util.js";
 import { useLimit } from "../../core/more.jsx";
 import { undoable } from "../../core/undo.js";
 import { ProjectMark } from "../../core/ProjectMark.jsx";
-import { TaskCard, Kanban, TasksViewSwitch, FilterBar, PanelSwitch, useTaskFilter } from "./Tasks.jsx";
+import { setOrder as setSelOrder } from "./bulk.js";
+import { TaskCard, Kanban, BulkBar, TasksViewSwitch, FilterBar, PanelSwitch, useTaskFilter } from "./Tasks.jsx";
 
 // Today: "My day" – the tasks you picked for today (drag a task here, or ☀ in the task); suggestions below
 export function MyDay({ data, actions }) {
@@ -74,8 +75,11 @@ export function TodayTasks({ data, actions }) {
   const [nowShown, nowMore] = useLimit(useMemo(() => [...now, ...doing], [now, doing]), 30);
   const [soonShown, soonMore] = useLimit(soonList, 30);
   const [laterShown, laterMore] = useLimit(later, 15);
+  const orderKey = [...nowShown, ...soonShown, ...laterShown].map(x => x.id).join(",");
+  useEffect(() => { setSelOrder(orderKey ? orderKey.split(",") : []); }, [orderKey]);
   return (
     <section className="panel">
+      <BulkBar data={data} actions={actions} />
       <h2>☑️ {t("myTasks")} <em>{now.length + doing.length}</em></h2>
       <div className="stack">
         {nowShown.map(x => <TaskCard key={x.id} task={x} data={data} actions={actions} showProject />)}
