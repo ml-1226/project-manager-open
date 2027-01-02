@@ -64,6 +64,7 @@ fn interpreter(spec: &str) -> (String, Vec<String>) {
 fn command(spec: &str) -> Command {
     let (prog, pre) = interpreter(spec);
     let mut c = Command::new(prog);
+    crate::ai::clean_env(&mut c);
     c.args(pre).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped())
         .env("PYTHONIOENCODING", "utf-8").env("PYTHONUNBUFFERED", "1").env("MPLBACKEND", "Agg");
     #[cfg(windows)]
@@ -203,6 +204,7 @@ fn py_event(h: &tauri::AppHandle, t: &str, msg: &str) {
 }
 
 fn hide(c: &mut Command) {
+    crate::ai::clean_env(c);
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;

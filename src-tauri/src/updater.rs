@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
 fn hidden(c: &mut Command) {
+    crate::ai::clean_env(c);
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -206,8 +207,9 @@ fn install_appimage(app: &tauri::AppHandle, file: &std::path::Path) -> Result<()
         e.to_string()
     })?;
     let _ = std::fs::remove_dir_all(file.parent().unwrap_or(file));
-    Command::new("sh")
-        .args(["-c", "while kill -0 \"$1\" 2>/dev/null; do sleep 0.3; done; exec \"$2\"", "pm-update"])
+    let mut sh = Command::new("sh");
+    crate::ai::clean_env(&mut sh);
+    sh.args(["-c", "while kill -0 \"$1\" 2>/dev/null; do sleep 0.3; done; exec \"$2\"", "pm-update"])
         .arg(std::process::id().to_string())
         .arg(&target)
         .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().map_err(|e| e.to_string())?;
