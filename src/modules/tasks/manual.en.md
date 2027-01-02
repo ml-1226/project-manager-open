@@ -6,7 +6,7 @@
 - Tasks with a due date show on the **Timeline**, in the calendar and in the reminders (“tasks today”).
 
 ## My day
-On **Today** the panel **☀ My day** – drag in the tasks you want to do today (or ☀ in a task). Tick them off right there; suggestions (overdue, in progress) are below.
+On **Today** the panel **☀ My day** – drag in the tasks you want to do today (or ☀ in a task). Tick them off right there; suggestions (overdue, in progress) are below. In the default layout the panel appears once it holds at least one task (☀ in a task, or **Accept the plan** in Day plan); if you arrange Today yourself (Grid → unlock) it stays visible.
 
 ## Repeating tasks
 Field **Repeat** in a task (every day, working day, week, 2 weeks, month, quarter, year). When you mark the task done, the next one appears right away with the new due date.
