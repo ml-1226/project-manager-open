@@ -117,7 +117,7 @@ export function replyPrompt(comment, picked, { lang = "en", hint = "", project =
     `You draft the response of an engineer to ONE review comment from a network operator (DNO / TSO) on a grid-connection study of ${project ? `the project "${clip(project, 60)}"` : "a power plant"}. The engineer reads, edits and sends it himself.`,
     `Write in ${LANG[lang] || LANG.en}, in 1 to 4 short sentences, professional and plain. Write only the text that goes into the "Response" cell: no greeting, no closing, no signature, no list, no quotes.`,
     "Use ONLY the numbered facts and the comment. Never invent numbers, values, dates, revision numbers, section numbers, file names or results. Never promise a date.",
-    `Where the response needs a value, a result, a figure, a document or a decision that the facts do not contain, write a placeholder in square brackets, for example [${ph}: the Q(U) settings], instead of guessing. Use at most 2 placeholders.`,
+    `Where the response needs a value, a result, a figure, a document or a decision that the facts do not contain, write a placeholder in square brackets, for example [${ph}: name of the missing item], instead of guessing. Use at most 2 placeholders; name only what THIS comment asks for. Never write status words in brackets.`,
     "Keep the same position as in 'our earlier response' facts. Facts marked 'not confirmed yet' are not agreed: do not present them as agreed.",
     kind,
     hint ? `The engineer wants to say: "${clip(hint, 200)}" – put exactly that into words, do not change its meaning.` : "",
@@ -160,14 +160,34 @@ export function dropUnsupported(text, source) {
   return { text: keep.join(" "), dropped };
 }
 
+const stemW = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(w => w.length >= 4).map(w => w.slice(0, 5));
+const GAP = /^\s*(?:doplniť|doplnit|to add|tbc)(?=[\s:\]]|$)\s*:?\s*/i;
+/** Brackets in a response are gaps for the engineer ("[to add: the Q(U) settings]") – nothing else. Measured on Qwen3-1.7B: it copied the example gap of the prompt into answers
+ *  about something else, and echoed fact marks ("[missing]", "[confirmed by DNO 2026-11-20]"). So: a bracket that is not a gap is removed; a gap that names nothing of the
+ *  comment / the hint becomes the plain "[to add]"; the same gap twice stays once. */
+export function fixPlaceholders(text, about, lang = "en") {
+  const ph = PH[lang] || PH.en, known = new Set(stemW(about)), seen = new Set();
+  const out = String(text ?? "").replace(PLACEHOLDER, m => {
+    const inner = m.slice(1, -1);
+    if (!GAP.test(inner)) return "";
+    const what = inner.replace(GAP, "").trim();
+    const w = stemW(what);
+    const keep = w.length && w.some(x => known.has(x)) ? `[${ph}: ${what}]` : `[${ph}]`;
+    if (seen.has(keep)) return "";
+    seen.add(keep);
+    return keep;
+  });
+  return out.replace(/\s+([.,;:!?])/g, "$1").replace(/\s{2,}/g, " ").trim();
+}
+
 /** answer of the model (text or object) → { text, sources: [fact numbers that exist], dropped: n, gaps: n } | null (nothing usable) */
-export function parseReply(raw, comment, picked, parse, hint = "") {
+export function parseReply(raw, comment, picked, parse, hint = "", lang = "en") {
   const o = typeof raw === "string" ? parse(raw) : raw;
   const s = o && typeof o === "object" && !Array.isArray(o) ? o.response : null;
   if (typeof s !== "string") return null;
   const source = [comment.ref, comment.clause, comment.comment, hint, ...picked.map(f => f.text)].join(" ");
   const { text, dropped } = dropUnsupported(cleanResponse(s).slice(0, RESP_MAX * 2), source);
-  const out = text.slice(0, RESP_MAX).trim();
+  const out = fixPlaceholders(text, source, lang).slice(0, RESP_MAX).trim();
   if (out.length < 8) return null;
   const have = new Set(picked.map(f => f.n));
   const sources = [...new Set((Array.isArray(o.sources) ? o.sources : []).map(Number).filter(n => have.has(n)))].slice(0, 6);

@@ -110,6 +110,7 @@ test("aiCheckPrompt: script is data, schema asks for issues", () => {
   assert.match(p.user, /<data kind="python script/);
   assert.match(p.user, /d\.csv: A \| B/);
   assert.equal(p.schema.properties.issues.maxItems, 4);
+  assert.match(p.system, /Write problem and fix in English/); assert.match(aiCheckPrompt({ code: "x = 1", lang: "sk" }).system, /in English/, "always English, whatever the UI language");
 });
 
 test("checkAiAnswer keeps only grounded issues", () => {

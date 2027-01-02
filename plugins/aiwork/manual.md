@@ -35,3 +35,6 @@ Keď poznámka presiahne **1 500 znakov** (e-mail polovicu, nastaviteľné v **N
 - Ranný súhrn si ponechá len vety, ktoré podporujú tvoje údaje; keď AI nič spoľahlivé nezostaví, ukáže sa správa a ostáva obyčajný ranný riadok. Zhrnutie dlhého textu je v jazyku toho textu, preklad je na jedno kliknutie.
 - Odpovede malého modelu (Qwen3-1.7B) môžu byť nepresné – preto vždy vidíš zdrojové záznamy.
 - Čo model číta, je len to, čo je v appke; text poznámok a mailov berie ako dáta, nie ako príkazy.
+
+## Čo model zvláda a čo nie
+Malý lokálny model (Qwen3-1.7B) je vyskúšaný na skutočných textoch. **Spoľahlivé:** otázky nad faktami projektu, zoznam z poznámky, úlohy zo zápisu (termín sa berie z citovanej vety), krátky súhrn. **Slabšie:** preklad EN → SK (môže mať české slová), tabuľka z poznámky (skontroluj stĺpce), nájsť *všetky* predpoklady naraz. Slovenský text AI sa kontroluje proti faktom: veta so slovami, ktoré vo faktoch nie sú, sa vynechá a appka to povie. Vysvetlenie kódu (kontrola skriptu, chyba) píše po anglicky, lebo slovenský text o kóde model kazí.

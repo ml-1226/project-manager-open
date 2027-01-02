@@ -98,12 +98,32 @@ export function planPrompt(cands, { lang = "sk", today = isoOf(Date.now()), cap 
 }
 
 /** answer (text or object) → { order: [candidate numbers, all of them], note } | null */
-export function parsePlan(raw, cands, parse) {
+export function parsePlan(raw, cands, parse, lang = "sk") {
   const o = typeof raw === "string" ? parse(raw) : raw;
   if (!o || typeof o !== "object" || Array.isArray(o)) return null;
   if (!Array.isArray(o.order) || !o.order.some(v => cands.some(c => c.n === Number(v)))) return null;
-  const note = clip(String(o.note ?? "").replace(/<\/?think>/g, ""), 200);
+  const note = vetNote(clip(String(o.note ?? "").replace(/<\/?think>/g, ""), 200), cands, lang);
   return { order: settle(o.order, cands), note };
+}
+
+// A one-sentence note in Slovak from a 1.7B model was gibberish ("Závorky a výkony sú výkony, ktoré sú výkony…", measured): it stays only when no word is repeated
+// 3× and a number is in the tasks, and in Slovak when most of its long words (5+ letters, first 5 letters, no diacritics) stand in the task list (plugins stay self-contained).
+const plainOf = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const stemsOf = s => plainOf(s).split(/[^a-z0-9]+/).filter(w => w.length >= 5 && !/^\d/.test(w)).map(w => w.slice(0, 5));
+const GLUE = new Set(["alebo", "ktory", "ktore", "ktora", "preto", "takze", "potom", "najpr", "nakon", "treba", "stale", "zatia", "mozno", "vsetk", "ostat", "dalsi", "jedna", "jeden", "dnes", "zajtr", "nasle", "najbl", "termi", "poter"]);
+export function vetNote(note, cands, lang = "en") {
+  const text = String(note ?? "").trim();
+  if (!text) return "";
+  const words = plainOf(text).split(/[^a-z0-9]+/).filter(w => w.length >= 4), cnt = {};
+  for (const w of words) if ((cnt[w] = (cnt[w] || 0) + 1) >= 3) return "";
+  const src = cands.map(c => `${c.task.title} ${c.task.due || ""} ${c.task.status || ""}`).join(" ");
+  const nums = new Set(src.match(/\d+(?:[.,]\d+)?/g) || []);
+  if ((text.match(/\d+(?:[.,]\d+)?/g) || []).some(n => !nums.has(n))) return "";
+  if (lang === "sk") {
+    const known = new Set(stemsOf(src)), w = stemsOf(text).filter(x => !GLUE.has(x));
+    if (w.length && w.filter(x => known.has(x)).length / w.length < 0.75) return "";
+  }
+  return text;
 }
 
 /** the plan in time: cumulative hours (tasks without estimate count DEFAULT_H and are marked) and the line under which the day is full.

@@ -59,7 +59,7 @@ export default sdk => {
       setBusy(true); setErr("");
       try {
         const p = introPrompt(g, lang());
-        const intro = parseIntro(await services.aiAsk({ ...p, maxTokens: 200 }));
+        const intro = parseIntro(await services.aiAsk({ ...p, maxTokens: 200 }), { lang: lang(), source: draft(g, { lang: lang(), fmt, name }).body });
         if (!intro) throw new Error(t("chAiNone"));
         edited.current = false;
         setM(draft(g, { lang: lang(), fmt, name, intro }));
