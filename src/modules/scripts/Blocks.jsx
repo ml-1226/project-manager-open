@@ -19,7 +19,7 @@ import { useLessons, LessonCoach, LessonList, lessonMenu } from "./Lessons.jsx";
 import { flowSvg } from "./flow.js";
 import { listShared, publishBlock, unpublishBlock } from "./shared.js";
 import {
-  BUILTIN, CATS, KINDS, ASKABLE, PARAM_TYPES, RECIPES, catOf, L, ident, defsMap, customToDef, emptyProgram, newBlock, insertBlock, removeBlock, moveBlock, updateBlock, cloneBlock, findBlock,
+  BUILTIN, CATS, KINDS, ASKABLE, PARAM_TYPES, RECIPES, EXAMPLES, catOf, L, ident, defsMap, customToDef, emptyProgram, newBlock, insertBlock, removeBlock, moveBlock, updateBlock, cloneBlock, findBlock,
   locate, scopeAt, scopeEnd, renameVar, generate, readProgram, isBlockScript, summaryOf, previewCode, parsePreview, cmpJs, blockColumns, isExcelPath, PREVIEW_ROWS,
   pushHistory, undoHistory, redoHistory, emptyHistory, suggest, nextBlocks, COMMON,
 } from "./blocks.js";
@@ -344,6 +344,16 @@ export default function Blocks({ data, actions, route, close }) {
               <div className="bk-welcome">
                 <h2>{t("bkWelcome")}</h2>
                 <LessonList L={lessons} lang={lang} />
+                <h3>{t("bkExamples")}</h3>
+                <p className="muted">{t("bkExamplesSub")}</p>
+                <div className="bk-recipes">
+                  {EXAMPLES.map(r => (
+                    <button key={r.id} className="bk-recipe" onClick={() => useProgram(r.build(defs, lang))}>
+                      <span className="bk-ic big">{r.icon}</span>
+                      <span className="bk-tx"><b>{L(r.name, lang)}</b><small>{L(r.desc, lang)}</small></span>
+                    </button>
+                  ))}
+                </div>
                 <p className="muted">{t("bkWelcomeSub")}</p>
                 <div className="bk-recipes">
                   {RECIPES.map(r => (

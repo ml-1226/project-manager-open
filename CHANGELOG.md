@@ -3,6 +3,11 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Ready-to-run example scripts** (Scripts → block builder, blank page): four examples with made-up data (only the results folder to pick) – voltage dip (minimum, limit check, chart), daily PV and load profile (new column from a
+  formula, max / min, chart, CSV), bus voltages out of band (filter, sort, CSV; shaped like a PowerFactory result) and a Word report. Press ▶, then change a value and run again. New block **Example data**
+  (Files) supplies the data; swap it for Read CSV / Read Excel to use your own. No version bump.
+
 ## 1.7.0 – 2027-01-01
 - **New script editor look** (block builder, no data or feature changes): each block in the colour of its category (solid icon tile, tinted header, coloured rail, category name above the title), description moved under the
   title, a calmer status bar, undo/redo grouped. The panel on the right is tall and sticky: **▶ Run here / ⏭ Step by step / ⏹ Stop** always on top, the result (log, plots, summary) right below, inputs fold away after a run

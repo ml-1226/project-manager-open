@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defsMap, generate, readProgram, isBlockScript, exampleProgram, emptyProgram, newBlock, insertBlock, moveBlock, removeBlock, findBlock, scopeAt, scopeEnd,
   ident, fillTemplate, BUILTIN, cloneBlock, updateBlock, renameVar, previewCode, parsePreview, cmpJs, blockColumns,
-  RECIPES, summaryOf, outsOf, pushHistory, undoHistory, redoHistory, emptyHistory } from "../src/modules/scripts/blocks.js";
+  RECIPES, EXAMPLES, summaryOf, outsOf, pushHistory, undoHistory, redoHistory, emptyHistory } from "../src/modules/scripts/blocks.js";
 import { parseScript, applyValues, defaultOf } from "../src/modules/scripts/spec.js";
 import { explainLog } from "../src/modules/scripts/hints.js";
 import { flowSvg } from "../src/modules/scripts/flow.js";
@@ -489,4 +489,21 @@ doc = z.read("word/document.xml").decode()
 assert "<w:tbl>" in doc and "Title &lt;&amp;&gt;" in doc
 print("ok")`, f], { encoding: "utf8" });
   assert.equal(c.stdout.trim(), "ok", c.stderr);
+});
+
+// ------------------------------------------------------------------------------------------------ examples with data
+test("examples with data: build without warnings, need no inputs and really run (made-up data)", { skip: !python || spawnSync(python, ["-c", "import matplotlib"]).status !== 0 }, () => {
+  assert.ok(EXAMPLES.length >= 4);
+  for (const ex of EXAMPLES) for (const lang of ["sk", "en"]) {
+    const g = generate(ex.build(defs, lang), defs, { lang });
+    assert.deepEqual(g.warnings, [], ex.id + ": " + JSON.stringify(g.warnings));
+    const sp = parseScript(g.code);
+    assert.ok(!sp.params.some(p => (p.type === "file" || p.type === "folder") && p.key !== "OUT_DIR"), ex.id + ": no file input");
+    const d = mkdtempSync(join(tmpdir(), "pmb-"));
+    const res = pyOk(applyValues(g.code, sp.params, { OUT_DIR: d }));
+    assert.equal(res.status, 0, ex.id + ": " + res.stderr);
+    assert.ok(res.stdout.trim().length > 0, ex.id);
+    if (ex.id === "ex_dip") assert.match(res.stdout, /0\.2/);
+    if (ex.id === "ex_buses") assert.match(res.stdout, /[1-9]/);
+  }
 });

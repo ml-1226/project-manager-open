@@ -58,6 +58,7 @@ The field is one big button – a click opens the picker. Right below it you see
 
 **🧩 Build from blocks** (top of Scripts) opens the builder. You put a script together from ready-made blocks – each does one thing.
 
+0. **A ready-to-run example with data** – on the blank page, at the top: "Example: voltage dip", "daily PV and load profile", "bus voltages out of band", "a Word report". Pick only a folder for the results – press ▶, look at the output and the chart, then change e.g. the limit in the "Only if" block and run again. The data is made up and comes from the **Example data** block (Files group); to use your own data swap it for **Read CSV** or **Read Excel** – the other blocks stay.
 0. **A ready-made recipe** – on the blank page pick e.g. "Merge every CSV of a folder" or "Chart from a CSV" and just tweak it.
 1. **＋ Add a block** – pick from the list (Files, Data, Charts, Flow, PowerFactory, Other; search on top). Shortcuts: **/** opens the picker, **＋** between the cards inserts a block exactly there.
 2. **Fill it in.** Variables from the previous blocks are picked from a list (a new block takes the latest suitable one itself); you can rename a new variable (the "→ Save as" field at the bottom of the card) – the later blocks follow.

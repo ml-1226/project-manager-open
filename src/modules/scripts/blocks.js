@@ -107,6 +107,22 @@ def _cmp(a, op, b):
     if not nums:
         return None
     return {"min": min, "max": max, "sum": sum, "mean": lambda x: sum(x) / len(x)}[op](nums)` },
+  { id: "sample", imports: ["import math"], code: `def _sample(kind):
+    """Made-up example data (no file needed) – swap this block for Read CSV / Read Excel to use your own."""
+    rows = []
+    if kind == "fault":  # voltage dip: 0.5 s fault at 0.2 p.u., then a recovery
+        for i in range(60):
+            u = 1.0 if i < 10 else 0.2 if i < 20 else min(1.0, 0.2 + 0.04 * (i - 19))
+            rows.append({"t": round(i * 0.05, 2), "U": round(u, 3), "I": round(0.1 + (1 - u) * 1.8, 3)})
+    elif kind == "profile":  # one day: consumption and PV generation in MW
+        for h in range(24):
+            load = 3.0 + 1.5 * math.sin((h - 14) * math.pi / 12)
+            pv = max(0.0, 4.0 * math.sin((h - 6) * math.pi / 12)) if 6 <= h <= 18 else 0.0
+            rows.append({"hodina": h, "P_load": round(load, 2), "P_pv": round(pv, 2)})
+    else:  # buses: name, rated voltage, voltage in p.u. (as after a load flow)
+        for i in range(12):
+            rows.append({"Bus": "BUS-%02d" % (i + 1), "Un_kV": (110, 22, 0.69)[i % 3], "U_pu": round(0.95 + 0.013 * ((i * 7) % 10), 3)})
+    return rows` },
   { id: "sortkey", uses: ["num"], code: `def _sortkey(v):
     v = _num(v)
     return (0, v, "") if isinstance(v, (int, float)) else (1, 0, str(v))` },
@@ -345,6 +361,11 @@ const delimChoice = (def = "auto") => ({ k: "delim", type: "choice", def, label:
 
 export const BUILTIN = [
   // ---- files
+  { id: "sample", cat: "files", icon: "🧪", name: b2("Ukážkové dáta", "Example data"), desc: b2("Vymyslené dáta na vyskúšanie – nič nevyberáš. Na vlastné dáta ho nahraď blokom Načítať CSV / Excel", "Made-up data to try things out – nothing to pick. Swap it for Read CSV / Read Excel to use your own data"),
+    prelude: ["sample"],
+    params: [{ k: "kind", type: "choice", def: "fault", label: b2("Aké dáta", "Which data"), opts: [
+      { v: "fault", l: b2("Pokles napätia (t, U, I)", "Voltage dip (t, U, I)") }, { v: "profile", l: b2("Denný profil spotreby a FV (hodina, P_load, P_pv)", "Daily load and PV profile (hodina, P_load, P_pv)") }, { v: "buses", l: b2("Napätia uzlov (Bus, Un_kV, U_pu)", "Bus voltages (Bus, Un_kV, U_pu)") }] }, { ...TABLE_OUT, def: "table" }],
+    gen: (v, r, c) => `${v.out} = _sample(${v.kind})\nprint(${JSON.stringify(c.m("Ukážkových riadkov:", "Example rows:"))}, len(${v.out}))` },
   { id: "folder", cat: "files", icon: "📁", name: b2("Priečinok", "Folder"), desc: b2("Priečinok, s ktorým sa pracuje (vyberie sa pri spustení)", "The folder to work with (chosen when the script runs)"),
     imports: ["from pathlib import Path"],
     params: [{ k: "path", type: "folder", ask: true, label: b2("Priečinok", "Folder") }, { k: "out", type: "out", kind: "path", def: "folder", label: b2("Uložiť ako", "Save as") }],
@@ -908,6 +929,39 @@ export const RECIPES = [
     build: (d, l) => makeProgram(d, l === "sk" ? "Excel na CSV" : "Excel to CSV", "", [["file"], ["readxlsx"], ["writecsv", { name: "z_excelu.csv" }]]) },
   { id: "pfvolt", icon: "⚡", name: b2("PowerFactory: napätia uzlov do CSV", "PowerFactory: bus voltages to CSV"), desc: b2("Toky výkonov a napätia všetkých uzlov do CSV (beží v PF, netestované)", "Load flow and the voltages of all buses to CSV (runs in PF, untested)"),
     build: (d, l) => makeProgram(d, l === "sk" ? "Napätia uzlov" : "Bus voltages", "", [["pfconnect"], ["pfobjs", { cls: "ElmTerm" }], ["pfldf"], ["pfattr", { attrs: "m:u" }], ["writecsv", { name: "napatia.csv" }]]) },
+];
+/** examples with data: no input to pick – press ▶ and look, then change a value or swap the "Example data" block for your own file */
+const EX = (l, sk, en) => (l === "sk" ? sk : en);
+export const EXAMPLES = [
+  { id: "ex_dip", icon: "📉", name: b2("Príklad: pokles napätia", "Example: voltage dip"), desc: b2("Minimum napätia, kontrola limitu a graf – bez vstupov", "Minimum voltage, a limit check and a chart – no inputs"),
+    build: (d, l) => makeProgram(d, EX(l, "Príklad – pokles napätia", "Example – voltage dip"), EX(l, "Ukážkové dáta poklesu napätia: nájde minimum, skontroluje limit a nakreslí graf. Zmeň limit v bloku „Len ak“ a spusti znova.", "Example voltage-dip data: finds the minimum, checks a limit and draws a chart. Change the limit in the “Only if” block and run again."), [
+      ["sample", { kind: "fault" }], ["column", { col: "t", out: "t_values" }], ["column", { col: "U", out: "u_values" }],
+      ["stat", { list: "u_values", op: "min", out: "u_min" }], ["print", { text: EX(l, "Minimálne napätie (p.u.):", "Minimum voltage (p.u.):"), value: "u_min" }],
+      ["if", { cond: "u_min < 0.3" }], ["print", { text: EX(l, "POZOR: napätie kleslo pod 0,3 p.u.", "WARNING: the voltage fell below 0.3 p.u."), value: "" }, 5],
+      ["plot", { x: "t_values", y: "u_values", title: EX(l, "Pokles napätia", "Voltage dip"), xl: "t [s]", yl: "U [p.u.]", name: "pokles_napatia.png" }]]) },
+  { id: "ex_profile", icon: "☀️", name: b2("Príklad: denný profil FV a spotreby", "Example: daily PV and load profile"), desc: b2("Nový stĺpec zo vzorca, maximum a minimum bilancie, graf a CSV", "A new column from a formula, max and min of the balance, a chart and a CSV"),
+    build: (d, l) => makeProgram(d, EX(l, "Príklad – denný profil", "Example – daily profile"), EX(l, "Spotreba a výroba FV za 24 hodín: vypočíta bilanciu (spotreba − FV), jej maximum a minimum, nakreslí graf a uloží CSV.", "Consumption and PV output over 24 hours: calculates the balance (load − PV), its maximum and minimum, draws a chart and saves a CSV."), [
+      ["sample", { kind: "profile" }], ["addcol", { name: "P_net", expr: 'row["P_load"] - row["P_pv"]', out: "balance" }],
+      ["column", { table: "balance", col: "hodina", out: "hours" }], ["column", { table: "balance", col: "P_net", out: "p_net" }],
+      ["stat", { list: "p_net", op: "max", out: "p_net_max" }], ["stat", { list: "p_net", op: "min", out: "p_net_min" }],
+      ["print", { text: EX(l, "Najväčší odber z siete [MW]:", "Highest import from the grid [MW]:"), value: "p_net_max" }],
+      ["print", { text: EX(l, "Najväčší tok do siete [MW] (záporné = export):", "Highest export to the grid [MW] (negative = export):"), value: "p_net_min" }],
+      ["plot", { x: "hours", y: "p_net", kind: "bar", title: EX(l, "Bilancia odberu za deň", "Daily net load"), xl: EX(l, "hodina", "hour"), yl: "P [MW]", name: "bilancia.png" }],
+      ["writecsv", { table: "balance", name: "bilancia.csv" }]]) },
+  { id: "ex_buses", icon: "🔌", name: b2("Príklad: napätia uzlov mimo pásma", "Example: bus voltages out of band"), desc: b2("Tabuľka ako po výpočte tokov výkonov – vyfiltruje uzly nad 1,05 p.u. a zoradí ich", "A table like after a load flow – keeps buses above 1.05 p.u. and sorts them"),
+    build: (d, l) => makeProgram(d, EX(l, "Príklad – napätia uzlov", "Example – bus voltages"), EX(l, "Tabuľka napätí uzlov (tvar ako výstup z PowerFactory): nájde uzly nad 1,05 p.u., zoradí ich a uloží do CSV. Rovnaký postup použiješ na výsledky z PF.", "A table of bus voltages (shaped like PowerFactory output): finds buses above 1.05 p.u., sorts them and saves a CSV. The same steps work on real PF results."), [
+      ["sample", { kind: "buses" }], ["filter", { col: "U_pu", op: ">", val: "1.05", out: "high" }],
+      ["sort", { table: "high", col: "U_pu", desc: true, out: "high_sorted" }],
+      ["column", { table: "high_sorted", col: "Bus", out: "bus_names" }], ["stat", { list: "bus_names", op: "count", out: "n_high" }],
+      ["print", { text: EX(l, "Uzlov nad 1,05 p.u.:", "Buses above 1.05 p.u.:"), value: "n_high" }],
+      ["writecsv", { table: "high_sorted", name: "uzly_nad_limit.csv" }]]) },
+  { id: "ex_report", icon: "📄", name: b2("Príklad: report do Wordu", "Example: a Word report"), desc: b2("Pokles napätia → graf, hodnota a tabuľka zapísané do Wordu", "Voltage dip → a chart, a value and a table written to Word"),
+    build: (d, l) => makeProgram(d, EX(l, "Príklad – report", "Example – report"), EX(l, "Z ukážkových dát poklesu napätia urobí Word report s hodnotou, grafom a tabuľkou.", "Makes a Word report with a value, a chart and a table from the example voltage-dip data."), [
+      ["sample", { kind: "fault" }], ["column", { col: "t", out: "t_values" }], ["column", { col: "U", out: "u_values" }],
+      ["stat", { list: "u_values", op: "min", out: "u_min" }], ["plot", { x: "t_values", y: "u_values", title: EX(l, "Pokles napätia", "Voltage dip"), xl: "t [s]", yl: "U [p.u.]", name: "graf.png" }],
+      ["rtext", { style: "h1", text: EX(l, "Vyhodnotenie poklesu napätia", "Voltage dip evaluation") }], ["rval", { label: EX(l, "Minimálne napätie [p.u.]", "Minimum voltage [p.u.]"), value: "u_min" }],
+      ["rimg", { name: "graf.png", cap: EX(l, "Priebeh napätia", "Voltage course") }], ["rtable", { table: "table", title: EX(l, "Namerané hodnoty", "Measured values") }],
+      ["rsave", { name: "report", fmt: "docx", title: EX(l, "Pokles napätia", "Voltage dip") }]]) },
 ];
 export const exampleProgram = (defs, lang = "sk") => RECIPES[0].build(defs, lang);
 
