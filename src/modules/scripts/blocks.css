@@ -23,6 +23,7 @@
 .bk-welcome { display: flex; flex-direction: column; gap: 14px; padding: 26px 26px 22px; border-radius: var(--bk-r); background: var(--card); border: 1px solid var(--border); box-shadow: var(--bk-sh); }
 .bk-welcome h2 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
 .bk-welcome > p { margin: -6px 0 0; }
+.bk-welcome > h3 { margin: 4px 0 0; font-size: 15px; }
 .bk-recipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
 .bk-recipe { display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--card-2); cursor: pointer; min-width: 0; transition: transform .12s, box-shadow .12s, border-color .12s; }
 .bk-recipe:hover, .bk-recipe:focus-visible { border-color: var(--accent); background: var(--soft); transform: translateY(-1px); box-shadow: var(--bk-sh); outline: 0; }

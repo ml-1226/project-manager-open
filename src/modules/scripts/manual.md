@@ -58,6 +58,7 @@ Pole je jedno veľké tlačidlo – klik otvorí výber. Hneď pod ním vidíš,
 
 **🧩 Postaviť z blokov** (hore v Skriptoch) otvorí Skladačku. Skript zložíš z hotových blokov – každý robí jednu vec.
 
+0. **Hotový príklad s dátami** – na prázdnej stránke hore: „Príklad: pokles napätia“, „denný profil FV a spotreby“, „napätia uzlov mimo pásma“, „report do Wordu“. Vyberieš len priečinok na výsledky – stlač ▶, pozri výstup a graf, potom zmeň napr. limit v bloku „Len ak“ a spusti znova. Dáta sú vymyslené a dodáva ich blok **Ukážkové dáta** (skupina Súbory); na vlastné dáta ho nahraď blokom **Načítať CSV** alebo **Načítať Excel** – ostatné bloky zostanú.
 0. **Hotový recept** – na prázdnej stránke si vyber napr. „Spojiť všetky CSV z priečinka“ alebo „Graf z CSV“ a len ho uprav.
 1. **＋ Pridať blok** – vyber z ponuky (Súbory, Dáta, Grafy, Riadenie, PowerFactory, Ostatné; hľadanie hore). Skratky: **/** otvorí výber, **＋** medzi kartami vloží blok presne tam.
 2. **Vyplň ho.** Premenné z predošlých blokov sa vyberajú z ponuky (nový blok si sám vezme poslednú vhodnú); názov novej premennej (pole „→ Uložiť ako“ dole v karte) môžeš zmeniť – ďalšie bloky ho nasledujú.

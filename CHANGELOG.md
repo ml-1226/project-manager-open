@@ -14,6 +14,9 @@ The app checks the latest Release (Settings → Updates).
   so the whole page is not laid out a second time when they swap in – layout work at start −50 % (≈ 510 → 260 ms), time to the first menu 1420 → 1260 ms (1.6.0: 1250 ms); cached date / number formatters no longer build a key
   string per call; menu badges, the morning summary and the day plan are computed once per data load instead of on every render; the hours list looks tasks up by id; the code of Scripts and Notes is loaded in the background
   a few seconds after start (first open of Scripts 210 → 90 ms). Memory: JS heap 13 MB after opening every page 8×, no growth in DOM nodes / listeners.
+- **Ready-to-run example scripts** (Scripts → block builder, blank page): four examples with made-up data (only the results folder to pick) – voltage dip (minimum, limit check, chart), daily PV and load profile (new column from a
+  formula, max / min, chart, CSV), bus voltages out of band (filter, sort, CSV; shaped like a PowerFactory result) and a Word report. Press ▶, then change a value and run again. New block **Example data**
+  (Files) supplies the data; swap it for Read CSV / Read Excel to use your own. No version bump.
 
 ## 1.7.0 – 2027-01-01
 - **New script editor look** (block builder, no data or feature changes): each block in the colour of its category (solid icon tile, tinted header, coloured rail, category name above the title), description moved under the

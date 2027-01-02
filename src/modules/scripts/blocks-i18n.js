@@ -28,7 +28,7 @@ export default {
     scHint_start: "Python sa nepodarilo spustiť. Skontroluj Nastavenia → Moduly a skripty → Python.", scHint_exit: "Skript sa sám zastavil: {msg}", scHint_other: "Skript skončil chybou: {msg}",
     // round 2: layout, recipes, run in place, diagram
     bkNamePh: "Pomenuj skript…", bkDescPh: "Krátky popis, čo skript robí (voliteľné)", bkUnsaved: "neuložené", bkSavedState: "uložené", bkUndo: "Späť", bkRedo: "Znova",
-    bkWelcomeSub: "Vyber hotový recept a uprav ho, alebo začni od prázdnej stránky.", bkSlash: "Tip: kláves / otvorí výber bloku.",
+    bkExamples: "Hotové príklady s dátami", bkExamplesSub: "Vyber priečinok na výsledky a stlač ▶ – dáta sú vymyslené a súčasťou príkladu. Potom niečo zmeň (limit, stĺpec, graf) a spusti znova.", bkWelcomeSub: "Alebo vyber hotový recept a uprav ho, alebo začni od prázdnej stránky.", bkSlash: "Tip: kláves / otvorí výber bloku.",
     bkWarnN: "Treba doplniť: {n}", bkBlocksN: "{n} blokov", bkFoldAll: "Zbaliť všetko", bkUnfoldAll: "Rozbaliť všetko", bkFold: "Zbaliť", bkUnfold: "Rozbaliť", bkMore: "Ďalšie akcie", bkInsertHere: "Vložiť blok sem", bkStepNo: "Krok {n}",
     bkTabRun: "Spustiť", bkTabData: "Dáta", bkTabFlow: "Schéma", bkTabCode: "Kód",
     bkRunIdle: "Výsledok sa ukáže tu. Stlač Spustiť tu.", bkRunMore: "Kontrola, medzivýsledky, Python", bkCatLbl: "Kategória", bkPanelWide: "Širší panel", bkPanelNarrow: "Užší panel", bkRunEmpty: "Pridaj aspoň jeden blok – potom sa skript dá spustiť priamo tu.", bkRunInputs: "Čo sa spýta pri spustení", bkRunNoInputs: "Skript sa nič nepýta – stačí ho spustiť. Políčko, ktoré sa má pýtať, označíš v bloku tlačidlom 🎛.", bkRunWarn: "Niektoré bloky nie sú vyplnené (pozri hore) – skript môže zlyhať.",
@@ -82,7 +82,7 @@ export default {
     scHint_start: "Python could not be started. Check Settings → Modules and scripts → Python.", scHint_exit: "The script stopped itself: {msg}", scHint_other: "The script ended with an error: {msg}",
     // round 2: layout, recipes, run in place, diagram
     bkNamePh: "Name your script…", bkDescPh: "A short description of what the script does (optional)", bkUnsaved: "unsaved", bkSavedState: "saved", bkUndo: "Undo", bkRedo: "Redo",
-    bkWelcomeSub: "Pick a ready-made recipe and tweak it, or start from a blank page.", bkSlash: "Tip: the / key opens the block picker.",
+    bkExamples: "Ready-to-run examples with data", bkExamplesSub: "Pick a folder for the results and press ▶ – the data is made up and part of the example. Then change something (a limit, a column, the chart) and run again.", bkWelcomeSub: "Or pick a ready-made recipe and tweak it, or start from a blank page.", bkSlash: "Tip: the / key opens the block picker.",
     bkWarnN: "To fill in: {n}", bkBlocksN: "{n} blocks", bkFoldAll: "Collapse all", bkUnfoldAll: "Expand all", bkFold: "Collapse", bkUnfold: "Expand", bkMore: "More actions", bkInsertHere: "Insert a block here", bkStepNo: "Step {n}",
     bkTabRun: "Run", bkTabData: "Data", bkTabFlow: "Diagram", bkTabCode: "Code",
     bkRunIdle: "The result shows up here. Press Run here.", bkRunMore: "Check, intermediate results, Python", bkCatLbl: "Category", bkPanelWide: "Wider panel", bkPanelNarrow: "Narrower panel", bkRunEmpty: "Add at least one block – then the script can be run right here.", bkRunInputs: "What it asks at run time", bkRunNoInputs: "The script asks nothing – just run it. To make a field ask, press 🎛 in the block.", bkRunWarn: "Some blocks are not filled in (see above) – the script may fail.",
