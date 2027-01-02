@@ -1,5 +1,6 @@
 // Knowledge base (lessons learned): short findings with tags – "PPC Q(U): watch the droop sign…", searchable (Ctrl+K),
 // optionally from a project. List on the left, editor on the right.
+import { Empty } from "../../core/ui.jsx";
 import { fmtDay } from "../../core/util.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { t, loc } from "../../core/i18n.js";
@@ -51,7 +52,7 @@ export default function KBPage({ data, actions, route }) {
               <small>{tagsOf(x.tags).map(g => "#" + g).join(" ")}{x.projectId ? " · " + (pname(x.projectId) || "") : ""} · {fmtDay(x.updated || x.created)}</small>
             </button>
           ))}
-          {!list.length && all.length > 0 && <div className="empty">{t("search_none")}</div>}
+          {!list.length && all.length > 0 && <Empty title={t("search_none")} hint={t("em_search_h")} />}
         </div>
         {cur ? <Editor key={cur.id} rec={cur} data={data} actions={actions} onDelete={async () => { if (await ask(t("deleteConfirm"))) { await api.remove("kb", cur.id); setSel(""); } }} />
           : <div className="kb-ed empty-big"><img src="./cat.svg" alt="" /><p>{t("kbHint")}</p><button className="primary" onClick={add}>＋ {t("kbNew")}</button></div>}

@@ -62,7 +62,7 @@ export default sdk => {
         const order = ["low", "medium", "high"];
         const conf = !kind ? "" : pr?.conf ? order[Math.min(order.indexOf(kc), order.indexOf(pr.conf))] : kc;
         setSg(m => ({ ...m, [x.id]: kind ? { kind, projectId: x.projectId || pr?.id || "", conf, src: pr?.src } : { none: true } }));
-      } catch (e) { actions.toast("⚠ " + (e?.message || e)); }
+      } catch (e) { actions.toast("⚠ " + sdk.errText(e)); }
       setBusy(0);
     };
     const accept = async x => {
@@ -98,7 +98,7 @@ export default sdk => {
     const [msg, setMsg] = useState("");
     useEffect(() => { window.pm.appOptions?.().then(o => setK(o.extraShortcuts?.inbox ?? DEF_KEY)); }, []);
     if (!window.pm.native) return null;
-    const save = async v => { try { await window.pm.setAppOptions({ extraShortcuts: { inbox: v } }); setMsg("✓"); } catch (e) { setMsg("⚠ " + e); } setTimeout(() => setMsg(""), 2500); };
+    const save = async v => { try { await window.pm.setAppOptions({ extraShortcuts: { inbox: v } }); setMsg("✓"); } catch (e) { setMsg("⚠ " + sdk.errText(e)); } setTimeout(() => setMsg(""), 2500); };
     return html`<section className="panel"><h2>📥 ${t("ibTitle")} ${msg && html`<small className="ok-msg">${msg}</small>`}</h2>
       <div className="inline"><input className="sc-input" value=${k} onChange=${e => setK(e.target.value)} onKeyDown=${e => e.key === "Enter" && save(k)} /><button onClick=${() => save(k)}>${t("save")}</button></div>
       <p className="muted">${t("ibKeyHelp")}</p></section>`;

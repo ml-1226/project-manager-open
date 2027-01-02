@@ -1,5 +1,6 @@
 // Diagrams: any XY diagram defined by data – parameters, series with input / formula columns, reference
 // lines, chart settings. Start from a template (built-in or your own), change anything, save it as a template.
+import { errText } from "../../core/errors.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { t } from "../../core/i18n.js";
 import { coll } from "../../core/util.js";
@@ -142,7 +143,7 @@ function TemplateManager({ data, actions, templates, cur, create, close }) {
       if (!j || !j.data || !Array.isArray(j.data.series)) throw new Error(t("dgBadJson"));
       await api.save("diagram-templates", { name: j.name || f.name.replace(/\.json$/i, ""), desc: j.desc || "", data: j.data });
       await actions.refresh();
-    } catch (e) { actions.toast("⚠ " + (e.message || e)); }
+    } catch (e) { actions.toast("⚠ " + errText(e)); }
   };
   return (
     <div className="overlay" onMouseDown={close}>
@@ -205,7 +206,7 @@ function DiagramEd({ d0, data, actions, templates }) {
       const blob = await new Promise(r => cv.toBlob(r, "image/png"));
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
       actions.toast("✓ " + t("pqCopiedImg"));
-    } catch (e) { actions.toast("⚠ " + e); }
+    } catch (e) { actions.toast("⚠ " + errText(e)); }
   };
   const exportXlsx = async () => {
     const p = await exportSheets(d.name || "Diagram", { sheets: [sheetSpec(d)] });

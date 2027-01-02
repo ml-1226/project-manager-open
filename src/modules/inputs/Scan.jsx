@@ -1,5 +1,6 @@
 // Scan inputs: find the files in the project's input folder (default <project folder>\.inputs, or a folder
 // chosen per project), suggest the matching input by name / sub-folder, and attach them in one go.
+import { ErrorNote } from "../../core/ui.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { t, getLang } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
@@ -148,7 +149,7 @@ export default function ScanInputs({ project, inputs, cats, actions, close }) {
           <button className="ghost sm" onClick={() => scan()}>↻ {t("isRescan")}</button>
         </div>
         {aiErr && <p className="warn-note">⚠ {t("aiErr", { msg: aiErr })}</p>}
-        {err && <p className="warn-note">⚠ {t("isNoFolder")} <small>({err})</small></p>}
+        {err && <ErrorNote error={err} title={t("isNoFolder")} onRetry={() => scan()} />}
         {!res && !err && dir && <div className="empty">…</div>}
         {res && (
           <>

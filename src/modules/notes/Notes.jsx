@@ -4,7 +4,7 @@ import { todayIso, fmtDay } from "../../core/util.js";
 import { api } from "../../core/api.js";
 import { registry } from "../../core/registry.js";
 import Menu from "../../core/Menu.jsx";
-import { Pen } from "../../core/ui.jsx";
+import { Pen, Empty } from "../../core/ui.jsx";
 import { ask, askText } from "../../core/dialog.jsx";
 
 const GifPicker = lazy(() => import("../media/Picker.jsx"));
@@ -117,7 +117,7 @@ export function NotesPane({ data, actions, projectId, initial }) {
             <small>{fmtDay(n.updated)}{projectId === undefined && n.projectId ? ` · ${pname(n.projectId)}` : ""}{n.source === "thunderbird" ? " · ✉" : ""}</small>
           </button>
         ))}
-        {!notes.length && <div className="empty">{t("nothing")}</div>}
+        {!notes.length && <Empty title={t("em_notes_t")} hint={t("em_notes_h")} />}
       </div>
       {cur ? (
         <div className="note-ed">

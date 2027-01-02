@@ -2,6 +2,7 @@
 //   const path = await exportSheets("name", { sheets: [...] });   → saved path, "" when cancelled
 // opts.xlsx: () => path – an own, richer Excel writer; the spec is then only the preview and the PDF.
 // <ExportHost /> is mounted once by the app shell; windows without it save the Excel file directly.
+import { errText } from "./errors.js";
 import React, { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { t } from "./i18n.js";
 import { Loading, usePref } from "./ui.jsx";
@@ -56,7 +57,7 @@ function ExportWindow({ x, settings, toast }) {
       const path = format === "pdf" ? await window.pm.call("save_b64", { name: x.name, ext: "pdf", b64: toB64(pdf) })
         : x.opts.xlsx ? await x.opts.xlsx() : await window.pm.call("xlsx_save", { name: x.name, spec: x.spec });
       if (path) return x.done(path); // the save dialog was cancelled → the preview stays
-    } catch (e) { toast("⚠ " + e); }
+    } catch (e) { toast("⚠ " + errText(e)); }
     setBusy(false);
   };
   return (

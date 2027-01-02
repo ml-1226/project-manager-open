@@ -72,6 +72,7 @@ Pravidlá htm: atribúty `className`, `onClick=${fn}`, komponent `<${Komponent} 
 | `api.save / upsert / remove / where / readFile / writeFile / readDoc / writeDoc / call` | dáta (kôš, Späť a história fungujú samy) |
 | `t(key, {premenne})`, `loc()` | preklady SK/EN |
 | `ui.Icon, Cog, Pen, Menu, Boxes, BoxesBar, ColorField, LinkChips, Backlinks, Presets, PdfView, usePref, ViewSort` | stavebné bloky |
+| `ui.Empty`, `ui.ErrorNote`, `errText(e)`, `explainError(e)` | prázdny stav a chyba slovami: `html`<${ui.Empty} title=${…} hint=${…} actions=${[{ label, onClick, primary }]} />``; chyba → `actions.toast("⚠ " + errText(e))` (čo sa stalo + čo spraviť) alebo `<${ui.ErrorNote} error=${e} onRetry=${…} />` |
 | `dialog.ask(text)`, `dialog.askText(text, predvolené)` | vlastné dialógy |
 | `services.healthOf, projectHours, fh, nextDue, mainFile, workDays, rangeDays, holidays, sendStatusMail, timerOf` | funkcie iných modulov |
 | `text.queryWords(q)`, `text.score({ title, snippet }, words)`, `text.norm`, `text.stem` | slovenské tvary + SK/EN synonymá z vyhľadávania Ctrl+K (poradie nájdených záznamov) |

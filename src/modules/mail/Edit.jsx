@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { t } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
+import { Empty } from "../../core/ui.jsx";
 import { fmtDate, fmtTime, fmtDayTime } from "../../core/util.js";
 import { DOC, keyOf, ovMirror } from "./ov.js";
 
@@ -88,7 +89,7 @@ export function MailHidden({ data, actions, close }) {
               <button className="sm" onClick={() => restore(x._k)}>↺ {t("meRestore")}</button>
             </div>
           ))}
-          {!items.length && <div className="empty">{t("nothing")}</div>}
+          {!items.length && <Empty title={t("em_hidden_t")} hint={t("em_hidden_h")} />}
         </div>
         <div className="modal-foot"><span className="sp" /><button onClick={close}>{t("close")}</button></div>
       </div>

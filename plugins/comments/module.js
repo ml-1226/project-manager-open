@@ -104,7 +104,7 @@ export default sdk => {
     const [busy, setBusy] = useState(false);
     const name = file?.path.split(/[\\/]/).pop();
     const sheetFile = /\.xls[xm]$/i.test(file?.path || "");
-    const fail = e => actions.toast("⚠ " + (e?.message || e));
+    const fail = e => actions.toast("⚠ " + sdk.errText(e));
     const attach = async path => {
       if (!path) return;
       await api.save("comfiles", { ...(file || {}), projectId: project.id, round, path });

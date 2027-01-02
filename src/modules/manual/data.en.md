@@ -23,3 +23,16 @@ Settings have categories on the left and a search at the top:
 ### Program and source code
 
 The source code, the Thunderbird add-on and the change log (`CHANGELOG.md`) are in the GitHub repository. The bundled Python (folder `python` next to the exe) is not in the repository – it is in the full zip and does not change with normal updates.
+
+### When something does not work
+
+An empty page and an error always tell you **what happened and what to click next** – the button under the text (e.g. *New project*, *Clear the filter*, *Try again*). For an error the original message is under **Details**.
+
+| Message | Most common cause | What to do |
+|---|---|---|
+| The file is in use by another program | Excel, Word, OneDrive or antivirus holds the file | close it there or wait a moment and try again – nothing was overwritten |
+| Windows did not allow writing | a folder without write permission | choose a folder in Documents |
+| The file or folder was not found | moved, renamed, drive disconnected | choose it again |
+| Thunderbird is not connected | Thunderbird is not running or has no add-on | start it (Settings → Thunderbird) |
+| No internet | only the update check needs it | the app works offline, try later |
+| This part of the app ran into an error | an error in one page | your data is fine – *Try again* or *Reload the window* |

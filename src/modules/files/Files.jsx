@@ -1,11 +1,12 @@
 // The app's file manager: places on the left, the folder as a List (default) or Grid, preview on the right.
 // Keyboard: Enter open · Backspace up · Alt+←/→ · F2 rename · Del to the Recycle Bin · Ctrl+C / X / V / A · F5.
 // Drag items onto a folder (or a place) = move, with Ctrl = copy.
+import { errText } from "../../core/errors.js";
 import { dtf, coll } from "../../core/util.js";
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { t, loc } from "../../core/i18n.js";
 import { usePref, ViewSort } from "../../core/ui.jsx";
-import { Pen } from "../../core/ui.jsx";
+import { Pen, Empty, ErrorNote } from "../../core/ui.jsx";
 import { useFileDrop } from "../../core/drop.js";
 import { registry } from "../../core/registry.js";
 import { ProjectMark } from "../../core/ProjectMark.jsx";
@@ -162,7 +163,7 @@ export function FileBrowser({ data, actions, start, select, at, places = false, 
       const p = await window.pm.call("fs_mkdir", { dir: path, name: t("fmNewFolderName") });
       await load(path);
       setSel([p]); setRenaming(p);
-    } catch (e) { toast("⚠ " + e); }
+    } catch (e) { toast("⚠ " + errText(e)); }
   };
   const rename = async (p, name) => {
     setRenaming("");
@@ -172,7 +173,7 @@ export function FileBrowser({ data, actions, start, select, at, places = false, 
       await load(path, true);
       setSel([to]);
       toast("✓ " + t("fmRenamed"), async () => { await window.pm.call("fs_rename", { path: to, name: baseName(p) }).catch(() => {}); load(path); });
-    } catch (e) { toast("⚠ " + (String(e).includes("exists") ? t("fmExists") : String(e).includes("invalid") ? t("fmBadName") : e)); }
+    } catch (e) { toast("⚠ " + (String(e).includes("exists") ? t("fmExists") : String(e).includes("invalid") ? t("fmBadName") : errText(e))); }
   };
   // files dragged from Windows → copied into the open folder (Undo in the toast)
   const dropRef = useFileDrop(paths => path ? paste(path, "copy", paths) : toast("⚠ " + t("dropNoFolder")));
@@ -195,7 +196,7 @@ export function FileBrowser({ data, actions, start, select, at, places = false, 
         : async () => { await window.pm.call("fs_trash", { paths: r.done.map(d => d.to) }).catch(() => {}); load(path); };
       if (n) toast("✓ " + t(mode === "move" ? "fmMoved" : "fmCopied", { n }) + (r.errors.length ? " · ⚠ " + t("fmErrN", { n: r.errors.length }) : ""), undo);
       else if (r.errors.length) toast("⚠ " + t("fmErrN", { n: r.errors.length }) + ": " + r.errors[0].error);
-    } catch (e) { toast("⚠ " + e); }
+    } catch (e) { toast("⚠ " + errText(e)); }
   };
   const trash = async paths => {
     setAsk(null);
@@ -203,10 +204,10 @@ export function FileBrowser({ data, actions, start, select, at, places = false, 
       await window.pm.call("fs_trash", { paths });
       await load(path);
       toast("🗑 " + t("fmTrashed", { n: paths.length }), async () => {
-        try { const n = await window.pm.call("fs_untrash", { paths }); toast("✓ " + t("fmRestored", { n })); } catch (e) { toast("⚠ " + e); }
+        try { const n = await window.pm.call("fs_untrash", { paths }); toast("✓ " + t("fmRestored", { n })); } catch (e) { toast("⚠ " + errText(e)); }
         load(path);
       });
-    } catch (e) { toast("⚠ " + e); }
+    } catch (e) { toast("⚠ " + errText(e)); }
   };
   const favs = s.fileFavs || [];
   const isFav = p => favs.some(f => f.path.toLowerCase() === String(p).toLowerCase());
@@ -355,9 +356,9 @@ export function FileBrowser({ data, actions, start, select, at, places = false, 
 
         <div className={"fm-body " + (view === "grid" ? "fm-grid" : "fm-list")} onContextMenu={ev => ev.target === ev.currentTarget && openMenu(ev, null)}
           onClick={ev => ev.target === ev.currentTarget && setSel([])} {...dropProps(path)}>
-          {!path && <div className="empty">{t("fmPick")}</div>}
-          {err && <div className="empty">⚠ {t("fmNotFound")}<br /><small className="muted">{err}</small></div>}
-          {path && !err && list && !entries.length && <div className="empty">{q ? (deep && deepRes === null ? t("fmSearching") : t("fmNoMatch")) : t("fmEmpty")}</div>}
+          {!path && <Empty title={t("em_folderPick_t")} hint={t("em_folderPick_h")} />}
+          {err && <ErrorNote error={err} title={t("em_folderErr_t")} onRetry={() => load(path)} />}
+          {path && !err && list && !entries.length && (q ? <Empty title={deep && deepRes === null ? t("fmSearching") : t("fmNoMatch")} hint={deep && deepRes === null ? "" : t("em_search_h")} /> : <Empty title={t("em_folderEmpty_t")} hint={t("em_folderEmpty_h")} />)}
           {view === "list" && entries.length > 0 && (
             <div className="fm-row fm-head">
               {[["name", t("fmName")], ["modified", t("fmModified")], ["type", t("fmType")], ["size", t("fmSize")]].map(([k, l]) => (

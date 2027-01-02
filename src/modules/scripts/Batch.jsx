@@ -1,5 +1,6 @@
 // "Run for several cases": box on the script page + dialog. One script, several variants of its inputs → one table of results.
 // Logic in batch.js (tested), the runs in batchrun.js.
+import { errText } from "../../core/errors.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./batch.css";
@@ -95,7 +96,7 @@ export function BatchDialog({ s, code, parsed, v, env, py, busy, outKey, todo, o
         onStart: (i, n, c) => setProg({ i: i + 1, n, name: c.name }),
         onRow: (row, rows) => { const b = { at: Date.now(), cols: runCols, dir: "", rows: [...rows], total }; setRes(r => ({ ...b, dir: r?.dir || "" })); writeBatch(sid, b).catch(() => {}); },
       });
-    } catch (e) { setMsg("⚠ " + String(e?.message || e)); }
+    } catch (e) { setMsg("⚠ " + errText(e)); }
     if (out) {
       const b = { at: Date.now(), cols: runCols, dir: out.dir, rows: out.rows, total };
       setRes(b);
@@ -110,8 +111,8 @@ export function BatchDialog({ s, code, parsed, v, env, py, busy, outKey, todo, o
 
   const limits = limitsOf(s.id);
   const tb = useMemo(() => (res?.rows?.length ? buildTable({ params, cols: (res.cols || []).filter(k => by.has(k)), rows: res.rows, limitsText: limits, dec, labels: t("btCase"), status: t("btStatus"), okText: t("btOk"), failText: t("btFail") }) : null), [res, params, by, limits, dec]);
-  const copy = async () => { try { await navigator.clipboard.writeText(toTsv(tb)); setMsg("✓ " + t("btCopied")); } catch (e) { setMsg("⚠ " + e); } };
-  const saveCsv = async () => { try { await window.pm.call("save_text", { name: (s.parsed.meta.name || "batch").replace(/[^\w.-]+/g, "_") + "_cases", ext: "csv", content: "\ufeff" + toCsv(tb, dec === "," ? ";" : ",") }); setMsg("✓ " + t("btSaved")); } catch (e) { setMsg("⚠ " + e); } };
+  const copy = async () => { try { await navigator.clipboard.writeText(toTsv(tb)); setMsg("✓ " + t("btCopied")); } catch (e) { setMsg("⚠ " + errText(e)); } };
+  const saveCsv = async () => { try { await window.pm.call("save_text", { name: (s.parsed.meta.name || "batch").replace(/[^\w.-]+/g, "_") + "_cases", ext: "csv", content: "\ufeff" + toCsv(tb, dec === "," ? ";" : ",") }); setMsg("✓ " + t("btSaved")); } catch (e) { setMsg("⚠ " + errText(e)); } };
   const hasValues = tb && tb.labels.length > 0;
   const nFail = res?.rows?.filter(r => !r.ok).length || 0;
 

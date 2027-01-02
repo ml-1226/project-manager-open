@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { t } from "../../core/i18n.js";
 import { ago } from "../../core/util.js";
-import { Cog } from "../../core/ui.jsx";
+import { Cog, Empty } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
 
 export function AddonSettings({ data, actions, close }) {
@@ -82,7 +82,7 @@ export function AddonSettings({ data, actions, close }) {
           <button className="ghost" onClick={async () => (!dirty || await ask(t("tmUnsaved"))) && close()}>✕</button>
         </div>
         {!connected && <p className="warn-note">⚠ {t("asOffline")}</p>}
-        {!s ? <div className="empty big"><img src="./cat.svg" alt="" /><p>{t("asWaiting")}</p></div> : (
+        {!s ? <Empty big cat title={t("em_asWait_t")} hint={t("em_asWait_h")} /> : (
           <div className="as-body">
             {groups.map((g, i) => (
               <section key={i} className="as-g">

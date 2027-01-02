@@ -3,6 +3,16 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Empty pages and errors say what happened and what to click next** (no new features, no data changes).
+  - New shared blocks `Empty` and `ErrorNote` (core/ui.jsx, also in the module SDK as `ui.Empty`, `ui.ErrorNote`, `errText`, `explainError`) and `core/errors.js`, which turns raw errors (Windows
+    "os error 32", "Access is denied", "folder not found", Thunderbird not connected, no internet …) into two sentences: what happened + what to do. The raw text stays under "Details".
+  - The generic "Nothing here 🎉" is gone: Today (tasks, next days, milestones), Notes, Timeline, Events, Leave, Hours, hidden mail items, filtered Inputs, Projects (no project yet / filter hides them,
+    with a button for each), search without hits (hint), Files (no folder picked / empty / cannot be opened + Try again), Thunderbird setup (waiting) and a project that was not found.
+  - About 50 error toasts (⚠ …) across the app, the save-failed message, the start-up error, the update check, the inputs folder scan and all "The AI did not answer: …" lines use the same wording.
+    A crash of one page (SafeArea) now says that your data is fine and offers Try again / Reload the window.
+  - Tests: `tests/errors.test.js`.
+
 ## 1.7.0 – 2027-01-01
 - **New script editor look** (block builder, no data or feature changes): each block in the colour of its category (solid icon tile, tinted header, coloured rail, category name above the title), description moved under the
   title, a calmer status bar, undo/redo grouped. The panel on the right is tall and sticky: **▶ Run here / ⏭ Step by step / ⏹ Stop** always on top, the result (log, plots, summary) right below, inputs fold away after a run

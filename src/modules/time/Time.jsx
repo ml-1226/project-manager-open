@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { t, loc } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
 import { todayIso, isoDay, dtf, nf } from "../../core/util.js";
-import { usePref } from "../../core/ui.jsx";
+import { usePref, Empty } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
 import { exportSheets } from "../../core/exporter.jsx";
 import { ProjectMark } from "../../core/ProjectMark.jsx";
@@ -246,6 +246,7 @@ export default function TimePage({ data, actions }) {
         <div className="tm-card x"><small>➕ {t("hrExtra")}</small><b>{fh(sum(list.filter(x => x.kind === "extra")))} h</b></div>
         {byProject.map(([id, v]) => <div key={id} className="tm-card p"><small>{pname(id)}</small><b>{fh(v.scope + v.extra)} h</b>{v.extra > 0 && <em>➕ {fh(v.extra)}</em>}</div>)}
       </div>
+      {mode === "week" && !list.length && <Empty title={t("em_hours_t")} hint={t("em_hours_h")} />}
       {mode === "week" ? (
         <div className="tm-week">
           {days.map(d => {
@@ -259,7 +260,7 @@ export default function TimePage({ data, actions }) {
           })}
         </div>
       ) : (
-        <div className="tm-list">{list.map(x => <Row key={x.id} x={x} data={data} actions={actions} showProject={!pf} />)}{!list.length && <div className="empty">{t("hrEmpty")}</div>}</div>
+        <div className="tm-list">{list.map(x => <Row key={x.id} x={x} data={data} actions={actions} showProject={!pf} />)}{!list.length && <Empty title={t("em_hours_t")} hint={t("em_hours_h")} />}</div>
       )}
     </div>
   );

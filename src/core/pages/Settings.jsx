@@ -1,3 +1,4 @@
+import { errText } from "../errors.js";
 import React, { useEffect, useRef, useState } from "react";
 import { t, setLang, loc } from "../i18n.js";
 import { registry, allModules, enabledModules } from "../registry.js";
@@ -109,7 +110,7 @@ function ExtModulesPanel({ actions }) {
     try {
       const dir = await window.pm.call("modules_scaffold", { id, files: scaffold(id) });
       actions.toast("✓ " + dir, { label: t("open"), fn: () => window.pm.openPath(dir) });
-    } catch (e) { actions.toast("⚠ " + e); }
+    } catch (e) { actions.toast("⚠ " + errText(e)); }
   };
   const dataDir = extState.dirs.find(d => d.source === "data")?.path;
   return (
@@ -176,7 +177,7 @@ export default function Settings({ data, actions }) {
       setSsc(r.stickyShortcut || "");
       setOptMsg(t("applied"));
     } catch (e) {
-      setOptMsg("⚠ " + e);
+      setOptMsg("⚠ " + errText(e));
     }
     setTimeout(() => setOptMsg(""), 2500);
   };
@@ -247,7 +248,7 @@ export default function Settings({ data, actions }) {
             <button onClick={async () => {
               const d = await window.pm.pickFolder(data.dataDir);
               if (!d) return;
-              try { const r = await window.pm.moveDataDir(d, false); actions.toast("✓ " + t("dataSwitched", { dir: r?.dataDir || d })); } catch (e) { actions.toast("⚠ " + String(e?.message || e)); }
+              try { const r = await window.pm.moveDataDir(d, false); actions.toast("✓ " + t("dataSwitched", { dir: r?.dataDir || d })); } catch (e) { actions.toast("⚠ " + errText(e)); }
               actions.refresh();
             }}>{t("change")}</button>
             <button className="ghost" onClick={async () => {
@@ -259,7 +260,7 @@ export default function Settings({ data, actions }) {
                 if (!await ask(t("dataCopyAsk", { files: st.files, size: fmtBytes(st.bytes), dir: d }))) return;
                 const r = await window.pm.moveDataDir(d, true);
                 actions.toast("✓ " + t("dataSwitched", { dir: r?.dataDir || d }));
-              } catch (e) { actions.toast("⚠ " + String(e?.message || e)); }
+              } catch (e) { actions.toast("⚠ " + errText(e)); }
               actions.refresh();
             }}>{t("dataCopy")}</button>
           </div>

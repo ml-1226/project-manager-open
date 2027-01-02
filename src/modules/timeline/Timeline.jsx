@@ -3,6 +3,7 @@ import { t, loc } from "../../core/i18n.js";
 import { DAY, isoDay, todayIso, fmtDate } from "../../core/util.js";
 import { registry } from "../../core/registry.js";
 import { ProjectMark } from "../../core/ProjectMark.jsx";
+import { Empty } from "../../core/ui.jsx";
 
 const startOfWeek = ms => {
   const d = new Date(ms);
@@ -156,7 +157,7 @@ export default function Timeline({ data, actions }) {
               </div>
             </div>
           ))}
-          {!rows.length && <div className="empty">{t("nothing")}</div>}
+          {!rows.length && <Empty title={t("em_tl_t")} hint={t("em_tl_h")} actions={[{ label: "＋ " + t("newProject"), primary: true, onClick: () => actions.newProject() }]} />}
         </div>
       </div>
       <p className="muted tl-foot">{t("tlHelp")} · {todayIso()}</p>

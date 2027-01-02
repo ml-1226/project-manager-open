@@ -69,6 +69,7 @@ htm rules: attributes `className`, `onClick=${fn}`, a component `<${Component} p
 | `api.save / upsert / remove / where / readFile / writeFile / readDoc / writeDoc / call` | data (trash, Undo and history work by themselves) |
 | `t(key, {premenne})`, `loc()` | translations SK/EN |
 | `ui.Icon, Cog, Pen, Menu, Boxes, BoxesBar, ColorField, LinkChips, Backlinks, Presets, PdfView, usePref, ViewSort` | building blocks |
+| `ui.Empty`, `ui.ErrorNote`, `errText(e)`, `explainError(e)` | empty state and error in words: `html`<${ui.Empty} title=${…} hint=${…} actions=${[{ label, onClick, primary }]} />``; an error → `actions.toast("⚠ " + errText(e))` (what happened + what to do) or `<${ui.ErrorNote} error=${e} onRetry=${…} />` |
 | `dialog.ask(text)`, `dialog.askText(text, default)` | the app's dialogs |
 | `services.healthOf, projectHours, fh, nextDue, mainFile, workDays, rangeDays, holidays, sendStatusMail, timerOf` | functions of other modules |
 | `xlsx(name, sheets)` | Excel in the company colours |
