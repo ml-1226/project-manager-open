@@ -1,5 +1,6 @@
 // Project header: "Status report" – one Excel file with the state of the project (info, milestones, open tasks,
 // overdue items, calculations). Coloured by Settings → Exports (core/brand.js).
+import { errText } from "../../core/errors.js";
 import React from "react";
 import { t, loc } from "../../core/i18n.js";
 import { todayIso } from "../../core/util.js";
@@ -96,7 +97,7 @@ export function ReportButton({ data, actions, project }) {
     try {
       const p = await exportSheets(name, reportSpec(project, data));
       if (p) actions.toast("✓ " + p, { label: t("open"), fn: () => window.pm.openPath(p) });
-    } catch (e) { actions.toast("⚠ " + e); }
+    } catch (e) { actions.toast("⚠ " + errText(e)); }
   };
   return <Menu className="ghost" label={<>📊 <span className="hide-sm">{t("prReport")}</span> ▾</>} align="right" items={() => [
     { label: "📊 " + t("prReportX"), hint: "Excel", onClick: run },

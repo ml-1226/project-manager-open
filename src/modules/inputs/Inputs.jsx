@@ -1,3 +1,4 @@
+import { errText } from "../../core/errors.js";
 import React, { useMemo, useState } from "react";
 import { t, getLang } from "../../core/i18n.js";
 import { todayIso, dueLabel, fmtDate } from "../../core/util.js";
@@ -14,7 +15,7 @@ import { InputChecks } from "./Checks.jsx";
 import { inputsSpec } from "./preview.js";
 import { exportSheets } from "../../core/exporter.jsx";
 import { ask } from "../../core/dialog.jsx";
-import { Cog, Pen } from "../../core/ui.jsx";
+import { Cog, Pen, Empty } from "../../core/ui.jsx";
 import Menu from "../../core/Menu.jsx";
 export { inputStats };
 
@@ -312,7 +313,7 @@ export function InputsPane({ data, actions, project }) {
       const path = await exportSheets(name, spec, { xlsx: () => api.call("export_inputs", { projectIds: ids, fileName: name }) });
       if (path) actions.toast(`✓ ${t("inExported")}`, { label: t("inOpenFile"), fn: () => api.sys.openPath(path) });
     } catch (e) {
-      actions.toast("⚠ " + e);
+      actions.toast("⚠ " + errText(e));
     }
   };
   const allIds = data.projects.filter(p => (data.inputs || []).some(i => i.projectId === p.id)).sort((a, b) => a.name.localeCompare(b.name)).map(p => p.id);
@@ -439,7 +440,7 @@ export function InputsPane({ data, actions, project }) {
               </div>
             );
           })}
-          {!shown.length && <div className="empty">{t("nothing")}</div>}
+          {!shown.length && <Empty title={t("em_filter_t")} hint={t("em_filter_h")} actions={[{ label: "✕ " + t("em_filterClear"), onClick: () => { setFilter("all"); setQ(""); } }]} />}
         </div>
       )}
     </div>

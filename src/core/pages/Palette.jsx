@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { t } from "../i18n.js";
 import { registry } from "../registry.js";
-import { Icon } from "../ui.jsx";
+import { Icon, Empty } from "../ui.jsx";
 import { allCommands, matchCommands } from "../commands.js";
 import { smartSearch } from "../smartsearch.js";
 
@@ -99,7 +99,7 @@ export default function Palette({ data, go, close, pages = [], actions }) {
               <em>{r.projectId ? pname(r.projectId) : ""}</em>
             </div>
           ))}
-          {!res.length && <div className="empty">{t("search_none")}</div>}
+          {!res.length && <Empty title={t("search_none")} hint={t("em_search_h")} />}
         </div>
       </div>
     </div>

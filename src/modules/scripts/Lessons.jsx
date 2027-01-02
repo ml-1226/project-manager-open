@@ -1,5 +1,6 @@
 // Scripting lessons in the block builder: a coach card above the program (current step, hint, "Show me", the step's button)
 // and the list of lessons (welcome screen + menu). The state is tiny and lives in a pref: { id, marked: { lesson: [stepIds] }, done: { lesson: true } }.
+import { errText } from "../../core/errors.js";
 import React, { useEffect, useState } from "react";
 import "./lessons.css";
 import { t } from "../../core/i18n.js";
@@ -38,7 +39,7 @@ export function useLessons(b) {
     try {
       const p = await window.pm.call("save_text", { name: "vzorka_napatie", ext: "csv", content: sampleCsv() });
       if (p) { b.toast("✓ " + p); mark(step.id); }
-    } catch (e) { b.toast("⚠ " + e); }
+    } catch (e) { b.toast("⚠ " + errText(e)); }
   };
   const next = lesson ? LESSONS[LESSONS.findIndex(l => l.id === lesson.id) + 1] || null : null;
   return { st, lesson, prog, step, start, stop, mark, show, sample, resetAll, next, on: !!lesson };

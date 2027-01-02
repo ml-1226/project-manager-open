@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from "react";
 const RichText = lazy(() => import("../media/RichText.jsx"));
 import { t } from "../../core/i18n.js";
+import { Empty } from "../../core/ui.jsx";
 import { ProjectLook } from "../../core/ProjectMark.jsx";
 import { isoDay, todayIso, fmtDate } from "../../core/util.js";
 import { passGates } from "../../core/gates.js";
@@ -122,7 +123,7 @@ export function TodayMilestones({ data, actions }) {
             </div>
           );
         })}
-        {!list.length && <div className="empty">{t("nothing")}</div>}
+        {!list.length && <Empty title={t("em_ms_t")} hint={t("em_ms_h")} />}
       </div>
     </section>
   );

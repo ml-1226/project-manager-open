@@ -2,6 +2,8 @@
 import React from "react";
 import { t } from "./i18n.js";
 import { coll } from "./util.js";
+import "./clarity-i18n.js";
+import { explainError } from "./errors.js";
 
 const I = {
   today: "M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z",
@@ -39,6 +41,45 @@ export const Icon = ({ name, size = 18 }) => (
   </svg>
 );
 
+/**
+ * Empty state: says what is (not) here and what to click next.
+ *   <Empty title={t("em_notes_t")} hint={t("em_notes_h")} actions={[{ label: "+ …", onClick, primary: true }]} />
+ * `big` = centred card with the cat (whole page / panel), otherwise a compact note inside a list.
+ */
+export function Empty({ title, hint, actions, big = false, cat = false, className = "", children }) {
+  return (
+    <div className={"empty pm-empty" + (big ? " big" : " sm") + (className ? " " + className : "")} role="status">
+      {cat && <img src="./cat.svg" alt="" />}
+      {title && <b className="pe-t">{title}</b>}
+      {hint && <p className="pe-h">{hint}</p>}
+      {children}
+      {actions?.length > 0 && (
+        <div className="inline pe-a">
+          {actions.filter(Boolean).map((a, i) => <button key={i} className={a.primary ? "primary" : a.ghost ? "ghost" : ""} onClick={a.onClick}>{a.label}</button>)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** An error in words: what happened + what to do (from errors.js), raw text under "Details", optional retry */
+export function ErrorNote({ error, onRetry, actions, className = "", title }) {
+  const x = explainError(error);
+  return (
+    <div className={"empty pm-empty pm-err sm " + className} role="alert">
+      <b className="pe-t">⚠ {title || x.what}</b>
+      <p className="pe-h">{x.next}</p>
+      {x.raw && <details className="pe-d"><summary>{t("er_details")}</summary><code>{x.raw}</code></details>}
+      {(onRetry || actions?.length > 0) && (
+        <div className="inline pe-a">
+          {onRetry && <button onClick={onRetry}>↻ {t("er_retry")}</button>}
+          {(actions || []).filter(Boolean).map((a, i) => <button key={i} className={a.primary ? "primary" : ""} onClick={a.onClick}>{a.label}</button>)}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** a crash inside one page / module shows a message instead of taking the whole app down */
 export class SafeArea extends React.Component {
   constructor(p) { super(p); this.state = { err: null }; }
@@ -46,11 +87,16 @@ export class SafeArea extends React.Component {
   componentDidCatch(err, info) { console.error("[module error]", err, info?.componentStack); }
   render() {
     if (!this.state.err) return this.props.children;
+    const raw = String(this.state.err?.message || this.state.err);
     return (
-      <div className="empty safe-err">
-        <p>⚠ {t("safeErr")}</p>
-        <small className="muted">{String(this.state.err?.message || this.state.err)}</small>
-        <button onClick={() => this.setState({ err: null })}>↻ {t("safeRetry")}</button>
+      <div className="empty pm-empty pm-err big safe-err" role="alert">
+        <b className="pe-t">⚠ {t("er_safe")}</b>
+        <p className="pe-h">{t("er_safe_n")}</p>
+        <details className="pe-d"><summary>{t("er_details")}</summary><code>{raw.slice(0, 300)}</code></details>
+        <div className="inline pe-a">
+          <button className="primary" onClick={() => this.setState({ err: null })}>↻ {t("er_retry")}</button>
+          <button onClick={() => window.location.reload()}>{t("er_reload")}</button>
+        </div>
       </div>
     );
   }

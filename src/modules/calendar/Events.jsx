@@ -5,6 +5,7 @@ import { api } from "../../core/api.js";
 import { todayIso, dtf } from "../../core/util.js";
 import { REPEATS, upcomingEvents, yearsOf } from "./events.js";
 import { ask } from "../../core/dialog.jsx";
+import { Empty } from "../../core/ui.jsx";
 
 export const EV_COLORS = ["#6366f1", "#ec4899", "#f59e0b", "#10b981", "#0ea5e9", "#ef4444", "#8b5cf6", "#64748b"];
 const EMOJI = ["📌", "🎂", "💍", "🎉", "✈️", "🏥", "🚗", "🏠", "🎓", "💼", "🍽", "🎮", "⚽", "🐱"];
@@ -86,7 +87,7 @@ export function EventSettings({ data, actions }) {
           const o = nextOf(e.id) || { ev: e, date: e.date };
           return <EventRow key={e.id} o={o} actions={actions} />;
         })}
-        {!list.length && <div className="empty">{t("nothing")}</div>}
+        {!list.length && <Empty title={t("em_ev_t")} hint={t("em_ev_h")} />}
       </div>
       <button onClick={() => actions.open("event", {})}>＋ {t("evAdd")}</button>
     </section>

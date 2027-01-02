@@ -2,7 +2,7 @@ import Boxes, { BoxesBar } from "../Boxes.jsx";
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { t } from "../i18n.js";
 import { registry } from "../registry.js";
-import { PageLoading } from "../ui.jsx";
+import { PageLoading, Empty } from "../ui.jsx";
 import { PSTAT } from "./Projects.jsx";
 import { ask } from "../dialog.jsx";
 import { passGates } from "../gates.js";
@@ -36,7 +36,7 @@ export default function Project({ data, actions, route }) {
   useEffect(() => {
     if (route.rename) setTimeout(() => nameRef.current?.select(), 50);
   }, [route.rename]);
-  if (!p) return <div className="page"><div className="empty">—</div></div>;
+  if (!p) return <div className="page"><Empty big cat title={t("em_proj_t")} hint={t("em_proj_h")} actions={[{ label: t("em_toProjects"), primary: true, onClick: () => actions.go({ view: "projects" }) }]} /></div>;
 
   const patch = obj => {
     const next = { ...p, ...obj };

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { t } from "../../core/i18n.js";
+import { Empty } from "../../core/ui.jsx";
 import { todayIso, isoDay, DAY } from "../../core/util.js";
 import { useLimit } from "../../core/more.jsx";
 import { undoable } from "../../core/undo.js";
@@ -84,13 +85,13 @@ export function TodayTasks({ data, actions }) {
       <div className="stack">
         {nowShown.map(x => <TaskCard key={x.id} task={x} data={data} actions={actions} showProject />)}
         {nowMore}
-        {!now.length && !doing.length && <div className="empty">{t("nothing")}</div>}
+        {!now.length && !doing.length && <Empty title={t("em_tasks_t")} hint={t("em_tasks_h")} actions={actions.quickAdd ? [{ label: "＋ " + t("em_newTask"), primary: true, onClick: () => actions.quickAdd() }] : []} />}
       </div>
       <h3>{t("upcoming")}</h3>
       <div className="stack">
         {soonShown.map(x => <TaskCard key={x.id} task={x} data={data} actions={actions} showProject />)}
         {soonMore}
-        {!soonList.length && <div className="empty">{t("nothing")}</div>}
+        {!soonList.length && <Empty title={t("em_soon_t")} hint={t("em_soon_h")} />}
       </div>
       {later.length > 0 && <>
         <h3>{t("tasksLater")} <em className="muted">{later.length}</em></h3>

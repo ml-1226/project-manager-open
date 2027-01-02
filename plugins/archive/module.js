@@ -40,7 +40,7 @@ export default sdk => {
       await actions.refresh();
       actions.toast("✓ " + t("arRestored", { p: a.project.name }));
       actions.go({ view: "project", projectId: a.project.id });
-    } catch (e) { actions.toast("⚠ " + (e.message || e)); }
+    } catch (e) { actions.toast("⚠ " + sdk.errText(e)); }
   }
 
   const Btn = ({ project, data, actions }) => project.status === "done" && !project.archived

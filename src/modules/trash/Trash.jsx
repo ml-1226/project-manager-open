@@ -1,4 +1,5 @@
 // Settings → Data: the app's trash (deleted records, 30 days) and the automatic backups of the data folder.
+import { errText } from "../../core/errors.js";
 import { dtf } from "../../core/util.js";
 import React, { useEffect, useState } from "react";
 import { t, loc } from "../../core/i18n.js";
@@ -101,7 +102,7 @@ export function BackupPanel({ data, actions }) {
   const load = () => window.pm.call("backup_list", { mirror: mirror || null }).then(setInfo).catch(() => setInfo({ items: [] }));
   useEffect(() => { if (window.pm.native) load(); }, [mirror]);
   if (!window.pm.native) return null;
-  const run = async fn => { setBusy(true); try { await fn(); } catch (e) { actions.toast("⚠ " + e); } setBusy(false); load(); };
+  const run = async fn => { setBusy(true); try { await fn(); } catch (e) { actions.toast("⚠ " + errText(e)); } setBusy(false); load(); };
   const restore = (name, from) => async () => {
     if (!(await ask(t("buRestoreQ", { n: bname(name) }), { danger: true }))) return;
     run(async () => { const p = await window.pm.call("backup_restore", { name, from: from || null }); await actions.refresh(); actions.toast("✓ " + t("buRestored", { p: bname(p.split(/[\\/]/).pop()) })); });

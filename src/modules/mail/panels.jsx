@@ -1,3 +1,4 @@
+import { errText } from "../../core/errors.js";
 import React, { useState } from "react";
 import { t } from "../../core/i18n.js";
 import { fmtDate, fmtTime, fmtDayTime, ago, isoDay, byName, mirrorFor, todayIso, DAY } from "../../core/util.js";
@@ -111,7 +112,7 @@ async function openDoc(d, project, data, actions) {
     await window.pm.call("request_attachment", { hmid: d.hmid, part: d.part || "", name: d.name, key: docKey(d), dir });
     actions.toast("⬇ " + t("docDownloading", { n: d.name }));
   } catch (e) {
-    actions.toast("⚠ " + e);
+    actions.toast("⚠ " + errText(e));
   }
 }
 
@@ -249,7 +250,7 @@ export function AddonInstall({ actions, bare }) {
       setInfo(await window.pm.call("addon_install", { path: p.path }));
       actions.toast("✓ " + t("addonDone"));
     } catch (e) {
-      actions.toast("⚠ " + e);
+      actions.toast("⚠ " + errText(e));
     }
     setBusy("");
   };

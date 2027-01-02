@@ -1,7 +1,8 @@
 // Library of standards (general, not tied to one project).
 // Two views: 📚 Library (folders = flags, book cards, drag a card onto a folder) and 📋 Overview (table).
 // Files can be moved between standards, one file is the main document. Folder sweep groups files by standard.
-import { ViewSort, usePref, cmpText } from "../../core/ui.jsx";
+import { errText } from "../../core/errors.js";
+import { ViewSort, usePref, cmpText, Empty } from "../../core/ui.jsx";
 import React, { useEffect, useMemo, useState } from "react";
 import { t, getLang } from "../../core/i18n.js";
 import { coll } from "../../core/util.js";
@@ -354,7 +355,7 @@ export default function Library({ data, actions, route }) {
       setSweep({ folder: dir, groups: groupFiles(r.files) });
       if (r.truncated) actions.toast("⚠ " + t("lbTruncated"));
     } catch (e) {
-      actions.toast("⚠ " + e);
+      actions.toast("⚠ " + errText(e));
     }
     setBusy(false);
   };
@@ -426,7 +427,7 @@ export default function Library({ data, actions, route }) {
           {!collapsed.includes(g.f?.id || "-") && g.items.map(stdRow)}
         </div>
       ))}
-      {!shown.length && <div className="empty">{t("search_none")}</div>}
+      {!shown.length && <Empty title={t("search_none")} hint={t("em_search_h")} />}
     </div>
   );
   return (
@@ -456,7 +457,7 @@ export default function Library({ data, actions, route }) {
             {layout === "list" ? stdTable : (
               <div className="books">
                 {shown.map(s => <Book key={s.id} s={s} data={data} flags={flags} onOpen={() => setEditId(s.id)} />)}
-                {!shown.length && <div className="empty">{t("search_none")}</div>}
+                {!shown.length && <Empty title={t("search_none")} hint={t("em_search_h")} />}
               </div>
             )}
           </div>

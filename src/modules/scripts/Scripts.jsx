@@ -1,6 +1,7 @@
 // Scripts: a library of Python scripts (built-in, own library, scanned folders). Inputs are read from
 // annotations in the script (see spec.js / HELP), shown as a form and written back into the code before a run.
 // The page is a workspace of movable, resizable, lockable windows: inputs, code editor, output, plots.
+import { errText } from "../../core/errors.js";
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./blocks.css";
 import { t, loc } from "../../core/i18n.js";
@@ -61,7 +62,7 @@ function ScriptsPage({ data, actions, route }) {
       const r = await window.pm.call("script_lib_list", { folders });
       setLibDir(r?.library || "");
       setLib(mergeLib(r?.scripts || []));
-    } catch (e) { actions.toast("⚠ " + e); setLib([]); }
+    } catch (e) { actions.toast("⚠ " + errText(e)); setLib([]); }
   }, [folders]); // eslint-disable-line
   useEffect(() => { reload(); }, [reload]);
 
@@ -93,7 +94,7 @@ function ScriptsPage({ data, actions, route }) {
       setDrafts(d => { const n = { ...d }; delete n[cur.id]; return n; });
       actions.toast("✓ " + t("scSaved"));
       await reload();
-    } catch (e) { actions.toast("⚠ " + e); }
+    } catch (e) { actions.toast("⚠ " + errText(e)); }
   };
   const addScript = async (name, text) => {
     const p = await window.pm.call("script_lib_save", { file: name, content: text, overwrite: false });
@@ -142,7 +143,7 @@ function ScriptsPage({ data, actions, route }) {
       pushUndo({ label: s.file, fn: async () => { await window.pm.call("script_lib_rename", { from: nf, to: s.file }); await reload(); } });
       await reload();
       setSel("library:" + String(p).split(/[\\/]/).pop());
-    } catch (e) { actions.toast("⚠ " + e); }
+    } catch (e) { actions.toast("⚠ " + errText(e)); }
   };
   const duplicate = async s => {
     const name = await askText(t("scNameQ"), s.file.replace(/\.py$/i, "") + "_kopia");
@@ -251,7 +252,7 @@ function ScriptsPage({ data, actions, route }) {
           setProps(null);
           await reload();
           actions.toast("✓ " + t("scSaved"));
-        } catch (e) { actions.toast("⚠ " + e); }
+        } catch (e) { actions.toast("⚠ " + errText(e)); }
       }} />}
     </div>
   );

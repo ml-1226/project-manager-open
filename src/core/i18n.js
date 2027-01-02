@@ -363,8 +363,12 @@ export const getLang = () => lang;
 export const addStrings = dict => {
   for (const l of Object.keys(dict)) Object.assign((T[l] ||= {}), dict[l]);
 };
+// optional per-key preparation of the values (e.g. "aiErr": raw error text → explained text, see clarity-i18n.js)
+const prep = {};
+export const addPrep = (key, fn) => { prep[key] = fn; };
 export const t = (k, v) => {
   let s = T[lang][k] ?? T.sk[k] ?? k;
+  if (v && prep[k]) v = prep[k](v);
   if (v) for (const [a, b] of Object.entries(v)) s = s.split(`{${a}}`).join(b);
   return s;
 };

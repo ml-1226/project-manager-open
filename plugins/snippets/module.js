@@ -12,7 +12,7 @@ export default sdk => {
   const copy = async (s, data, actions) => {
     const r = actions.route();
     const p = r.view === "project" ? data.projects.find(x => x.id === r.projectId) : null;
-    try { await navigator.clipboard.writeText(fill(s.text, p, data)); actions.toast("📋 " + t("snCopied", { n: s.name })); } catch (e) { actions.toast("⚠ " + e); }
+    try { await navigator.clipboard.writeText(fill(s.text, p, data)); actions.toast("📋 " + t("snCopied", { n: s.name })); } catch (e) { actions.toast("⚠ " + sdk.errText(e)); }
   };
 
   function Manager({ data, actions, close }) {

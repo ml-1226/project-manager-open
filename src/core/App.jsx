@@ -5,6 +5,7 @@ import ProjectBar from "./layouts/ProjectBar.jsx";
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { t, setLang } from "./i18n.js";
 import { api, setOnWrite, setOnFail } from "./api.js";
+import { errText, explainError } from "./errors.js";
 import { registry } from "./registry.js";
 import { Icon, Loading, PageLoading, SafeArea, usePref } from "./ui.jsx";
 import { checkReminders } from "./reminders.js";
@@ -269,11 +270,11 @@ export default function App({ initialRoute }) {
     };
     setOnWrite(bump);
     let failAt = 0;
-    setOnFail(e => { if (Date.now() - failAt > 4000) { failAt = Date.now(); actions.toast(t("saveFailed", { e: String(e?.message || e).slice(0, 160) })); } });
+    setOnFail(e => { if (Date.now() - failAt > 4000) { failAt = Date.now(); actions.toast(t("saveFailed", { e: errText(e) })); } });
     const pm = window.pm, origSave = pm.saveSettings;
     pm.saveSettings = async s => {
       let r;
-      try { r = await origSave(s); } catch (e) { actions.toast(t("saveFailed", { e: String(e?.message || e).slice(0, 160) })); throw e; }
+      try { r = await origSave(s); } catch (e) { actions.toast(t("saveFailed", { e: errText(e) })); throw e; }
       bump({ full: true });
       return r;
     };
@@ -366,6 +367,7 @@ export default function App({ initialRoute }) {
     <div className="boot boot-err">
       <img src="./cat.svg" alt="" />
       <b>{t("bootErr")}</b>
+      <p>{explainError(bootErr).what} {explainError(bootErr).next}</p>
       <code>{bootErr}</code>
       <button onClick={() => { setBootErr(""); refresh().catch(e => setBootErr(String(e?.message || e))); }}>↻ {t("safeRetry")}</button>
     </div>

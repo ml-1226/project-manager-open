@@ -6,7 +6,7 @@ import { meniny, findNameDay, holidays, rangeDays } from "./days.js";
 import { upcomingEvents } from "./events.js";
 import { EventRow } from "./Events.jsx";
 import { MiniCal } from "./MiniCal.jsx";
-import { Cog, Pen } from "../../core/ui.jsx";
+import { Cog, Pen, Empty } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
 
 export const LEAVE_TYPES = ["vacation", "comp", "sick", "other"]; // only "vacation" counts against the allowance
@@ -238,7 +238,7 @@ export function LeaveSettings({ data, actions }) {
             <div className="row-tx"><b>{LEAVE_ICON[l.type]} {fmtDate(l.from)}{l.to && l.to !== l.from ? " – " + fmtDate(l.to) : ""}</b><small>{t("lv_" + l.type)} · {dayWord(daysOf(l))}{counts(l) ? "" : " · " + t("calNoDeduct")}{l.note ? " · " + l.note : ""}</small></div>
           </div>
         ))}
-        {!ly.list.length && <div className="empty">{t("nothing")}</div>}
+        {!ly.list.length && <Empty title={t("em_leave_t")} hint={t("em_leave_h")} />}
       </div>
       <button onClick={() => actions.open("leave", {})}>＋ {t("calAddLeave")}</button>
     </section>

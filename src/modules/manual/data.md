@@ -24,3 +24,16 @@ Nastavenia majú vľavo kategórie a hore hľadanie:
 ### Program a zdrojový kód
 
 Zdrojový kód, Thunderbird doplnok a zoznam zmien (`CHANGELOG.md`) sú v GitHub repozitári. Vstavaný Python (priečinok `python` vedľa exe) v repozitári nie je – je v plnom zipe a pri bežných aktualizáciách sa nemení.
+
+### Keď niečo nevyjde
+
+Prázdna stránka a chyba ti vždy povedia, **čo sa stalo a čo kliknúť ďalej** – tlačidlo pod textom (napr. *Nový projekt*, *Zrušiť filter*, *Skúsiť znova*). Pri chybe je pod textom **Podrobnosti** s pôvodným hlásením.
+
+| Hlásenie | Najčastejšia príčina | Čo spraviť |
+|---|---|---|
+| Súbor používa iný program | Excel, Word, OneDrive alebo antivírus drží súbor | zavri ho tam alebo chvíľu počkaj a skús znova – nič sa neprepísalo |
+| Windows nepovolil zápis | priečinok bez práva zápisu | vyber priečinok v Dokumentoch |
+| Priečinok alebo súbor sa nenašiel | bol presunutý, premenovaný, disk odpojený | vyber ho znova |
+| Thunderbird nie je prepojený | Thunderbird nebeží alebo nemá doplnok | spusti ho (Nastavenia → Thunderbird) |
+| Chýba internet | iba kontrola aktualizácií ho potrebuje | appka funguje offline, skús neskôr |
+| Táto časť appky narazila na chybu | chyba v jednej stránke | dáta sú v poriadku – *Skúsiť znova* alebo *Obnoviť okno* |

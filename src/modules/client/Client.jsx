@@ -1,5 +1,6 @@
 // Contacts (client, TSO / DSO, inverter maker …) and questions to the client (RFI) – what you asked whom, since when
 // you wait, reminder after N days, the answer. Both per project, contacts also as a page.
+import { errText } from "../../core/errors.js";
 import React, { useEffect, useState } from "react";
 import { t, loc } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
@@ -55,7 +56,7 @@ function ContactRow({ c, data, actions, project }) {
   const copy = value => (
     <button className="ghost sm ct-copy" title={t("ctCopy", { v: value })} onClick={async e => {
       e.stopPropagation();
-      try { await navigator.clipboard.writeText(value); actions.toast("✓ " + t("ctCopied", { v: value })); } catch (err) { actions.toast("⚠ " + err); }
+      try { await navigator.clipboard.writeText(value); actions.toast("✓ " + t("ctCopied", { v: value })); } catch (err) { actions.toast("⚠ " + errText(err)); }
     }}><span>{value}</span> ⧉</button>
   );
   return (

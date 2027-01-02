@@ -10,7 +10,7 @@ import { undoable, pushUndo, undoToast } from "./undo.js";
 import { t, loc, getLang, addStrings } from "./i18n.js";
 import { registry } from "./registry.js";
 import * as util from "./util.js";
-import { Icon, Cog, Pen, Loading, Masonry, usePref, ViewSort, cmpText, ListText, ListView } from "./ui.jsx";
+import { Icon, Cog, Pen, Empty, ErrorNote, Loading, Masonry, usePref, ViewSort, cmpText, ListText, ListView } from "./ui.jsx";
 import Boxes, { BoxesBar } from "./Boxes.jsx";
 import Menu from "./Menu.jsx";
 import ColorField from "./ColorField.jsx";
@@ -30,6 +30,7 @@ import SheetView from "./SheetView.jsx";
 import * as expr from "./expr.js";
 import { queryWords, score as textScore, norm as textNorm, stem as textStem } from "./smartsearch.js";
 import { rankByWords, combine as sugCombine, fitOptions } from "./suggest.js";
+import { explainError, errText } from "./errors.js";
 import { zipSync, unzipSync, strToU8, strFromU8 } from "fflate";
 
 const fromB64 = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
@@ -42,8 +43,8 @@ const PdfPages = React.lazy(() => import("./PdfView.jsx").then(m => ({ default: 
 export const sdk = Object.freeze({
   version: SDK_VERSION,
   React, html, h: React.createElement, ...pickHooks(React),
-  api, t, loc, getLang, addStrings, registry, util, expr,
-  ui: { Icon, Cog, Pen, Loading, Masonry, usePref, ViewSort, cmpText, ListText, ListView, Boxes, BoxesBar, Menu, ColorField, LinkChips, Backlinks, Presets, RefLinesEditor, PdfView, PdfPages, SheetView },
+  api, t, loc, getLang, addStrings, registry, util, expr, explainError, errText,
+  ui: { Icon, Cog, Pen, Empty, ErrorNote, Loading, Masonry, usePref, ViewSort, cmpText, ListText, ListView, Boxes, BoxesBar, Menu, ColorField, LinkChips, Backlinks, Presets, RefLinesEditor, PdfView, PdfPages, SheetView },
   links: { openLink, LINK_TYPES },
   charts: { refLinesSvg, refValues, newRefLine },
   dialog: { ask, askText },

@@ -2,6 +2,7 @@
 // program stored in its last line), so it shows up in Scripts with its form and runs like every other script.
 // Own blocks: ⭐ Moje bloky (name, fields, Python template with ${field}) – stored in the doc "script-blocks".
 // Right side = inspector with tabs: ▶ Run (inputs + run + log) · 📊 Data (sample file) · 🗺 Diagram (+ export) · 🐍 Code.
+import { errText } from "../../core/errors.js";
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import "./blocks.css";
 import { t, loc } from "../../core/i18n.js";
@@ -161,7 +162,7 @@ export default function Blocks({ data, actions, route, close }) {
         try { f = String(await window.pm.call("script_lib_save", { file: f, content: code, overwrite: false })).split(/[\\/]/).pop(); }
         catch { if (!(await ask(t("bkOverwrite", { file: f })))) return null; await window.pm.call("script_lib_save", { file: f, content: code, overwrite: true }); }
       } else await window.pm.call("script_lib_save", { file: f, content: code, overwrite: true });
-    } catch (e) { actions.toast("⚠ " + e); return null; }
+    } catch (e) { actions.toast("⚠ " + errText(e)); return null; }
     setProgramRaw(prog); setFile(f); setDirty(false);
     actions.toast("✓ " + t("bkSaved") + ": " + f);
     loadLib();
@@ -192,7 +193,7 @@ export default function Blocks({ data, actions, route, close }) {
     if (!(await ask(t("bkDelBlockQ", { name: L(c.name, lang) })))) return;
     const nm = L(c.name, lang);
     if (c.shared) {
-      await unpublishBlock(c._path).catch(e => actions.toast("⚠ " + e));
+      await unpublishBlock(c._path).catch(e => actions.toast("⚠ " + errText(e)));
       await loadShared();
       undoToast(actions, "🗑 " + t("trDeleted", { n: nm }), t("trUndo"), nm, async () => { await window.pm.call("fs_untrash", { paths: [c._path] }); await loadShared(); });
       return;
@@ -206,7 +207,7 @@ export default function Blocks({ data, actions, route, close }) {
   };
   const publish = async c => {
     try { await publishBlock(sharedDir, c); await loadShared(); actions.toast("✓ " + t("bkSharedPublished", { name: L(c.name, lang) })); }
-    catch (e) { actions.toast("⚠ " + e); }
+    catch (e) { actions.toast("⚠ " + errText(e)); }
   };
   const pickShared = async () => { const d = await window.pm.pickFolder(sharedDir); if (d) setSharedDir(d); };
   const exportCustom = () => { navigator.clipboard?.writeText(JSON.stringify({ pmBlocks: 1, blocks: own })); actions.toast("✓ " + t("bkCopied")); };
@@ -644,7 +645,7 @@ function FlowTab({ program, defs, lang, actions, empty }) {
   const toSvg = async () => { const p = await window.pm.call("save_text", { name, ext: "svg", content: f.svg }); if (p) actions.toast("✓ " + p); };
   const toPng = async () => {
     try { const p = await window.pm.call("save_b64", { name, ext: "png", b64: await blobB64(await svgToPng(f)) }); if (p) actions.toast("✓ " + p); }
-    catch (e) { actions.toast("⚠ " + e.message); }
+    catch (e) { actions.toast("⚠ " + errText(e)); }
   };
   const copy = async () => {
     try { await navigator.clipboard.write([new ClipboardItem({ "image/png": await svgToPng(f) })]); actions.toast("✓ " + t("bkCopied")); }

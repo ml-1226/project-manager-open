@@ -98,7 +98,7 @@ export default sdk => {
     useEffect(() => {
       if (v.format !== "pdf") return;
       let dead = false;
-      const timer = setTimeout(() => sdk.sheetPdf(sheetNow().sheet, data.settings).then(b => !dead && setPreview(b)).catch(e => !dead && actions.toast("⚠ " + e)), preview ? 350 : 0);
+      const timer = setTimeout(() => sdk.sheetPdf(sheetNow().sheet, data.settings).then(b => !dead && setPreview(b)).catch(e => !dead && actions.toast("⚠ " + sdk.errText(e))), preview ? 350 : 0);
       return () => { dead = true; clearTimeout(timer); };
     }, [key]);
 
@@ -107,7 +107,7 @@ export default sdk => {
       let p;
       try {
         p = v.format === "pdf" ? await sdk.saveBinary(name, "pdf", await sdk.sheetPdf(sheet, data.settings)) : await api.call("xlsx_save", { name, spec: { sheets: [sheet] } });
-      } catch (e) { return actions.toast("⚠ " + e); }
+      } catch (e) { return actions.toast("⚠ " + sdk.errText(e)); }
       if (!p) return;
       // remember the form of this project and the transmittal (saving the same number again replaces it)
       const { response, due, comments, number, ...keep } = v;

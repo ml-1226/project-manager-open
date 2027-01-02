@@ -1,5 +1,6 @@
 // One-click chart: a CSV / xlsx table (or a result file of a script run) → a chart ready for a report. X and Y are guessed
 // (lib.js autoPick), everything can be changed; copy the picture, save PNG / SVG, or keep it as a diagram (Diagrams module).
+import { errText } from "../../core/errors.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./quickchart.css";
 import { t } from "../../core/i18n.js";
@@ -82,7 +83,7 @@ export default function QuickChart({ files, dir, projectId = "", data, actions, 
   const svgText = () => new XMLSerializer().serializeToString(svg.current);
   const W = d ? Number(d.w) : 760, H = d ? Number(d.h) : 480;
   const nm = (d?.name || "chart").replace(/[^\w.-]+/g, "_");
-  const run = async f => { try { await f(); } catch (e) { actions.toast("⚠ " + (e?.message || e)); } };
+  const run = async f => { try { await f(); } catch (e) { actions.toast("⚠ " + errText(e)); } };
   const copy = () => run(async () => { await navigator.clipboard.write([new ClipboardItem({ "image/png": await svgToPng(svgText(), W, H) })]); actions.toast("✓ " + t("qcCopied")); });
   const toPng = () => run(async () => { const p = await window.pm.call("save_b64", { name: nm, ext: "png", b64: await blobB64(await svgToPng(svgText(), W, H)) }); if (p) actions.toast("✓ " + p); });
   const toSvg = () => run(async () => { const p = await window.pm.call("save_text", { name: nm, ext: "svg", content: svgText() }); if (p) actions.toast("✓ " + p); });
