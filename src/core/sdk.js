@@ -55,8 +55,9 @@ export const sdk = Object.freeze({
   /** functions other modules offer: healthOf, projectHours, nextDue, mainFile, workDays … */
   get services() { return registry.services; },
   useFileDrop, composeMail, useRecord, openPreset, brandOf, pickLogo,
-  /** Excel export in the company colours: sheets = [{ name, cols: [widths], cells: [{ r, c, v, fmt }] }] */
-  xlsx: (name, sheets) => exportSheets(name, { sheets }),
+  /** Excel export in the company colours: sheets = [{ name, cols: [widths], cells: [{ r, c, v, fmt }] }]. opts = { format: "pdf" | "xlsx", title } –
+   *  the export window (preview, Excel, PDF, 🖨 Print); a sheet can have repeatRows: n | [from, to) and landscape: true | false for the PDF */
+  xlsx: (name, sheets, opts) => exportSheets(name, { sheets }, opts),
   /** the same sheet description as a PDF (Uint8Array) in the company colours */
   sheetPdf: toPdf,
   /** text file via the app's save dialog (csv, md, ics, svg …) */

@@ -12,4 +12,6 @@ Menu **Plán** → karta **Týždeň** (alebo Ctrl+K → Týždeň). Pondelok a�
 
 **Rýchlo:** políčko pri úlohe ju označí za hotovú, pole pod dňom pridá novú úlohu na ten deň, ⏱ zapíše hodiny na ten deň, klik na úlohu ju otvorí. Filter projektu hore; **Alt+←** / **Alt+→** prepína týždne.
 
+**🖨 Tlač** (hore) – týždeň na A4: po dňoch (míľniky a termíny, úlohy so stavom a odhadom, zapísané hodiny), hore súčet, dole úlohy po termíne. Otvorí sa okno s náhľadom PDF; **🖨 Tlačiť** otvorí PDF v prehliadači PDF (tlač je tam Ctrl+P), **Uložiť PDF / Excel** ho uloží. Rešpektuje filter projektu a víkend.
+
 Modul nič nemení sám – len číta rovnaké údaje ako Kalendár, Úlohy a Hodiny.

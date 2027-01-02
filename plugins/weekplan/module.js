@@ -2,6 +2,7 @@
 // every day. Tasks, milestones and own events move with the mouse (drag to another day); tasks without a date wait in a tray
 // on the right. Reads the same data as the calendar / tasks / hours pages and saves through their actions. Pure parts: logic.js.
 import { buildWeek, leaveSet, mondayOf, addDays, fmtH, dropTask } from "./logic.js";
+import { weekSheet } from "./print.js";
 
 export default sdk => {
   const { html, useState, useEffect, useMemo, t, ui, util, services, registry } = sdk;
@@ -99,6 +100,23 @@ export default sdk => {
       await actions.saveTask({ title: title.trim(), status: "todo", priority: 1, projectId: pf || "", due: iso, notes: "", order: Date.now() });
     };
 
+    // print / PDF / Excel of the shown week (the export window: preview, 🖨 Print, save)
+    const printWeek = async () => {
+      const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+      const range = `${dayName(monday, { day: "numeric", month: "numeric" })} – ${dayName(sunday, { day: "numeric", month: "numeric", year: "numeric" })}`;
+      const title = `${t("weekplan")} ${range}${pf ? " · " + pname(pf) : ""}`;
+      const T = w.totals;
+      const sheet = weekSheet(w, others, {
+        title, sheetName: t("weekplan"), sub: `${H(T.logged)} h ${t("wpLogged")} · ${H(T.est)} h ${t("wpPlanned")} · ${H(T.free)} h ${t("wpFree")}`,
+        dayTitle: iso => cap(dayName(iso, { weekday: "long", day: "numeric", month: "numeric" })), H, pname, dueLabel: iso => dayName(iso, { day: "numeric", month: "numeric" }),
+        kindLabel: k => (kinds[k]?.label ? t(kinds[k].label) : ""), statusLabel: s => t("s_" + s),
+        L: { status: t("wpColStatus"), item: t("wpColItem"), project: t("wpColProject"), hours: t("wpColHours"), hoursKind: t("wpColHours"), late: t("wpLate"), leave: t("calLeave"), logged: t("wpLogged"), plan: t("wpPPlan"), free: t("wpPFree"), h: "h" },
+      });
+      try {
+        const p = await sdk.xlsx(`${t("weekplan")}_${monday}`, [sheet], { format: "pdf", title });
+        if (p) actions.toast("✓ " + p, { label: t("open"), fn: () => window.pm.openPath(p) });
+      } catch (e) { actions.toast("⚠ " + e); }
+    };
     const tot = w.totals;
     const pctOf = (h, d) => (d > 0 ? Math.min(100, (100 * h) / d) : h > 0 ? 100 : 0) + "%";
     return html`<div className="page page-full wp-page">
@@ -114,6 +132,7 @@ export default sdk => {
             ${data.projects.filter(p => p.status !== "done").map(p => html`<option key=${p.id} value=${p.id}>${p.name}</option>`)}
           </select>
           <button className=${"ghost" + (we ? " on" : "")} onClick=${() => setWe(!we)} title=${t("wpWeekendHint")}>${t("wpWeekend")}</button>
+          <button className="ghost" onClick=${printWeek} title=${t("wpPrintHint")}>🖨 <span className="hide-sm">${t("wpPrint")}</span></button>
           <button className=${"ghost" + (tray ? " on" : "")} onClick=${() => setTray(!tray)}>${t("wpTray")}${w.late.length + w.nodate.length ? " (" + (w.late.length + w.nodate.length) + ")" : ""}</button>
         </div>
       </div>
@@ -173,10 +192,12 @@ export default sdk => {
     i18n: {
       sk: { weekplan: "Týždeň", wpThisWeek: "Tento týždeň", wpWeekend: "Víkend", wpWeekendHint: "Vždy ukázať sobotu a nedeľu (inak len ak v nich niečo je)", wpTray: "Bez termínu", wpLogged: "zapísané", wpPlanned: "plán (zostáva)", wpFree: "voľná kapacita",
         wpOver: "{n} dní je preplnených", wpHint: "Úlohy, míľniky a vlastné udalosti presuň ťahaním na iný deň.", wpMoved: "Presunuté na {d}", wpCleared: "Termín úlohy zrušený", wpUndo: "Späť", wpDragHint: "Ťahaj na iný deň", wpDone: "Hotovo", wpHigh: "Vysoká priorita",
-        wpPlanShort: "h plán", wpMeet: "stretnutia {h} h", wpLoadTitle: "Zapísané {l} h · plán {p} h · voľná kapacita dňa {f} h", wpLate: "Po termíne", wpWas: "bolo {d}", wpNoDate: "Bez termínu", wpTrayTip: "Potiahni úlohu na deň, alebo sem späť, aby stratila termín." },
+        wpPlanShort: "h plán", wpMeet: "stretnutia {h} h", wpLoadTitle: "Zapísané {l} h · plán {p} h · voľná kapacita dňa {f} h", wpLate: "Po termíne", wpWas: "bolo {d}", wpNoDate: "Bez termínu", wpTrayTip: "Potiahni úlohu na deň, alebo sem späť, aby stratila termín.",
+        wpPrint: "Tlač", wpPrintHint: "Týždeň na A4: PDF, tlač alebo Excel", wpColStatus: "Stav", wpColItem: "Položka", wpColProject: "Projekt", wpColHours: "Hodiny", wpPPlan: "plán", wpPFree: "voľných" },
       en: { weekplan: "Week", wpThisWeek: "This week", wpWeekend: "Weekend", wpWeekendHint: "Always show Saturday and Sunday (otherwise only when something is there)", wpTray: "No date", wpLogged: "logged", wpPlanned: "planned (remaining)", wpFree: "free capacity",
         wpOver: "{n} days are overbooked", wpHint: "Drag tasks, milestones and own events to another day.", wpMoved: "Moved to {d}", wpCleared: "Task date removed", wpUndo: "Undo", wpDragHint: "Drag to another day", wpDone: "Done", wpHigh: "High priority",
-        wpPlanShort: "h planned", wpMeet: "meetings {h} h", wpLoadTitle: "Logged {l} h · planned {p} h · free capacity of the day {f} h", wpLate: "Overdue", wpWas: "was {d}", wpNoDate: "No date", wpTrayTip: "Drag a task onto a day, or back here to remove its date." },
+        wpPlanShort: "h planned", wpMeet: "meetings {h} h", wpLoadTitle: "Logged {l} h · planned {p} h · free capacity of the day {f} h", wpLate: "Overdue", wpWas: "was {d}", wpNoDate: "No date", wpTrayTip: "Drag a task onto a day, or back here to remove its date.",
+        wpPrint: "Print", wpPrintHint: "The week on A4: PDF, print or Excel", wpColStatus: "Status", wpColItem: "Item", wpColProject: "Project", wpColHours: "Hours", wpPPlan: "planned", wpPFree: "free" },
     },
     nav: { hub: "plan", order: 41, icon: "M3 5h18v14H3zM9 5v14M15 5v14", label: "weekplan", view: Week, full: true },
     commands: a => [{ id: "week-page", icon: "🗓", label: t("weekplan"), keys: "week týždeň plan plán weekly prehľad", run: () => a.go({ view: "weekplan" }) }],

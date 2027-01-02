@@ -3,6 +3,13 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Printing and PDF.** The export window (Excel / PDF preview, used by every export in the app) got a **🖨 Print** button: it makes the PDF and opens it in the system PDF viewer (its print dialog is Ctrl+P); **Save PDF / Excel** works as before. The PDF itself is now made for paper: **10 mm margins** (15 mm at the bottom) so nothing is cut off by the printer, a **footer** with the report name, date and **page n / N**, a table **header that repeats on every page**, characters the font does not have (emoji) are left out instead of printing empty boxes. Sheets can ask for `repeatRows` and `landscape` (SDK, `plugins/README.md`).
+  - **Project**: *Status report ▾ → 🖨 Print / PDF* opens the report straight on the PDF preview. Fix: the report columns were shifted by one (an empty wide column A, the Note column cut off at the page edge) – in Excel too.
+  - **Week**: new **🖨 Print** button on Plan → Week – the shown week on A4 (per day: milestones and deadlines, tasks with status and estimate, logged hours; overdue tasks at the end).
+  - **Script results**: in the *Copy results as a Word table* window a new **🖨 Print / PDF** – the same table (units, rounding, column titles as set there) on A4, up to 3000 rows.
+  - New Rust command `print_pdf` (PDF → private scratch folder → system viewer; swept on the next start). Tests: `tests/print-pdf.test.js`, `tests/weekprint.test.js`. Not tried on Windows: opening the PDF in the default viewer, Century Gothic in the PDF, printing on a real printer.
+
 ## 1.7.0 – 2027-01-01
 - **New script editor look** (block builder, no data or feature changes): each block in the colour of its category (solid icon tile, tinted header, coloured rail, category name above the title), description moved under the
   title, a calmer status bar, undo/redo grouped. The panel on the right is tall and sticky: **▶ Run here / ⏭ Step by step / ⏹ Stop** always on top, the result (log, plots, summary) right below, inputs fold away after a run
