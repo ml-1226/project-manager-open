@@ -1,0 +1,13 @@
+{
+  "id": "datacheck",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Kontrola dát",
+    "en": "Data check"
+  },
+  "desc": {
+    "sk": "Nájde duplicity, úlohy bez projektu a chýbajúce súbory a ponúkne opravu (nič sa nezmení bez potvrdenia)",
+    "en": "Finds duplicates, tasks without a project and missing files and offers a fix (nothing changes without your click)"
+  }
+}
