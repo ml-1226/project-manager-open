@@ -7,7 +7,9 @@ import FocusCard from "../layouts/FocusCard.jsx";
 // morning summary: one line per module (overdue tasks, inputs, unreported extra work, budgets …) – can be hidden for today
 function Morning({ data }) {
   const [hid, setHid] = React.useState(() => { try { return localStorage.getItem("pm-morning-hid") === new Date().toDateString(); } catch { return false; } });
-  const lines = registry.morning(data);
+  // scans every module's data: once per data load (and day), not on every render of the page
+  const day = new Date().toDateString();
+  const lines = React.useMemo(() => registry.morning(data), [data, day]); // eslint-disable-line react-hooks/exhaustive-deps
   if (hid || !lines.length) return null;
   return (
     <div className="morning">

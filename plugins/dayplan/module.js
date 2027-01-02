@@ -4,7 +4,7 @@
 import { candidates, capacity, planPrompt, parsePlan, fit, idsOf, whyText, reasons, fh } from "./logic.js";
 
 export default sdk => {
-  const { html, useState, useEffect, useRef, api, t, services, util } = sdk;
+  const { html, useState, useEffect, useRef, useMemo, api, t, services, util } = sdk;
   const lang = () => (sdk.getLang() === "en" ? "en" : "sk");
   const json = text => { try { return JSON.parse(text); } catch { const i = String(text).search(/[{[]/); if (i < 0) return null; for (let e = String(text).length; e > i; e--) { try { return JSON.parse(String(text).slice(i, e)); } catch { /* shorter */ } } return null; } };
   const DOC = "dayplan";
@@ -27,8 +27,9 @@ export default sdk => {
     const plan = saved?.date === today ? saved : null;
     const [busy, setBusy] = useState(false), [err, setErr] = useState("");
     const started = useRef(false);
-    const cap = capacity(data, { today, dayHours: s.dayHours });
-    const cands = candidates(data, { today });
+    // rule-based plan: once per change of the data it depends on (not on every render of Today)
+    const { cap, cands } = useMemo(() => ({ cap: capacity(data, { today, dayHours: s.dayHours }), cands: candidates(data, { today }) }),
+      [data.tasks, data.projects, data.time, data.mirror, s.dayHours, today]); // eslint-disable-line react-hooks/exhaustive-deps
     const write = o => api.writeDoc(DOC, { ...(plan || { date: today, ids: [] }), ...o, date: today });
 
     const askAi = async () => {

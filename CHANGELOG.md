@@ -3,6 +3,12 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **Speed after 1.7.0** (no feature changes; measured in the browser preview with 3000+ tasks / 800 inputs / 300 notes and the CPU slowed 4×, not on Windows): the three fonts (UI text, icons) now start loading with the page,
+  so the whole page is not laid out a second time when they swap in – layout work at start −50 % (≈ 510 → 260 ms), time to the first menu 1420 → 1260 ms (1.6.0: 1250 ms); cached date / number formatters no longer build a key
+  string per call; menu badges, the morning summary and the day plan are computed once per data load instead of on every render; the hours list looks tasks up by id; the code of Scripts and Notes is loaded in the background
+  a few seconds after start (first open of Scripts 210 → 90 ms). Memory: JS heap 13 MB after opening every page 8×, no growth in DOM nodes / listeners.
+
 ## 1.7.0 – 2027-01-01
 - **New script editor look** (block builder, no data or feature changes): each block in the colour of its category (solid icon tile, tinted header, coloured rail, category name above the title), description moved under the
   title, a calmer status bar, undo/redo grouped. The panel on the right is tall and sticky: **▶ Run here / ⏭ Step by step / ⏹ Stop** always on top, the result (log, plots, summary) right below, inputs fold away after a run

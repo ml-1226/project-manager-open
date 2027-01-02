@@ -20,11 +20,12 @@ import { ExportHost } from "./exporter.jsx";
 import ToolPicker, { builtinTools } from "./ToolPicker.jsx";
 import { Shortcuts, Tour } from "./Help.jsx";
 import { installDrop } from "./drop.js";
+import { warmPages } from "./warm.js";
 import { monoEmoji } from "./layouts/monoEmoji.js";
 import { normLayout, isBenchLike } from "./layouts/look.js";
 import { applyDensity, nextDensity, normDensity } from "./density.js";
 import { applyTheme, themeById } from "./themes.js";
-import { COLORS, initials, coll } from "./util.js";
+import { COLORS, initials, coll, todayIso } from "./util.js";
 import { ProjectMark } from "./ProjectMark.jsx";
 import { projectIcon } from "./projectIcon.js";
 
@@ -42,6 +43,15 @@ const HUBS = {
   docs: { icon: "files", label: "hubDocs" },
 };
 const lastTab = {}; // hub → the page opened there last
+// menu badges (overdue tasks, open inputs …) scan the whole data: computed once per data load and day, not on every render
+const badges = { data: null, day: "", m: new Map() };
+const badgeOf = (n, data) => {
+  if (!n.badge) return 0;
+  const day = todayIso();
+  if (badges.data !== data || badges.day !== day) { badges.data = data; badges.day = day; badges.m = new Map(); }
+  if (!badges.m.has(n.key)) badges.m.set(n.key, n.badge(data));
+  return badges.m.get(n.key);
+};
 const navItem = n => ({ key: n.id, section: n.section, icon: n.icon, label: t(n.label), route: { view: n.id }, badge: n.badge });
 
 /** the left menu: the pages (a hub = one item), tools only those the user added (settings.navTools), help last */
@@ -274,7 +284,7 @@ export default function App({ initialRoute }) {
     // company colours for every Excel export first, then the modules' hooks (they may wrap pm.call too)
     // global events (quick task, global shortcuts …) are for the main window only – else a project window opens them too
     const events = mainWindow ? registry.events : [];
-    const offs = [installBrand(() => dataRef.current?.settings), installDrop(actions.toast, actions.dropFiles), ...events.map(([ev, fn]) => window.pm.on(ev, payload => fn(actions, payload))), ...registry.init(actions)];
+    const offs = [installBrand(() => dataRef.current?.settings), installDrop(actions.toast, actions.dropFiles), mainWindow && warmPages(), ...events.map(([ev, fn]) => window.pm.on(ev, payload => fn(actions, payload))), ...registry.init(actions)];
     return () => offs.forEach(f => f && f());
   }, [!!data, actions]); // eslint-disable-line
 
@@ -367,7 +377,7 @@ export default function App({ initialRoute }) {
   const menu = buildMenu(data.settings || {});
   menuRef.current = menu.flat;
   const navBtn = (n, extra = {}) => {
-    const badge = n.badge?.(data);
+    const badge = badgeOf(n, data);
     const i = menu.flat.indexOf(n);
     return (
       <button key={n.key} className={isActive(n, route) ? "on" : ""} title={n.label + (i >= 0 && i < 9 ? ` (Ctrl+${i + 1})` : "")} onClick={() => setRoute(n.route)} {...extra}>

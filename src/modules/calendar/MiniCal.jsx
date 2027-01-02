@@ -3,9 +3,10 @@
 import React, { useMemo, useState } from "react";
 import { t, loc } from "../../core/i18n.js";
 import { registry } from "../../core/registry.js";
-import { isoDay, todayIso, fmtTime } from "../../core/util.js";
+import { isoDay, todayIso, fmtTime, dtf } from "../../core/util.js";
 import { holidays, rangeDays } from "./days.js";
 
+const WD = { weekday: "narrow" }, MY = { month: "long", year: "numeric" };
 const GROUP = { task: "dl", dl: "dl", inp: "dl", ms: "dl", meet: "meet", event: "ev" };
 
 export const GROUPS = GROUP;
@@ -44,7 +45,7 @@ export function MiniCal({ data, actions }) {
   const first = new Date(y, m, 1, 12);
   const lead = (first.getDay() + 6) % 7;
   const days = Array.from({ length: 42 }, (_, i) => new Date(y, m, 1 - lead + i, 12));
-  const wd = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(loc(), { weekday: "narrow" }));
+  const wd = Array.from({ length: 7 }, (_, i) => dtf(WD).format(new Date(2024, 0, 1 + i)));
   const go = d => setYm(([a, b]) => { const n = new Date(a, b + d, 1); return [n.getFullYear(), n.getMonth()]; });
   const selItems = (items[sel] || []).slice().sort((a, b) => (a.at || 0) - (b.at || 0));
   const kinds = registry.timelineKinds;
@@ -53,7 +54,7 @@ export function MiniCal({ data, actions }) {
       <div className="mcal-head">
         <button className="ghost sm" onClick={() => go(-1)}>‹</button>
         <b onClick={() => { const d = new Date(); setYm([d.getFullYear(), d.getMonth()]); setSel(today); }} title={t("calToday")}>
-          {first.toLocaleDateString(loc(), { month: "long", year: "numeric" })}
+          {dtf(MY).format(first)}
         </b>
         <button className="ghost sm" onClick={() => go(1)}>›</button>
       </div>

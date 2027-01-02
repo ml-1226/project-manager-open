@@ -51,3 +51,17 @@ test("loggedHours sums per task, tolerates bad rows and rounds", () => {
   assert.equal(loggedHours(undefined, "a"), 0);
   assert.equal(loggedHours([{ taskId: "a", hours: 0.1 }, { taskId: "a", hours: 0.2 }], "a"), 0.3);
 });
+
+test("a constant options object keeps one formatter per locale and follows the language", () => {
+  const O = { day: "numeric", month: "long" };
+  setLang("sk");
+  const sk = dtf(O);
+  assert.equal(dtf(O), sk);
+  setLang("en");
+  const en = dtf(O);
+  assert.notEqual(en, sk);
+  assert.equal(dtf(O), en);
+  setLang("sk");
+  assert.equal(dtf(O), sk);
+  assert.equal(dtf({ day: "numeric", month: "long" }), sk, "an equal literal finds the same formatter");
+});
