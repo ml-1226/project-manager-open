@@ -4,6 +4,7 @@
 import React, { Suspense, lazy, useEffect, useState, useSyncExternalStore } from "react";
 import { t } from "../../core/i18n.js";
 import { parentDir, nameOf } from "../../core/PathField.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 const FileBrowser = lazy(() => import("./Files.jsx").then(m => ({ default: m.FileBrowser })));
 
@@ -51,7 +52,7 @@ function PickDialog({ r, data, actions }) {
       return setStart({ dir: last && (await stat(last))?.exists ? last : data.dataDir });
     })();
   }, []); // eslint-disable-line
-  useEffect(() => { const k = e => e.key === "Escape" && done(null); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }); // eslint-disable-line
+  useEsc(() => done(null));
   // save: warn before overwriting
   useEffect(() => {
     if (r.mode !== "save" || !dir || !name.trim()) return setExists(false);

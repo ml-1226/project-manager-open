@@ -176,6 +176,7 @@ export default sdk => {
 
   return {
     id: "present",
+    hotkeys: [{ keys: "→ / Space / Enter", label: "kbPzNext", group: "kbgPresent" }, { keys: "← / Backspace", label: "kbPzPrev", group: "kbgPresent" }, { keys: "Home / End", label: "kbPzEnds", group: "kbgPresent" }, { keys: "1 … 9", label: "kbPzJump", group: "kbgPresent" }, { keys: "F / C / D", label: "kbPzToggles", group: "kbgPresent" }, { keys: "Esc", label: "kbPzExit", group: "kbgPresent" }],
     order: 60,
     overlays: { present: Present },
     projectHeader: [{ order: 1.5, view: Btn }],

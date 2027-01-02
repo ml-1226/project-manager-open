@@ -8,6 +8,7 @@ import { useRecord } from "../../core/useRecord.js";
 import { TaskFields } from "./Tasks.jsx";
 import { useInspected, openInspector, closeInspector, neighbour, panelFits } from "./inspector.js";
 import { loggedHours, estHours } from "./filter.js";
+import { escDepth } from "../../core/useEsc.js";
 
 const fmtH = h => String(Math.round(h * 100) / 100).replace(".", ",");
 
@@ -30,7 +31,7 @@ function Panel({ task, data, actions }) {
     const k = e => {
       if (e.altKey && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); go(e.key === "ArrowDown" ? 1 : -1); }
       // Esc closes the panel, but not a dialog / menu that is open above it
-      else if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".overlay, .menu-pop, .dlg")) { flush().finally(closeInspector); }
+      else if (e.key === "Escape" && !e.defaultPrevented && !escDepth() && !document.querySelector(".overlay, .menu-pop, .dlg")) { flush().finally(closeInspector); }
     };
     addEventListener("keydown", k);
     return () => removeEventListener("keydown", k);

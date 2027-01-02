@@ -5,6 +5,7 @@ import { api } from "../../core/api.js";
 import { todayIso, dtf } from "../../core/util.js";
 import { REPEATS, upcomingEvents, yearsOf } from "./events.js";
 import { ask } from "../../core/dialog.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 export const EV_COLORS = ["#6366f1", "#ec4899", "#f59e0b", "#10b981", "#0ea5e9", "#ef4444", "#8b5cf6", "#64748b"];
 const EMOJI = ["📌", "🎂", "💍", "🎉", "✈️", "🏥", "🚗", "🏠", "🎓", "💼", "🍽", "🎮", "⚽", "🐱"];
@@ -20,11 +21,7 @@ export const evTitle = o => `${o.ev.emoji || "📌"} ${o.ev.title}${yearsOf(o) >
 export function EventModal({ item, date, data, actions, close }) {
   const [v, setV] = useState({ title: "", date: date || todayIso(), time: "", endTime: "", desc: "", place: "", emoji: "📌", color: EV_COLORS[0], repeat: "none", until: "", remind: 30, ...(item || {}) });
   const set = o => setV(x => ({ ...x, ...o }));
-  useEffect(() => {
-    const k = e => e.key === "Escape" && close();
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
-  }, [close]);
+  useEsc(close);
   const save = async () => {
     if (!v.title.trim()) return;
     await api.save("events", { ...v, title: v.title.trim(), endTime: v.time ? v.endTime : "", until: v.repeat === "none" ? "" : v.until });
@@ -34,7 +31,7 @@ export function EventModal({ item, date, data, actions, close }) {
   const remLabel = m => (m < 0 ? t("evNoRemind") : m === 0 ? t("evAtStart") : m < 60 ? `${m} min` : m < 1440 ? `${m / 60} h` : `${m / 1440} ${t("calDays")}`);
   return (
     <div className="overlay" onMouseDown={close}>
-      <div className="modal ev-modal" onMouseDown={e => e.stopPropagation()} onKeyDown={e => e.key === "Enter" && e.ctrlKey && save()}>
+      <div className="modal ev-modal" onMouseDown={e => e.stopPropagation()}>
         <h2 style={{ margin: 0 }}>{v.emoji} {item?.id ? t("evEdit") : t("evAdd")}</h2>
         <div className="inline">
           <select className="ev-emoji" value={v.emoji} onChange={e => set({ emoji: e.target.value })}>{EMOJI.map(x => <option key={x}>{x}</option>)}</select>

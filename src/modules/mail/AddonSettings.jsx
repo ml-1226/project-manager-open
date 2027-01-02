@@ -5,6 +5,7 @@ import { t } from "../../core/i18n.js";
 import { ago } from "../../core/util.js";
 import { Cog } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 export function AddonSettings({ data, actions, close }) {
   const s = data.docs?.["addon-settings"];
@@ -15,10 +16,8 @@ export function AddonSettings({ data, actions, close }) {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     actions.tb({ type: "getSettings" }); // fresh copy from Thunderbird (arrives within a few seconds)
-    const k = e => e.key === "Escape" && close();
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
   }, []); // eslint-disable-line
+  useEsc(close);
   useEffect(() => setBusy(false), [s?.received]);
   const val = k => (k in edit ? edit[k] : s?.values?.[k]);
   const set = (k, v) => setEdit(e => ({ ...e, [k]: v }));

@@ -14,6 +14,7 @@ import { TagField } from "../../core/TagField.jsx";
 import { tagsOf } from "../../core/tags.js";
 import { registry } from "../../core/registry.js";
 import { ProjectMark } from "../../core/ProjectMark.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 // description on the card: plain lines + "- [ ]" checklist items you can tick right on the card
 function TaskNotes({ task, actions }) {
@@ -134,7 +135,7 @@ export const useTasksView = () => usePref("tasks-view", "list");
 /** bar over the boards while tasks are selected: status, priority, due date, project, My day, delete */
 export function BulkBar({ data, actions }) {
   const sel = useSel();
-  useEffect(() => { const k = e => e.key === "Escape" && selSet(new Set()); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
+  useEsc(() => selSet(new Set()), sel.size > 0);
   useEffect(() => () => selSet(new Set()), []);
   if (!sel.size) return null;
   const list = data.tasks.filter(x => sel.has(x.id));
@@ -341,11 +342,7 @@ export function TaskFields({ f, set, data, actions, panel }) {
 export function TaskModal({ task, data, actions, close }) {
   const [f, setF] = useState({ status: "todo", priority: 1, ...task });
   const set = (k, v) => setF(x => ({ ...x, [k]: v }));
-  useEffect(() => {
-    const k = e => e.key === "Escape" && close();
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
-  }, [close]);
+  useEsc(close);
   const save = async () => {
     if (!f.title?.trim()) return;
     await actions.saveTask({ ...f, title: f.title.trim(), order: f.order || Date.now() });

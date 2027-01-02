@@ -1,6 +1,7 @@
 // Reusable colour field: swatch → popover with palettes (menu), spectrum (saturation/value + hue), HEX and RGB.
 import React, { useEffect, useRef, useState } from "react";
 import { t } from "./i18n.js";
+import { useEsc } from "./useEsc.js";
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const hexToRgb = hex => {
@@ -45,11 +46,10 @@ export default function ColorField({ value, onChange, title }) {
   useEffect(() => {
     if (!open) return;
     const k = e => !box.current?.contains(e.target) && setOpen(false);
-    const esc = e => e.key === "Escape" && setOpen(false);
     setTimeout(() => addEventListener("pointerdown", k));
-    addEventListener("keydown", esc);
-    return () => { removeEventListener("pointerdown", k); removeEventListener("keydown", esc); };
+    return () => removeEventListener("pointerdown", k);
   }, [open]);
+  useEsc(() => setOpen(false), open);
   const rgb = hexToRgb(value) || [0, 0, 0];
   const setFromHsv = h => { setHsv(h); onChange(rgbToHex(hsvToRgb(h))); };
   const pure = rgbToHex(hsvToRgb([hsv[0], 1, 1]));

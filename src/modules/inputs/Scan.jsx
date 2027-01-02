@@ -8,6 +8,7 @@ import { filesOf, fileIcon, fmtSize } from "./stats.js";
 import { registry } from "../../core/registry.js";
 import { rankByWords, combine, fitOptions } from "../../core/suggest.js";
 import { SugChip, SugRun, useAiReady } from "../../core/suggest.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 const EXTS = ["pdf", "doc", "docx", "xls", "xlsx", "xlsm", "csv", "txt", "zip", "7z", "rar", "dwg", "dxf", "pfd", "dz", "png", "jpg", "jpeg", "msg", "eml", "ppt", "pptx"];
 const stdsOf = (text, std) => registry.services.detectStandards?.(text, std) || [];
@@ -41,11 +42,7 @@ export default function ScanInputs({ project, inputs, cats, actions, close }) {
     }
   };
   useEffect(() => { if (dir) scan(); }, [dir]); // eslint-disable-line
-  useEffect(() => {
-    const k = e => e.key === "Escape" && close();
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
-  }, [close]);
+  useEsc(close);
 
   // rule-based suggestion: shared words between the file name / sub-folders and the input name / description / category, else the group named like a sub-folder
   const ruleOf = f => {

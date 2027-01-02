@@ -15,6 +15,7 @@ import { sheetSpec, bookSpec } from "./excel.js";
 import { Cog } from "../../core/ui.jsx";
 import { ask, askText } from "../../core/dialog.jsx";
 import { exportSheets } from "../../core/exporter.jsx";
+import { useEsc } from "../../core/useEsc.js";
 import {
   BUILTIN, KEY_RE, PALETTE, newCol, newSeries, uid, calcRows, compile, unknownNames, applyVariant, currentVariant,
   toTemplate, fromTemplate, fromPqCase, renameCol, renameParam,
@@ -122,7 +123,7 @@ async function saveAsTemplate(d, data, actions) {
 }
 
 function TemplateManager({ data, actions, templates, cur, create, close }) {
-  useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+  useEsc(close);
   const save = async (rec, o) => { await api.save("diagram-templates", { ...rec, ...o }); await actions.refresh(); };
   const copyBuiltin = async x => {
     const name = await askText(t("dgTplNameQ"), x.name + " (moja)");

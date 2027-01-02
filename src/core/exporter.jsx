@@ -8,6 +8,7 @@ import { Loading, usePref } from "./ui.jsx";
 import SheetView from "./SheetView.jsx";
 import { toPdf } from "./pdfexport.js";
 import { toB64 } from "./util.js";
+import { useEsc } from "./useEsc.js";
 
 const PdfPages = React.lazy(() => import("./PdfView.jsx").then(m => ({ default: m.PdfPages })));
 
@@ -45,11 +46,7 @@ function ExportWindow({ x, settings, toast }) {
     return () => { gone = true; };
   }, [format]); // eslint-disable-line
   // Escape closes even when the focus left the window (e.g. the Save button got disabled)
-  useEffect(() => {
-    const esc = e => e.key === "Escape" && x.done("");
-    addEventListener("keydown", esc);
-    return () => removeEventListener("keydown", esc);
-  }, []); // eslint-disable-line
+  useEsc(() => x.done(""));
   const save = async () => {
     setBusy(true);
     try {

@@ -3,6 +3,13 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **One set of keyboard shortcuts across the app.** A new `src/core/keys.js` holds the core keys, matching, the conflict check and the overview; modules keep registering tool keys with `keys` and now also page-only keys with the new manifest key `hotkeys` (documentation only – the page handles the key).
+  - **? / F1 / Ctrl+/** open the overview – now with a search box, grouped by Application, Tools, Search, Tasks, Files, Scripts, Calendar, Week, Presentation and the global Windows shortcuts (inbox, calculator … included). It is built from the enabled modules, so it cannot drift from what works. F1 and Ctrl+/ also work while typing in a field.
+  - **New:** **Ctrl+F** jumps to the search box of the page, **Ctrl+,** opens Settings, **Ctrl+Enter** confirms the open dialog (its main button, never a destructive one).
+  - **Esc closes only the top layer.** Before, every dialog had its own listener, so one Esc closed a help window and the dialog under it. Now all dialogs, panels and pop-ups register through `useEsc` (also `sdk.useEsc` for modules) and only the newest one closes.
+  - Module keys now also respect Alt; a duplicate shortcut is reported in the console at start and `tests/keys.test.js` fails when a module takes a core or reserved key (copy, paste, undo …) or a key outside the Ctrl+Shift convention. Conventions are in the header of `src/core/keys.js`.
+
 ## 1.7.0 – 2027-01-01
 - **New script editor look** (block builder, no data or feature changes): each block in the colour of its category (solid icon tile, tinted header, coloured rail, category name above the title), description moved under the
   title, a calmer status bar, undo/redo grouped. The panel on the right is tall and sticky: **▶ Run here / ⏭ Step by step / ⏹ Stop** always on top, the result (log, plots, summary) right below, inputs fold away after a run

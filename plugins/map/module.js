@@ -3,7 +3,7 @@
 import { ringsToPath, mercY, latOf, validSite, parseLatLon, searchPlaces, nearestPlace, cluster, fitView, clampView, markerState } from "./geo.js";
 
 export default sdk => {
-  const { html, useState, useEffect, useMemo, useRef, t, services, ui } = sdk;
+  const { html, useState, useEffect, useMemo, useRef, t, services, ui, useEsc } = sdk;
   const { usePref } = ui;
 
   // ---- data: loaded once, only when the map is opened (≈200 kB) ----
@@ -37,7 +37,8 @@ export default sdk => {
     const [ll, setLl] = useState("");
     const [nm, setNm] = useState("");
     const ref = useRef(null);
-    useEffect(() => { ref.current?.focus(); const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+    useEffect(() => { ref.current?.focus(); }, []);
+    useEsc(close);
     if (!p) return null;
     const res = world ? searchPlaces(world.places, q) : [];
     const parsed = parseLatLon(ll);

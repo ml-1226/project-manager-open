@@ -8,6 +8,7 @@ import { api } from "../../core/api.js";
 import { Cog } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
 import { askMailText } from "./mailreq.js";
+import { useEsc } from "../../core/useEsc.js";
 
 // tick off a mail deadline: hidden here at once, removed in Thunderbird too (and never detected again there)
 async function doneDeadline(d, data, actions) {
@@ -313,11 +314,7 @@ export function SideStatus({ data, actions }) {
 export function TbConnect({ data, actions, close }) {
   const b = data.bridge || {};
   const connected = !!b.lastSeen && Date.now() - b.lastSeen < 90000;
-  React.useEffect(() => {
-    const k = e => e.key === "Escape" && close();
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
-  }, [close]);
+  React.useEsc(close);
   return (
     <div className="overlay" onMouseDown={close}>
       <div className="modal tb-connect" onMouseDown={e => e.stopPropagation()}>

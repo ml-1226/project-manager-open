@@ -4,7 +4,7 @@
 import { linesOf, newRun, progress, forProject, openCount, toggle, setText, removeItem, addItem, toMarkdown, presets } from "./logic.js";
 
 export default sdk => {
-  const { html, useState, useEffect, useRef, api, t, util, dialog } = sdk;
+  const { html, useState, useEffect, useRef, api, t, util, dialog, useEsc } = sdk;
   const lang = () => (sdk.getLang() === "en" ? "en" : "sk");
   const TPL = "checklists", RUN = "checkruns";
   const fmt = x => (x && /^\d{4}-\d{2}-\d{2}$/.test(x) ? util.fmtDate(x) : x || "");
@@ -82,7 +82,7 @@ export default sdk => {
     const list = (data[TPL] || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
     const [sel, setSel] = useState(list[0]?.id || "");
     const cur = list.find(x => x.id === sel) || list[0];
-    useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+    useEsc(close);
     const add = async () => { const r = await api.save(TPL, { name: t("ckNewName"), items: [] }); await actions.refresh(); setSel(r.id); };
     const examples = async () => { for (const p of presets(lang())) await api.save(TPL, p); await actions.refresh(); };
     return html`<div className="overlay" onMouseDown=${close}>

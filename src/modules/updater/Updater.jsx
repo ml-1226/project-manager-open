@@ -2,6 +2,7 @@
 // (next to the Thunderbird status); one click opens the release notes, "Update" downloads, swaps and restarts.
 import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { t } from "../../core/i18n.js";
+import { useEsc } from "../../core/useEsc.js";
 
 // ---- tiny shared store (sidebar pill + settings panel)
 let state = { status: "idle", rel: null, error: "", checkedAt: 0, open: false, tok: false };
@@ -85,7 +86,7 @@ function UpdateModal({ rel, s, data, actions, close }) {
       await window.pm.call("update_install", { url: state.tok ? asset.url : asset.download, name: asset.name, token: null, sha256: sha });
     } catch (e) { setBusy(""); setErr(String(e)); }
   };
-  useEffect(() => { const k = e => e.key === "Escape" && !busy && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [busy, close]);
+  useEsc(close, !busy);
   return (
     <div className="overlay" onMouseDown={() => !busy && close()}>
       <div className="modal upd-modal" onMouseDown={e => e.stopPropagation()}>

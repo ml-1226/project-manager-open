@@ -4,11 +4,12 @@ import React, { Suspense, lazy, useEffect } from "react";
 import { t } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
 import { askText, ask } from "../../core/dialog.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 const PdfView = lazy(() => import("../../core/PdfView.jsx"));
 
 export function PdfAt({ path, page = 1, title, stdId, data, actions, close }) {
-  useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+  useEsc(close);
   const std = stdId || (data.standards || []).find(s => (s.files || []).some(f => f.path === path))?.id || "";
   const mark = async (pg, real) => {
     const label = await askText(t("bmLabelQ", { p: pg }), "");

@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react";
 import { t } from "./i18n.js";
 import { registry } from "./registry.js";
 import { Icon } from "./ui.jsx";
+import { useEsc } from "./useEsc.js";
 
 export const builtinTools = () => registry.nav.filter(n => n.section === "tools");
 
@@ -18,11 +19,7 @@ export default function ToolPicker({ data, actions, close }) {
       .then(r => live && setExt(r.filter(g => g.items.length)));
     return () => { live = false; };
   }, []); // eslint-disable-line
-  useEffect(() => {
-    const k = e => e.key === "Escape" && close();
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
-  }, [close]);
+  useEsc(close);
 
   const Row = ({ entry, icon, name, desc }) => {
     const sel = on(entry.id);

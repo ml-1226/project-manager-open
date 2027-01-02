@@ -4,7 +4,7 @@
 import { latestByProject, touchedToday, carryOver, hoursOn, nextWorkday, stopFor, ageLabel, morningLines } from "./logic.js";
 
 export default sdk => {
-  const { html, useState, useEffect, api, t, util } = sdk;
+  const { html, useState, useEffect, api, t, util, useEsc } = sdk;
   const lang = () => (sdk.getLang() === "en" ? "en" : "sk");
   const COL = "stops";
   const fh = h => (Math.round(h * 100) / 100).toLocaleString(sdk.loc());
@@ -26,7 +26,7 @@ export default sdk => {
     const carry = carryOver(data.tasks, today), next = nextWorkday(today);
     const [move, setMove] = useState(() => Object.fromEntries(carry.map(x => [x.id, true])));
     const hrs = hoursOn(data.time, today);
-    useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+    useEsc(close);
     const others = (data.projects || []).filter(p => p.status !== "done" && !all.includes(p.id));
     const name = id => (data.projects || []).find(p => p.id === id)?.name || "?";
     const prev = id => latestByProject(data[COL], data.projects, today).find(x => x.project.id === id && x.days > 0);

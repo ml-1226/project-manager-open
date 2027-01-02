@@ -6,7 +6,7 @@
 import { buildSheet, fileName } from "./sheet.js";
 
 export default sdk => {
-  const { html, useState, useEffect, useMemo, Suspense, t, api, util, composeMail, pickLogo } = sdk;
+  const { html, useState, useEffect, useMemo, Suspense, t, api, util, composeMail, pickLogo, useEsc } = sdk;
   const { PdfPages, SheetView } = sdk.ui;
   // what a template keeps (not the number, project code, dates or notes)
   const TEMPLATE = ["company", "logo", "logoW", "logoH", "to", "cc", "from", "pm", "reference", "category", "purpose", "type", "format"];
@@ -48,7 +48,7 @@ export default sdk => {
     const set = o => setV(x => ({ ...x, ...o }));
     const [sel, setSel] = useState(() => new Set(unsent.map(d => d.id)));
     const [lines, setLines] = useState(() => unsent.flatMap(linesOf));
-    useEffect(() => { const k = e => e.key === "Escape" && !document.querySelector(".fp-modal") && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+    useEsc(close);
 
     const toggle = (d, on) => {
       const n = new Set(sel);

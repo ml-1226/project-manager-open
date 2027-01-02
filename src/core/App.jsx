@@ -19,6 +19,7 @@ import { DialogHost } from "./dialog.jsx";
 import { ExportHost } from "./exporter.jsx";
 import ToolPicker, { builtinTools } from "./ToolPicker.jsx";
 import { Shortcuts, Tour } from "./Help.jsx";
+import { coreKeyOf, isTyping, matches, conflicts, CORE_KEYS } from "./keys.js";
 import { installDrop } from "./drop.js";
 import { monoEmoji } from "./layouts/monoEmoji.js";
 import { normLayout, isBenchLike } from "./layouts/look.js";
@@ -274,6 +275,8 @@ export default function App({ initialRoute }) {
     // company colours for every Excel export first, then the modules' hooks (they may wrap pm.call too)
     // global events (quick task, global shortcuts …) are for the main window only – else a project window opens them too
     const events = mainWindow ? registry.events : [];
+    const dup = conflicts([...CORE_KEYS.flatMap(c => c.combos.map(x => ({ name: "core:" + c.id, combo: x }))), ...registry.keys.map(k => ({ name: k.label || k.key, combo: k }))]);
+    if (dup.length) console.warn("[keys] the same shortcut is used twice:", dup.map(d => d.combo + " → " + d.owners.join(", ")).join("; "));
     const offs = [installBrand(() => dataRef.current?.settings), installDrop(actions.toast, actions.dropFiles), ...events.map(([ev, fn]) => window.pm.on(ev, payload => fn(actions, payload))), ...registry.init(actions)];
     return () => offs.forEach(f => f && f());
   }, [!!data, actions]); // eslint-disable-line
@@ -304,25 +307,39 @@ export default function App({ initialRoute }) {
       window.pm.on("navigate", r => mainWindow && setRoute(r)),
     ];
     const key = e => {
-      const k = e.key.toLowerCase();
-      const ctrl = e.ctrlKey || e.metaKey;
-      if (ctrl && k === "k") {
+      const id = coreKeyOf(e);
+      if (id === "palette") {
         e.preventDefault();
         setPalette(p => !p);
-      } else if (e.key === "?" && !ctrl && !e.target.closest?.("input, textarea, select, [contenteditable=true], .cm-editor")) {
+      } else if (id === "help") {
+        // "?" is a letter of the text while typing – F1 and Ctrl+/ work everywhere
+        if (e.key === "?" && isTyping(e)) return;
         e.preventDefault();
         setHelp(h => (h === "keys" ? "" : "keys"));
-      } else if (ctrl && e.shiftKey && k === "d") {
+      } else if (id === "density") {
         e.preventDefault();
         actions.cycleDensity().then(d => actions.toast(t("dens_" + d)));
-      } else if (ctrl && k === "b") {
+      } else if (id === "rail") {
         e.preventDefault();
         setRail(r => !r);
-      } else if (ctrl && /^[1-9]$/.test(k) && menuRef.current[Number(k) - 1]) {
+      } else if (id === "menu" && menuRef.current[Number(e.key) - 1]) {
         e.preventDefault();
-        setRoute(menuRef.current[Number(k) - 1].route);
+        setRoute(menuRef.current[Number(e.key) - 1].route);
+      } else if (id === "settings") {
+        e.preventDefault();
+        setRoute({ view: "settings" });
+      } else if (id === "find") {
+        // the page's own search box (marked data-search or type=search); no box / a dialog is open → the key does nothing special
+        if (document.querySelector(".overlay")) return;
+        const box = [...document.querySelectorAll("input[data-search], input[type=search]")].find(x => x.offsetParent && !x.disabled);
+        if (box) { e.preventDefault(); box.focus(); box.select?.(); }
+      } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.defaultPrevented) {
+        // Ctrl+Enter confirms the open dialog (its main button, never a destructive one)
+        const dlg = e.target.closest?.(".modal");
+        const btn = dlg?.querySelector("button.primary:not(:disabled):not(.danger-bg)");
+        if (btn) { e.preventDefault(); btn.click(); }
       } else {
-        const hit = registry.keys.find(x => x.key === k && !!x.ctrl === ctrl && !!x.shift === e.shiftKey);
+        const hit = registry.keys.find(x => matches(e, x));
         if (hit) {
           e.preventDefault();
           hit.run(actions);

@@ -52,11 +52,13 @@ export default sdk => {
 
 Pravidlá htm: atribúty `className`, `onClick=${fn}`, komponent `<${Komponent} prop=${x} />`, štýl `style=${{ … }}`.
 
+> Esc v oknách: `const { useEsc } = sdk; useEsc(close)` – zatvorí len vrchné okno (nepíš vlastný keydown na Escape). Skratky a konvencie: `src/core/keys.js`.
+
 ## Manifest (rovnaký ako vstavané moduly – `src/modules/README.md`)
 
 `nav`, `projectTab`, `overview`, `projectHeader`, `taskFields` (blok v okne a paneli úlohy), `projectCard`, `projectSummary` / `projectColumns` / `projectSorts` (stránka Projekty), `projectExports` (položky menu 📊 Stav projektu), `textTools` (nástroje pod textom poznámky alebo e-mailu: `{ slot: "note" | "mail", view }`),
 `today`, `settings`, `floating`, `sideFoot`, `overlays` (okná – `actions.open("meno", props)`), `actions`, `services`,
-`commands` (Ctrl+K: `a => [{ id, icon, label, keys, run }]`), `keys`, `events` (napr. `"global-shortcut"`), `search`,
+`commands` (Ctrl+K: `a => [{ id, icon, label, keys, run }]`), `keys` (nástroj = `Ctrl+Shift+písmeno`, s `label` sa ukáže v prehľade `?`), `hotkeys` (klávesy len na tvojej stránke – len dokumentácia do prehľadu), `events` (napr. `"global-shortcut"`), `search`,
 `searchAsync`, `timeline` (položka s `move(date, actions)` sa dá ťahať v kalendári aj na časovej osi), `timelineKinds`,
 `morning` (ranný súhrn), `morningAsync` (`async data => text|null` – bohatší text do rannej notifikácie, napr. AI súhrn), `remind`, `presetRows` (výsledky uloženého výpočtu ako riadky), `init`, `onProjectDelete`,
 `projectDrop` (`(paths, projekt | null, actions) => true`, keď súbory prevzal; pustené na projekt alebo mimo – `null`; `projectDropOrder` = kto sa pýta prvý), `requires`, `order`, `css`, `windows` (nástroj vo vlastnom okne navrchu: `{ meno: { title, view } }`, otvorí sa cez

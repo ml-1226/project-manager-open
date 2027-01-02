@@ -59,6 +59,8 @@ function build(list) {
     sideFoot: flat("sideFoot"),
     manual: flat("manual"), // chapters of the in-app documentation ({ order, id, title, md })
     keys: list.flatMap(m => m.keys || []),
+    /** keys that work only on a page / panel of the module, shown in the overview (?): [{ keys: "Alt+← / Alt+→", label (i18n key), group (i18n key, default "On pages") }] – documentation only, the page handles the key itself */
+    hotkeys: list.flatMap(m => m.hotkeys || []),
     /** files dropped on a project (page, card, sidebar entry) or on nothing (project = null): [fn(paths, project | null, ctx) → true when handled];
      *  the first that answers true wins, modules with a lower `projectDropOrder` (default 50) are asked first */
     projectDrop: list.filter(m => m.projectDrop).sort(by("projectDropOrder")).map(m => m.projectDrop),

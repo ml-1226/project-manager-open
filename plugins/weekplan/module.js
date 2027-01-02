@@ -168,6 +168,7 @@ export default sdk => {
 
   return {
     id: "weekplan",
+    hotkeys: [{ keys: "Alt+← / Alt+→", label: "kbWeek", group: "kbgWeek" }],
     order: 41,
     requires: ["tasks"],
     i18n: {

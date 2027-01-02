@@ -7,6 +7,8 @@ import React from "react";
 import htm from "htm";
 import { api } from "./api.js";
 import { t, loc, getLang, addStrings } from "./i18n.js";
+import { useEsc } from "./useEsc.js";
+import * as keys from "./keys.js";
 import { registry } from "./registry.js";
 import * as util from "./util.js";
 import { Icon, Cog, Pen, Loading, Masonry, usePref, ViewSort, cmpText, ListText, ListView } from "./ui.jsx";
@@ -42,6 +44,10 @@ export const sdk = Object.freeze({
   version: SDK_VERSION,
   React, html, h: React.createElement, ...pickHooks(React),
   api, t, loc, getLang, addStrings, registry, util, expr,
+  /** Esc closes only the top layer: useEsc(close, enabled = true) – use it in every dialog / panel instead of an own keydown listener */
+  useEsc,
+  /** keyboard helpers: keys.isTyping(e), keys.matches(e, "Ctrl+Shift+K"), keys.fmtCombo(spec) */
+  keys: { isTyping: keys.isTyping, matches: keys.matches, fmtCombo: keys.fmtCombo },
   ui: { Icon, Cog, Pen, Loading, Masonry, usePref, ViewSort, cmpText, ListText, ListView, Boxes, BoxesBar, Menu, ColorField, LinkChips, Backlinks, Presets, RefLinesEditor, PdfView, PdfPages, SheetView },
   links: { openLink, LINK_TYPES },
   charts: { refLinesSvg, refValues, newRefLine },

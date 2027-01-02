@@ -4,6 +4,7 @@ import { t } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
 import { fmtDate, fmtTime, fmtDayTime } from "../../core/util.js";
 import { DOC, keyOf, ovMirror } from "./ov.js";
+import { useEsc } from "../../core/useEsc.js";
 
 export function MailEdit({ kind, item, data, actions, close }) {
   const all = data.docs?.[DOC] || {};
@@ -13,11 +14,7 @@ export function MailEdit({ kind, item, data, actions, close }) {
   const origRaw = (data.mirror?.[kind === "meet" ? "meetings" : kind === "dl" ? "deadlines" : "pending"] || []).find(x => keyOf[kind](x) === k);
   const [v, setV] = useState({ title: o.title || "", date: o.date || "", owner: o.owner || "", mine: o.mine !== false, hidden: !!o.hidden, note: o.note || "" });
   const set = p => setV(x => ({ ...x, ...p }));
-  useEffect(() => {
-    const f = e => e.key === "Escape" && close();
-    addEventListener("keydown", f);
-    return () => removeEventListener("keydown", f);
-  }, [close]);
+  useEsc(close);
   const write = async val => {
     const next = { ...all };
     if (val) next[k] = val; else delete next[k];

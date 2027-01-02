@@ -8,10 +8,10 @@ import { registry } from "../../core/registry.js";
 
 import { ask } from "../../core/dialog.jsx";
 import { WATCH } from "./changes.js";
+import { useEsc } from "../../core/useEsc.js";
 
 const WHEN = { day: "numeric", month: "numeric", year: "2-digit", hour: "2-digit", minute: "2-digit" };
 const when = ms => dtf(WHEN).format(new Date(ms));
-const useEsc = close => useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
 const short = v => { const s = typeof v === "string" ? v : JSON.stringify(v); return s == null ? "—" : s.length > 90 ? s.slice(0, 90) + "…" : s || "—"; };
 const IGN = new Set(["updated", "created", "id"]);
 

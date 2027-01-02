@@ -1,13 +1,14 @@
 // Inbox: capture anything in a second (global shortcut, also outside the app) – sort it later into a task, note,
 // question to the client or a finding. Today shows what is waiting.
 export default sdk => {
-  const { html, useState, useEffect, useRef, t, api, dialog } = sdk;
+  const { html, useState, useEffect, useRef, t, api, dialog, useEsc } = sdk;
   const DEF_KEY = "CommandOrControl+Alt+I";
 
   function Capture({ actions, close, data }) {
     const [v, setV] = useState("");
     const ref = useRef(null);
-    useEffect(() => { ref.current?.focus(); const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+    useEffect(() => { ref.current?.focus(); }, []);
+    useEsc(close);
     const r = actions.route();
     const save = async () => {
       if (!v.trim()) return close();
