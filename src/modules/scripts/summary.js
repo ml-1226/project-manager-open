@@ -4,6 +4,7 @@
 //    A limit that finds no value in the log is reported as "no value found" – never as OK.
 //  - The model only WRITES the summary from the log tail and the result of that check; it must repeat the check, not recompute it.
 import { tail } from "../ai/ai.js";
+import { num as cellNum } from "./compare.js";
 
 const NUMRE = String.raw`[-+]?\d+(?:[.,]\d+)?(?:[eE][-+]?\d+)?`;
 const num = s => Number(String(s).replace(",", "."));
@@ -62,6 +63,42 @@ export function scanLog(log, limits) {
   };
 }
 
+/** the same check for result TABLES (CSV / Excel of a run): a column whose header has the name of a limit as a whole word ("U", "U [pu]", "m:u") → every number in it is checked.
+ *  tables = [{ file, sheet, cols, rows }] (cells as text) → same shape as scanLog, without flags; a finding has `file` ("a.csv" or "a.xlsx / Sheet1") and `label` = "<row name> · <column>" */
+export function tableFindings(tables, limits) {
+  const findings = [], used = new Set();
+  let capped = false;
+  for (const tb of tables || []) {
+    const where = tb.file + (tb.sheet ? " / " + tb.sheet : "");
+    limits.forEach((l, li) => {
+      tb.cols.forEach((col, ci) => {
+        if (!named(String(col).toLowerCase(), l.name)) return;
+        tb.rows.forEach((r, ri) => {
+          const value = cellNum(r[ci]);
+          if (!Number.isFinite(value)) return;
+          used.add(li);
+          if (findings.length >= 1000) { capped = true; return; }
+          const first = ci > 0 && !Number.isFinite(cellNum(r[0])) ? String(r[0] ?? "").trim() : "";
+          findings.push({ limit: l, label: `${first || t_row(ri)} · ${col}`, value, line: where, file: where, ok: inside(value, l) });
+        });
+      });
+    });
+  }
+  return { findings, missing: limits.filter((_, i) => !used.has(i)), flags: [], checked: findings.length, capped };
+}
+const t_row = i => "#" + (i + 1);
+
+/** log check + table check in one result (a limit counts as found when EITHER of them has a value for it) */
+export function mergeChecks(logRes, fileRes) {
+  if (!fileRes) return logRes;
+  if (!logRes) return fileRes;
+  return {
+    findings: [...logRes.findings, ...fileRes.findings],
+    missing: logRes.missing.filter(l => fileRes.missing.includes(l)),
+    flags: logRes.flags, checked: logRes.checked + fileRes.checked, capped: !!fileRes.capped,
+  };
+}
+
 /** which log lines hold a value OUTSIDE a limit → array of booleans aligned with the log (for the red marking of the log itself) */
 export function badLines(log, limits) {
   if (!limits?.length) return [];
@@ -84,7 +121,7 @@ export function checkText(res) {
   const bad = res.findings.filter(f => !f.ok);
   const out = [];
   out.push(`checked values: ${res.checked}, outside limits: ${bad.length}`);
-  for (const f of bad.slice(0, 12)) out.push(`OUTSIDE: ${f.label} = ${f.value} (limit: ${f.limit.text})`);
+  for (const f of bad.slice(0, 12)) out.push(`OUTSIDE: ${f.label} = ${f.value} (limit: ${f.limit.text})${f.file ? ` [file ${f.file}]` : ""}`);
   for (const l of res.missing) out.push(`NO VALUE FOUND in the log for the limit: ${l.text}`);
   for (const l of res.flags.slice(0, 5)) out.push(`log line with a warning word: ${l}`);
   return out.join("\n");
@@ -113,7 +150,7 @@ export function compactCheck(res) {
   const bad = res.findings.filter(f => !f.ok);
   return {
     checked: res.checked, nBad: bad.length,
-    bad: bad.slice(0, 12).map(f => ({ label: f.label, value: f.value, limit: f.limit.text })),
+    bad: bad.slice(0, 12).map(f => ({ label: f.label, value: f.value, limit: f.limit.text, ...(f.file ? { file: f.file } : {}) })),
     missing: res.missing.map(l => l.text).slice(0, 8),
     flags: res.flags.slice(0, 3),
   };
@@ -133,10 +170,10 @@ export function unknownNumbers(text, log, res) {
   return out;
 }
 
-/** one finished run → { text, check, unknown }.  ask = ({ system, user, maxTokens }) → text (null = no AI: only the limit check) */
-export async function summariseRun({ ask = null, log, name = "", lang = "sk", limitsText = "" }) {
+/** one finished run → { text, check, unknown }.  tables (optional) = result tables of the run, see tableFindings.  ask = ({ system, user, maxTokens }) → text (null = no AI: only the limit check) */
+export async function summariseRun({ ask = null, log, name = "", lang = "sk", limitsText = "", tables = null }) {
   const { limits } = parseLimits(limitsText);
-  const res = limits.length ? scanLog(log, limits) : null;
+  const res = limits.length ? mergeChecks(scanLog(log, limits), tables?.length ? tableFindings(tables, limits) : null) : null;
   let text = "";
   if (ask) {
     const { system, user } = summaryPrompt({ log, name, lang, res });

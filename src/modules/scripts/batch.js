@@ -142,7 +142,8 @@ export function buildTable({ params, cols, rows, limitsText = "", dec = ".", lab
       const res = scanLog(Object.entries(r.values || {}).map(([k, v]) => `${k}: ${v}`), limits);
       for (const f of res.findings) if (!f.ok) { const at = labels.indexOf(f.label); if (at >= 0) { flags[1 + cols.length + at] = true; nBad++; } }
     }
-    if (!r.ok) flags[head.length - 1] = true;
+    nBad += r.ok ? r.fileBad || 0 : 0;   // values outside the limits in the CSV / Excel results of the case (details: row.fileBadList)
+    if (!r.ok || nBad) flags[head.length - 1] = !r.ok || !!r.fileBad;
     bad.push(flags);
     return [r.name, ...cols.map(k => cell(r.inputs?.[k])), ...labels.map(k => (r.values && k in r.values ? fmtNum(r.values[k], dec) : "")),
       r.ok ? (nBad ? `${okText} (${nBad}⚠)` : okText) : failText];
