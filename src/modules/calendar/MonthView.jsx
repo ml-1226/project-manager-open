@@ -5,6 +5,7 @@ import { t, loc } from "../../core/i18n.js";
 import { registry } from "../../core/registry.js";
 import { isoDay, todayIso } from "../../core/util.js";
 import { usePref } from "../../core/ui.jsx";
+import { undoable } from "../../core/undo.js";
 import { ProjectMark } from "../../core/ProjectMark.jsx";
 import { projectIcon } from "../../core/projectIcon.js";
 import { useCalData, GROUPS } from "./MiniCal.jsx";
@@ -45,7 +46,7 @@ export default function CalendarPage({ data, actions }) {
     try {
       const { iso: from, i } = JSON.parse(e.dataTransfer.getData("text/cal-item"));
       const it = dayItems(from)[i];
-      if (it?.move && from !== iso) { await it.move(iso, actions); actions.toast("📅 " + t("calMoved", { d: new Date(iso + "T12:00").toLocaleDateString(loc()) })); }
+      if (it?.move && from !== iso) await undoable(it.title || t("calMoved", { d: iso }), () => it.move(iso, actions), { ctx: actions, msg: "📅 " + t("calMoved", { d: new Date(iso + "T12:00").toLocaleDateString(loc()) }) });
     } catch { /* not a calendar item */ }
   };
   const exportIcs = async () => {

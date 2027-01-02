@@ -28,6 +28,7 @@ import { applyTheme, themeById } from "./themes.js";
 import { COLORS, initials, coll, todayIso } from "./util.js";
 import { ProjectMark } from "./ProjectMark.jsx";
 import { projectIcon } from "./projectIcon.js";
+import { undoToast } from "./undo.js";
 
 const CORE_NAV = [
   { id: "today", order: 10, icon: "today", label: "today", view: Today },
@@ -224,7 +225,7 @@ export default function App({ initialRoute }) {
         const i = cur.findIndex(x => x.id === id);
         if (i < 0) return;
         await ctx.setTools(cur.filter(x => x.id !== id));
-        ctx.toast(t("toolPkRemoved", { n: label || id }), { label: t("toolPkUndo"), fn: () => { const now = ctx.tools(); ctx.setTools([...now.slice(0, i), cur[i], ...now.slice(i)]); } });
+        undoToast(ctx, t("toolPkRemoved", { n: label || id }), t("toolPkUndo"), label || id, async () => { const now = ctx.tools(); await ctx.setTools([...now.slice(0, i), cur[i], ...now.slice(i)]); });
       },
       openTools: () => setToolPick(true),
       shortcuts: () => setHelp("keys"),
