@@ -1,10 +1,12 @@
 // The export window of the whole app: a live preview of the sheets as Excel or as PDF, then save.
 //   const path = await exportSheets("name", { sheets: [...] });   → saved path, "" when cancelled
+// opts.format: "pdf" | "xlsx" – which preview opens first (default: the last one used); opts.title: text of the PDF footer
+// (default: the file name). 🖨 Print makes the PDF and opens it in the system PDF viewer (its print dialog).
 // opts.xlsx: () => path – an own, richer Excel writer; the spec is then only the preview and the PDF.
 // <ExportHost /> is mounted once by the app shell; windows without it save the Excel file directly.
 import { errText } from "./errors.js";
 import React, { Suspense, useEffect, useState, useSyncExternalStore } from "react";
-import { t } from "./i18n.js";
+import { t, loc } from "./i18n.js";
 import { Loading, usePref } from "./ui.jsx";
 import SheetView from "./SheetView.jsx";
 import { toPdf } from "./pdfexport.js";
@@ -33,7 +35,11 @@ export function ExportHost({ settings, toast }) {
 }
 
 function ExportWindow({ x, settings, toast }) {
-  const [format, setFormat] = usePref("export-format", "xlsx");
+  const [saved, setSaved] = usePref("export-format", "xlsx");
+  const [forced, setForced] = useState(x.opts.format || "");
+  const format = forced || saved;
+  const setFormat = f => { setForced(f); setSaved(f); };
+  const footer = `${x.opts.title || x.name} · ${new Date().toLocaleDateString(loc())}`;
   const [tab, setTab] = useState(0);
   const [pdf, setPdf] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -43,7 +49,7 @@ function ExportWindow({ x, settings, toast }) {
   useEffect(() => {
     if (format !== "pdf" || pdf) return;
     let gone = false;
-    toPdf(sheets, settings).then(b => !gone && setPdf(b)).catch(e => !gone && setErr(String(e?.message || e)));
+    toPdf(sheets, settings, { footer }).then(b => !gone && setPdf(b)).catch(e => !gone && setErr(String(e?.message || e)));
     return () => { gone = true; };
   }, [format]); // eslint-disable-line
   // Escape closes even when the focus left the window (e.g. the Save button got disabled)
@@ -55,6 +61,17 @@ function ExportWindow({ x, settings, toast }) {
         : x.opts.xlsx ? await x.opts.xlsx() : await window.pm.call("xlsx_save", { name: x.name, spec: x.spec });
       if (path) return x.done(path); // the save dialog was cancelled → the preview stays
     } catch (e) { toast("⚠ " + errText(e)); }
+    setBusy(false);
+  };
+  // print = the PDF in the system viewer (opened from the scratch folder); the print dialog is one Ctrl+P away
+  const print = async () => {
+    setBusy(true);
+    try {
+      const bytes = pdf || await toPdf(sheets, settings, { footer });
+      setPdf(bytes);
+      await window.pm.call("print_pdf", { name: x.name, b64: toB64(bytes) });
+      toast("🖨 " + t("expPrinted"));
+    } catch (e) { toast("⚠ " + t("expPdfErr", { e: String(e?.message || e) })); }
     setBusy(false);
   };
   return (
@@ -71,6 +88,7 @@ function ExportWindow({ x, settings, toast }) {
           )}
           <span className="sp" />
           <button onClick={() => x.done("")}>{t("cancel")}</button>
+          <button disabled={busy} title={t("expPrintHint")} onClick={print}>🖨 {t("expPrint")}</button>
           <button className="primary" autoFocus disabled={busy || (format === "pdf" && !pdf)} onClick={save}>⬇ {t("expSave", { f: format === "pdf" ? "PDF" : "Excel" })}</button>
         </div>
         {sheets.some(s => s.charts?.length) && <small className="muted">{t("expCharts")}</small>}

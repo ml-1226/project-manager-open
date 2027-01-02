@@ -1,7 +1,7 @@
 // Project Manager Desktop – texts (Slovak / English). Modules add their own strings with addStrings().
 const T = {
   sk: {
-    winMin: "Minimalizovať", winMax: "Maximalizovať", winRestore: "Obnoviť", back: "Späť", expSave: "Uložiť {f}", expCharts: "Grafy sú iba v Exceli – náhľad a PDF ukazujú dáta.", expPdfErr: "PDF sa nepodarilo vytvoriť: {e}", prOpen: "Neukončené", prNone: "Žiadne projekty v tomto filtri.",
+    winMin: "Minimalizovať", winMax: "Maximalizovať", winRestore: "Obnoviť", back: "Späť", expSave: "Uložiť {f}", expPrint: "Tlačiť", prPrint: "Vytlačiť / PDF", prPrintHint: "A4, okraje, čísla strán", expPrintHint: "Otvorí PDF v prehliadači PDF – tlač je Ctrl+P (A4, okraje, čísla strán)", expPrinted: "PDF je otvorené – vytlačíš ho v prehliadači (Ctrl+P)", expCharts: "Grafy sú iba v Exceli – náhľad a PDF ukazujú dáta.", expPdfErr: "PDF sa nepodarilo vytvoriť: {e}", prOpen: "Neukončené", prNone: "Žiadne projekty v tomto filtri.",
     notesHint: "Markdown poznámky – zápisy zo stretnutí, checklisty… ukladajú sa automaticky.",
     uiScale: "Veľkosť rozhrania", uiScaleHelp: "Pre malé notebooky zmenši, pre 4K / veľké monitory zväčši. Ctrl+B zbalí bočný panel.",
     app: "Aplikácia",
@@ -179,7 +179,7 @@ const T = {
     tgWhyWord: "štítok, ktorý už používaš, a jeho slovo je v texte", tgWhySyn: "význam sedí s tvojím štítkom", tgWhyAbbr: "skratka v texte", tgWhyAi: "návrh lokálnej AI – skontroluj", tgWhyWeak: "tip AI, v texte som k nemu nenašiel oporu – skontroluj", tgNew: "nový štítok", tgAiNone: "AI nenavrhla nič nové", tgAiErr: "AI neodpovedala: {msg}",
   },
   en: {
-    winMin: "Minimize", winMax: "Maximize", winRestore: "Restore", back: "Back", expSave: "Save {f}", expCharts: "Charts are only in the Excel file – the preview and the PDF show the data.", expPdfErr: "The PDF could not be made: {e}", prOpen: "Not done", prNone: "No projects in this filter.",
+    winMin: "Minimize", winMax: "Maximize", winRestore: "Restore", back: "Back", expSave: "Save {f}", expPrint: "Print", prPrint: "Print / PDF", prPrintHint: "A4, margins, page numbers", expPrintHint: "Opens the PDF in the PDF viewer – print with Ctrl+P (A4, margins, page numbers)", expPrinted: "The PDF is open – print it from the viewer (Ctrl+P)", expCharts: "Charts are only in the Excel file – the preview and the PDF show the data.", expPdfErr: "The PDF could not be made: {e}", prOpen: "Not done", prNone: "No projects in this filter.",
     notesHint: "Markdown notes – meeting minutes, checklists… saved automatically.",
     uiScale: "Interface size", uiScaleHelp: "Smaller for small laptops, larger for 4K / big monitors. Ctrl+B collapses the sidebar.",
     app: "Application",

@@ -1,6 +1,7 @@
 // Sheet descriptions (the ones of the Excel export: cols, rows, cells, merges, images) → a PDF that looks the same:
-// text you can select, clickable links, the logo; A4, wide sheets landscape, scaled to the page width. No library: the TrueType font
-// is embedded as it is (Identity-H) and the logo as a JPEG. Pure – fonts and picture come in as bytes.
+// text you can select, clickable links, the logo; A4 with printable margins, wide sheets landscape, scaled to the page width,
+// a footer with page numbers, optional repeated header rows (sheet.repeatRows = n) and landscape / portrait choice (sheet.landscape).
+// No library: the TrueType font is embedded as it is (Identity-H) and the logo as a JPEG. Pure – fonts and picture come in as bytes.
 import { zlibSync, strToU8 } from "fflate";
 import { cellText, colsOf } from "./cellfmt.js";
 
@@ -58,9 +59,11 @@ const num = n => +n.toFixed(2);
 
 // ---------- layout: the grid of the sheet in points ----------
 const PAGE_W = 595.28, PAGE_H = 841.89, PX = 0.75;
+// printable margins (pt): 10 mm at the sides and on top, 15 mm below – the footer sits in the bottom margin
+export const MARGIN = { l: 28.35, r: 28.35, t: 28.35, b: 42.5 };
 const colPt = w => Math.floor(w * 7 + 5) * PX;
 
-export function sheetPdf(sheets, { regular, bold, logo }) {
+export function sheetPdf(sheets, { regular, bold, logo, footer = "" }) {
   const fonts = [parseFont(regular), parseFont(bold || regular)];
   const used = [new Map(), new Map()]; // glyph → character, per font
   const pages = [];
@@ -70,6 +73,7 @@ export function sheetPdf(sheets, { regular, bold, logo }) {
     let out = "", w = 0;
     for (const ch of s) {
       const g = fonts[f].glyph(ch.codePointAt(0));
+      if (!g && ch.trim()) continue; // a character the font does not have (emoji …) is left out instead of printing an empty box
       used[f].set(g, ch);
       out += hex4(g);
       w += fonts[f].width(g);
@@ -101,9 +105,9 @@ export function sheetPdf(sheets, { regular, bold, logo }) {
   const heights = Array.from({ length: nRows }, () => 15);
   for (const [r, h] of sheet.rows || []) heights[r] = h;
   const total = x[x.length - 1] || PAGE_W;
-  const wide = total > PAGE_W * 1.25; // portrait would make the text too small
+  const wide = sheet.landscape ?? total > PAGE_W * 1.25; // portrait would make the text too small
   const W = wide ? PAGE_H : PAGE_W, H = wide ? PAGE_W : PAGE_H;
-  const k = Math.min(W / total, 1.2);
+  const k = Math.min((W - MARGIN.l - MARGIN.r) / total, 1.2);
   const boxes = [
     ...(sheet.cells || []).map(c => ({ r1: c.r, c1: c.c, r2: c.r, c2: c.c, v: c.v, fmt: c.fmt || {}, url: c.url })),
     ...(sheet.merges || []).map(m => ({ ...m, fmt: m.fmt || {} })),
@@ -118,27 +122,41 @@ export function sheetPdf(sheets, { regular, bold, logo }) {
   const filled = new Set(boxes.filter(b => String(b.v ?? "") !== "").map(b => b.r1 + ":" + b.c1));
 
   // rows are not cut; a merged block stays together
-  const room = H / k;
+  const room = (H - MARGIN.t - MARGIN.b) / k;
   const pageOf = [], topOf = [];
   const newPage = () => pages.push({ W, H, k, fill: [], line: [], text: [], links: [] }) - 1;
+  // header rows that repeat on every following page (a table that runs over several pages)
+  // sheet.repeatRows = n (rows 0 … n-1) or [from, to) – e.g. [2, 3] repeats only the table header under a title
+  const [rFrom, rTo] = [].concat(sheet.repeatRows ?? 0).length > 1 ? [].concat(sheet.repeatRows) : [0, sheet.repeatRows | 0];
+  let rep = Math.max(0, Math.min(rTo | 0, nRows)), from = Math.max(0, Math.min(rFrom | 0, rep));
+  const repH = heights.slice(from, rep).reduce((a, h) => a + h, 0);
+  if (from >= rep || repH > room / 3) rep = from = 0;
+  const cont = [];
   let page = newPage(), y = 0;
   for (let r = 0; r < nRows; r++) {
     const block = Math.max(heights[r], ...boxes.filter(b => b.r1 === r && b.r2 > r).map(b => heights.slice(r, b.r2 + 1).reduce((a, h) => a + h, 0)));
-    if (y + block > room && y > 0) { page = newPage(); y = 0; }
+    if (y + block > room && y > 0) {
+      page = newPage();
+      y = 0;
+      if (rep && r >= rep) { cont.push(page); y = repH; }
+    }
     pageOf[r] = page; topOf[r] = y;
     y += heights[r];
   }
 
   for (const b of boxes) {
     if (b.r1 >= nRows) continue;
-    const p = pages[pageOf[b.r1]];
+    drawBox(b, pages[pageOf[b.r1]], 0);
+    if (b.r1 >= from && b.r2 < rep) for (const pi of cont) drawBox(b, pages[pi], topOf[from]);
+  }
+  function drawBox(b, p, dy) {
     const left = x[b.c1], w = x[b.c2 + 1] - left;
-    const top = topOf[b.r1], h = heights.slice(b.r1, b.r2 + 1).reduce((a, v) => a + v, 0);
-    const bottom = H / k - top - h;
+    const top = topOf[b.r1] - dy, h = heights.slice(b.r1, b.r2 + 1).reduce((a, v) => a + v, 0);
+    const bottom = room - top - h;
     if (b.fmt.bg) p.fill.push(`${rgb(b.fmt.bg)} rg ${num(left)} ${num(bottom)} ${num(w + 0.3)} ${num(h + 0.3)} re f`);
     if (b.fmt.border) p.line.push(`0.25 0.25 0.25 RG 0.5 w ${num(left)} ${num(bottom)} ${num(w)} ${num(h)} re S`);
     const text = cellText(b);
-    if (!text) continue;
+    if (!text) return;
     const f = b.fmt.bold ? 1 : 0, size = b.fmt.size || 10;
     const lines = wrap(text, f, size, w - 6, b.fmt.wrap);
     const step = size * 1.3;
@@ -157,17 +175,30 @@ export function sheetPdf(sheets, { regular, bold, logo }) {
       base -= step;
     }
     if (clip) p.text.push("Q");
-    if (b.url) p.links.push({ url: b.url, rect: [left * k, bottom * k, (left + w) * k, (bottom + h) * k].map(num) });
+    if (b.url) p.links.push({ url: b.url, rect: [MARGIN.l + left * k, MARGIN.b + bottom * k, MARGIN.l + (left + w) * k, MARGIN.b + (bottom + h) * k].map(num) });
   }
   const image = logo && (sheet.images || [])[0];
   if (image) {
     hasImage = true;
     const px = n => n * PX;
     const w = px(image.w), h = px(image.h);
-    pages[pageOf[image.r]].text.push(`q ${num(w)} 0 0 ${num(h)} ${num(x[image.c] + px(image.dx || 0))} ${num(H / k - topOf[image.r] - px(image.dy || 0) - h)} cm /Im0 Do Q`);
+    pages[pageOf[image.r]].text.push(`q ${num(w)} 0 0 ${num(h)} ${num(x[image.c] + px(image.dx || 0))} ${num(room - topOf[image.r] - px(image.dy || 0) - h)} cm /Im0 Do Q`);
   }
   };
   [sheets].flat().forEach(draw);
+
+  // ---------- footer: text on the left, "page / pages" on the right ----------
+  pages.forEach((p, i) => {
+    const size = 8, colour = "0.42 0.42 0.42 rg", y = MARGIN.b / 2 - 2;
+    const right = pages.length > 1 || footer ? `${i + 1} / ${pages.length}` : "";
+    const rw = right ? (encode(right, 0).w * size) / 1000 : 0;
+    p.foot = [];
+    if (right) p.foot.push(`BT /F0 ${size} Tf ${colour} ${num(p.W - MARGIN.r - rw)} ${num(y)} Td <${encode(right, 0).out}> Tj ET`);
+    let text = String(footer || "").replace(/\s+/g, " ").trim();
+    const max = p.W - MARGIN.l - MARGIN.r - rw - 16;
+    while (text && (encode(text, 0).w * size) / 1000 > max) text = text.slice(0, -2).trimEnd() + "…";
+    if (text) p.foot.push(`BT /F0 ${size} Tf ${colour} ${num(MARGIN.l)} ${num(y)} Td <${encode(text, 0).out}> Tj ET`);
+  });
 
   // ---------- the file ----------
   const objs = []; // objs[n - 1] = bytes of object n
@@ -200,7 +231,7 @@ export function sheetPdf(sheets, { regular, bold, logo }) {
   const esc = s => encodeURI(decodeURI(s)).replace(/[()\\]/g, "\\$&");
   const safe = s => { try { return esc(s); } catch { return s.replace(/[^\x21-\x7e]/g, c => encodeURIComponent(c)).replace(/[()\\]/g, "\\$&"); } };
   const kids = pages.map(p => {
-    const content = packed("", strToU8([`q ${num(p.k)} 0 0 ${num(p.k)} 0 0 cm`, ...p.fill, ...p.line, ...p.text, "Q"].join("\n")));
+    const content = packed("", strToU8([`q ${num(p.k)} 0 0 ${num(p.k)} ${num(MARGIN.l)} ${num(MARGIN.b)} cm`, ...p.fill, ...p.line, ...p.text, "Q", ...p.foot].join("\n")));
     const annots = p.links.map(l => add(`/Type /Annot /Subtype /Link /Rect [${l.rect.join(" ")}] /Border [0 0 0] /A <</S /URI /URI (${safe(l.url)})>>`));
     return add(`/Type /Page /Parent ${tree} 0 R /MediaBox [0 0 ${p.W} ${p.H}] /Resources ${resources} /Contents ${content} 0 R${annots.length ? ` /Annots [${annots.map(a => `${a} 0 R`).join(" ")}]` : ""}`);
   });

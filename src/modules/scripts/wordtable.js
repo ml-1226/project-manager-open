@@ -139,3 +139,31 @@ export function toText(b, { caption = "" } = {}) {
   const line = a => a.map(x => String(x ?? "").replace(/[\t\r\n]+/g, " ")).join("\t");
   return [caption, line(b.head.map(h => h.text)), b.units && line(b.units), ...b.rows.map(r => line(r.map(c => c.text)))].filter(x => x !== "" && x != null && x !== false).join("\n");
 }
+
+/** the built table (buildTable) as a sheet of the export window (preview, Excel, PDF, 🖨 Print): title, caption, shaded header that repeats
+ *  on every printed page, numbers aligned as chosen, light stripes, column widths from the content.
+ *  opts = { title, caption, name, cutNote } – cutNote = text of the last line when rows were left out (b.cut > 0) */
+export function tableSheet(b, { title = "", caption = "", name = "Results", cutNote = "" } = {}) {
+  const cells = [];
+  let r = 0;
+  const put = (col, v, fmt) => cells.push({ r, c: col, v, fmt });
+  if (title) { put(0, title, { bold: true, size: 16 }); r++; }
+  if (caption) { put(0, caption, { italic: true }); r++; }
+  if (title || caption) r++;
+  const from = r;
+  b.head.forEach((h, i) => put(i, h.text, { bold: true, border: true, bg: "1F3B73", color: "FFFFFF", wrap: true, align: h.align === "right" ? "right" : h.align === "center" ? "center" : "left" }));
+  r++;
+  if (b.units) { b.head.forEach((h, i) => put(i, b.units[i] || "", { border: true, italic: true, align: h.align === "right" ? "right" : h.align === "center" ? "center" : "left" })); r++; }
+  const to = r;
+  b.rows.forEach((row, k) => {
+    row.forEach((c, i) => put(i, c.text, { border: true, align: c.align, ...(k % 2 ? { bg: "F3F6FB" } : {}) }));
+    r++;
+  });
+  if (b.cut > 0 && cutNote) { put(0, cutNote, { italic: true }); r++; }
+  // width of a column: the longest text (header words may wrap), 7–45 characters
+  const cols = b.head.map((h, i) => {
+    const w = Math.max(Math.min(String(h.text).length, 14), String(b.units?.[i] || "").length, ...b.rows.map(x => String(x[i]?.text ?? "").length));
+    return Math.max(7, Math.min(45, Math.ceil(w * 1.15) + 2));
+  });
+  return { name: String(name).replace(/[\\/?*[\]:]/g, " ").slice(0, 31) || "Results", cols, cells, repeatRows: [from, to] };
+}

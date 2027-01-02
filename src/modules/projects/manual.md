@@ -40,6 +40,6 @@ Každý míľnik má **Termín** (deadline) a **Odovzdané** (kedy si to reálne
 
 ## Stav projektu
 - V hlavičke projektu je **zdravie projektu** – *V poriadku / Pozor / Horí* s dôvodmi v tooltipe (úlohy a míľniky po termíne, vstupy, rozpočet hodín, nezodpovedané otázky). Rovnako na karte projektu.
-- **📊 Stav projektu ▾** – export do Excelu (info, míľniky, otvorené úlohy, hodiny a extra práca, výpočty) alebo **status e-mail pre klienta** (hotové za týždeň, ďalšie kroky, míľniky, otázky, extra práca na odsúhlasenie).
+- **📊 Stav projektu ▾** – export do Excelu (info, míľniky, otvorené úlohy, hodiny a extra práca, výpočty) alebo **🖨 Vytlačiť / PDF** (tá istá správa na A4 s okrajmi a číslami strán; tlač je Ctrl+P v prehliadači PDF) alebo **status e-mail pre klienta** (hotové za týždeň, ďalšie kroky, míľniky, otázky, extra práca na odsúhlasenie).
 - **🕘** – história zmien projektu; **📋** – uložiť projekt ako šablónu.
 - Panel **🧮 Výpočty** – uložené výpočty (Droop, External Grid, Káble) priradené k projektu; klik otvorí nástroj s hodnotami.

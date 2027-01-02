@@ -392,6 +392,7 @@ window.pm = {
       return id;
     }
     if (cmd === "pick_files") return [];
+    if (cmd === "print_pdf") { window.__printed = { name: a.name, len: a.b64.length }; const u = URL.createObjectURL(new Blob([Uint8Array.from(atob(a.b64), c => c.charCodeAt(0))], { type: "application/pdf" })); window.__printUrl = u; return "C:\\tmp\\print\\" + a.name + ".pdf"; }
     if (cmd === "save_b64") { const b = new Blob([Uint8Array.from(atob(a.b64), c => c.charCodeAt(0))]); const u = URL.createObjectURL(b); const l = document.createElement("a"); l.href = u; l.download = a.name + "." + a.ext; l.click(); return a.name + "." + a.ext; }
     if (cmd === "save_text") { const b = new Blob([a.content], { type: "text/plain" }); const u = URL.createObjectURL(b); const l = document.createElement("a"); l.href = u; l.download = a.name + "." + a.ext; l.click(); return a.name + "." + a.ext; }
     if (cmd === "open_text") return await new Promise(res => { const i = document.createElement("input"); i.type = "file"; i.accept = a.exts.map(e => "." + e).join(","); i.onchange = async () => { const f = i.files[0]; res(f ? { name: f.name, path: f.name, text: (await f.text()).replace(/^\ufeff/, "") } : null); }; i.click(); });

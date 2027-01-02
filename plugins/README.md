@@ -79,7 +79,7 @@ Pravidlá htm: atribúty `className`, `onClick=${fn}`, komponent `<${Komponent} 
 | `undo.undoable(názov, async () => { …api.save / upsert / writeDoc… }, { ctx: actions, msg })` | zmazanie / presun vrátiš cez Ctrl+Z: všetko, čo funkcia zapíše cez `api`, sa vráti späť (s `ctx` aj hláška s tlačidlom Späť); `undo.pushUndo({ label, fn })` pre čokoľvek iné |
 | `services.healthOf, projectHours, fh, nextDue, mainFile, workDays, rangeDays, holidays, sendStatusMail, timerOf` | funkcie iných modulov |
 | `text.queryWords(q)`, `text.score({ title, snippet }, words)`, `text.norm`, `text.stem` | slovenské tvary + SK/EN synonymá z vyhľadávania Ctrl+K (poradie nájdených záznamov) |
-| `xlsx(meno, hárky)` | Excel vo firemných farbách |
+| `xlsx(meno, hárky, { format, title })` | exportné okno: náhľad, Excel, PDF a **🖨 Tlačiť** (PDF na A4 s okrajmi, päta s číslom strany). `format: "pdf"` ho otvorí rovno na PDF, `title` ide do päty. Hárok môže mať `repeatRows: n` alebo `[od, do)` (hlavička tabuľky sa opakuje na každej strane) a `landscape: true/false` |
 | `saveText(meno, prípona, text)`, `saveBinary(meno, prípona, Uint8Array)`, `readBinary(cesta)` | súbory |
 | `zip.zipSync / unzipSync / strToU8 / strFromU8` | zip (fflate) |
 | `composeMail(actions, { to, subject, body })` | e-mail v Thunderbirde (inak schránka) |
