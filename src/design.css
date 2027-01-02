@@ -177,3 +177,9 @@ html .sticky-cat.docked:is(:hover, :focus-visible, .on), html .clc-fab.docked:is
 .panel > :is(p, .warn-note, table, label) + .inline { margin-top: 10px; }
 .panel > :is(.inline, p, label, .warn-note) + small { display: block; margin-top: 10px; }
 .panel > .warn-note + .warn-note { margin-top: 0; }
+html .sticky-cat.docked em { right: auto; left: -3px; }  /* the count badge stays inside the window while the cat is tucked into the edge */
+
+/* the bulk-edit bar is accent-coloured in every look: its ghost buttons stay light-on-accent (Workbench / Studio gave them a light fill → white text on white) */
+html .bulk-bar button.ghost { background: rgba(255, 255, 255, .16) !important; color: #fff !important; border-color: rgba(255, 255, 255, .45) !important; box-shadow: none !important; }
+html .bulk-bar button.ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .28) !important; }
+html .bulk-bar :is(select, input:not([type="checkbox"])) { background: rgba(255, 255, 255, .95) !important; color: #111 !important; border: 0 !important; }

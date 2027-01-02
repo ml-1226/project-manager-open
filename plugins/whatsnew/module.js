@@ -65,7 +65,7 @@ export default sdk => {
     const [off, setOff] = ui.usePref("whatsnew-off", false);
     return html`<section className="panel"><h2>✨ ${t("wnTitle")}</h2>
       <p className="muted" style=${{ margin: 0 }}>${t("wnSetHelp")}</p>
-      <label className="inl"><input type="checkbox" checked=${!off} onChange=${e => setOff(!e.target.checked)} /> ${t("wnSetAuto")}</label>
+      <label className="check"><input type="checkbox" checked=${!off} onChange=${e => setOff(!e.target.checked)} /> ${t("wnSetAuto")}</label>
       <div><button onClick=${() => actions.open("whatsNew", {})}>${t("wnOpen")}</button></div>
     </section>`;
   }

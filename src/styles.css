@@ -1853,7 +1853,7 @@ button.pc-row:hover { background: color-mix(in srgb, var(--accent) 12%, transpar
 .tm-bar i { display: block; height: 100%; background: var(--ok); transition: width .4s; }
 .tm-bar.warn i { background: #f59e0b; } .tm-bar.over i { background: var(--late); }
 .tm-xsum { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.badge.cr-none { background: color-mix(in srgb, #f59e0b 25%, transparent); }
+.badge.cr-none { background: color-mix(in srgb, #f59e0b 25%, transparent); } .badge.cr-none { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .badge.cr-reported { background: color-mix(in srgb, #0ea5e9 25%, transparent); }
 .badge.cr-approved { background: color-mix(in srgb, var(--ok) 28%, transparent); }
 .badge.cr-rejected { background: color-mix(in srgb, var(--late) 25%, transparent); text-decoration: line-through; }

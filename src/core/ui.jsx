@@ -35,7 +35,8 @@ const I = {
 /** shared action icons: <Cog /> for every settings button, <Pen /> for every edit / rename button */
 export const Cog = ({ size = 14 }) => <Icon name="settings" size={size} />;
 export const Pen = ({ size = 14 }) => <Icon name="edit" size={size} />;
-export const Icon = ({ name, size = 18 }) => (
+// `name` = a key of I, a raw SVG path, or an emoji (modules may give an emoji as nav icon – it is drawn as text instead of an invalid <path>)
+export const Icon = ({ name, size = 18 }) => (!I[name] && !/^[Mm]\s*[-\d.]/.test(String(name ?? ""))) ? (name ? <span className="ic ic-emoji" style={{ fontSize: size - 2, lineHeight: 1 }} aria-hidden="true">{name}</span> : null) : (
   <svg className="ic" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d={I[name] || name} />
   </svg>

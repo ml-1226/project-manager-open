@@ -60,7 +60,7 @@ export default sdk => {
         <p>${t("wzLook")}</p>
         <div className="wz-row"><span className="muted">${t("wzLang")}</span>
           <div className="seg">${[["sk", "Slovensky"], ["en", "English"]].map(([k, l]) => html`<button key=${k} className=${(s.lang || "sk") === k ? "on" : ""} onClick=${() => save({ lang: k })}>${l}</button>`)}</div></div>
-        <div className="wz-row"><span className="muted">${t("theme")}</span>
+        <div className="wz-row"><span className="muted">${t("wzMode")}</span>
           <div className="seg">${["auto", "light", "dark"].map(x => html`<button key=${x} className=${(s.theme || "auto") === x ? "on" : ""} onClick=${() => save({ theme: x })}>${t(x)}</button>`)}</div></div>
         <div className="wz-row"><span className="muted">${t("wzColour")}</span>
           <div className="wz-sw" role="radiogroup">${THEME_CHOICES.map(([id, ac]) => html`<button key=${id} role="radio" aria-checked=${(s.palette || "default") === id} title=${t("thm_" + id)} className=${(s.palette || "default") === id ? "on" : ""} style=${{ background: ac }} onClick=${() => save({ palette: id, accent: ac })}><span>${t("thm_" + id)}</span></button>`)}</div></div>
@@ -118,7 +118,7 @@ export default sdk => {
         wzKind_local: "Priečinok je len na tomto počítači. Ak chceš mať dáta na viacerých PC, vyber priečinok vo OneDrive.", wzKind_onedrive: "Priečinok je vo OneDrive – dáta sa synchronizujú medzi tvojimi počítačmi.", wzKind_cloud: "Priečinok sa synchronizuje cez cloud – dáta uvidíš aj na ostatných počítačoch.",
         wzChoose: "Vybrať iný priečinok…", wzSwitched: "Priečinok dát: {dir}", wzFound: "V priečinku je už {n} projektov.",
         wzDataHint: "Máš dáta z iného počítača? Vyber ich priečinok – nič sa nekopíruje ani neprepisuje, program ich len otvorí. Zmeniť to vieš aj neskôr v Nastaveniach.",
-        wzLookT: "Vzhľad", wzLook: "Vyber si jazyk a farby. Všetko vidíš hneď v programe za týmto oknom.", wzLang: "Jazyk", wzColour: "Farebná téma", wzLookHint: "Všetko sa dá zmeniť v Nastaveniach → Vzhľad (aj hustotu, zväčšenie a ďalšie témy).",
+        wzLookT: "Vzhľad", wzMode: "Režim", wzLook: "Vyber si jazyk a farby. Všetko vidíš hneď v programe za týmto oknom.", wzLang: "Jazyk", wzColour: "Farebná téma", wzLookHint: "Všetko sa dá zmeniť v Nastaveniach → Vzhľad (aj hustotu, zväčšenie a ďalšie témy).",
         wzProjT: "Prvý projekt", wzProj: "Založ prvý projekt – stačí názov. Zvyšok doplníš neskôr.", wzProjHave: "Máš už {n} projektov. Môžeš pridať ďalší, alebo tento krok preskočiť.", wzName: "Názov projektu", wzNamePh: "napr. Hill Wind Farm", wzClient: "Klient (nepovinné)", wzTask: "Prvá úloha (nepovinné)", wzTaskPh: "napr. Zbierať vstupné dáta", wzDue: "Termín",
         wzProjSkip: "Bez názvu sa krok preskočí.", wzTemplate: "Radšej z šablóny štúdie…", wzCreate: "Vytvoriť projekt", wzMade: "Projekt „{p}“ je vytvorený.", wzMadeHint: "Úlohy, termíny, poznámky a súbory doplníš v jeho karte.",
         wzDoneT: "Hotovo – môžeš začať", wzTipK: "hľadanie a príkazy (nová úloha, zálohy, …)", wzTipKeys: "všetky klávesové skratky", wzTipSet: "Nastavenia (vľavo dole): vzhľad, moduly, zálohy, AI", wzTipAgain: "Tento sprievodca: Ctrl+K → Úvodné nastavenie",
@@ -128,15 +128,15 @@ export default sdk => {
         wzKind_local: "The folder is only on this computer. To have the data on several PCs choose a folder in OneDrive.", wzKind_onedrive: "The folder is in OneDrive – the data is synchronised between your computers.", wzKind_cloud: "The folder is synchronised by a cloud service – you see the data on your other computers too.",
         wzChoose: "Choose another folder…", wzSwitched: "Data folder: {dir}", wzFound: "The folder already holds {n} projects.",
         wzDataHint: "Have data from another computer? Choose its folder – nothing is copied or overwritten, the program just opens it. You can change it later in Settings.",
-        wzLookT: "Look", wzLook: "Pick a language and colours. You see everything at once in the program behind this window.", wzLang: "Language", wzColour: "Colour theme", wzLookHint: "Everything can be changed in Settings → Appearance (also density, zoom and more themes).",
+        wzLookT: "Look", wzMode: "Mode", wzLook: "Pick a language and colours. You see everything at once in the program behind this window.", wzLang: "Language", wzColour: "Colour theme", wzLookHint: "Everything can be changed in Settings → Appearance (also density, zoom and more themes).",
         wzProjT: "First project", wzProj: "Create your first project – a name is enough. You add the rest later.", wzProjHave: "You already have {n} projects. You can add another or skip this step.", wzName: "Project name", wzNamePh: "e.g. Hill Wind Farm", wzClient: "Client (optional)", wzTask: "First task (optional)", wzTaskPh: "e.g. Collect the input data", wzDue: "Due date",
         wzProjSkip: "Without a name the step is skipped.", wzTemplate: "Or start from a study template…", wzCreate: "Create project", wzMade: "Project “{p}” is created.", wzMadeHint: "You add tasks, deadlines, notes and files in its page.",
         wzDoneT: "Done – you can start", wzTipK: "search and commands (new task, backups, …)", wzTipKeys: "all keyboard shortcuts", wzTipSet: "Settings (bottom left): look, modules, backups, AI", wzTipAgain: "This guide: Ctrl+K → Initial setup",
         wzTour: "Short tour of the program", wzOpen: "Open the project", wzFinish: "Done" },
     },
-    css: `.wz-dlg { width: min(560px, 94vw); max-height: 88vh; display: flex; flex-direction: column; gap: 10px; } .wz-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    css: `.wz-dlg { width: min(560px, 94vw); max-width: 94vw; min-height: min(480px, 88vh); max-height: 88vh; display: flex; flex-direction: column; gap: 10px; } .wz-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
       .wz-dots { display: flex; gap: 6px; } .wz-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--border); } .wz-dots i.past { background: color-mix(in srgb, var(--accent) 45%, var(--border)); } .wz-dots i.on { background: var(--accent); }
-      .wz-body { display: flex; flex-direction: column; gap: 10px; overflow: auto; min-height: 0; padding: 2px; } .wz-body h2 { margin: 0; } .wz-body p { margin: 0; line-height: 1.45; }
+      .wz-body { display: flex; flex-direction: column; gap: 10px; overflow: auto; min-height: 0; flex: 1 1 auto; padding: 2px; } .wz-body h2 { margin: 0; } .wz-body p { margin: 0; line-height: 1.45; }
       .wz-path { display: block; overflow-wrap: anywhere; } .wz-note { font-size: 12.5px; } .wz-msg { color: var(--muted); overflow-wrap: anywhere; } .wz-ok { color: var(--ok); font-weight: 600; }
       .wz-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .wz-row > .muted { width: 110px; flex: none; }
       .wz-sw { display: flex; gap: 8px; flex-wrap: wrap; } .wz-sw button { width: 28px; height: 28px; min-width: 0; padding: 0; border-radius: 50%; border: 2px solid transparent; position: relative; } .wz-sw button.on { outline: 2px solid var(--accent); outline-offset: 2px; }
