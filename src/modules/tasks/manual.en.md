@@ -18,7 +18,16 @@ Field **Repeat** in a task (every day, working day, week, 2 weeks, month, quarte
 **⛓ Follows** – the task starts after another one. When the earlier task's due date moves (also by dragging on the timeline), the following tasks move by the same number of days.
 
 ## Bulk edit
-**Ctrl+click** (or Shift+click) selects task cards – a bar appears: state, priority, due date, project, My day, delete. Esc clears the selection.
+A task card has a **checkbox** (it shows when you point at the card) that selects the task. **Shift+click** selects everything from the last selected card to this one, **Ctrl+click** adds / removes one, the checkbox in a column header selects the whole column. It works on the Tasks page, in a project's Tasks tab and on Today. A bar appears at the top:
+
+| What | How |
+|---|---|
+| Status, priority, project | pick from the list (project also “No project”) |
+| Due date | Today, Tomorrow, Next Monday, **Postpone by a day / week / month**, No due date, or an exact date |
+| Tag | type in **＋ tag** and press Enter; **− Remove tag** lists the tags of the selected tasks |
+| My day, delete | buttons |
+
+“Postpone” counts from the later of the task's due date and today (an overdue task moves from today, a task without a date too). Tasks that would not change are skipped and the bar tells you how many. You can also **drag a selected card to another column** – all selected cards move. **Ctrl+Z** takes back the whole bulk change at once (also the **Undo** button in the notice). A repeating task marked done creates the next one and tasks that follow it move. Esc or ✕ clears the selection; a task that leaves the view (filter, other project) leaves the selection.
 
 ## Links and timer
 In a task **🔗 Link** – standard, PDF bookmark, note, calculation, document, another task. The other side (e.g. the standard) shows “Linked from”. Buttons **▶ ⏱** (timer on the task), **＋ h** (log hours) and **🕘** (change history).

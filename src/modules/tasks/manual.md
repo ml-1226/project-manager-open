@@ -12,7 +12,16 @@ Na **Dnes** je panel **☀ Môj deň** – pretiahni doň úlohy, ktoré chceš 
 V úlohe pole **Opakovať** (každý deň, pracovný deň, týždeň, 2 týždne, mesiac, štvrťrok, rok). Keď úlohu označíš ako hotovú, hneď sa vytvorí ďalšia s novým termínom.
 
 ## Hromadné úpravy
-**Ctrl+klik** (alebo Shift+klik) na karty úloh ich vyberie – hore sa objaví lišta: stav, priorita, termín, projekt, Môj deň, vymazať. Esc výber zruší.
+Na karte úlohy (keď na ňu ukážeš myšou) je **zaškrtávacie políčko** – označí úlohu. **Shift+klik** vyberie všetko od poslednej označenej po túto, **Ctrl+klik** pridá/odoberie jednu, políčko pri názve stĺpca vyberie celý stĺpec. Funguje na stránke Úlohy, v karte Úlohy projektu aj na Dnes. Hore sa objaví lišta:
+
+| Čo | Ako |
+|---|---|
+| Stav, priorita, projekt | výber zo zoznamu (projekt aj „Bez projektu“) |
+| Termín | Dnes, Zajtra, Budúci pondelok, **Odložiť o deň / týždeň / mesiac**, Bez termínu, alebo presný dátum |
+| Štítok | napíš do poľa **＋ štítok** a Enter; **− Odobrať štítok** vyberie zo štítkov označených úloh |
+| Môj deň, vymazať | tlačidlá |
+
+„Odložiť“ počíta od neskoršieho z termínu úlohy a dneška (úloha po termíne sa posunie od dneška, úloha bez termínu tiež). Úlohy, ktorým by sa nič nezmenilo, lišta preskočí a napíše koľko. Označené karty môžeš aj **potiahnuť na iný stĺpec** – presunú sa všetky. **Ctrl+Z** vráti celú hromadnú zmenu naraz (aj v tlačidle **Späť** v hlásení). Opakujúca sa úloha označená ako hotová vytvorí ďalšiu a úlohy, ktoré na ňu nadväzujú, sa posunú. Esc alebo ✕ zruší výber; úloha, ktorá zmizne z pohľadu (filter, iný projekt), sa z výberu odstráni.
 
 ## Prepojenia a stopky
 V úlohe **🔗 Prepojiť** – norma, záložka v PDF, poznámka, výpočet, dokument, iná úloha. Na druhej strane (napr. v norme) je „Odkazuje sem“. Tlačidlá **▶ ⏱** (stopky na úlohu), **＋ h** (zapísať hodiny) a **🕘** (história zmien).

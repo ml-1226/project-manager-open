@@ -12,7 +12,8 @@ import { applyFilter, activeCount, isActive, EMPTY, DUES, loggedHours, estHours 
 import { openInspector, useInspected, setInspectorOrder, panelOn } from "./inspector.js";
 import Presets from "../../core/Presets.jsx";
 import { TagField } from "../../core/TagField.jsx";
-import { tagsOf } from "../../core/tags.js";
+import { tagsOf, vocabulary } from "../../core/tags.js";
+import { getSel, subSel, setSel, clearSel, setOrder as setSelOrder, getOrder, toggleSel, rangeSel, toggleMany, DUE_KINDS, dueFor, tagsIn, tagPatch, planBulk } from "./bulk.js";
 import { registry } from "../../core/registry.js";
 import { ProjectMark } from "../../core/ProjectMark.jsx";
 
@@ -49,10 +50,7 @@ function TaskNotes({ task, actions }) {
 }
 
 // multi-select of task cards (Ctrl / Shift + click) shared by every board on the page
-let selIds = new Set();
-const selSubs = new Set();
-const selSet = s => { selIds = s; selSubs.forEach(f => f()); };
-const useSel = () => useSyncExternalStore(f => (selSubs.add(f), () => selSubs.delete(f)), () => selIds);
+const useSel = () => useSyncExternalStore(subSel, getSel);
 export const REPEATS = ["", "day", "workday", "week", "2week", "month", "quarter", "year"];
 // reminder / snooze: in 1 h, this afternoon, tomorrow morning, Monday morning
 export const SNOOZE = ["1h", "3h", "pm", "tomorrow", "monday"];
@@ -98,19 +96,18 @@ export function TaskCard({ task, data, actions, showProject }) {
   const open = useInspected() === task.id;
   const est = estHours(task.est), logged = est ? loggedHours(data.time, task.id) : 0;
   return (
-    <div className={"card task" + (task.status === "done" ? " done" : "") + (on ? " picked" : "") + (open ? " inspected" : "")} style={{ "--pc": p?.color }} draggable
+    <div className={"card task" + (task.status === "done" ? " done" : "") + (on ? " picked" : "") + (sel.size ? " selecting" : "") + (open ? " inspected" : "")} style={{ "--pc": p?.color }} draggable
       onDragStart={e => {
         e.dataTransfer.setData("text/task", task.id);
         e.dataTransfer.effectAllowed = "move";
       }}
       onClick={e => {
-        if (e.ctrlKey || e.metaKey || e.shiftKey || sel.size) {
-          const n = new Set(sel);
-          on ? n.delete(task.id) : n.add(task.id);
-          return selSet(n);
-        }
+        if (e.shiftKey && sel.size) return rangeSel(task.id);
+        if (e.ctrlKey || e.metaKey || e.shiftKey || sel.size) return toggleSel(task.id);
         actions.editTask(task);
       }}>
+      <input type="checkbox" className="pick-cb" checked={on} title={t("bkPick")} aria-label={t("bkPick")}
+        onClick={e => { e.stopPropagation(); e.shiftKey && sel.size ? rangeSel(task.id) : toggleSel(task.id); }} onChange={() => {}} />
       <div className="task-top">
         <span className="prio" style={{ background: PCOL[task.priority ?? 1] }} title={t("p" + (task.priority ?? 1))} />
         <b>{task.title}</b>
@@ -132,35 +129,61 @@ export function TaskCard({ task, data, actions, showProject }) {
 // List (default): the statuses under each other. Grid: columns side by side – as many as fit, so a narrow
 // window falls back to fewer columns / one column instead of scrolling sideways. Shared by all task boards.
 export const useTasksView = () => usePref("tasks-view", "list");
-/** bar over the boards while tasks are selected: status, priority, due date, project, My day, delete */
+/**
+ * Change the tasks in `list` at once. `patchOf(task)` gives the change for one task (so "postpone by a week" can depend on
+ * the task's own date). Tasks that would not change are skipped; one Ctrl+Z takes the whole change back.
+ */
+export async function applyBulk(list, data, actions, patchOf) {
+  // repeating tasks that get done and tasks that others follow go through saveTask (next occurrence, shifting);
+  // they first, so that a date set here wins over a shifted one
+  const { special, rest, skipped } = planBulk(list, data.tasks, patchOf);
+  const n = special.length + rest.length;
+  if (!n) return actions.toast(t("bkNone"));
+  const msg = "✓ " + t("bkDone", { n }) + (skipped ? " · " + t("bkSame", { n: skipped }) : "");
+  await undoable(t("bkDone", { n }), async () => {
+    for (const x of special) await actions.saveTask(x);
+    if (rest.length) await api.upsert("tasks", rest);
+    await actions.refresh();
+  }, { ctx: actions, msg });
+}
+
+/** bar over the boards while tasks are selected: status, priority, due date, project, tags, My day, delete */
 export function BulkBar({ data, actions }) {
   const sel = useSel();
-  useEffect(() => { const k = e => e.key === "Escape" && selSet(new Set()); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
-  useEffect(() => () => selSet(new Set()), []);
-  if (!sel.size) return null;
-  const list = data.tasks.filter(x => sel.has(x.id));
-  const apply = o => undoable(t("bkDone", { n: list.length }), () => applyNow(o), { ctx: actions, msg: "✓ " + t("bkDone", { n: list.length }) });
-  const applyNow = async o => {
-    // repeating tasks that get done and tasks that others follow go through saveTask (next occurrence, shifting);
-    // they first, so that a date set here wins over a shifted one
-    const special = list.filter(x => (o.status === "done" && x.repeat) || (o.due && data.tasks.some(y => y.after === x.id)));
-    for (const x of special) await actions.saveTask({ ...x, ...o });
-    const rest = list.filter(x => !special.includes(x));
-    if (rest.length) await api.upsert("tasks", rest.map(x => ({ id: x.id, ...o })));
-    await actions.refresh();
+  const [tag, setTag] = useState("");
+  useEffect(() => { const k = e => e.key === "Escape" && clearSel(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
+  useEffect(() => () => clearSel(), []);
+  const list = useMemo(() => data.tasks.filter(x => sel.has(x.id)), [data.tasks, sel]);
+  const have = useMemo(() => tagsIn(list), [list]);
+  const vocab = useMemo(() => vocabulary(data).slice(0, 40), [data]);
+  if (!list.length) return null;
+  const set = o => applyBulk(list, data, actions, () => o);
+  const today = todayIso();
+  const addTag = async () => {
+    const v = tag.trim().replace(/^#/, "");
+    if (!v) return;
+    setTag("");
+    await applyBulk(list, data, actions, tagPatch("add", v));
   };
   return (
-    <div className="bulk-bar">
-      <b>{t("bkSel", { n: sel.size })}</b>
-      <select value="" onChange={e => e.target.value && apply({ status: e.target.value })}><option value="">{t("status")}…</option>{STATUSES.map(s => <option key={s} value={s}>{t("s_" + s)}</option>)}</select>
-      <select value="" onChange={e => e.target.value !== "" && apply({ priority: Number(e.target.value) })}><option value="">{t("priority")}…</option>{[0, 1, 2, 3].map(p => <option key={p} value={p}>{t("p" + p)}</option>)}</select>
-      <label className="bk-due">📅<input type="date" onChange={e => e.target.value && apply({ due: e.target.value })} /></label>
-      <select value="" onChange={e => e.target.value && apply({ projectId: e.target.value === "-" ? "" : e.target.value })}><option value="">{t("project")}…</option><option value="-">{t("noProject")}</option>{data.projects.filter(p => p.status !== "done").map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-      <button className="ghost" onClick={() => apply({ myDay: todayIso() })}>☀ {t("myDay")}</button>
-      <button className="ghost danger" onClick={async () => { if (await ask(t("bkDelQ", { n: list.length }))) { await api.remove("tasks", list.map(x => x.id)); selSet(new Set()); await actions.refresh(); } }}>🗑</button>
+    <div className="bulk-bar" role="toolbar" aria-label={t("bkSel", { n: list.length })}>
+      <b>{t("bkSel", { n: list.length })}</b>
+      <select value="" aria-label={t("status")} onChange={e => e.target.value && set({ status: e.target.value })}><option value="">{t("status")}…</option>{STATUSES.map(s => <option key={s} value={s}>{t("s_" + s)}</option>)}</select>
+      <select value="" aria-label={t("priority")} onChange={e => e.target.value !== "" && set({ priority: Number(e.target.value) })}><option value="">{t("priority")}…</option>{[3, 2, 1, 0].map(p => <option key={p} value={p}>{t("p" + p)}</option>)}</select>
+      <select value="" aria-label={t("bkDue")} onChange={e => e.target.value && applyBulk(list, data, actions, x => ({ due: dueFor(e.target.value, x.due, today) }))}>
+        <option value="">📅 {t("bkDue")}…</option>
+        {DUE_KINDS.map(k => <option key={k} value={k}>{t("bkd_" + k)}</option>)}
+      </select>
+      <label className="bk-due" title={t("bkDate")}><input type="date" aria-label={t("bkDate")} onChange={e => e.target.value && set({ due: e.target.value })} /></label>
+      <select value="" aria-label={t("project")} onChange={e => e.target.value && set({ projectId: e.target.value === "-" ? "" : e.target.value })}><option value="">{t("project")}…</option><option value="-">{t("noProject")}</option>{data.projects.filter(p => p.status !== "done").map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+      <input className="bk-tag" list="bk-tags" value={tag} placeholder={"＋ " + t("bkTagAdd")} aria-label={t("bkTagAdd")} onChange={e => setTag(e.target.value)} onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag())} />
+      <datalist id="bk-tags">{vocab.map(v => <option key={v.tag} value={v.tag} />)}</datalist>
+      {have.length > 0 && <select value="" aria-label={t("bkTagDel")} onChange={e => e.target.value && applyBulk(list, data, actions, tagPatch("del", e.target.value))}><option value="">− {t("bkTagDel")}…</option>{have.map(g => <option key={g} value={g}>#{g}</option>)}</select>}
+      <button className="ghost" onClick={() => set({ myDay: today })}>☀ {t("myDay")}</button>
+      <button className="ghost danger" title={t("delete")} onClick={async () => { if (await ask(t("bkDelQ", { n: list.length }))) { await api.remove("tasks", list.map(x => x.id)); clearSel(); await actions.refresh(); } }}>🗑</button>
       <span className="sp" />
-      <button className="ghost" onClick={() => selSet(new Set(data.tasks.filter(x => x.status !== "done").map(x => x.id)))}>{t("bkAll")}</button>
-      <button className="ghost" onClick={() => selSet(new Set())}>✕</button>
+      <button className="ghost" onClick={() => setSel(new Set(getOrder().filter(id => data.tasks.some(x => x.id === id && x.status !== "done"))))}>{t("bkAll")}</button>
+      <button className="ghost" title={t("bkClear")} aria-label={t("bkClear")} onClick={clearSel}>✕</button>
     </div>
   );
 }
@@ -185,11 +208,16 @@ export function Kanban({ tasks, data, actions, projectId, showProject }) {
   }, [tasks]);
   // the task panel steps through the tasks in the order of this board
   useEffect(() => { setInspectorOrder(STATUSES.flatMap(s => cols[s].map(x => x.id))); }, [cols]);
+  // the selection knows the cards of this board (Shift+click range, "select all", and no selected task hides behind a filter)
+  useEffect(() => { setSelOrder(STATUSES.flatMap(s => cols[s].map(x => x.id))); }, [cols]);
   const drop = async (status, e) => {
     e.preventDefault();
     setOver("");
     const id = e.dataTransfer.getData("text/task");
     const task = byId(data.tasks).get(id);
+    // a picked card dragged = all picked cards move with it
+    const picked = getSel();
+    if (task && picked.has(id) && picked.size > 1) return applyBulk(data.tasks.filter(x => picked.has(x.id)), data, actions, () => ({ status, order: Date.now() }));
     if (task && task.status !== status) await undoable(task.title, () => actions.saveTask({ ...task, status, order: Date.now() }), { ctx: actions, msg: "✓ " + t("s_" + status) + ": " + task.title });
   };
   return (
@@ -207,9 +235,13 @@ export function Kanban({ tasks, data, actions, projectId, showProject }) {
 // a column shows its first 40 cards (the Done column grows for years); "Show more" adds the next ones
 function KanbanCol({ s, all, reset, over, setOver, drop, adding, setAdding, data, actions, projectId, showProject }) {
   const [list, more] = useLimit(all, 40, reset);
+  const picked = useSel();
   return (
     <section className={"col col-" + s + (over === s ? " over" : "")} onDragOver={e => (e.preventDefault(), setOver(s))} onDragLeave={() => setOver("")} onDrop={e => drop(s, e)}>
-      <header><span className={"dot s-" + s} />{t("s_" + s)}<em>{all.length}</em></header>
+      <header>
+        <span className={"dot s-" + s} />{t("s_" + s)}<em>{all.length}</em>
+        {all.length > 0 && <input type="checkbox" className="col-pick" title={t("bkColumn")} aria-label={t("bkColumn")} checked={all.every(x => picked.has(x.id))} onChange={() => toggleMany(all.map(x => x.id))} />}
+      </header>
       <div className="col-list">
         {list.map(task => <TaskCard key={task.id} task={task} data={data} actions={actions} showProject={showProject} />)}
         {more}
