@@ -141,6 +141,8 @@ try { Object.assign(db.settings, JSON.parse(sessionStorage.getItem("pm-mock-sett
 let seq = 10;
 const blobs = {};
 const col = c => (db[c] ||= []);
+// test hook: extra records for a screenshot / test session, e.g. sessionStorage['pm-mock-extra'] = JSON.stringify({ tasks: [{ id: 'x', title: '…' }] })
+try { for (const [c, l] of Object.entries(JSON.parse(sessionStorage.getItem("pm-mock-extra") || "{}"))) col(c).push(...l); } catch { /* ignore */ }
 const upsert = (c, item) => {
   const arr = col(c);
   if (!item.id) item = { ...item, id: c[0] + ++seq, created: Date.now() };
@@ -426,7 +428,7 @@ window.pm = {
     if (cmd === "fs_read_text") { const x = MFS[a.path.toLowerCase()]; if (!x?.text) throw "binary"; return { text: x.text, truncated: false, size: x.text.length }; }
     if (cmd === "file_stats" && a.paths.length === 1 && MFS[a.paths[0].toLowerCase()]) { const x = MFS[a.paths[0].toLowerCase()]; return [{ path: x.path, exists: true, dir: x.dir, size: x.size, modified: x.modified }]; }
     if (cmd === "file_stats" && a.paths.length === 1) return [{ path: a.paths[0], exists: false }];
-    if (cmd === "file_stats") return a.paths.map((p, i) => ({ path: p, exists: i % 7 !== 6, size: 40000 + i * 91234, modified: now - i * D }));
+    if (cmd === "file_stats") return a.paths.map((p, i) => ({ path: p, exists: i % 7 !== 6, dir: !/\.[A-Za-z0-9]{2,5}$/.test(p), size: 40000 + i * 91234, modified: now - i * D }));
     if (cmd === "script_lib_list") return { library: "C:\\Users\\me\\Documents\\Project Manager Data\\scripts\\library", scripts: [
       ...Object.entries(mockLib).map(([file, content]) => ({ file, content, source: "library", path: "C:\\lib\\" + file, modified: now })),
     ] };
@@ -438,6 +440,7 @@ window.pm = {
       .map(r => ({ path: "C:\\PF_export\\data\\" + r, rel: r, name: r.split("\\").pop(), ext: "png", size: 1e5, modified: now })) };
     if (cmd === "scan_folder" && /\.inputs$/.test(a.path)) return { truncated: false, files: [["", "SCL data PoC min max.pdf"], ["", "SLD_rev_C_signed.pdf"], ["Grid", "G99 Form A2-1 DNO response.pdf"], ["Grid", "Harmonic background DNO.csv"], ["", "Cable schedule MV rev2.xlsx"], ["Models", "PPC_model_v3.zip"], ["", "Transformer datasheet.pdf"], ["", "notes.txt"]]
       .map(([d, n]) => ({ path: a.path + "\\" + (d ? d + "\\" : "") + n, rel: (d ? d + "\\" : "") + n, name: n, ext: n.split(".").pop(), size: 2e5, modified: now })) };
+    if (cmd === "scan_folder" && /Hill Wind Farm$/.test(a.path)) return { truncated: false, files: [{ path: a.path + "\\Archive\\Test report.pdf", name: "Test report.pdf", ext: "pdf", size: 2e5, modified: now }, { path: a.path + "\\Inputs\\other.pdf", name: "other.pdf", ext: "pdf", size: 1e5, modified: now }] };
     if (cmd === "scan_folder") return { truncated: false, files: ["IEC 61000-3-6 Ed2.0 2008.pdf", "IEC 61000-3-6 Ed. 3.0 2024 draft.pdf", "IEC_TR_61000-3-7_2008.pdf", "BS EN 50549-1-2019.pdf",
       "EN 50549-1 2019+A1 2023.pdf", "IEEE Std 519-2022.pdf", "G99 Issue 1 Amendment 9.pdf", "C10_11_ed2.2_EN.pdf", "Grid Code CC Issue 6 Rev 18.pdf", "Grid Code CC Issue 6 Rev 12.pdf"]
       .map(n => ({ path: "C:\\Normy\\" + n, name: n, size: 1e6, modified: now })) };
