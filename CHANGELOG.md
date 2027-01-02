@@ -3,6 +3,11 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
+## Unreleased
+- **🧭 First-launch guide** (module `welcome`, no Rust). On the very first start a short guide replaces the plain welcome cards: **1 data folder** (shows where the data lives and whether it is synchronised; choosing another folder only switches to it – nothing is copied or overwritten, data from another PC opens at once),
+  **2 look** (language, light / dark, colour theme, layout – every change is live and saved), **3 first project** (name, client, first task + due date, or pick a study template), **4 done** (Ctrl+K, `?`, Settings, the old short tour). Every step can be skipped.
+  Again any time: Ctrl+K → *Initial setup*. New generic manifest key `firstRun` (core/registry.js) – the guide of a module replaces the first-start tour; without the module the old tour is shown. Tests: `tests/welcome.test.js`.
+
 ## 1.7.0 – 2027-01-01
 - **New script editor look** (block builder, no data or feature changes): each block in the colour of its category (solid icon tile, tinted header, coloured rail, category name above the title), description moved under the
   title, a calmer status bar, undo/redo grouped. The panel on the right is tall and sticky: **▶ Run here / ⏭ Step by step / ⏹ Stop** always on top, the result (log, plots, summary) right below, inputs fold away after a run

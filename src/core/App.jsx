@@ -282,8 +282,8 @@ export default function App({ initialRoute }) {
     // a failed start (e.g. a module asking for an invalid collection name) shows the error instead of the loading cat
     refresh().then(d => {
       if (d?.settings?.uiScale) window.pm.setZoom?.(d.settings.uiScale);
-      // first start: short welcome tour (once)
-      if (d && !d.settings.toured) { setHelp("tour"); window.pm.saveSettings({ toured: true }); }
+      // first start (once): the guide of a module (manifest key `firstRun`), else the short welcome tour
+      if (d && !d.settings.toured) { if (registry.firstRun && registry.overlays[registry.firstRun]) actions.open(registry.firstRun, {}); else setHelp("tour"); window.pm.saveSettings({ toured: true }); }
     }).catch(e => { setBootErr(String(e?.message || e)); window.pm.uiReady?.(); });
     // the data folder may change from outside (OneDrive from another PC, a restored backup): check when the window
     // comes back and once a minute while it is visible – a cheap file-date check in Rust, a reload only when needed

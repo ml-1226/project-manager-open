@@ -1,0 +1,13 @@
+{
+  "id": "welcome",
+  "version": "1.0.0",
+  "sdk": 1,
+  "title": {
+    "sk": "Sprievodca prvým spustením",
+    "en": "First-launch guide"
+  },
+  "desc": {
+    "sk": "Pri prvom spustení krok za krokom: priečinok dát, vzhľad a prvý projekt. Znova cez Ctrl+K → Úvodné nastavenie.",
+    "en": "On the first launch step by step: data folder, look and the first project. Again via Ctrl+K → Initial setup."
+  }
+}
