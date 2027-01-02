@@ -57,7 +57,8 @@ export default sdk => {
         for (const r of p.rm) await api.remove(r.col, r.ids);
         await actions.refresh();
         if (p.rm.length) await new Promise(r => setTimeout(r, 700));   // the Trash module shows its own toast 600 ms after a delete – ours (it undoes the whole fix) must come last
-        actions.toast("✓ " + msg, { label: "↶ " + t("dkUndo"), fn: async () => { for (const b of p.back) await api.upsert(b.col, b.items); await actions.refresh(); } });
+        // Undo by button and by Ctrl+Z are the same entry and put back the whole fix (relinks and removed rows), not only the trash batch
+        sdk.undo.undoToast(actions, "✓ " + msg, "↶ " + t("dkUndo"), msg, async () => { for (const b of p.back) await api.upsert(b.col, b.items); return true; });
       } catch (e) { actions.toast("⚠ " + String(e?.message || e)); }
     };
     const ignore = f => saveIgnore([...ignored, f.key]).then(() => actions.refresh());
