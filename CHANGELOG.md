@@ -3,7 +3,7 @@
 Versions are tagged `vX.Y.Z`; each one is a GitHub Release with the installer, `Project Manager.exe`, `Project-Manager-x86_64.AppImage` and their `.sha256`.
 The app checks the latest Release (Settings → Updates).
 
-## Unreleased
+## 1.8.0 – 2027-01-02
 - **Simpler menu and settings** (tuning, no new features). The menu has 7 items: **Contacts** moved into **Projects** (tabs), **Documents** (Files, Register, Library) joined **Notes** as **Notes & documents**.
   Rarely used tabs (Workload, Project map, Trackers, Invoice basis, Register, Library) hide behind a **⋯** button next to the tabs (the open one stays visible; `nav.rare` in a module manifest).
   Settings: 13 → 7 categories (Application, Appearance, Files and data, Mail and calendar, AI, Exports and colours, Modules and scripts); panels sorted sensibly inside a category;
