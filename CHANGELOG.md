@@ -17,6 +17,9 @@ The app checks the latest Release (Settings → Updates).
 - **Ready-to-run example scripts** (Scripts → block builder, blank page): four examples with made-up data (only the results folder to pick) – voltage dip (minimum, limit check, chart), daily PV and load profile (new column from a
   formula, max / min, chart, CSV), bus voltages out of band (filter, sort, CSV; shaped like a PowerFactory result) and a Word report. Press ▶, then change a value and run again. New block **Example data**
   (Files) supplies the data; swap it for Read CSV / Read Excel to use your own. No version bump.
+- **🧭 First-launch guide** (module `welcome`, no Rust). On the very first start a short guide replaces the plain welcome cards: **1 data folder** (shows where the data lives and whether it is synchronised; choosing another folder only switches to it – nothing is copied or overwritten, data from another PC opens at once),
+  **2 look** (language, light / dark, colour theme, layout – every change is live and saved), **3 first project** (name, client, first task + due date, or pick a study template), **4 done** (Ctrl+K, `?`, Settings, the old short tour). Every step can be skipped.
+  Again any time: Ctrl+K → *Initial setup*. New generic manifest key `firstRun` (core/registry.js) – the guide of a module replaces the first-start tour; without the module the old tour is shown. Tests: `tests/welcome.test.js`.
 
 ## 1.7.0 – 2027-01-01
 - **New script editor look** (block builder, no data or feature changes): each block in the colour of its category (solid icon tile, tinted header, coloured rail, category name above the title), description moved under the
