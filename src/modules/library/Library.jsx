@@ -24,6 +24,7 @@ import { PdfAsk } from "./PdfAsk.jsx";
 import { ExplainRef } from "./ExplainRef.jsx";
 import { FolderSort, AiFolderBtn } from "./FolderSort.jsx";
 import { ProjectMark } from "../../core/ProjectMark.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 export const STD_ST = ["current", "superseded", "draft"];
 const EXTS = ["pdf", "doc", "docx", "xls", "xlsx", "xlsm", "ppt", "pptx", "zip", "txt", "htm", "html", "epub", "rtf"];
@@ -67,11 +68,7 @@ function StdEditor({ std, data, actions, close }) {
     await actions.refresh();
     actions.toast("✓ " + t("lbMoved"));
   };
-  useEffect(() => {
-    const k = e => e.key === "Escape" && close();
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
-  }, [close]);
+  useEsc(close);
   const others = all.filter(s => s.id !== v.id).sort((a, b) => coll(NUM).compare(a.code || "~", b.code || "~"));
   return (
     <div className="overlay" onMouseDown={() => save(v)}>
@@ -374,7 +371,7 @@ export default function Library({ data, actions, route }) {
   const filters = (
     <>
     <div className="lib-filters">
-      <input className="lib-q" value={q} placeholder={t("search")} onChange={e => setQ(e.target.value)} />
+      <input data-search className="lib-q" value={q} placeholder={t("search")} onChange={e => setQ(e.target.value)} />
       <select value={st} onChange={e => setSt(e.target.value)}>
         <option value="">{t("status")}: {t("all").toLowerCase()}</option>
         {STD_ST.map(x => <option key={x} value={x}>{t("lb_" + x)}</option>)}

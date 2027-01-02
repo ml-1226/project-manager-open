@@ -1,5 +1,6 @@
 // Small dropdown menu: <Menu label="＋ Nový" items={[{ label, onClick, hint, danger, disabled }, { sep: true }, { head: "…" }]} />
 import React, { useEffect, useRef, useState } from "react";
+import { useEsc } from "./useEsc.js";
 
 export default function Menu({ label, title, items, className = "", align = "left" }) {
   const [open, setOpen] = useState(false);
@@ -7,11 +8,10 @@ export default function Menu({ label, title, items, className = "", align = "lef
   useEffect(() => {
     if (!open) return;
     const down = e => ref.current && !ref.current.contains(e.target) && setOpen(false);
-    const key = e => e.key === "Escape" && setOpen(false);
     addEventListener("mousedown", down);
-    addEventListener("keydown", key);
-    return () => { removeEventListener("mousedown", down); removeEventListener("keydown", key); };
+    return () => removeEventListener("mousedown", down);
   }, [open]);
+  useEsc(() => setOpen(false), open);
   const list = (typeof items === "function" ? items() : items).filter(Boolean);
   return (
     <div className={"menu-wrap " + (open ? "open " : "")} ref={ref}>

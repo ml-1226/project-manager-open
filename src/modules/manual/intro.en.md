@@ -39,19 +39,33 @@ Remove: **right-click** the tool in the menu (with **Undo**). Hidden tools are s
 
 ### Keyboard shortcuts
 
-The **?** key shows all shortcuts. The most important ones:
+The **?** key (or **F1**, or **Ctrl+/** – these also work while you type in a field) shows **all shortcuts in one place**, grouped by page and tool; type part of a name or a key in the box at the top to narrow the list. The list is built from the modules that are switched on, so it never shows a shortcut that does not work.
+
+The rules that keep shortcuts the same across the whole app:
+
+- `Ctrl+letter` = the basics of the app (search, menu, new task, settings).
+- `Ctrl+Shift+letter` = a tool or module (timer, calculator, Inbox, Focus, dictation, AI assistant …).
+- `Alt+←` / `Alt+→` = previous / next period or step in a history (month, week, folders); `Alt+↑` / `Alt+↓` = previous / next item (task in the panel, parent folder).
+- `Esc` always closes **only the top window** – with a help or picker window open above a dialog, the first Esc closes just that one.
+- `Ctrl+Enter` confirms the open dialog (its main button), also from a multi-line field.
+
+The most important ones:
 
 | Shortcut | Action |
 |---|---|
 | `Ctrl+K` | search and commands |
 | `Ctrl+N` | quick task |
+| `Ctrl+F` | jump to the search box of the page |
+| `Ctrl+,` | Settings |
+| `?` / `F1` / `Ctrl+/` | all shortcuts |
 | `Ctrl+Shift+I` | Inbox – quick capture (anywhere in Windows `Ctrl+Alt+I`) |
 | `Ctrl+Shift+T` | start / stop the timer |
 | `Ctrl+Shift+L` | sticky notes (anywhere `Ctrl+Alt+L`) |
 | `Ctrl+B` | collapse / expand the left panel |
 | `Ctrl+Shift+D` | density: compact / normal / airy |
 | `Ctrl+1 … 9` | switch to a menu item |
-| `Esc` | close a window / menu |
+| `Esc` | close the top window / menu |
+| `Ctrl+Enter` | confirm a dialog |
 
 ### Box layout – List / Grid
 

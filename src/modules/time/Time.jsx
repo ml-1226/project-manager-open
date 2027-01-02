@@ -8,6 +8,7 @@ import { usePref, Empty } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
 import { exportSheets } from "../../core/exporter.jsx";
 import { ProjectMark } from "../../core/ProjectMark.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 export const CR_ST = ["none", "reported", "approved", "rejected"];
 export const parseHours = v => {
@@ -82,7 +83,7 @@ export function TimerButton({ data, actions }) {
 export function TimeEdit({ entry, data, actions, close }) {
   const [f, setF] = useState({ date: todayIso(), hours: "", kind: "scope", crState: "none", billable: true, ...entry, hours: entry?.hours != null ? String(entry.hours).replace(".", loc() === "sk-SK" ? "," : ".") : "" });
   const set = (k, v) => setF(x => ({ ...x, [k]: v }));
-  useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+  useEsc(close);
   const tasks = (data.tasks || []).filter(x => x.projectId === f.projectId && (x.status !== "done" || x.id === f.taskId));
   const save = async () => {
     const hours = parseHours(f.hours);

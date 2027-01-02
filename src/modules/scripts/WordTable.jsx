@@ -7,6 +7,7 @@ import { usePref } from "../../core/ui.jsx";
 import { parseDelimited, flattenJson, TABLE_EXT } from "./compare.js";
 import { readXlsx } from "./xlsxread.js";
 import { buildTable, planColumns, toHtml, toText } from "./wordtable.js";
+import { useEsc } from "../../core/useEsc.js";
 import "./wordtable.css";
 
 const MAX_TEXT = 8 * 1024 * 1024;
@@ -58,7 +59,7 @@ export default function WordTable({ script, run, actions, close }) {
   const [cfgAll, setCfgAll] = usePref("wt-cfg", {});
   const [opts, setOpts] = usePref("wt-opts", { comma: getLang() !== "en", group: false, unitRow: false, align: "right", lines: "grid" });
   const [caption, setCaption] = useState("");
-  useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+  useEsc(close);
   useEffect(() => { let off = false; loadTables(run.snap?.files || []).then(r => !off && setItems(r)); return () => { off = true; }; }, [run]);
 
   const it = items?.[sel];

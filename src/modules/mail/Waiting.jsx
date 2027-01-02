@@ -4,15 +4,12 @@ import React, { useEffect, useState } from "react";
 import { t } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
 import { todayIso } from "../../core/util.js";
+import { useEsc } from "../../core/useEsc.js";
 
 export function WaitingEdit({ item, projectId, data, actions, close }) {
   const [v, setV] = useState({ subject: "", who: "", sent: todayIso(), remind: "", note: "", projectId: projectId || "", ...(item || {}) });
   const set = o => setV(x => ({ ...x, ...o }));
-  useEffect(() => {
-    const k = e => e.key === "Escape" && close();
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
-  }, [close]);
+  useEsc(close);
   const save = async () => {
     if (!v.subject.trim()) return;
     await api.save("waiting", { ...v, subject: v.subject.trim() });

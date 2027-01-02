@@ -20,6 +20,7 @@ import ChangeAi from "./ChangeAi.jsx";
 import { useLessons, LessonCoach, LessonList, lessonMenu } from "./Lessons.jsx";
 import { flowSvg } from "./flow.js";
 import { listShared, publishBlock, unpublishBlock } from "./shared.js";
+import { useEsc } from "../../core/useEsc.js";
 import {
   BUILTIN, CATS, KINDS, ASKABLE, PARAM_TYPES, RECIPES, EXAMPLES, catOf, L, ident, defsMap, customToDef, emptyProgram, newBlock, insertBlock, removeBlock, moveBlock, updateBlock, cloneBlock, findBlock,
   locate, scopeAt, scopeEnd, renameVar, generate, readProgram, isBlockScript, summaryOf, previewCode, parsePreview, cmpJs, blockColumns, isExcelPath, PREVIEW_ROWS,
@@ -756,7 +757,7 @@ function DataPreview({ pv, sample, setSample, hl, target, onFill }) {
 function Picker({ custom, lang, onPick, onClose, onNew, onEdit, onDelete }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("common");
-  useEffect(() => { const k = e => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [onClose]);
+  useEsc(onClose);
   const all = [...BUILTIN, ...custom.map(customToDef)];
   const shown = all.filter(d => (q ? true : cat === "common" ? COMMON.includes(d.id) : !cat || d.cat === cat) && (!q || (L(d.name, lang) + " " + L(d.desc, lang)).toLowerCase().includes(q.toLowerCase())));
   const cats = CATS.filter(x => all.some(d => d.cat === x.id));
@@ -808,7 +809,7 @@ function BlockEditor({ init, lang, onSave, onClose, onDelete }) {
     params: (init.params || []).map(p => ({ k: p.k, label: L(p.label, lang), type: p.type, def: p.def ?? "", kind: Array.isArray(p.kind) ? p.kind[0] || "any" : p.kind || "any", optsText: optsText(p.opts), ask: !!p.ask })),
   }));
   const codeRef = useRef(null);
-  useEffect(() => { const k = e => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [onClose]);
+  useEsc(onClose);
   const set = o => setD(x => ({ ...x, ...o }));
   const setP = (i, o) => setD(x => ({ ...x, params: x.params.map((p, j) => (j === i ? { ...p, ...o } : p)) }));
   const addParam = () => setD(x => { let n = x.params.length + 1; while (x.params.some(p => p.k === "p" + n)) n++; return { ...x, params: [...x.params, blankParam(n)] }; });

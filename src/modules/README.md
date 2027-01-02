@@ -53,7 +53,8 @@ export default {
   settings: [{ order, view }],        // panel v Nastaveniach
   overlays: { name: Comp },           // okná; otvoria sa cez actions.open("name", props)
   actions: ctx => ({ ... }),          // nové akcie pre ostatné moduly (napr. editTask)
-  keys: [{ key: "n", ctrl: true, run: actions => … }],
+  keys: [{ key: "t", ctrl: true, shift: true, label: "i18nKey", run: actions => … }],  // nástroj = Ctrl+Shift+písmeno; label → zoznam skratiek (?)
+  hotkeys: [{ keys: "Alt+← / Alt+→", label: "i18nKey", group: "i18nKey" }],        // klávesy len na tvojej stránke (iba dokumentácia do prehľadu ?)
   events: { "quick-add": actions => … },   // udalosti z Rustu
   search: (data, q) => [{ key, icon, title, projectId, route }],
   searchAsync: async (data, q) => [...],

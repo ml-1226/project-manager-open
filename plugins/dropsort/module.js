@@ -5,7 +5,7 @@
 import { droppedFiles, destOptions, planFiles, ruleProject, destSpec, projectSpec, groupPlan, inputPatch, docPatch, newInput, parseEml, nameOf, extOf, filesOf } from "./logic.js";
 
 export default sdk => {
-  const { html, useState, useEffect, useMemo, useRef, api, t, services, registry, util, suggest } = sdk;
+  const { html, useState, useEffect, useMemo, useRef, api, t, services, registry, util, suggest, useEsc } = sdk;
   const rank = suggest.rankByWords;
   const lang = () => (sdk.getLang() === "en" ? "en" : "sk");
   const has = c => registry.collections.includes(c);
@@ -40,11 +40,8 @@ export default sdk => {
       if (planFor.current === pid) return;
       planFor.current = pid; touched.current = {}; setItems(buildPlan(pid));
     }, [pid]); // eslint-disable-line
-    useEffect(() => {
-      const k = e => e.key === "Escape" && close();
-      addEventListener("keydown", k);
-      return () => { removeEventListener("keydown", k); stop.current.v = true; };
-    }, [close]);
+    useEffect(() => () => { stop.current.v = true; }, []);
+    useEsc(close);
     useEffect(() => {
       let live = true;
       (async () => {

@@ -4,6 +4,7 @@
 // <DialogHost /> is mounted once by the app shell; windows without it fall back to the browser dialogs.
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { t } from "./i18n.js";
+import { useEsc } from "./useEsc.js";
 
 let cur = null, hosts = 0;
 const subs = new Set();
@@ -35,6 +36,7 @@ function Dialog({ d }) {
   useEffect(() => { const el = ref.current; if (el) { el.focus(); el.select?.(); } }, []);
   const ok = () => d.resolve(d.text ? val : true);
   const cancel = () => d.resolve(d.text ? null : false);
+  useEsc(cancel);
   return (
     <div className="overlay dlg-overlay" onMouseDown={cancel}>
       <div className={"modal dlg" + (d.items ? " dlg-list" : "")} role="dialog" onMouseDown={e => e.stopPropagation()}

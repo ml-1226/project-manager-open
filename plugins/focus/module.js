@@ -4,7 +4,7 @@
 import { newSession, remaining, worked, isPaused, pause, resume, extend, progress, isOver, clock, hoursFor, counts, minutesOf, dayStats, fmtMinutes, taskChoices, PRESETS } from "./logic.js";
 
 export default sdk => {
-  const { html, useState, useEffect, useRef, api, t, util } = sdk;
+  const { html, useState, useEffect, useRef, api, t, util, useEsc } = sdk;
   const DOC = "focus-session", COL = "focus";
   const lastMin = () => { try { return Number(localStorage.getItem("pm-focus-min")) || 25; } catch { return 25; } };
   const sessionOf = data => data.docs?.[DOC] || null;
@@ -25,7 +25,7 @@ export default sdk => {
     const [proj, setProj] = useState(open);
     const [min, setMin] = useState(lastMin());
     const ref = useRef(null);
-    useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+    useEsc(close);
     useEffect(() => { ref.current?.focus(); }, []);
     const name = id => (data.projects || []).find(p => p.id === id)?.name || "";
     const stats = dayStats(data[COL], today);

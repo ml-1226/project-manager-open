@@ -39,19 +39,33 @@ Odobrať: **pravý klik** na nástroj v menu (s možnosťou **Späť**). Skryté
 
 ### Klávesové skratky
 
-Klávesa **?** ukáže všetky skratky. Najdôležitejšie:
+Klávesa **?** (alebo **F1**, alebo **Ctrl+/** – aj keď práve píšeš do poľa) ukáže **všetky skratky na jednom mieste**, rozdelené podľa stránok a nástrojov; do poľa hore môžeš napísať časť názvu alebo klávesu a zoznam sa zúži. Zoznam sa skladá sám z toho, čo sú zapnuté moduly, takže nikdy neukazuje skratku, ktorá nefunguje.
+
+Pravidlá, podľa ktorých sú skratky v celej appke rovnaké:
+
+- `Ctrl+písmeno` = základ appky (hľadanie, menu, nová úloha, nastavenia).
+- `Ctrl+Shift+písmeno` = nástroj alebo modul (stopky, kalkulačka, Inbox, Fokus, diktovanie, AI asistent …).
+- `Alt+←` / `Alt+→` = predošlé / ďalšie obdobie alebo krok v histórii (mesiac, týždeň, priečinky); `Alt+↑` / `Alt+↓` = predošlá / ďalšia položka (úloha v paneli, nadradený priečinok).
+- `Esc` zatvára **vždy len vrchné okno** – keď je nad dialógom otvorená nápoveda alebo výber, prvý Esc zavrie len ju.
+- `Ctrl+Enter` potvrdí otvorený dialóg (hlavné tlačidlo) aj z viacriadkového poľa.
+
+Najdôležitejšie:
 
 | Skratka | Akcia |
 |---|---|
 | `Ctrl+K` | hľadať a príkazy |
 | `Ctrl+N` | rýchla úloha |
+| `Ctrl+F` | presunie kurzor do poľa hľadania na stránke |
+| `Ctrl+,` | Nastavenia |
+| `?` / `F1` / `Ctrl+/` | všetky skratky |
 | `Ctrl+Shift+I` | Inbox – rýchly zápis (globálne `Ctrl+Alt+I`) |
 | `Ctrl+Shift+T` | spustiť / zastaviť stopky |
 | `Ctrl+Shift+L` | lístky (globálne `Ctrl+Alt+L`) |
 | `Ctrl+B` | zbaliť / rozbaliť ľavý panel |
 | `Ctrl+Shift+D` | hustota: kompaktná / normálna / vzdušná |
 | `Ctrl+1 … 9` | prepnúť na položku menu |
-| `Esc` | zavrie okno / menu |
+| `Esc` | zavrie vrchné okno / menu |
+| `Ctrl+Enter` | potvrdí dialóg |
 
 ### Rozloženie boxov – Zoznam / Mriežka
 

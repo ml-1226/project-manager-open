@@ -14,6 +14,12 @@ const parentOf = p => String(p).replace(/[\\/]+$/, "").replace(/[\\/][^\\/]*$/, 
 
 export default {
   id: "files",
+  hotkeys: [
+    { keys: "↑ / ↓", label: "kbFmMove", group: "kbgFiles" }, { keys: "Enter", label: "kbFmOpen", group: "kbgFiles" },
+    { keys: "Backspace / Alt+↑", label: "kbFmUp", group: "kbgFiles" }, { keys: "Alt+← / Alt+→", label: "kbFmHist", group: "kbgFiles" },
+    { keys: "F2", label: "kbFmRename", group: "kbgFiles" }, { keys: "Delete", label: "kbFmDel", group: "kbgFiles" }, { keys: "F5", label: "kbFmReload", group: "kbgFiles" },
+    { keys: "Ctrl+A", label: "kbFmAll", group: "kbgFiles" }, { keys: "Ctrl+C / X / V", label: "kbFmCopy", group: "kbgFiles" },
+  ],
   // Settings → Modules
   pkg: "basic", title: { sk: "Súbory", en: "Files" }, desc: { sk: "Vlastný správca súborov a okná výberu", en: "Own file manager and file dialogs" },
   order: 47,

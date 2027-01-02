@@ -344,7 +344,7 @@ export function FileBrowser({ data, actions, start, select, at, places = false, 
           )}
           <div className="fm-tools">
             <div className="fm-filter">
-              <input value={q} placeholder={t("fmFilter")} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === "Escape" && setQ("")} />
+              <input data-search value={q} placeholder={t("fmFilter")} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === "Escape" && setQ("")} />
               <label className="check" title={t("fmSearchSub")}><input type="checkbox" checked={deep} onChange={e => setDeep(e.target.checked)} /> <span className="hide-sm">{t("fmSearchSub")}</span></label>
             </div>
             <button className="sm" onClick={newFolder} disabled={!path} title={t("fmNewFolder")}>＋ <span className="hide-sm">{t("fmNewFolder")}</span></button>

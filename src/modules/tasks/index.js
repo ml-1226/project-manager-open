@@ -80,6 +80,7 @@ export default {
     a.logTime && { id: "qa-hours", icon: "⏱", label: t("cmdQuickHours"), keys: "hours hodiny quick rýchlo zapísať log", run: () => a.quickAdd("hours") },
   ].filter(Boolean),
   keys: [{ key: "n", ctrl: true, label: "cmdNewTask", run: a => a.quickAdd() }],
+  hotkeys: [{ keys: "Alt+↑ / Alt+↓", label: "kbTaskNeighbour", group: "kbgTasks" }, { keys: "Ctrl+click", label: "kbTaskMulti", group: "kbgTasks" }],
   events: { "quick-add": a => a.quickAdd() },
   search: (d, q) => {
     const l = q.toLowerCase();

@@ -8,6 +8,7 @@ import { EventRow } from "./Events.jsx";
 import { MiniCal } from "./MiniCal.jsx";
 import { Cog, Pen, Empty } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 export const LEAVE_TYPES = ["vacation", "comp", "sick", "other"]; // only "vacation" counts against the allowance
 const counts = l => l.type === "vacation" && !l.noDeduct;
@@ -96,11 +97,7 @@ export function LeaveModal({ item, data, actions, close }) {
   const [v, setV] = useState({ from: todayIso(), to: todayIso(), type: "vacation", half: false, note: "", ...(item || {}) });
   const set = o => setV(x => ({ ...x, ...o }));
   const days = daysOf(v);
-  useEffect(() => {
-    const k = e => e.key === "Escape" && close();
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
-  }, [close]);
+  useEsc(close);
   const save = async () => {
     const to = v.half ? v.from : v.to < v.from ? v.from : v.to;
     await api.save("leave", { ...v, to, skip: (v.skip || []).filter(d => d >= v.from && d <= to) });
@@ -175,11 +172,7 @@ export function LeaveCfgModal({ year, data, actions, close }) {
   const [v, setV] = useState(null);
   const cur = v && v.y === y ? v : { y, allowance: base.allowance ?? 25, carry: base.carry ?? 0, usedBefore: base.usedBefore ?? 0 };
   const set = o => setV({ ...cur, ...o });
-  useEffect(() => {
-    const k = e => e.key === "Escape" && close();
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
-  }, [close]);
+  useEsc(close);
   const inApp = leaveYear({ ...data, docs: { ...data.docs, "leave-settings": { ...all, [y]: { ...cur, usedBefore: 0 } } } }, y).used;
   const total = Number(cur.allowance) + Number(cur.carry);
   const left = total - inApp - Number(cur.usedBefore);

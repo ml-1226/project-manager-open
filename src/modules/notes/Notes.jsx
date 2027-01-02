@@ -6,6 +6,7 @@ import { registry } from "../../core/registry.js";
 import Menu from "../../core/Menu.jsx";
 import { Pen, Empty } from "../../core/ui.jsx";
 import { ask, askText } from "../../core/dialog.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 const GifPicker = lazy(() => import("../media/Picker.jsx"));
 
@@ -168,7 +169,7 @@ export default function ProjectNotes({ data, actions, project, route }) {
 // own note templates: rename / delete (stored in the doc "note-templates")
 function NoteTplManager({ own, actions, close }) {
   const save = async list => { await api.writeDoc("note-templates", list); await actions.refresh(); };
-  useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+  useEsc(close);
   return (
     <div className="overlay" onMouseDown={close}>
       <div className="modal" onMouseDown={e => e.stopPropagation()}>

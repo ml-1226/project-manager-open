@@ -17,6 +17,7 @@ import { startScheduler } from "./scheduler.js";
 
 const mod = {
   id: "scripts",
+  hotkeys: [{ keys: "/", label: "kbBkAdd", group: "kbgScripts" }, { keys: "Ctrl+Z / Ctrl+Y", label: "kbBkUndo", group: "kbgScripts" }],
   // Settings → Modules
   pkg: "basic", title: { sk: "Skripty", en: "Scripts" }, desc: { sk: "Python skripty (PowerFactory aj vyhodnotenie)", en: "Python scripts (PowerFactory and post-processing)" },
   manual: [{ order: 35, id: "scripts", title: "Skripty", md: MANUAL }],

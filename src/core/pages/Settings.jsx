@@ -344,7 +344,7 @@ export default function Settings({ data, actions }) {
   return (
     <div className="page settings-page">
       <div className="page-head"><h1>{t("settings")}</h1><span className="sp" />
-        <input className="set-search" value={q} placeholder={t("setSearch")} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === "Escape" && setQ("")} />
+        <input data-search className="set-search" value={q} placeholder={t("setSearch")} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === "Escape" && setQ("")} />
         <BoxesBar id="settings" /></div>
       <div className="set-wrap">
         <nav className="set-cats">

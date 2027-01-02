@@ -1866,7 +1866,11 @@ button.pc-row:hover { background: color-mix(in srgb, var(--accent) 12%, transpar
 .tm-day.today { border-color: var(--accent); }
 .tm-dh { display: flex; align-items: center; gap: 10px; }
 /* shortcuts window + welcome tour */
-.kb-modal { width: min(760px, 96vw); }
+.kb-modal { width: min(820px, 96vw); align-content: start; }
+.kb-modal > .inline:first-child { position: sticky; top: -18px; z-index: 2; margin: -18px -18px 0; padding: 18px 18px 10px; background: var(--card); border-bottom: 1px solid var(--border); }
+.kb-q { width: min(240px, 40vw); }
+.kb-or { color: var(--muted); }
+.kb-tip { font-size: 12px; }
 .kb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px 22px; }
 .kb-group h3 { margin: 4px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .kb-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 13px; }

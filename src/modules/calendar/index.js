@@ -11,6 +11,7 @@ import { meniny, holidays, workDays, rangeDays } from "./days.js";
 
 export default {
   id: "calendar",
+  hotkeys: [{ keys: "Alt+← / Alt+→", label: "kbCalMonth", group: "kbgCal" }],
   // Settings → Modules
   pkg: "basic", title: { sk: "Kalendár a dovolenka", en: "Calendar and leave" }, desc: { sk: "Sviatky, meniny, udalosti, dovolenka", en: "Holidays, name days, events, leave" },
   manual: [{ order: 17, id: "calendar", title: "Kalendár a dovolenka", md: MANUAL }],

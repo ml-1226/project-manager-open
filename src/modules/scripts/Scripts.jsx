@@ -27,6 +27,7 @@ import ChartFromDir from "../quickchart/ChartButton.jsx";
 import BatchBox from "./Batch.jsx";
 import { trackRun } from "./history.js";
 import CheckPanel, { useScriptCheck } from "./Check.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 const Blocks = lazy(() => import("./Blocks.jsx"));
 const lang = () => (loc() === "sk-SK" ? "sk" : "en");
@@ -203,7 +204,7 @@ function ScriptsPage({ data, actions, route }) {
       {toolId && lib && !cur && <div className="empty">⚠ {t("scToolMissing")}</div>}
       <div className={"sc-grid" + (toolId ? " solo" : "")}>
         {!toolId && <aside className="sc-list">
-          <input value={q} placeholder={t("search")} onChange={e => setQ(e.target.value)} />
+          <input data-search value={q} placeholder={t("search")} onChange={e => setQ(e.target.value)} />
           {lib === null && <p className="muted">…</p>}
           {groups.map(([label, arr]) => (
             <div key={label} className="sc-grp">
@@ -581,7 +582,7 @@ export function Form({ params, v, setV }) {
 }
 
 function Help({ close }) {
-  useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+  useEsc(close);
   return (
     <div className="overlay" onMouseDown={close}>
       <div className="modal sc-help" onMouseDown={e => e.stopPropagation()}>
@@ -598,7 +599,7 @@ function Help({ close }) {
 function PropsDialog({ s, content, save, close }) {
   const m = parseScript(content, s.file).meta;
   const [v, setV] = useState({ name: m.name, icon: m.icon, desc: m.desc, needs: (m.needs || []).join(", ") });
-  useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+  useEsc(close);
   const set = o => setV(x => ({ ...x, ...o }));
   const ro = s.source === "builtin" && !s.override;
   return (

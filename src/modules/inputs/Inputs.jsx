@@ -336,7 +336,7 @@ export function InputsPane({ data, actions, project }) {
             <button key={s} className={(filter === s ? "on " : "") + "st-" + s} onClick={() => setFilter(s)}>{IN_ICON[s]} {t("in_" + s)} {stats.c[s]}</button>
           ))}
         </div>
-        <input className="in-q" value={q} placeholder={t("inFilter")} onChange={e => setQ(e.target.value)} />
+        <input data-search className="in-q" value={q} placeholder={t("inFilter")} onChange={e => setQ(e.target.value)} />
         <span className="sp" />
         <button className="primary" onClick={() => add()}>{t("inAdd")}</button>
         <div className="menu-wrap" onClick={e => e.stopPropagation()}>

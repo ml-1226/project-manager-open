@@ -16,6 +16,7 @@ import { tagsOf, vocabulary } from "../../core/tags.js";
 import { getSel, subSel, setSel, clearSel, setOrder as setSelOrder, getOrder, toggleSel, rangeSel, toggleMany, DUE_KINDS, dueFor, tagsIn, tagPatch, planBulk } from "./bulk.js";
 import { registry } from "../../core/registry.js";
 import { ProjectMark } from "../../core/ProjectMark.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 // description on the card: plain lines + "- [ ]" checklist items you can tick right on the card
 function TaskNotes({ task, actions }) {
@@ -151,7 +152,7 @@ export async function applyBulk(list, data, actions, patchOf) {
 export function BulkBar({ data, actions }) {
   const sel = useSel();
   const [tag, setTag] = useState("");
-  useEffect(() => { const k = e => e.key === "Escape" && clearSel(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
+  useEsc(() => clearSel(), sel.size > 0);
   useEffect(() => () => clearSel(), []);
   const list = useMemo(() => data.tasks.filter(x => sel.has(x.id)), [data.tasks, sel]);
   const have = useMemo(() => tagsIn(list), [list]);
@@ -374,11 +375,7 @@ export function TaskFields({ f, set, data, actions, panel }) {
 export function TaskModal({ task, data, actions, close }) {
   const [f, setF] = useState({ status: "todo", priority: 1, ...task });
   const set = (k, v) => setF(x => ({ ...x, [k]: v }));
-  useEffect(() => {
-    const k = e => e.key === "Escape" && close();
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
-  }, [close]);
+  useEsc(close);
   const save = async () => {
     if (!f.title?.trim()) return;
     await actions.saveTask({ ...f, title: f.title.trim(), order: f.order || Date.now() });

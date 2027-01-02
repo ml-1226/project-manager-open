@@ -9,6 +9,7 @@ import { Form } from "./Scripts.jsx";
 import { listScripts, valuesOf } from "./runner.js";
 import { bindOf } from "./bind.js";
 import { JOBS, STATE, runJob } from "./scheduler.js";
+import { useEsc } from "../../core/useEsc.js";
 import "./jobs.css";
 
 const WHEN = { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" };
@@ -26,7 +27,7 @@ export default function Jobs({ data, actions, close }) {
     setState((await api.readDoc(STATE).catch(() => null)) || {});
   };
   useEffect(() => { load(); listScripts().then(l => setScripts(l.filter(s => !/^pf$/.test(s.parsed.meta.runtime?.a || "")))).catch(() => {}); const h = setInterval(load, 5000); return () => clearInterval(h); }, []); // eslint-disable-line
-  useEffect(() => { const k = e => e.key === "Escape" && !edit && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close, edit]);
+  useEsc(close, !edit);
   const save = async list => { setJobs(list); await api.writeDoc(JOBS, { jobs: list }); };
   const nameOf = id => scripts.find(s => s.id === id)?.parsed.meta.name || id || "—";
   const runNow = async j => { setBusy(b => ({ ...b, [j.id]: true })); await runJob(j, actions, data); setBusy(b => ({ ...b, [j.id]: false })); load(); };

@@ -6,6 +6,7 @@ import { api } from "../../core/api.js";
 import { todayIso } from "../../core/util.js";
 import { missingParts, suggestTemplate } from "./tpl.js";
 import { BUILTIN } from "./Templates.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 export function ApplyTemplate({ data, actions, close, projectId }) {
   const project = data.projects.find(p => p.id === projectId);
@@ -15,7 +16,7 @@ export function ApplyTemplate({ data, actions, close, projectId }) {
   const [start, setStart] = useState(todayIso());
   const [busy, setBusy] = useState(false);
   const [newDirs, setNewDirs] = useState(null); // folders of the template the project folder does not have yet (null = checking)
-  useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+  useEsc(close);
   const tp = all.find(x => x.id === sel) || all[0];
   const dirsKey = (project?.folderPath || "") + "|" + (tp?.folders || []).join("|");
   useEffect(() => {

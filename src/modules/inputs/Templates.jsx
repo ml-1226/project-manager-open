@@ -4,17 +4,14 @@ import { t } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
 import { toJson, toCsv, parseTemplates } from "./tplio.js";
 import { ask } from "../../core/dialog.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 export default function TemplateManager({ builtin, own, actions, close, startWith }) {
   const [list, setList] = useState(own);
   const [sel, setSel] = useState(startWith ?? (own.length ? 0 : -1));
   const [dirty, setDirty] = useState(false);
   const cur = list[sel];
-  useEffect(() => {
-    const k = e => e.key === "Escape" && close();
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
-  }, [close]);
+  useEsc(close);
   const upd = fn => {
     setList(l => l.map((x, i) => (i === sel ? fn(x) : x)));
     setDirty(true);
