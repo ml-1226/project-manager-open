@@ -40,9 +40,9 @@
       "exe": "llama-server.exe"
     },
     "linux": {
-      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13417/llama-b13417-bin-ubuntu-x64.tar.gz",
-      "sha256": "6d70475c163e68d613b29321ae50eb3879a4b7ba41cf7a375bcbacfdf6647e7f",
-      "size": 24677393,
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13417/llama-b13417-bin-ubuntu-vulkan-x64.tar.gz",
+      "sha256": "cbab647139794b22d1ed670fa391b76261aafb9392b0b0ea2db7d570858590f1",
+      "size": 29247258,
       "exe": "llama-server"
     }
   },

@@ -6,7 +6,7 @@
 // * Everything is stored in <local app data>/ai (not in the data folder: the model is ~1 GB and that folder may sync to OneDrive).
 // * The model is loaded on demand: llama-server starts on 127.0.0.1 (random port, random API key, no web UI) at the first
 //   question and is stopped again after a few idle minutes and when the app exits. No other network traffic.
-// * Windows runtime = the llama.cpp Vulkan build (one ZIP with the GPU backend AND the CPU backends). Setting "auto": the first
+// * Windows + Linux runtime = the llama.cpp Vulkan build (one ZIP with the GPU backend AND the CPU backends). Setting "auto": the first
 //   Vulkan GPU that `llama-server --list-devices` reports gets the whole model (-ngl all); no GPU, a failed start or a failed
 //   request = the same model on the CPU (the reason is remembered until the setting changes). Setting "cpu": never the GPU.
 // * The answers are untrusted text: the UI shows them as plain text, or validates them (blocks) before use.
