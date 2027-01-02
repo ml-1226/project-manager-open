@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Project Manager</title>
   <link rel="icon" href="./cat.svg">
+  <!-- fonts start loading with the page, not only after the CSS is parsed and the first text is laid out (saves a second layout of the whole page when the font swaps in) -->
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/fonts/pm-icons.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/fonts/inter-latin.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/fonts/inter-latin-ext.woff2">
 </head>
 <body>
   <div id="root"></div>

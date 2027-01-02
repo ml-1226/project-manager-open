@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { t, loc } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
-import { todayIso, isoDay, dtf, nf } from "../../core/util.js";
+import { todayIso, isoDay, dtf, nf, byId } from "../../core/util.js";
 import { usePref } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
 import { exportSheets } from "../../core/exporter.jsx";
@@ -139,8 +139,8 @@ export function TimeEdit({ entry, data, actions, close }) {
 
 // ------------------------------------------------------------------------------------------- rows
 function Row({ x, data, actions, showProject }) {
-  const p = data.projects.find(y => y.id === x.projectId);
-  const task = (data.tasks || []).find(y => y.id === x.taskId);
+  const p = byId(data.projects).get(x.projectId);
+  const task = x.taskId ? byId(data.tasks).get(x.taskId) : null;
   return (
     <div className={"tm-row" + (x.kind === "extra" ? " extra" : "")} onClick={() => actions.open("timeEdit", { entry: x })}>
       <span className="tm-d">{fd(x.date)}</span>
@@ -213,7 +213,7 @@ export default function TimePage({ data, actions }) {
       const cells = [{ r: 1, c: 1, v: `${name} · ${title}`, fmt: { bold: true, size: 14 } }, ...heads.map((h, i) => ({ r: 3, c: i + 1, v: h, fmt: H }))];
       rows.slice().reverse().forEach((x, i) => {
         const r = 4 + i;
-        cells.push({ r, c: 1, v: serial(x.date), fmt: dt }, { r, c: 2, v: pname(x.projectId), fmt: c }, { r, c: 3, v: (data.tasks || []).find(y => y.id === x.taskId)?.title || "", fmt: c },
+        cells.push({ r, c: 1, v: serial(x.date), fmt: dt }, { r, c: 2, v: pname(x.projectId), fmt: c }, { r, c: 3, v: byId(data.tasks).get(x.taskId)?.title || "", fmt: c },
           { r, c: 4, v: Number(x.hours) || 0, fmt: num }, { r, c: 5, v: x.note || "", fmt: c });
         if (extra) cells.push({ r, c: 6, v: x.cr || "", fmt: cc }, { r, c: 7, v: x.crBy || "", fmt: c }, { r, c: 8, v: t("hrSt_" + (x.crState || "none")), fmt: cc }, { r, c: 9, v: x.billable !== false ? "✓" : "", fmt: cc }, { r, c: 10, v: x.rate ? Number(String(x.rate).replace(",", ".")) || x.rate : "", fmt: num });
       });

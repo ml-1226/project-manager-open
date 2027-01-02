@@ -10,10 +10,22 @@ export const todayIso = () => isoDay(Date.now());
 // lists with hundreds of rows spent 100+ ms on it. `dtf` / `nf` / `rtf` keep one per locale + options. With the same
 // explicit fields as an options object of toLocale*String the result is identical.
 const fmtCache = new Map();
+// most callers pass a module-level constant: find it by object identity first (no JSON.stringify per call – it showed up
+// at the top of the start-up profile); an inline literal falls back to the string key
+const byObj = new WeakMap();
 const cached = (kind, l, opts, make) => {
-  const k = kind + "|" + l + "|" + (opts ? JSON.stringify(opts) : "");
+  const slot = kind + "|" + l;
+  const mine = opts && typeof opts === "object" ? byObj.get(opts) : null;
+  const hit = mine?.get(slot);
+  if (hit) return hit;
+  const k = slot + "|" + (opts ? JSON.stringify(opts) : "");
   let f = fmtCache.get(k);
   if (!f) fmtCache.set(k, (f = make()));
+  if (opts && typeof opts === "object") {
+    let m = mine;
+    if (!m) byObj.set(opts, (m = new Map()));
+    m.set(slot, f);
+  }
   return f;
 };
 /** cached Intl.DateTimeFormat of the UI language: dtf({ day: "numeric", month: "short" }).format(date) */
