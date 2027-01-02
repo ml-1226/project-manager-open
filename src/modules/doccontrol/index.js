@@ -11,7 +11,7 @@ export default {
   manual: [{ order: 20, id: "doccontrol", title: "Document control", md: MANUAL }],
   order: 45,
   collections: ["docctl", "submissions"],
-  nav: { hub: "docs", order: 71, icon: "register", label: "register", view: lazy(() => import("./Register.jsx")) },
+  nav: { hub: "notes", rare: true, order: 71, icon: "register", label: "register", view: lazy(() => import("./Register.jsx")) },
   i18n: {
     sk: { dcIdExt: "Externé označenie (klient)", dcIdExtPh: "podľa projektu, napr. UK-PLY-PSS-G99-REP-001", dcIdInt: "Interné označenie", dcIdIntPh: "napr. TR2026-12-01", dcSuggest: "Navrhnúť ďalšie (rok-mesiac-číslo)",
       dcTpl: "Formát revízie", dcTplHint: "{id} = externé označenie, {rev} = revízia; napr. {id}_REV-{rev} alebo {id} - v{rev}", dcSubmitted: "Odovzdané", dcLabel: "Označenie odovzdaného dokumentu", dcNote: "Poznámka",

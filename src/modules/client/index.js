@@ -18,7 +18,7 @@ export default {
       rfiTitle: "Questions to the client", rfiNew: "New question", rfiEdit: "Question", rfiQ: "What you ask / need…", rfiTo: "To", rfiAsked: "Asked", rfiOpen: "waiting for an answer", rfiAnswered: "answered", rfiAnswer: "Answer…",
       rfiMail: "Send by e-mail", rfiSubj: "question", rfiWait: "{n} d", rfiEmpty: "No open questions.", rfiDone: "Answered: {n}", rfiLateT: "Unanswered questions", rfiMorning: "questions unanswered ≥ {d} days: {n}" },
   },
-  nav: { order: 80, icon: "M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8", label: "contacts", view: ContactsPage },
+  nav: { hub: "projects", order: 80, icon: "M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8", label: "contacts", view: ContactsPage },
   overlays: { contactEdit: ContactEdit, rfiEdit: RfiEdit },
   overview: [{ order: 28, view: ProjectRfi }, { order: 29, view: ProjectContacts }],
   today: [{ order: 35, view: TodayRfi }],

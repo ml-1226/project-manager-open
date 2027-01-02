@@ -5,6 +5,7 @@ import { t, getLang } from "../../core/i18n.js";
 import { registry } from "../../core/registry.js";
 import { api } from "../../core/api.js";
 import { QUANTITIES, keyLabel, findCandidates, aiPicks, combinePicks, toFacts } from "./extract.js";
+import { useEsc } from "../../core/useEsc.js";
 
 const PdfView = lazy(() => import("../../core/PdfView.jsx"));
 const SRC = { rules: "exSrcRules", ai: "exSrcAi", both: "exSrcBoth" };
@@ -22,11 +23,7 @@ export function InputExtract({ path, inputId, data, actions, close }) {
   const [view, setView] = useState(null);                       // page shown under the list
   const name = path.split(/[\\/]/).pop();
 
-  useEffect(() => {
-    const f = e => e.key === "Escape" && close();
-    addEventListener("keydown", f);
-    return () => removeEventListener("keydown", f);
-  }, [close]);
+  useEsc(close);
 
   useEffect(() => {
     let live = true;

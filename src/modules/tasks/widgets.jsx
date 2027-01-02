@@ -1,9 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { t } from "../../core/i18n.js";
+import { Empty } from "../../core/ui.jsx";
 import { todayIso, isoDay, DAY } from "../../core/util.js";
 import { useLimit } from "../../core/more.jsx";
+import { undoable } from "../../core/undo.js";
+import { useBoxes, isArranged } from "../../core/Boxes.jsx";
 import { ProjectMark } from "../../core/ProjectMark.jsx";
-import { TaskCard, Kanban, TasksViewSwitch, FilterBar, PanelSwitch, useTaskFilter } from "./Tasks.jsx";
+import { setOrder as setSelOrder } from "./bulk.js";
+import { TaskCard, Kanban, BulkBar, TasksViewSwitch, FilterBar, PanelSwitch, useTaskFilter } from "./Tasks.jsx";
 
 // Today: "My day" – the tasks you picked for today (drag a task here, or ☀ in the task); suggestions below
 export function MyDay({ data, actions }) {
@@ -13,11 +17,14 @@ export function MyDay({ data, actions }) {
   const sugg = data.tasks.filter(x => x.status !== "done" && x.myDay !== today && ((x.due && x.due <= today) || x.status === "doing")).slice(0, 5);
   const done = mine.filter(x => x.status === "done").length;
   const set = (x, o) => actions.saveTask({ ...x, ...o });
+  // default layout: the tile shows up once a task is in it (☀ in a task, or "Accept the plan"); an arranged or unlocked layout keeps it always
+  const bx = useBoxes("today");
+  if (!mine.length && bx.locked && !isArranged(bx)) return null;
   const drop = e => {
     e.preventDefault();
     setOver(false);
     const x = data.tasks.find(y => y.id === e.dataTransfer.getData("text/task"));
-    if (x) set(x, { myDay: today });
+    if (x) undoable(x.title, () => set(x, { myDay: today }), { ctx: actions, msg: "☀ " + t("myDay") + ": " + x.title });
   };
   return (
     <section className={"panel myday" + (over ? " over" : "")} onDragOver={e => (e.preventDefault(), setOver(true))} onDragLeave={() => setOver(false)} onDrop={drop}>
@@ -31,7 +38,7 @@ export function MyDay({ data, actions }) {
               <input type="checkbox" checked={x.status === "done"} onChange={e => set(x, { status: e.target.checked ? "done" : "todo" })} />
               <span className="md-t" onClick={() => actions.editTask(x)}>{x.title}</span>
               {p && <span className="md-p" title={p.name}><ProjectMark p={p} /></span>}
-              <button className="ghost sm" title={t("myDayRemove")} onClick={() => set(x, { myDay: "" })}>✕</button>
+              <button className="ghost sm" title={t("myDayRemove")} onClick={() => undoable(x.title, () => set(x, { myDay: "" }), { ctx: actions, msg: "☀ " + t("myDayRemove") + ": " + x.title })}>✕</button>
             </div>
           );
         })}
@@ -73,19 +80,22 @@ export function TodayTasks({ data, actions }) {
   const [nowShown, nowMore] = useLimit(useMemo(() => [...now, ...doing], [now, doing]), 30);
   const [soonShown, soonMore] = useLimit(soonList, 30);
   const [laterShown, laterMore] = useLimit(later, 15);
+  const orderKey = [...nowShown, ...soonShown, ...laterShown].map(x => x.id).join(",");
+  useEffect(() => { setSelOrder(orderKey ? orderKey.split(",") : []); }, [orderKey]);
   return (
     <section className="panel">
+      <BulkBar data={data} actions={actions} />
       <h2>☑️ {t("myTasks")} <em>{now.length + doing.length}</em></h2>
       <div className="stack">
         {nowShown.map(x => <TaskCard key={x.id} task={x} data={data} actions={actions} showProject />)}
         {nowMore}
-        {!now.length && !doing.length && <div className="empty">{t("nothing")}</div>}
+        {!now.length && !doing.length && <Empty title={t("em_tasks_t")} hint={t("em_tasks_h")} actions={actions.quickAdd ? [{ label: "＋ " + t("em_newTask"), primary: true, onClick: () => actions.quickAdd() }] : []} />}
       </div>
       <h3>{t("upcoming")}</h3>
       <div className="stack">
         {soonShown.map(x => <TaskCard key={x.id} task={x} data={data} actions={actions} showProject />)}
         {soonMore}
-        {!soonList.length && <div className="empty">{t("nothing")}</div>}
+        {!soonList.length && <Empty title={t("em_soon_t")} hint={t("em_soon_h")} />}
       </div>
       {later.length > 0 && <>
         <h3>{t("tasksLater")} <em className="muted">{later.length}</em></h3>

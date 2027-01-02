@@ -25,9 +25,9 @@ const jpegOf = src => new Promise((ok, fail) => {
 });
 
 /** one sheet or all sheets of a workbook (each starts on a new page) */
-export async function toPdf(sheet, settings) {
+export async function toPdf(sheet, settings, { footer = "" } = {}) {
   const branded = brandSpec({ sheets: [sheet].flat() }, settings).sheets;
   const src = branded.find(s => s.images?.length)?.images[0].data;
   const [f, logo] = await Promise.all([loadFonts(), src ? jpegOf(src).catch(() => null) : null]);
-  return sheetPdf(branded, { ...f, logo });
+  return sheetPdf(branded, { ...f, logo, footer });
 }

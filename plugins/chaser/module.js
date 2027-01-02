@@ -5,7 +5,7 @@
 import { options, overdueInputs, groups, draft, introPrompt, parseIntro, chasePatch, chaseUndo, snoozePatch, DEFAULTS } from "./logic.js";
 
 export default sdk => {
-  const { html, useState, useEffect, useRef, api, t, util, services } = sdk;
+  const { html, useState, useEffect, useRef, api, t, util, services, useEsc } = sdk;
   const { todayIso, fmtDate } = util;
   const lang = () => (sdk.getLang() === "en" ? "en" : "sk");
   const todo = d => groups(overdueInputs(d, options(d.settings), todayIso()));
@@ -45,7 +45,7 @@ export default sdk => {
     const [to, setTo] = useState(m?.to.join("; ") || "");
     const [ai, setAi] = useState(null), [busy, setBusy] = useState(false), [err, setErr] = useState("");
     const edited = useRef(false);
-    useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+    useEsc(close);
     useEffect(() => {
       let live = true;
       Promise.resolve(services.aiReady ? services.aiReady() : false).then(v => live && setAi(!!v)).catch(() => live && setAi(false));
@@ -59,7 +59,7 @@ export default sdk => {
       setBusy(true); setErr("");
       try {
         const p = introPrompt(g, lang());
-        const intro = parseIntro(await services.aiAsk({ ...p, maxTokens: 200 }));
+        const intro = parseIntro(await services.aiAsk({ ...p, maxTokens: 200 }), { lang: lang(), source: draft(g, { lang: lang(), fmt, name }).body });
         if (!intro) throw new Error(t("chAiNone"));
         edited.current = false;
         setM(draft(g, { lang: lang(), fmt, name, intro }));

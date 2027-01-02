@@ -1,12 +1,15 @@
 ## Tasks
 
-- **Quick task** (`Ctrl+N` or the button in the left panel) – title, project, due date.
+- **Quick add** (`Ctrl+N`, the button in the left panel or the global shortcut from Settings, also outside the app) – one window for a **task, a note and hours**. Switch the kind with **Tab** (or `Alt+1/2/3`, or click on top); Enter saves, `Ctrl+Enter` saves and keeps the window open for the next entry. Also via Ctrl+K: “Quick note”, “Quick log hours”.
+  - **Task:** `Send G99 forms #bess !2 tomorrow` – title, `#project`, `!` priority, due date (tomorrow, friday, `@mon`, 15.1., `+3d`).
+  - **Note:** `DNO meeting: they want Q(U) curves by Friday #bess` – the text before the colon (or the first line) is the title, the rest the content; `Shift+Enter` = new line. The note lands in the project's Notes at once (the toast has “Open”).
+  - **Hours:** `1.5h #bess model review yesterday` – hours (`1.5`, `1:30`, `90min`), `#project`, day (today, yesterday, `-2d`, `3.1.`), the rest is the description; the **➕ Extra work** button logs extra work (add the CR number later in Hours). The Note / Hours cards show only while the Notes / Time tracking modules are on.
 - Page **Tasks** – kanban (To do / Doing / Waiting / Done) across all projects, project filter. Drag a card to another column.
 - A task can have a **checklist** (sub-items with progress), due date, estimate (h), reminder, note and a link to a Thunderbird mail (✉).
 - Tasks with a due date show on the **Timeline**, in the calendar and in the reminders (“tasks today”).
 
 ## My day
-On **Today** the panel **☀ My day** – drag in the tasks you want to do today (or ☀ in a task). Tick them off right there; suggestions (overdue, in progress) are below.
+On **Today** the panel **☀ My day** – drag in the tasks you want to do today (or ☀ in a task). Tick them off right there; suggestions (overdue, in progress) are below. In the default layout the panel appears once it holds at least one task (☀ in a task, or **Accept the plan** in Day plan); if you arrange Today yourself (Grid → unlock) it stays visible.
 
 ## Repeating tasks
 Field **Repeat** in a task (every day, working day, week, 2 weeks, month, quarter, year). When you mark the task done, the next one appears right away with the new due date.
@@ -18,7 +21,16 @@ Field **Repeat** in a task (every day, working day, week, 2 weeks, month, quarte
 **⛓ Follows** – the task starts after another one. When the earlier task's due date moves (also by dragging on the timeline), the following tasks move by the same number of days.
 
 ## Bulk edit
-**Ctrl+click** (or Shift+click) selects task cards – a bar appears: state, priority, due date, project, My day, delete. Esc clears the selection.
+A task card has a **checkbox** (it shows when you point at the card) that selects the task. **Shift+click** selects everything from the last selected card to this one, **Ctrl+click** adds / removes one, the checkbox in a column header selects the whole column. It works on the Tasks page, in a project's Tasks tab and on Today. A bar appears at the top:
+
+| What | How |
+|---|---|
+| Status, priority, project | pick from the list (project also “No project”) |
+| Due date | Today, Tomorrow, Next Monday, **Postpone by a day / week / month**, No due date, or an exact date |
+| Tag | type in **＋ tag** and press Enter; **− Remove tag** lists the tags of the selected tasks |
+| My day, delete | buttons |
+
+“Postpone” counts from the later of the task's due date and today (an overdue task moves from today, a task without a date too). Tasks that would not change are skipped and the bar tells you how many. You can also **drag a selected card to another column** – all selected cards move. **Ctrl+Z** takes back the whole bulk change at once (also the **Undo** button in the notice). A repeating task marked done creates the next one and tasks that follow it move. Esc or ✕ clears the selection; a task that leaves the view (filter, other project) leaves the selection.
 
 ## Links and timer
 In a task **🔗 Link** – standard, PDF bookmark, note, calculation, document, another task. The other side (e.g. the standard) shows “Linked from”. Buttons **▶ ⏱** (timer on the task), **＋ h** (log hours) and **🕘** (change history).

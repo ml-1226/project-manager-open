@@ -61,6 +61,6 @@ export default sdk => {
       sk: { invoice: "Podklad k faktúre", invPending: "Aj extra práca čakajúca na schválenie", invHelp: "Hodiny mesiaca po klientoch: práca v rozsahu × sadzba projektu, schválená extra práca × jej sadzba (alebo sadzba projektu). Sadzbu projektu zadáš v tabuľke.", invNone: "V tomto mesiaci nie sú fakturovateľné hodiny.", invRate: "Sadzba", invAmount: "Suma", invNoClient: "Bez klienta", invFile: "faktura" },
       en: { invoice: "Invoice basis", invPending: "Also extra work waiting for approval", invHelp: "Hours of the month per client: in-scope work × project rate, approved extra work × its rate (or the project rate). Enter the project rate in the table.", invNone: "No billable hours in this month.", invRate: "Rate", invAmount: "Amount", invNoClient: "No client", invFile: "invoice" },
     },
-    nav: { hub: "hours", order: 52, icon: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3", label: "invoice", view: Invoice },
+    nav: { hub: "hours", rare: true, order: 52, icon: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3", label: "invoice", view: Invoice },
   };
 };

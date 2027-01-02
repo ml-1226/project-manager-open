@@ -7,6 +7,7 @@ import { useRecord } from "../../core/useRecord.js";
 import { MediaImg } from "../media/Picker.jsx";
 import { ask } from "../../core/dialog.jsx";
 import { ProjectMark } from "../../core/ProjectMark.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 const GifPicker = lazy(() => import("../media/Picker.jsx"));
 
@@ -129,15 +130,11 @@ export function StickyWidget({ data, actions }) {
   });
   const moved = useRef(false);
   useEffect(() => {
-    const k = e => e.key === "Escape" && setOpen(false);
     const tg = () => setOpen(o => !o);
-    addEventListener("keydown", k);
     addEventListener("pm-sticky-toggle", tg);
-    return () => {
-      removeEventListener("keydown", k);
-      removeEventListener("pm-sticky-toggle", tg);
-    };
+    return () => removeEventListener("pm-sticky-toggle", tg);
   }, []);
+  useEsc(() => setOpen(false), open);
   const r = actions.route();
   const cur = r.view === "project" ? r.projectId : "*";
   const count = (data.stickies || []).filter(n => cur === "*" || n.projectId === cur).length;
@@ -167,7 +164,7 @@ export function StickyWidget({ data, actions }) {
   const right = pos.r < innerWidth / 2;
   return (
     <>
-      <button className={"sticky-cat" + (open ? " on" : "")} style={{ right: pos.r, bottom: pos.b }} title={t("stTitle") + " (Ctrl+Shift+L)"}
+      <button className={"sticky-cat" + (open ? " on" : "") + (pos.r === 22 && pos.b === 22 && !localStorage.getItem("pm-sticky-pos") ? " docked" : "")} style={{ right: pos.r, bottom: pos.b }} title={t("stTitle") + " (Ctrl+Shift+L)"}
         onPointerDown={drag} onClick={() => !moved.current && setOpen(o => !o)}>
         <img src="./cat.svg" alt="" draggable={false} />
         {count > 0 && <em>{count}</em>}

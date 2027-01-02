@@ -1,5 +1,6 @@
 // Project header: "Status report" – one Excel file with the state of the project (info, milestones, open tasks,
 // overdue items, calculations). Coloured by Settings → Exports (core/brand.js).
+import { errText } from "../../core/errors.js";
 import React from "react";
 import { t, loc } from "../../core/i18n.js";
 import { todayIso } from "../../core/util.js";
@@ -87,19 +88,20 @@ export function reportSpec(p, data) {
     put(r, 1, t("psCalcs"), SUB);
     for (const x of calcs) { r++; put(r, 1, x.name, c); put(r, 2, t(x.kind === "cable-geo" ? "cable" : x.kind), c); }
   }
-  return { sheets: [{ name: t("prReportSheet"), cols: [44, 30, 22, 14, 50], cells, freeze: [0, 0] }] };
+  return { sheets: [{ name: t("prReportSheet"), cols: [3, 44, 30, 22, 14, 50], cells, freeze: [0, 0] }] };
 }
 
 export function ReportButton({ data, actions, project }) {
-  const run = async () => {
+  const run = async (format = "") => {
     const name = `${project.name}_${t("prReportFile")}_${todayIso()}`.replace(/[\\/:*?"<>|]/g, "_");
     try {
-      const p = await exportSheets(name, reportSpec(project, data));
+      const p = await exportSheets(name, reportSpec(project, data), { format, title: `${project.name} · ${t("prReport")}` });
       if (p) actions.toast("✓ " + p, { label: t("open"), fn: () => window.pm.openPath(p) });
-    } catch (e) { actions.toast("⚠ " + e); }
+    } catch (e) { actions.toast("⚠ " + errText(e)); }
   };
   return <Menu className="ghost" label={<>📊 <span className="hide-sm">{t("prReport")}</span> ▾</>} align="right" items={() => [
-    { label: "📊 " + t("prReportX"), hint: "Excel", onClick: run },
+    { label: "📊 " + t("prReportX"), hint: "Excel", onClick: () => run() },
+    { label: "🖨 " + t("prPrint"), hint: t("prPrintHint"), onClick: () => run("pdf") },
     { label: "✉ " + t("smBtn"), hint: t("smHint"), onClick: () => sendStatusMail(project, data, actions) },
     ...registry.projectExports.map(x => ({ label: (x.icon || "•") + " " + t(x.label), hint: x.hint ? t(x.hint) : "", onClick: () => x.run(project, data, actions) })),
   ]} />;

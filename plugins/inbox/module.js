@@ -1,13 +1,14 @@
 // Inbox: capture anything in a second (global shortcut, also outside the app) – sort it later into a task, note,
 // question to the client or a finding. Today shows what is waiting.
 export default sdk => {
-  const { html, useState, useEffect, useRef, t, api, dialog } = sdk;
+  const { html, useState, useEffect, useRef, t, api, dialog, useEsc } = sdk;
   const DEF_KEY = "CommandOrControl+Alt+I";
 
   function Capture({ actions, close, data }) {
     const [v, setV] = useState("");
     const ref = useRef(null);
-    useEffect(() => { ref.current?.focus(); const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+    useEffect(() => { ref.current?.focus(); }, []);
+    useEsc(close);
     const r = actions.route();
     const save = async () => {
       if (!v.trim()) return close();
@@ -62,7 +63,7 @@ export default sdk => {
         const order = ["low", "medium", "high"];
         const conf = !kind ? "" : pr?.conf ? order[Math.min(order.indexOf(kc), order.indexOf(pr.conf))] : kc;
         setSg(m => ({ ...m, [x.id]: kind ? { kind, projectId: x.projectId || pr?.id || "", conf, src: pr?.src } : { none: true } }));
-      } catch (e) { actions.toast("⚠ " + (e?.message || e)); }
+      } catch (e) { actions.toast("⚠ " + sdk.errText(e)); }
       setBusy(0);
     };
     const accept = async x => {
@@ -98,7 +99,7 @@ export default sdk => {
     const [msg, setMsg] = useState("");
     useEffect(() => { window.pm.appOptions?.().then(o => setK(o.extraShortcuts?.inbox ?? DEF_KEY)); }, []);
     if (!window.pm.native) return null;
-    const save = async v => { try { await window.pm.setAppOptions({ extraShortcuts: { inbox: v } }); setMsg("✓"); } catch (e) { setMsg("⚠ " + e); } setTimeout(() => setMsg(""), 2500); };
+    const save = async v => { try { await window.pm.setAppOptions({ extraShortcuts: { inbox: v } }); setMsg("✓"); } catch (e) { setMsg("⚠ " + sdk.errText(e)); } setTimeout(() => setMsg(""), 2500); };
     return html`<section className="panel"><h2>📥 ${t("ibTitle")} ${msg && html`<small className="ok-msg">${msg}</small>`}</h2>
       <div className="inline"><input className="sc-input" value=${k} onChange=${e => setK(e.target.value)} onKeyDown=${e => e.key === "Enter" && save(k)} /><button onClick=${() => save(k)}>${t("save")}</button></div>
       <p className="muted">${t("ibKeyHelp")}</p></section>`;
@@ -129,7 +130,9 @@ export default sdk => {
 .ib-cap { width: min(520px, 94vw); } .ib-cap textarea { font-size: 15px; }
 .ib-list { display: flex; flex-direction: column; gap: 4px; }
 .ib-row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: flex-start; padding: 6px 8px; border-radius: 8px; background: var(--card-2); }
-.ib-main { flex: 1 1 180px; min-width: 0; } .ib-tx { white-space: pre-wrap; font-size: 13px; } .ib-sug { margin-top: 4px; font-size: 12px; }
-.ib-act { display: flex; gap: 3px; align-items: center; flex: none; } .ib-act select { max-width: 110px; font-size: 12px; }`,
+.ib-main { flex: 1 1 180px; min-width: 0; } .ib-tx { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; } .ib-sug { margin-top: 4px; font-size: 12px; }
+.ib-act { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; flex: 0 1 auto; max-width: 100%; } .ib-act select { max-width: 110px; min-width: 0; font-size: 12px; }
+/* the five icon buttons stay quiet until the row is hovered or focused (the project select stays visible) */
+.ib-act button { opacity: .38; transition: opacity .12s; } .ib-row:hover .ib-act button, .ib-row:focus-within .ib-act button { opacity: 1; }`,
   };
 };

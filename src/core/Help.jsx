@@ -2,24 +2,24 @@
 import React, { useEffect, useState } from "react";
 import { t } from "./i18n.js";
 import { registry } from "./registry.js";
+import { useEsc } from "./useEsc.js";
+import { overview, filterOverview } from "./keys.js";
 
-const kbd = s => s.split("+").map((k, i) => <React.Fragment key={i}>{i > 0 && "+"}<kbd>{k}</kbd></React.Fragment>);
-const useEsc = close => useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+// "Alt+← / Alt+→" → two groups of keys; "Ctrl+1 … 9" stays one (no "+" splitting of the words after the last key)
+const kbd = s => s.split(" / ").map((alt, j) => (
+  <React.Fragment key={j}>{j > 0 && <span className="kb-or"> / </span>}{alt.split("+").map((k, i) => <React.Fragment key={i}>{i > 0 && "+"}<kbd>{k.trim()}</kbd></React.Fragment>)}</React.Fragment>
+));
 
 export function Shortcuts({ close, onTour }) {
   useEsc(close);
   const [g, setG] = useState(null);
+  const [q, setQ] = useState("");
   useEffect(() => { window.pm.appOptions?.().then(setG).catch(() => {}); }, []);
-  const mod = registry.keys.filter(k => k.label).map(k => [[k.ctrl && "Ctrl", k.shift && "Shift", k.alt && "Alt", k.key.toUpperCase()].filter(Boolean).join("+"), t(k.label)]);
-  const groups = [
-    [t("kbApp"), [["Ctrl+K", t("kbSearch")], ["Ctrl+1 … 9", t("kbMenu")], ["Ctrl+B", t("kbRail")], ["Ctrl+Shift+D", t("kbDens")], ["?", t("kbHelp")], ["Esc", t("kbEsc")], ...mod]],
-    [t("kbPages"), [["Alt+← / Alt+→", t("kbCalMonth")], ["Enter", t("kbEnter")], ["Ctrl+V", t("kbPaste")]]],
-    ...(g ? [[t("kbGlobal"), [[g.shortcut || "—", t("kbGQuick")], [g.stickyShortcut || "—", t("kbGSticky")]]]] : []),
-  ];
+  const groups = filterOverview(overview(registry, g, t), q);
   return (
     <div className="overlay" onMouseDown={close}>
       <div className="modal kb-modal" onMouseDown={e => e.stopPropagation()}>
-        <div className="inline"><h2 style={{ margin: 0 }}>⌨ {t("kbTitle")}</h2><span className="sp" /><button className="ghost" onClick={close}>✕</button></div>
+        <div className="inline"><h2 style={{ margin: 0 }}>⌨ {t("kbTitle")}</h2><span className="sp" /><input autoFocus className="kb-q" value={q} placeholder={t("kbFilter")} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === "Escape" && q) { e.stopPropagation(); setQ(""); } }} /><button className="ghost" onClick={close} aria-label={t("close")}>✕</button></div>
         <div className="kb-grid">
           {groups.map(([h, rows]) => (
             <div key={h} className="kb-group">
@@ -27,8 +27,9 @@ export function Shortcuts({ close, onTour }) {
               {rows.map(([k, l]) => <div key={k + l} className="kb-row"><span className="kb-k">{kbd(k)}</span><span>{l}</span></div>)}
             </div>
           ))}
+          {!groups.length && <p className="muted">{t("kbNone")}</p>}
         </div>
-        <div className="inline"><button className="ghost" onClick={() => { close(); onTour(); }}>👋 {t("tourAgain")}</button></div>
+        <div className="inline"><button className="ghost" onClick={() => { close(); onTour(); }}>👋 {t("tourAgain")}</button><span className="sp" /><span className="muted kb-tip">{t("kbTip")}</span></div>
       </div>
     </div>
   );

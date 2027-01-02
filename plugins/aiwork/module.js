@@ -3,7 +3,7 @@
 // answers are text, proposed tasks are created only after a click. Pure parts (facts, prompts, checks) are in logic.js (tests/aiwork.test.js).
 import { SUM_MIN, SUM_MAX_PARTS, direction, hashText, plainLen, pruneSums, sumState, summarize, translate, warnCount } from "./text.js";
 import { ALL, sideProject, followUp, pushTurn, turnText } from "./side.js";
-import { buildFacts, pickFacts, askPrompt, parseAsk, dayFacts, briefPrompt, cleanText, groundBrief, chunkText, findDates, tasksPrompt, parseTasks, dedupeTasks, isMine, reportData, reportMarkdown, reportPrompt, isoOf, tidyPrompt, cleanTidy, tableHeader, checkTidy, notifyText } from "./logic.js";
+import { buildFacts, pickFacts, askPrompt, parseAsk, dayFacts, briefPrompt, cleanText, groundBrief, chunkText, findDates, tasksPrompt, parseTasks, dedupeTasks, isMine, reportData, reportMarkdown, reportPrompt, vetReport, isoOf, tidyChunk, tableHeader, checkTidy, notifyText } from "./logic.js";
 
 export default sdk => {
   const { html, useState, useEffect, useMemo, useRef, api, t, util, services } = sdk;
@@ -44,7 +44,7 @@ export default sdk => {
       const today = todayIso();
       const sections = dayFacts(data, { today, changes: await loadChanges(), lang: lang() });
       // the model only keeps the sentences the facts support; nothing left = no brief (the plain morning line on Today stays)
-      const text = sections.length ? groundBrief(cleanText(await askAi({ ...briefPrompt(sections, { lang: lang(), today, name: data.settings?.userName }), maxTokens: 320 })), sections, { today }) : t("awNothing");
+      const text = sections.length ? groundBrief(cleanText(await askAi({ ...briefPrompt(sections, { lang: lang(), today, name: data.settings?.userName }), maxTokens: 320 })), sections, { today, lang: lang() }) : t("awNothing");
       if (!text) throw Object.assign(new Error(t("awBriefNone")), { none: true });
       const brief = { date: today, text, at: Date.now(), facts: sections };
       mem = brief;
@@ -172,7 +172,7 @@ export default sdk => {
     const notes = (data.notes || []).filter(n => n.projectId === pid).sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 15);
     const me = data.settings?.userName || "";
     const run = async () => {
-      const chunks = chunkText(text);
+      const chunks = chunkText(text, 400);   // small parts: the model stops after one or two tasks in a long part (measured)
       if (!chunks.length) return;
       setErr(""); setItems(null);
       const all = [];
@@ -246,8 +246,8 @@ export default sdk => {
       if (!withAi || !d.rows.length) return;
       setBusy(true);
       try {
-        const sum = cleanText(await askAi({ ...reportPrompt(d, { lang: lang() }), maxTokens: 320 }));
-        if (sum) setMd(reportMarkdown(d, { lang: lang(), summary: sum, fmt }));
+        const sum = vetReport(await askAi({ ...reportPrompt(d, { lang: lang() }), maxTokens: 320 }), d, { lang: lang() });
+        if (sum) setMd(reportMarkdown(d, { lang: lang(), summary: sum, fmt })); else setErr(t("awRepNoSum"));
       } catch (e) { setErr(t("aiErr", { msg: errMsg(e) })); }
       setBusy(false);
     };
@@ -293,11 +293,11 @@ export default sdk => {
       try {
         for (let i = 0; i < chunks.length; i++) {
           setBusy(chunks.length > 1 ? t("awPart", { i: i + 1, n: chunks.length }) : t("awTidyBusy"));
-          const p = tidyPrompt(chunks[i], { mode, header, lang: lang() });
-          const md = cleanTidy(await askAi({ system: p.system, user: p.user, maxTokens: 700 }));
+          const { md } = await tidyChunk(askAi, chunks[i], { mode, header, lang: lang() });
           if (md) parts.push(md);
           if (mode === "table" && !header) header = tableHeader(md);
         }
+        if (!parts.length) { setErr(t("awTidyNone")); setBusy(""); return; }
         const md = mode === "table" && header ? [parts[0], ...parts.slice(1).map(x => x.split("\n").filter(l => l.trim() !== header && !/^\|[\s:|-]+\|$/.test(l.trim())).join("\n"))].join("\n") : parts.join("\n\n");
         setOut({ md, warn: checkTidy(text, md) });
       } catch (e) { setErr(t("aiErr", { msg: errMsg(e) })); }
@@ -449,7 +449,7 @@ export default sdk => {
           <button className="ghost sm" onClick=${() => setTr(null)}>✕</button></div>
         ${warnCount(tr.out.warn) > 0 && html`<p className="late aw-warn">⚠ ${[
           tr.out.warn.missing.length ? t("awTrMissing", { n: tr.out.warn.missing.join(", ") }) : "", tr.out.warn.added.length ? t("awTrAdded", { n: tr.out.warn.added.join(", ") }) : "",
-          tr.out.warn.unchanged ? t("awTrSame") : "", tr.out.warn.size ? t("awTrSize") : ""].filter(Boolean).join(" ")}</p>`}
+          tr.out.warn.unchanged ? t("awTrSame") : "", tr.out.warn.size ? t("awTrSize") : "", tr.out.warn.repeated ? t("awTrRepeat") : ""].filter(Boolean).join(" ")}</p>`}
         <textarea className="aw-md tt-out" rows=${Math.min(12, Math.max(4, tr.out.text.split("\n").length + 1))} value=${tr.out.text} onChange=${e => setTr({ out: { ...tr.out, text: e.target.value } })}></textarea>
         <small className="muted">${t("awTrNote2")}</small>
       </div>`}
@@ -630,7 +630,7 @@ export default sdk => {
     i18n: {
       sk: { awSideT: "AI asistent", awSideOpen: "Opýtať sa AI na projekt", awSideClear: "Vymazať rozhovor", awSideAbout: "Pýtaš sa na", awSideFollow: "Otvorený projekt", awCmdSide: "AI asistent – bočný panel (Ctrl+Shift+A)",
         awSideHelpP: "Opýtaj sa čokoľvek o projekte „{n}“ – nemusíš prepínať stránky. Panel číta úlohy, vstupy, komentáre, poznámky a históriu zmien.", awSideHelpAll: "Opýtaj sa čokoľvek o svojich projektoch – nemusíš prepínať stránky. Vyber projekt hore, ak chceš pýtať len jeden.",
-        awTitle: "AI v práci", awDesc: "Opýtaj sa projektu, zápis z porady na úlohy, týždenný report, upratanie poznámky", awTabAsk: "Spýtaj sa", awCmdTidy: "Upratať poznámku (AI)", awTabTidy: "Upratať poznámku", awPasteOwn: "– vlastný text –", awTidyAs: "Spraviť z toho", awTidy_auto: "Prehľadný text", awTidy_list: "Zoznam", awTidy_table: "Tabuľku", awTidyPh: "Chaotická poznámka…", awTidyBtn: "Upratať", awTidyBusy: "AI upratuje poznámku…",
+        awTitle: "AI v práci", awDesc: "Opýtaj sa projektu, zápis z porady na úlohy, týždenný report, upratanie poznámky", awTabAsk: "Spýtaj sa", awCmdTidy: "Upratať poznámku (AI)", awTabTidy: "Upratať poznámku", awPasteOwn: "– vlastný text –", awTidyAs: "Spraviť z toho", awTidy_auto: "Prehľadný text", awTidy_list: "Zoznam", awTidy_table: "Tabuľku", awTidyPh: "Chaotická poznámka…", awTidyBtn: "Upratať", awTidyBusy: "AI upratuje poznámku…", awRepNoSum: "AI nenapísala použiteľné zhrnutie (vety mimo faktov boli vyradené). Report z pravidiel je hotový aj bez neho.", awTidyNone: "AI poznámku neupratala (vrátila ju nezmenenú). Skús iný spôsob (Zoznam) alebo kratší text.",
         awTidyHelp: "AI zo zle čitateľnej poznámky spraví prehľadný zoznam alebo tabuľku. Dostaneš návrh – poznámka sa zmení až po tvojom kliku a stará verzia ostane v Histórii zmien.", awTidyProposal: "Návrh", awTidyMissing: "V návrhu chýbajú čísla z originálu: {n}.", awTidyAdded: "Pribudli čísla, ktoré v origináli nie sú: {n}.",
         awTidyReplace: "Nahradiť poznámku", awTidyReplaceQ: "Nahradiť text poznámky „{n}“ návrhom? Pôvodný text ostane v Histórii zmien.", awTidyDone: "Poznámka upratená", awTidyNewBtn: "Uložiť ako novú poznámku", awTidyNewDone: "Nová poznámka uložená", awTidyNew: "Poznámka", awTidyTidy: "upratané", awTidyNote: "Návrh môžeš ešte upraviť.", awDiscard: "Zahodiť", awTabMin: "Zápis → úlohy", awTabRep: "Týždenný report", awAllProjects: "Všetky projekty", awAllActive: "Všetky aktívne",
         awCmdAsk: "Spýtaj sa projektu (AI)", awCmdMin: "Úlohy zo zápisu z porady (AI)", awCmdRep: "Týždenný report (AI)",
@@ -642,7 +642,7 @@ export default sdk => {
         awRepHelp: "Report z hodín, hotových úloh, vstupov a histórie zmien. Zostaví sa vždy; AI k nemu pridá krátke zhrnutie navrchu. Text si môžeš upraviť.", awPeriod: "Obdobie", awR7: "Posledných 7 dní", awRWeek: "Tento týždeň", awRLast: "Minulý týždeň", awR30: "Posledných 30 dní", awRepBtn: "Zostaviť report", awRepBusy: "AI píše zhrnutie…", awRepNoAi: "bez AI (zhrnutie sa nepridá)", awRepTitle: "Týždenný report", awRepFile: "tyzdenny-report",
         awCopy: "Kopírovať", awCopied: "Skopírované", awCopyFail: "Kopírovanie sa nepodarilo", awSave: "Uložiť .md", awMail: "E-mail", awMdNote: "Čistý text s Markdown značkami – vložíš ho do e-mailu, Teamsu alebo poznámky.",
         awTtLab: "AI", awTr: "Preložiť", awTrHint: "Preloží text medzi slovenčinou a angličtinou (lokálna AI). Originál sa nemení.", awTrRev: "Opačný smer", awTrBusy: "AI prekladá…", awTrT: "Preklad {a} → {b}", awTrNote: "Uložiť ako novú poznámku",
-        awTrMissing: "V preklade chýbajú čísla z originálu: {n}.", awTrAdded: "Pribudli čísla, ktoré v origináli nie sú: {n}.", awTrSame: "Preklad vyzerá ako pôvodný jazyk – skontroluj ho.", awTrSize: "Preklad je výrazne kratší alebo dlhší než originál – mohla sa niečo stratiť.",
+        awTrMissing: "V preklade chýbajú čísla z originálu: {n}.", awTrAdded: "Pribudli čísla, ktoré v origináli nie sú: {n}.", awTrSame: "Preklad vyzerá ako pôvodný jazyk – skontroluj ho.", awTrSize: "Preklad je výrazne kratší alebo dlhší než originál – mohla sa niečo stratiť.", awTrRepeat: "Niektorý riadok sa v preklade opakuje dvakrát – pozri, či nie je navyše.",
         awTrNote2: "Preklad malého lokálneho modelu – technické pojmy a čísla skontroluj. Môžeš ho upraviť pred kopírovaním.", awTabTr: "Preklad a zhrnutie", awCmdTr: "Preložiť alebo zhrnúť text (AI)",
         awTrHelp: "Vlož ľubovoľný text (e-mail, odsek z normy) – AI ho preloží medzi slovenčinou a angličtinou (jazyk spozná sama, ⇄ prehodí smer) alebo zhrnie. To isté tlačidlo je aj pod každou poznámkou a v okne e-mailu.", awTrPh: "Text na preklad alebo zhrnutie…",
         awSumT: "Zhrnutie (AI)", awSumBtn: "Zhrnúť", awSumBusy: "AI zhŕňa…", awSumNone: "AI nenapísala použiteľné zhrnutie – skús ↻.", awSumStale: "text sa zmenil – ↻ pre nové zhrnutie",
@@ -650,7 +650,7 @@ export default sdk => {
         awSetT: "Preklad a zhrnutie (AI)", awSetAuto: "Dlhú poznámku alebo e-mail zhrnúť automaticky (do pár viet, pod textom)", awSetMin: "Automaticky od dĺžky (znakov; e-mail od polovice)", awSetHelp: "Zhrnutie sa vytvorí raz, keď prestaneš písať, a uloží sa k poznámke; pri väčšej zmene textu sa urobí nové. Beží lokálne, originál sa nemení. E-mail sa nikam neukladá." },
       en: { awSideT: "AI assistant", awSideOpen: "Ask the AI about the project", awSideClear: "Clear the conversation", awSideAbout: "Asking about", awSideFollow: "Open project", awCmdSide: "AI assistant – side panel (Ctrl+Shift+A)",
         awSideHelpP: "Ask anything about the project “{n}” – no need to switch pages. The panel reads tasks, inputs, comments, notes and the change history.", awSideHelpAll: "Ask anything about your projects – no need to switch pages. Pick a project above to ask about one only.",
-        awTitle: "AI at work", awDesc: "Ask the project, meeting notes to tasks, weekly report, tidy a note", awTabAsk: "Ask", awCmdTidy: "Tidy up a note (AI)", awTabTidy: "Tidy a note", awPasteOwn: "– my own text –", awTidyAs: "Turn it into", awTidy_auto: "Clear text", awTidy_list: "A list", awTidy_table: "A table", awTidyPh: "A messy note…", awTidyBtn: "Tidy up", awTidyBusy: "The AI is tidying the note…",
+        awTitle: "AI at work", awDesc: "Ask the project, meeting notes to tasks, weekly report, tidy a note", awTabAsk: "Ask", awCmdTidy: "Tidy up a note (AI)", awTabTidy: "Tidy a note", awPasteOwn: "– my own text –", awTidyAs: "Turn it into", awTidy_auto: "Clear text", awTidy_list: "A list", awTidy_table: "A table", awTidyPh: "A messy note…", awTidyBtn: "Tidy up", awTidyBusy: "The AI is tidying the note…", awRepNoSum: "The AI did not write a usable summary (sentences outside the facts were dropped). The report from the rules is complete without it.", awTidyNone: "The AI did not tidy the note (it handed it back unchanged). Try another form (A list) or a shorter text.",
         awTidyHelp: "The AI turns a hard-to-read note into a clear list or table. You get a proposal – the note changes only after your click and the old version stays in the Change history.", awTidyProposal: "Proposal", awTidyMissing: "Numbers of the original missing in the proposal: {n}.", awTidyAdded: "Numbers that are not in the original: {n}.",
         awTidyReplace: "Replace the note", awTidyReplaceQ: "Replace the text of the note “{n}” with the proposal? The original stays in the Change history.", awTidyDone: "Note tidied", awTidyNewBtn: "Save as a new note", awTidyNewDone: "New note saved", awTidyNew: "Note", awTidyTidy: "tidied", awTidyNote: "You can still edit the proposal.", awDiscard: "Discard", awTabMin: "Notes → tasks", awTabRep: "Weekly report", awAllProjects: "All projects", awAllActive: "All active",
         awCmdAsk: "Ask the project (AI)", awCmdMin: "Tasks from meeting notes (AI)", awCmdRep: "Weekly report (AI)",
@@ -662,7 +662,7 @@ export default sdk => {
         awRepHelp: "A report from hours, finished tasks, inputs and the change history. It is always built; the AI adds a short summary on top. You can edit the text.", awPeriod: "Period", awR7: "Last 7 days", awRWeek: "This week", awRLast: "Last week", awR30: "Last 30 days", awRepBtn: "Build the report", awRepBusy: "The AI is writing the summary…", awRepNoAi: "without AI (no summary)", awRepTitle: "Weekly report", awRepFile: "weekly-report",
         awCopy: "Copy", awCopied: "Copied", awCopyFail: "Copy failed", awSave: "Save .md", awMail: "E-mail", awMdNote: "Plain text with Markdown marks – paste it into an e-mail, Teams or a note.",
         awTtLab: "AI", awTr: "Translate", awTrHint: "Translates the text between Slovak and English (local AI). The original is not changed.", awTrRev: "Other direction", awTrBusy: "The AI is translating…", awTrT: "Translation {a} → {b}", awTrNote: "Save as a new note",
-        awTrMissing: "Numbers of the original missing in the translation: {n}.", awTrAdded: "Numbers that are not in the original: {n}.", awTrSame: "The result looks like the original language – check it.", awTrSize: "The translation is much shorter or longer than the original – something may be lost.",
+        awTrMissing: "Numbers of the original missing in the translation: {n}.", awTrAdded: "Numbers that are not in the original: {n}.", awTrSame: "The result looks like the original language – check it.", awTrSize: "The translation is much shorter or longer than the original – something may be lost.", awTrRepeat: "A line appears twice in the translation – check whether it is extra.",
         awTrNote2: "Translation of a small local model – check technical terms and numbers. You can edit it before copying.", awTabTr: "Translate and summarise", awCmdTr: "Translate or summarise a text (AI)",
         awTrHelp: "Paste any text (an e-mail, a paragraph of a standard) – the AI translates it between Slovak and English (it recognises the language, ⇄ turns the direction round) or summarises it. The same button is under every note and in the e-mail window.", awTrPh: "Text to translate or summarise…",
         awSumT: "Summary (AI)", awSumBtn: "Summarise", awSumBusy: "The AI is summarising…", awSumNone: "The AI did not write a usable summary – try ↻.", awSumStale: "the text changed – ↻ for a new summary",

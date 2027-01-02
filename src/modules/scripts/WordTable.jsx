@@ -6,11 +6,14 @@ import { t, getLang } from "../../core/i18n.js";
 import { usePref } from "../../core/ui.jsx";
 import { parseDelimited, flattenJson, TABLE_EXT } from "./compare.js";
 import { readXlsx } from "./xlsxread.js";
-import { buildTable, planColumns, toHtml, toText } from "./wordtable.js";
+import { buildTable, planColumns, toHtml, toText, tableSheet } from "./wordtable.js";
+import { useEsc } from "../../core/useEsc.js";
+import { exportSheets } from "../../core/exporter.jsx";
 import "./wordtable.css";
 
 const MAX_TEXT = 8 * 1024 * 1024;
 const PREVIEW_ROWS = 40;
+const PRINT_ROWS = 3000; // a printed table of 100 000 rows would be a book
 const b64bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 
 async function loadTables(files) {
@@ -58,7 +61,7 @@ export default function WordTable({ script, run, actions, close }) {
   const [cfgAll, setCfgAll] = usePref("wt-cfg", {});
   const [opts, setOpts] = usePref("wt-opts", { comma: getLang() !== "en", group: false, unitRow: false, align: "right", lines: "grid" });
   const [caption, setCaption] = useState("");
-  useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+  useEsc(close);
   useEffect(() => { let off = false; loadTables(run.snap?.files || []).then(r => !off && setItems(r)); return () => { off = true; }; }, [run]);
 
   const it = items?.[sel];
@@ -78,6 +81,16 @@ export default function WordTable({ script, run, actions, close }) {
       ? await navigator.clipboard?.writeText(toText(full, { caption })).then(() => true, () => false)
       : await copyRich(toHtml(full, { caption, lines: opts.lines }), toText(full, { caption }));
     actions?.toast?.(ok ? "✓ " + t(asText ? "wtCopiedText" : "wtCopied", { n: full.rows.length }) : "⚠ " + t("wtCopyFail"));
+  };
+
+  // the same table (units, rounding, titles) as a tidy A4 sheet: export window with PDF preview, 🖨 Print, save as PDF / Excel
+  const printTable = async () => {
+    const full = buildTable(it.table, cfg, { ...o, maxRows: PRINT_ROWS });
+    const title = caption.trim() || script.name || script.title || "";
+    const sheet = tableSheet(full, { title, caption: it.label, name: it.label.split("/").pop(), cutNote: t("wtCut", { n: full.cut }) });
+    close();
+    try { await exportSheets(`${script.name || "script"}_${it.label.split(/[\\/]/).pop().replace(/\.[^.]+$/, "")}`.replace(/[\\/:*?"<>|]/g, "_"), { sheets: [sheet] }, { format: "pdf", title: [title, it.label].filter(Boolean).join(" · ") }); }
+    catch (e) { actions?.toast?.("⚠ " + e); }
   };
 
   return createPortal(
@@ -154,6 +167,7 @@ export default function WordTable({ script, run, actions, close }) {
         <div className="wt-foot">
           <small className="muted">{t("wtHint")}</small>
           <span className="sp" />
+          <button className="ghost" disabled={!it?.table || !view?.head.length} onClick={printTable} title={t("wtPrintHint")}>🖨 {t("wtPrint")}</button>
           <button className="ghost" disabled={!it?.table || !view?.head.length} onClick={() => copy(true)}>⧉ {t("wtCopyText")}</button>
           <button className="primary" disabled={!it?.table || !view?.head.length} onClick={() => copy(false)}>📋 {t("wtCopy")}</button>
         </div>

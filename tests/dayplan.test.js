@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { candidates, capacity, settle, planPrompt, parsePlan, fit, idsOf, whyText, reasons } from "../plugins/dayplan/logic.js";
+import { candidates, capacity, settle, planPrompt, parsePlan, vetNote, fit, idsOf, whyText, reasons } from "../plugins/dayplan/logic.js";
 
 const TODAY = "2026-12-18";
 const data = {
@@ -87,4 +87,13 @@ test("idsOf follows the given order", () => {
   const c = candidates(data, { today: TODAY });
   assert.deepEqual(idsOf(c), c.map(x => x.id));
   assert.deepEqual(idsOf(c, [c[1].n, c[0].n]), [c[1].id, c[0].id]);
+});
+
+test("vetNote: a loop, a foreign number or (Slovak) made-up words drop the note", () => {
+  const cands = [{ n: 1, id: "t1", task: { title: "Update inverter model", due: "2026-12-28", status: "todo" } }, { n: 2, id: "t2", task: { title: "FRT simulation 0.15 s", due: "2027-01-06", status: "todo" } }];
+  assert.equal(vetNote("Update inverter model is overdue, then the FRT simulation 0.15 s.", cands, "en"), "Update inverter model is overdue, then the FRT simulation 0.15 s.");
+  assert.equal(vetNote("Závorky a výkony sú výkony, ktoré sú výkony, ktoré sú výkony.", cands, "sk"), "");
+  assert.equal(vetNote("Update inverter model takes 7 hours.", cands, "en"), "");
+  assert.equal(vetNote("Najprv Update inverter model, potom FRT simulation 0.15 s.", cands, "sk"), "Najprv Update inverter model, potom FRT simulation 0.15 s.");
+  assert.equal(vetNote("Plán obsahuje rozhodujúce výpočtové simulácie zariadení.", cands, "sk"), "");
 });

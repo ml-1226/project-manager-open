@@ -50,7 +50,7 @@ export default sdk => {
       sk: { workload: "Vyťaženie", wlLegCap: "kapacita týždňa", wlLegEst: "odhad úloh", wlCap: "Kapacita / týždeň", wlWeeks: "týždňov", wlCapShort: "kapacita {h} h", wlNoEst: "bez odhadu", wlClash: "viac míľnikov v týždni", wlHelp: "Odhad hodín úloh (pole „Odhad“ v úlohe) podľa termínu oproti kapacite – dovolenka a sviatky sa odpočítajú. Prvý týždeň obsahuje aj úlohy po termíne.", wlNoDate: "{n} úloh s odhadom ({h} h) nemá termín." },
       en: { workload: "Workload", wlLegCap: "weekly capacity", wlLegEst: "task estimate", wlCap: "Capacity / week", wlWeeks: "weeks", wlCapShort: "capacity {h} h", wlNoEst: "without estimate", wlClash: "several milestones in the week", wlHelp: "Estimated hours of tasks (field “Estimate” in the task) by due date against your capacity – leave and holidays are subtracted. The first week also holds overdue tasks.", wlNoDate: "{n} tasks with an estimate ({h} h) have no due date." },
     },
-    nav: { hub: "plan", order: 42, icon: "M4 20V10M10 20V4M16 20v-7M22 20H2", label: "workload", view: Workload },
+    nav: { hub: "plan", rare: true, order: 42, icon: "M4 20V10M10 20V4M16 20v-7M22 20H2", label: "workload", view: Workload },
     css: `
 .wl { display: flex; flex-direction: column; gap: 6px; }
 .wl-row { display: grid; grid-template-columns: 170px 1fr minmax(160px, 1fr); gap: 12px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); }

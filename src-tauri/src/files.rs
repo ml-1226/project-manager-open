@@ -118,6 +118,24 @@ pub async fn save_b64(app: tauri::AppHandle, name: String, ext: String, b64: Str
     Ok(p.to_string_lossy().to_string())
 }
 
+/// PDF (base64) → private scratch folder → the system PDF viewer, which has the print dialog ("Print" in the export window).
+/// The file is swept with the other scratch files on the next start. Returns the path.
+#[tauri::command]
+pub async fn print_pdf(app: tauri::AppHandle, name: String, b64: String) -> Result<String, String> {
+    use base64::Engine;
+    let data = base64::engine::general_purpose::STANDARD.decode(b64.trim()).map_err(|e| e.to_string())?;
+    if data.len() > 200 * 1024 * 1024 { return Err("too large".into()); }
+    if !data.starts_with(b"%PDF-") { return Err("not a PDF".into()); }
+    let safe: String = name.chars().map(|c| if c.is_control() || r#"\/:*?"<>|"#.contains(c) { '_' } else { c }).take(80).collect();
+    let safe = if safe.trim().is_empty() { "print".to_string() } else { safe.trim().to_string() };
+    // a new name every time: a viewer that still has the previous print open would block the overwrite
+    let stamp = std::time::SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
+    let p = crate::tmpdir::sub("print").join(format!("{safe}_{stamp}.pdf"));
+    fs::write(&p, data).map_err(|e| e.to_string())?;
+    app.opener().open_path(p.to_string_lossy().to_string(), None::<&str>).map_err(|e| e.to_string())?;
+    Ok(p.to_string_lossy().to_string())
+}
+
 /// save dialog → write UTF-8 text (exports). Returns the path, or "" when cancelled.
 #[tauri::command]
 pub async fn save_text(app: tauri::AppHandle, name: String, ext: String, content: String, path: Option<String>) -> Result<String, String> {

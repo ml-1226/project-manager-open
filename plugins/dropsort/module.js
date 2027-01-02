@@ -5,7 +5,7 @@
 import { droppedFiles, destOptions, planFiles, ruleProject, destSpec, projectSpec, groupPlan, inputPatch, docPatch, newInput, parseEml, nameOf, extOf, filesOf } from "./logic.js";
 
 export default sdk => {
-  const { html, useState, useEffect, useMemo, useRef, api, t, services, registry, util, suggest } = sdk;
+  const { html, useState, useEffect, useMemo, useRef, api, t, services, registry, util, suggest, useEsc } = sdk;
   const rank = suggest.rankByWords;
   const lang = () => (sdk.getLang() === "en" ? "en" : "sk");
   const has = c => registry.collections.includes(c);
@@ -40,11 +40,8 @@ export default sdk => {
       if (planFor.current === pid) return;
       planFor.current = pid; touched.current = {}; setItems(buildPlan(pid));
     }, [pid]); // eslint-disable-line
-    useEffect(() => {
-      const k = e => e.key === "Escape" && close();
-      addEventListener("keydown", k);
-      return () => { removeEventListener("keydown", k); stop.current.v = true; };
-    }, [close]);
+    useEffect(() => () => { stop.current.v = true; }, []);
+    useEsc(close);
     useEffect(() => {
       let live = true;
       (async () => {
@@ -112,7 +109,7 @@ export default sdk => {
       if (inFiles.length) actions.guardInputFiles?.(inFiles, { projectId: pid });                // duplicates / jumps: only a warning
       if (g.mails.length) {                                                                     // the first e-mail opens "task from e-mail"; it replaces this dialog
         let m = { subject: "", from: "", date: "", text: "" };
-        try { m = parseEml((await api.call("fs_read_text", { path: g.mails[0], max: 400000 })).text); } catch (e) { actions.toast("⚠ " + (e?.message || e)); }   // unreadable: the dialog still opens, with the file name
+        try { m = parseEml((await api.call("fs_read_text", { path: g.mails[0], max: 400000 })).text); } catch (e) { actions.toast("⚠ " + sdk.errText(e)); }   // unreadable: the dialog still opens, with the file name
         if (g.mails.length > 1) actions.toast("✉ " + t("dsMoreMails", { n: g.mails.length - 1 }));
         actions.open("mailTask", { subject: m.subject || nameOf(g.mails[0]).replace(/\.[^.]+$/, ""), from: m.from, date: m.date, text: m.text, project: project.name });
         return;

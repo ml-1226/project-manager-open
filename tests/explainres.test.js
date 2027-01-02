@@ -70,7 +70,8 @@ test("prompt + answer guard: numbers that are not in the facts are cut", () => {
   const an = analyseLog(log(["U_bus1 = 0.98 pu", "U_bus2 = 1.12 pu", "U_bus3 = 1.01 pu"]));
   const f = valueFacts({ an, at: at(an, 1), limitsText: "U <= 1.1" });
   const p = valuePrompt(f, "sk");
-  assert.match(p.system, /Slovak/); assert.match(p.user, /<data kind="result">/); assert.match(p.user, /OUTSIDE/);
+  assert.match(p.system, /po slovensky/); assert.match(p.user, /MIMO limitu/); assert.doesNotMatch(p.user, /<\/data>\s*$/, "the prompt must not end with a closing tag (the model copies the facts back)");
+  assert.match(valuePrompt(f, "en").user, /OUTSIDE/);
   const r = checkAnswer("Je to napätie 1.12 pu, nad limitom 1.1. Podľa normy má byť do 1.05. Pozri sa na to.", factsText(f));
   assert.equal(r.dropped.length, 1);
   assert.match(r.text, /1\.12/); assert.doesNotMatch(r.text, /1\.05/);

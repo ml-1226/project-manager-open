@@ -101,6 +101,7 @@ const GLOSSARY = [
   ["sieťový kódex", "grid code"], ["súlad s požiadavkami", "compliance"], ["frekvenčná odozva", "frequency response"], ["prechod poruchou", "fault ride-through (FRT)"],
   ["menič", "inverter"], ["transformátor", "transformer"], ["jednopólová schéma", "single line diagram (SLD)"], ["harmonické", "harmonics"], ["blikanie", "flicker"],
   ["ochrana", "protection"], ["elektráreň", "power plant"], ["štúdia", "study"], ["vstupné údaje", "input data"], ["pripomienka", "comment"], ["zosilnenie", "gain"],
+  ["skratové napätie", "short-circuit voltage (impedance voltage)"], ["zápis z porady", "meeting minutes"], ["s pozdravom", "best regards"], ["v prílohe", "attached"], ["model meniča", "inverter model"],
   ["prepäťová ochrana", "overvoltage protection"], ["skrat", "short circuit"], ["záťaž", "load"], ["rozvodňa", "substation"], ["vedenie", "line"], ["kábel", "cable"],
 ];
 const stem = w => strip(w).slice(0, 6);
@@ -141,6 +142,12 @@ export function cleanTranslation(s) {
 }
 
 /** what the reader should check: numbers that got lost / appeared, a result that is not translated or much shorter / longer than the original */
+/** a line (3+ words) that the translation has twice but the original once (measured: "DNO confirms the short-circuit powers" came out 2×) */
+const repeatedLines = (orig, out) => {
+  const count = t => { const m = new Map(); for (const l of String(t).split("\n").map(x => x.trim().toLowerCase().replace(/\s+/g, " ")).filter(x => x.split(" ").length >= 3)) m.set(l, (m.get(l) || 0) + 1); return m; };
+  const a = count(orig), b = count(out);
+  return [...b].some(([l, n]) => n > 1 && n > (a.get(l) || 0));
+};
 export function checkTranslation(orig, out, { from = "sk" } = {}) {
   const a = numbersOf(orig), b = numbersOf(out);
   const lo = plain(orig).length, ln = plain(out).length;
@@ -149,9 +156,10 @@ export function checkTranslation(orig, out, { from = "sk" } = {}) {
     added: [...b].filter(n => !a.has(n)).slice(0, 8),
     unchanged: lo >= 80 && detectLang(out) === from && detectLang(orig) === from,
     size: lo >= 200 && (ln < lo * 0.45 || ln > lo * 2.4),
+    repeated: repeatedLines(orig, out),
   };
 }
-export const warnCount = w => (w ? w.missing.length + w.added.length + (w.unchanged ? 1 : 0) + (w.size ? 1 : 0) : 0);
+export const warnCount = w => (w ? w.missing.length + w.added.length + (w.unchanged ? 1 : 0) + (w.size ? 1 : 0) + (w.repeated ? 1 : 0) : 0);
 
 /** translate a whole text. ask({ system, user, maxTokens }) → string; onPart(i, n) tells the progress; shouldStop() cancels. → { text, warn, parts, from, to } */
 export async function translate(ask, text, { from, to, onPart = () => {}, shouldStop = () => false } = {}) {

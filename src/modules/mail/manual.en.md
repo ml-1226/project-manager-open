@@ -4,7 +4,7 @@ The **Project Manager** add-on in Thunderbird sorts mail into projects and sends
 
 ### Connecting
 
-1. Settings → Thunderbird – install the bundled add-on (🧩 Add to Thunderbird).
+1. Settings → Mail and calendar → Thunderbird – install the bundled add-on (🧩 Add to Thunderbird).
 2. In Thunderbird: Project Manager → Settings → Desktop app → switch on, enter the **code** and **port** from the app.
 3. The connection state is bottom left (green dot = connected); ⚙ next to it opens the add-on settings from the app.
 

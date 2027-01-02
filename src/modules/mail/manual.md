@@ -4,7 +4,7 @@ Doplnok **Project Manager** v Thunderbirde triedi maily do projektov a posiela a
 
 ### Prepojenie
 
-1. Nastavenia → Thunderbird – nainštaluj priložený doplnok (🧩 Pridať do Thunderbirdu).
+1. Nastavenia → Pošta a kalendár → Thunderbird – nainštaluj priložený doplnok (🧩 Pridať do Thunderbirdu).
 2. V Thunderbirde: Project Manager → Nastavenia → Desktop aplikácia → zapnúť, zadať **kód** a **port** z appky.
 3. Stav prepojenia je vľavo dole (zelená bodka = pripojený); ⚙ vedľa neho otvorí nastavenia doplnku priamo z appky.
 

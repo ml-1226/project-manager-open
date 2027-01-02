@@ -56,9 +56,13 @@ function build(list) {
     floating: flat("floating"),
     /** "What's new" after an update: { id, since: "1.7.0", icon, title, text ({ sk, en } or i18n key), try: { route | overlay, props | run }, order } – see plugins/whatsnew/entries.js */
     whatsNew: flat("whatsNew"),
+    /** name of the overlay that guides the very first start (instead of the plain welcome tour); the first module that declares `firstRun` wins */
+    firstRun: (list.find(m => m.firstRun) || {}).firstRun || "",
     sideFoot: flat("sideFoot"),
     manual: flat("manual"), // chapters of the in-app documentation ({ order, id, title, md })
     keys: list.flatMap(m => m.keys || []),
+    /** keys that work only on a page / panel of the module, shown in the overview (?): [{ keys: "Alt+← / Alt+→", label (i18n key), group (i18n key, default "On pages") }] – documentation only, the page handles the key itself */
+    hotkeys: list.flatMap(m => m.hotkeys || []),
     /** files dropped on a project (page, card, sidebar entry) or on nothing (project = null): [fn(paths, project | null, ctx) → true when handled];
      *  the first that answers true wins, modules with a lower `projectDropOrder` (default 50) are asked first */
     projectDrop: list.filter(m => m.projectDrop).sort(by("projectDropOrder")).map(m => m.projectDrop),

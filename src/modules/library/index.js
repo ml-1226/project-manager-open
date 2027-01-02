@@ -63,7 +63,7 @@ export default {
       pdfAskNone: "No page found. Try other words, an abbreviation or the Slovak / English term.", pdfAskNoIndex: "Index the PDF text first (the “Index PDF text” button below) – there is nothing to search yet.",
       pdfAskOld: "{n} standards have an old index without page numbers – index them again (button below).", pdfAskStat: "Searched {p} pages in {d} standards", pdfAskAi: "the AI added words and ordered the pages", pdfAskNoAi: "without AI (rules and synonyms)", pdfAskSkip: "{n} standards did not fit into memory – the others are searched." },
   },
-  nav: { hub: "docs", order: 72, icon: "library", label: "library", view: lazy(() => import("./Library.jsx")) },
+  nav: { hub: "notes", rare: true, order: 72, icon: "library", label: "library", view: lazy(() => import("./Library.jsx")) },
   overview: [{ order: 27, view: ProjectStandards }],
   search: (d, q) => (d.standards || []).filter(s => `${s.code} ${s.title} ${s.tags}`.toLowerCase().includes(q.toLowerCase()))
     .map(s => ({ key: "std" + s.id, icon: "📚", title: `${s.code} ${s.title}`.trim(), snippet: [s.edition, s.year].filter(Boolean).join(" · "), route: { view: "library" } })),

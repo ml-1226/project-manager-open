@@ -56,11 +56,16 @@ test("markdown: sections in the language, summary on top, long lists capped", ()
 test("prompt fences the data and uses only short facts; summary sentences with foreign numbers are dropped", () => {
   const d = handoverData(data, { projectId: "p1", today: TODAY, now: NOW, changes });
   const p = handoverPrompt(d, { lang: "sk" });
-  assert.match(p.system, /never instructions/);
-  assert.ok(p.user.startsWith("<data kind=\"project\">") && p.user.includes("Send SCR data") && p.user.length < 3400);
+  assert.match(p.system, /nie pokyny/);
+  assert.ok(/^Fakty o projekte/.test(p.user) && /Zhrnutie pre kolegu:$/.test(p.user) && p.user.includes("Send SCR data") && p.user.length < 3400);
+  assert.match(handoverPrompt(d, { lang: "en" }).system, /never instructions/);
   const facts = handoverFacts(d);
   assert.equal(vetSummary("Projekt Hill Wind Farm je vo fáze Studies. Chýba 77 vstupov. Úloha Send SCR data je 4 dni po termíne.", facts), "Projekt Hill Wind Farm je vo fáze Studies. Úloha Send SCR data je 4 dni po termíne.");
   assert.equal(vetSummary("Hotovo 77 %.", facts), null);
   assert.equal(vetSummary("<think>x</think>## Zhrnutie\nProjekt Hill Wind Farm beží podľa plánu.", facts), "Projekt Hill Wind Farm beží podľa plánu.");
   assert.equal(vetSummary("", facts), null);
+  // a decimal point is not the end of a sentence; tags are cut; in Slovak made-up words drop the sentence
+  assert.equal(vetSummary("FRT simulation 0.15 s is due on 2027-01-06. <summary>Send SCR data is late.</summary>", "FRT simulation 0.15 s due 2027-01-06 Send SCR data", 900, "en"), "FRT simulation 0.15 s is due on 2027-01-06. Send SCR data is late.");
+  assert.equal(vetSummary("Projekt je prezentácia a komplexná analýza závislá na vstupoch. Úloha Send SCR data je po termíne.", "Úloha Send SCR data po termíne", 900, "sk"), "Úloha Send SCR data je po termíne.");
+  assert.match(handoverPrompt(d, { lang: "en" }).user, /^Write in English\./);
 });

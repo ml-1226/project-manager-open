@@ -1,6 +1,6 @@
 ## Updates
 
-Settings → **Updates (GitHub)**:
+Settings → Application → **Updates (GitHub)**:
 
 1. Repository as `owner/name` (e.g. `ml-1226/project-manager-open`).
 2. For a private repository a **token** – GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens; Repository access: only this repository; Permissions → Contents: **Read-only**. The token is stored in the **Windows Credential Manager** (Linux: Secret Service – GNOME Keyring / KWallet) (not in the data folder in OneDrive).

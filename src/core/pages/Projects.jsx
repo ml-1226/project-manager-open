@@ -3,7 +3,7 @@ import { t } from "../i18n.js";
 
 import { registry } from "../registry.js";
 import { ProjectMark } from "../ProjectMark.jsx";
-import { ViewSort, usePref, cmpText } from "../ui.jsx";
+import { ViewSort, usePref, cmpText, Empty } from "../ui.jsx";
 
 export const PSTAT = ["idea", "active", "hold", "done"];
 
@@ -33,7 +33,9 @@ export default function Projects({ data, actions }) {
         <button className="primary" onClick={create}>+ {t("newProject")}</button>
       </div>
       {registry.projectSummary.map(c => <c.view key={c.module + c.order} data={data} actions={actions} projects={list} />)}
-      {!list.length && <div className="empty big"><img src="./cat.svg" alt="" /><p>{t("prNone")}</p><button className="primary" onClick={create}>+ {t("newProject")}</button></div>}
+      {!list.length && (data.projects.length
+        ? <Empty big cat title={t("em_pfilter_t")} hint={t("em_pfilter_h")} actions={[{ label: t("em_pfilter_all"), primary: true, onClick: () => setF("all") }, { label: "+ " + t("newProject"), onClick: create }]} />
+        : <Empty big cat title={t("em_pnone_t")} hint={t("em_pnone_h")} actions={[{ label: "+ " + t("newProject"), primary: true, onClick: create }]} />)}
       <div className={"pgrid" + (mode === "grid" ? "" : " plist")}>
         {list.map(p => (
           <div key={p.id} className="pcard" data-drop data-drop-project={p.id} onClick={() => actions.go({ view: "project", projectId: p.id })}>

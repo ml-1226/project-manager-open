@@ -35,3 +35,6 @@ When a note gets over **1,500 characters** (an e-mail half of it, adjustable in 
 - The morning summary keeps only the sentences your data support; when the AI builds nothing reliable a message is shown and the plain morning line stays. A summary of a long text is written in the language of that text, the translation is one click away.
 - Answers of a small model (Qwen3-1.7B) can be wrong – that is why you always see the source records.
 - The model reads only what is in the app; the text of notes and mails is treated as data, not as commands.
+
+## What the model can and cannot do
+The small local model (Qwen3-1.7B) was tried on real texts. **Reliable:** questions over the project facts, a list from a note, tasks from minutes (the deadline comes from the quoted sentence), a short summary. **Weaker:** EN → SK translation (may contain Czech words), a table from a note (check the columns), finding *all* assumptions at once. Slovak AI text is checked against the facts: a sentence with words that are not in the facts is dropped and the app says so. Code explanations (script check, error) are written in English because Slovak text about code comes out wrong.

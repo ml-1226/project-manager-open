@@ -85,6 +85,7 @@ fn command(engine: &Path, args: &[&str]) -> Command {
     } else {
         Command::new(engine)
     };
+    crate::ai::clean_env(&mut c);
     c.args(args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).env("PYTHONIOENCODING", "utf-8");
     if let Some(d) = engine.parent() {
         c.current_dir(d);

@@ -40,7 +40,7 @@ export default sdk => {
     const picked = pickFacts(x, facts, sdk.text);
     const lang = detectLang(x.comment);
     const { system, user, schema } = replyPrompt(x, picked, { lang, hint, project: project?.name });
-    const r = parseReply(await services.aiAsk({ system, user, schema, maxTokens: 300 }), x, picked, json, hint);
+    const r = parseReply(await services.aiAsk({ system, user, schema, maxTokens: 300 }), x, picked, json, hint, lang);
     if (!r) throw Object.assign(new Error(t("cmtAiNone")), { none: true });
     const used = (r.sources.length ? r.sources : picked.filter(f => f.kind !== "project").slice(0, 5).map(f => f.n)).map(n => picked[n - 1].text);
     await api.save("comments", { id: x.id, aiDraft: { text: r.text, gaps: r.gaps, dropped: r.dropped, lang, hint, at: Date.now(), used } });
@@ -104,7 +104,7 @@ export default sdk => {
     const [busy, setBusy] = useState(false);
     const name = file?.path.split(/[\\/]/).pop();
     const sheetFile = /\.xls[xm]$/i.test(file?.path || "");
-    const fail = e => actions.toast("⚠ " + (e?.message || e));
+    const fail = e => actions.toast("⚠ " + sdk.errText(e));
     const attach = async path => {
       if (!path) return;
       await api.save("comfiles", { ...(file || {}), projectId: project.id, round, path });

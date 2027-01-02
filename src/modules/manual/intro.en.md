@@ -18,6 +18,12 @@ Project Manager is a local app for study projects (grid code compliance, PowerFa
 | Tools | only the ones you add (see below) |
 | Documentation | this manual (bottom left next to Settings) |
 
+### Menu and tabs
+
+The menu has seven items. Related pages share one item with tabs on top: **Projects** (Projects, Contacts), **Planning** (Calendar, Week, Timeline …), **Hours & reports**, **Notes & documents** (Notes, Boards, Knowledge, Files …). Rarely used tabs (Workload, Project map, Trackers, Invoice basis, Handed-over documents, Standards library) are tucked behind **⋯** to the right of the tabs; the open tab always stays visible. Everything is also found with `Ctrl+K`.
+
+Settings has seven categories: Application, Appearance, Files and data, Mail and calendar, AI, Exports and colours, Modules and scripts. Rarely used appearance options (scale, glass, charts, columns, animations) are in the folded panel **Appearance – advanced**.
+
 ### Tools in the menu
 
 Tools are hidden by default so the menu stays clear. Under **Tools** click **＋ Add a tool** and switch on what you use:
@@ -33,19 +39,33 @@ Remove: **right-click** the tool in the menu (with **Undo**). Hidden tools are s
 
 ### Keyboard shortcuts
 
-The **?** key shows all shortcuts. The most important ones:
+The **?** key (or **F1**, or **Ctrl+/** – these also work while you type in a field) shows **all shortcuts in one place**, grouped by page and tool; type part of a name or a key in the box at the top to narrow the list. The list is built from the modules that are switched on, so it never shows a shortcut that does not work.
+
+The rules that keep shortcuts the same across the whole app:
+
+- `Ctrl+letter` = the basics of the app (search, menu, new task, settings).
+- `Ctrl+Shift+letter` = a tool or module (timer, calculator, Inbox, Focus, dictation, AI assistant …).
+- `Alt+←` / `Alt+→` = previous / next period or step in a history (month, week, folders); `Alt+↑` / `Alt+↓` = previous / next item (task in the panel, parent folder).
+- `Esc` always closes **only the top window** – with a help or picker window open above a dialog, the first Esc closes just that one.
+- `Ctrl+Enter` confirms the open dialog (its main button), also from a multi-line field.
+
+The most important ones:
 
 | Shortcut | Action |
 |---|---|
 | `Ctrl+K` | search and commands |
 | `Ctrl+N` | quick task |
+| `Ctrl+F` | jump to the search box of the page |
+| `Ctrl+,` | Settings |
+| `?` / `F1` / `Ctrl+/` | all shortcuts |
 | `Ctrl+Shift+I` | Inbox – quick capture (anywhere in Windows `Ctrl+Alt+I`) |
 | `Ctrl+Shift+T` | start / stop the timer |
 | `Ctrl+Shift+L` | sticky notes (anywhere `Ctrl+Alt+L`) |
 | `Ctrl+B` | collapse / expand the left panel |
 | `Ctrl+Shift+D` | density: compact / normal / airy |
 | `Ctrl+1 … 9` | switch to a menu item |
-| `Esc` | close a window / menu |
+| `Esc` | close the top window / menu |
+| `Ctrl+Enter` | confirm a dialog |
 
 ### Box layout – List / Grid
 

@@ -1,7 +1,7 @@
 # Kontakty a otázky na klienta
 
 ## Kontakty
-Menu **Kontakty** – ľudia z firiem (klient, TSO / DNO, výrobca meničov…), zoskupení podľa firmy. Kontakt môže patriť k viacerým projektom; v prehľade projektu je panel **👥 Kontakty** s tlačidlami ✉ (nový e-mail v Thunderbirde) a 📞. Klik na **číslo ⧉** alebo **e-mail ⧉** ho skopíruje do schránky.
+Menu **Projekty** → karta **Kontakty** – ľudia z firiem (klient, TSO / DNO, výrobca meničov…), zoskupení podľa firmy. Kontakt môže patriť k viacerým projektom; v prehľade projektu je panel **👥 Kontakty** s tlačidlami ✉ (nový e-mail v Thunderbirde) a 📞. Klik na **číslo ⧉** alebo **e-mail ⧉** ho skopíruje do schránky.
 
 ## Otázky na klienta (RFI)
 V prehľade projektu panel **❓ Otázky na klienta**: čo si sa pýtal, koho a kedy. Pri každej otázke vidíš, koľko dní čakáš.

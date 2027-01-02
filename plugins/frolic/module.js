@@ -1,6 +1,6 @@
 // An Easter egg: now and then the mascot cat crosses the window – chases a ball, dances, or flies by in a red-and-gold
 // suit. It never takes clicks (pointer-events: none), moves only with CSS transforms (no per-frame JavaScript) and
-// is off with Settings → Other, with "Animations" off in Appearance, or with reduced motion in Windows.
+// is off with Settings → Application, with "Animations" off in Appearance, or with reduced motion in Windows.
 export default sdk => {
   const { html, useState, useEffect, useRef, t } = sdk;
   const SCENES = ["chase", "dance", "hero"];

@@ -4,7 +4,7 @@
 import { candidates, capacity, planPrompt, parsePlan, fit, idsOf, whyText, reasons, fh } from "./logic.js";
 
 export default sdk => {
-  const { html, useState, useEffect, useRef, api, t, services, util } = sdk;
+  const { html, useState, useEffect, useRef, useMemo, api, t, services, util } = sdk;
   const lang = () => (sdk.getLang() === "en" ? "en" : "sk");
   const json = text => { try { return JSON.parse(text); } catch { const i = String(text).search(/[{[]/); if (i < 0) return null; for (let e = String(text).length; e > i; e--) { try { return JSON.parse(String(text).slice(i, e)); } catch { /* shorter */ } } return null; } };
   const DOC = "dayplan";
@@ -27,8 +27,9 @@ export default sdk => {
     const plan = saved?.date === today ? saved : null;
     const [busy, setBusy] = useState(false), [err, setErr] = useState("");
     const started = useRef(false);
-    const cap = capacity(data, { today, dayHours: s.dayHours });
-    const cands = candidates(data, { today });
+    // rule-based plan: once per change of the data it depends on (not on every render of Today)
+    const { cap, cands } = useMemo(() => ({ cap: capacity(data, { today, dayHours: s.dayHours }), cands: candidates(data, { today }) }),
+      [data.tasks, data.projects, data.time, data.mirror, s.dayHours, today]); // eslint-disable-line react-hooks/exhaustive-deps
     const write = o => api.writeDoc(DOC, { ...(plan || { date: today, ids: [] }), ...o, date: today });
 
     const askAi = async () => {
@@ -36,7 +37,7 @@ export default sdk => {
       setBusy(true); setErr("");
       try {
         const p = planPrompt(cands, { lang: lang(), today, cap });
-        const r = parsePlan(await services.aiAsk({ ...p, maxTokens: 220 }), cands, json);
+        const r = parsePlan(await services.aiAsk({ ...p, maxTokens: 220 }), cands, json, lang());
         if (r) await write({ ids: idsOf(cands, r.order), note: r.note, ai: true, accepted: false });
         else setErr(t("dpNoAnswer"));
       } catch (e) { setErr(t("aiErr", { msg: String(e?.message || e) })); }
@@ -136,6 +137,15 @@ export default sdk => {
 .dp-p { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; } .dp-h { font-size: 12.5px; color: var(--muted); flex: none; min-width: 42px; text-align: right; }
 .dp-btns { display: flex; gap: 2px; flex: none; opacity: .35; transition: opacity .12s; } .dp-row:hover .dp-btns, .dp-row:focus-within .dp-btns { opacity: 1; }
 .dp-cut { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 11.5px; color: var(--muted); } .dp-cut::before, .dp-cut::after { content: ""; flex: 1; border-top: 1px dashed var(--border); }
-.dp-foot { margin-top: 10px; flex-wrap: wrap; }`,
+.dp-foot { margin-top: 10px; flex-wrap: wrap; }
+/* narrow box (3 columns on Today): titles wrap to two lines instead of "Upravi…", the buttons get tighter */
+.dp-card { container: dpc / inline-size; }
+@container dpc (max-width: 420px) {
+  .dp-t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .dp-tx small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+  .dp-row { gap: 6px; padding-inline: 2px; }
+  .dp-btns { gap: 0; } .dp-btns button { padding-inline: 6px; min-width: 0; }
+  .dp-h { min-width: 0; }
+}`,
   };
 };

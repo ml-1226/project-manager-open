@@ -1,7 +1,7 @@
 // Text snippets: sentences you write again and again (e-mails, reports, SK / EN) with variables filled in for a
 // project – {project} {client} {grid} {framework} {milestone} {date} {today} {name}. Ctrl+K → the snippet name → copied.
 export default sdk => {
-  const { html, useState, useEffect, t, api, dialog, util } = sdk;
+  const { html, useState, useEffect, t, api, dialog, util, useEsc } = sdk;
 
   const fill = (text, p, data) => {
     const ms = p && (p.milestones || []).filter(m => m.date && !m.done && m.date >= util.todayIso()).sort((a, b) => a.date.localeCompare(b.date))[0];
@@ -12,14 +12,14 @@ export default sdk => {
   const copy = async (s, data, actions) => {
     const r = actions.route();
     const p = r.view === "project" ? data.projects.find(x => x.id === r.projectId) : null;
-    try { await navigator.clipboard.writeText(fill(s.text, p, data)); actions.toast("📋 " + t("snCopied", { n: s.name })); } catch (e) { actions.toast("⚠ " + e); }
+    try { await navigator.clipboard.writeText(fill(s.text, p, data)); actions.toast("📋 " + t("snCopied", { n: s.name })); } catch (e) { actions.toast("⚠ " + sdk.errText(e)); }
   };
 
   function Manager({ data, actions, close }) {
     const list = (data.snippets || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
     const [sel, setSel] = useState(list[0]?.id || "");
     const cur = list.find(x => x.id === sel);
-    useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+    useEsc(close);
     const add = async () => { const s = await api.save("snippets", { name: t("snNew"), text: "" }); setSel(s.id); };
     return html`<div className="overlay" onMouseDown=${close}>
       <div className="modal sn-modal" onMouseDown=${e => e.stopPropagation()}>

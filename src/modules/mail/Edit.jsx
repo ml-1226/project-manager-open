@@ -2,8 +2,10 @@
 import React, { useEffect, useState } from "react";
 import { t } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
+import { Empty } from "../../core/ui.jsx";
 import { fmtDate, fmtTime, fmtDayTime } from "../../core/util.js";
 import { DOC, keyOf, ovMirror } from "./ov.js";
+import { useEsc } from "../../core/useEsc.js";
 
 export function MailEdit({ kind, item, data, actions, close }) {
   const all = data.docs?.[DOC] || {};
@@ -13,11 +15,7 @@ export function MailEdit({ kind, item, data, actions, close }) {
   const origRaw = (data.mirror?.[kind === "meet" ? "meetings" : kind === "dl" ? "deadlines" : "pending"] || []).find(x => keyOf[kind](x) === k);
   const [v, setV] = useState({ title: o.title || "", date: o.date || "", owner: o.owner || "", mine: o.mine !== false, hidden: !!o.hidden, note: o.note || "" });
   const set = p => setV(x => ({ ...x, ...p }));
-  useEffect(() => {
-    const f = e => e.key === "Escape" && close();
-    addEventListener("keydown", f);
-    return () => removeEventListener("keydown", f);
-  }, [close]);
+  useEsc(close);
   const write = async val => {
     const next = { ...all };
     if (val) next[k] = val; else delete next[k];
@@ -88,7 +86,7 @@ export function MailHidden({ data, actions, close }) {
               <button className="sm" onClick={() => restore(x._k)}>↺ {t("meRestore")}</button>
             </div>
           ))}
-          {!items.length && <div className="empty">{t("nothing")}</div>}
+          {!items.length && <Empty title={t("em_hidden_t")} hint={t("em_hidden_h")} />}
         </div>
         <div className="modal-foot"><span className="sp" /><button onClick={close}>{t("close")}</button></div>
       </div>

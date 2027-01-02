@@ -4,6 +4,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { t } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
+import { pushUndo } from "../../core/undo.js";
 import { todayIso, fmtDate } from "../../core/util.js";
 import { useRecord } from "../../core/useRecord.js";
 import { ask, askText } from "../../core/dialog.jsx";
@@ -165,11 +166,16 @@ function DocEditor({ doc, data, actions }) {
   const folder = data.projects?.find(p => p.id === v.projectId)?.folderPath;
   // reorder by dragging the ⠿ handle under the revision number
   const [drag, setDrag] = useState(null); // { from, over }
-  const move = (from, to) => patch(x => {
-    const list = [...(x.revs || [])];
-    list.splice(to, 0, ...list.splice(from, 1));
-    return { revs: list };
-  }, true);
+  const move = (from, to) => {
+    const before = v.revs || [];
+    patch(x => {
+      const list = [...(x.revs || [])];
+      list.splice(to, 0, ...list.splice(from, 1));
+      return { revs: list };
+    }, true);
+    // Ctrl+Z puts the old order back (saved straight to the record – this editor may be closed by then)
+    pushUndo({ label: v.title || v.docNo || t("dcTitle"), fn: async () => { await api.save("docctl", { id: v.id, revs: before }); } });
+  };
   const dropOn = i => ({
     onDragOver: e => {
       if (!drag || !e.dataTransfer.types.includes("text/dc-rev")) return;

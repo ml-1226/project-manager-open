@@ -1,7 +1,9 @@
 // Updates from GitHub Releases. Checks quietly (start + every 6 h), shows a small pill in the sidebar footer
 // (next to the Thunderbird status); one click opens the release notes, "Update" downloads, swaps and restarts.
+import { errText } from "../../core/errors.js";
 import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { t } from "../../core/i18n.js";
+import { useEsc } from "../../core/useEsc.js";
 
 // ---- tiny shared store (sidebar pill + settings panel)
 let state = { status: "idle", rel: null, error: "", checkedAt: 0, open: false, tok: false };
@@ -83,9 +85,9 @@ function UpdateModal({ rel, s, data, actions, close }) {
       if (sum) sha = (await window.pm.call("update_text", { url: state.tok ? sum.url : sum.download, token: null })).trim().split(/\s+/)[0];
       setBusy(t("updInstalling"));
       await window.pm.call("update_install", { url: state.tok ? asset.url : asset.download, name: asset.name, token: null, sha256: sha });
-    } catch (e) { setBusy(""); setErr(String(e)); }
+    } catch (e) { setBusy(""); setErr(errText(e)); }
   };
-  useEffect(() => { const k = e => e.key === "Escape" && !busy && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [busy, close]);
+  useEsc(close, !busy);
   return (
     <div className="overlay" onMouseDown={() => !busy && close()}>
       <div className="modal upd-modal" onMouseDown={e => e.stopPropagation()}>
@@ -127,7 +129,7 @@ export function UpdateSettings({ data, actions }) {
       <div className="inline">
         <button disabled={!s.updRepo || st.status === "checking" || !window.pm.native} onClick={() => checkNow({ ...s, __version: data.version }, true)}>{st.status === "checking" ? "…" : "↻ " + t("updCheck")}</button>
         <small className="muted">{t("updCurrent", { v: data.version })}</small>
-        {st.status === "error" && <span className="chip warn" title={st.error}>⚠ {st.error.slice(0, 80)}</span>}
+        {st.status === "error" && <span className="chip warn" title={st.error}>⚠ {errText(st.error).slice(0, 110)}</span>}
         {rel && (newer(rel.tag, data.version) ? <button className="primary" onClick={openUpdate}>⬆ {t("updNowTo", { v: rel.tag })}</button> : <span className="chip">✓ {t("updLatest")}</span>)}
       </div>
     </section>

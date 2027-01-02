@@ -1,10 +1,12 @@
 // Scripts: a library of Python scripts (built-in, own library, scanned folders). Inputs are read from
 // annotations in the script (see spec.js / HELP), shown as a form and written back into the code before a run.
 // The page is a workspace of movable, resizable, lockable windows: inputs, code editor, output, plots.
+import { errText } from "../../core/errors.js";
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./blocks.css";
 import { t, loc } from "../../core/i18n.js";
 import { usePref } from "../../core/ui.jsx";
+import { undoToast, pushUndo } from "../../core/undo.js";
 import Boxes, { BoxesBar } from "../../core/Boxes.jsx";
 import { parseScript, defaultOf, applyValues, condOk, pick, globRe, annotate, setMeta, templateFor, missingInputs } from "./spec.js";
 import Menu from "../../core/Menu.jsx";
@@ -25,6 +27,7 @@ import ChartFromDir from "../quickchart/ChartButton.jsx";
 import BatchBox from "./Batch.jsx";
 import { trackRun } from "./history.js";
 import CheckPanel, { useScriptCheck } from "./Check.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 const Blocks = lazy(() => import("./Blocks.jsx"));
 const lang = () => (loc() === "sk-SK" ? "sk" : "en");
@@ -60,7 +63,7 @@ function ScriptsPage({ data, actions, route }) {
       const r = await window.pm.call("script_lib_list", { folders });
       setLibDir(r?.library || "");
       setLib(mergeLib(r?.scripts || []));
-    } catch (e) { actions.toast("⚠ " + e); setLib([]); }
+    } catch (e) { actions.toast("⚠ " + errText(e)); setLib([]); }
   }, [folders]); // eslint-disable-line
   useEffect(() => { reload(); }, [reload]);
 
@@ -92,7 +95,7 @@ function ScriptsPage({ data, actions, route }) {
       setDrafts(d => { const n = { ...d }; delete n[cur.id]; return n; });
       actions.toast("✓ " + t("scSaved"));
       await reload();
-    } catch (e) { actions.toast("⚠ " + e); }
+    } catch (e) { actions.toast("⚠ " + errText(e)); }
   };
   const addScript = async (name, text) => {
     const p = await window.pm.call("script_lib_save", { file: name, content: text, overwrite: false });
@@ -121,14 +124,27 @@ function ScriptsPage({ data, actions, route }) {
     if (s.source === "builtin" || s.source === "library") await window.pm.call("script_lib_save", { file: s.file, content: text, overwrite: true });
     else await window.pm.call("script_file_write", { path: s.path, content: text });
   };
+  // delete from the library; the text is kept so that Undo / Ctrl+Z can write it back
+  const dropScript = async (s, reset) => {
+    await window.pm.call("script_lib_delete", { file: s.file });
+    const name = s.parsed?.meta?.name || s.file;
+    undoToast(actions, "🗑 " + t("trDeleted", { n: name }), t("trUndo"), name, async () => {
+      await window.pm.call("script_lib_save", { file: s.file, content: s.content, overwrite: true });
+      await reload();
+    });
+    if (reset) setDrafts(d => { const n = { ...d }; delete n[s.id]; return n; });
+    reload();
+  };
   const renameFile = async s => {
     const to = await askText(t("scRenameQ"), s.file.replace(/\.py$/i, ""));
     if (!to?.trim() || to.trim() === s.file.replace(/\.py$/i, "")) return;
     try {
       const p = await window.pm.call("script_lib_rename", { from: s.file, to: to.trim() });
+      const nf = String(p).split(/[\\/]/).pop();
+      pushUndo({ label: s.file, fn: async () => { await window.pm.call("script_lib_rename", { from: nf, to: s.file }); await reload(); } });
       await reload();
       setSel("library:" + String(p).split(/[\\/]/).pop());
-    } catch (e) { actions.toast("⚠ " + e); }
+    } catch (e) { actions.toast("⚠ " + errText(e)); }
   };
   const duplicate = async s => {
     const name = await askText(t("scNameQ"), s.file.replace(/\.py$/i, "") + "_kopia");
@@ -148,8 +164,8 @@ function ScriptsPage({ data, actions, route }) {
       { label: "⧉ " + t("scDuplicate"), hint: t("scDuplicateHint"), onClick: () => duplicate(s) },
       s.path && { label: "📂 " + t("scReveal"), onClick: () => window.pm.call("reveal_path", { p: s.path }).catch(() => window.pm.openPath(s.path)) },
       { sep: true },
-      s.override && { label: "↺ " + t("scResetBuiltin"), hint: t("scResetBuiltinHint"), onClick: async () => { if (!await ask(t("scResetQ"))) return; await window.pm.call("script_lib_delete", { file: s.file }); setDrafts(d => { const n = { ...d }; delete n[s.id]; return n; }); reload(); } },
-      lib && !s.override && { label: "🗑 " + t("delete"), danger: true, onClick: async () => { if (!await ask(t("deleteConfirm") + " „" + s.parsed.meta.name + "“ (" + s.file + ")")) return; await window.pm.call("script_lib_delete", { file: s.file }); reload(); } },
+      s.override && { label: "↺ " + t("scResetBuiltin"), hint: t("scResetBuiltinHint"), onClick: async () => { if (!await ask(t("scResetQ"))) return; await dropScript(s, true); } },
+      lib && !s.override && { label: "🗑 " + t("delete"), danger: true, onClick: async () => { if (!await ask(t("deleteConfirm") + " „" + s.parsed.meta.name + "“ (" + s.file + ")")) return; await dropScript(s); } },
       !lib && !hidden.includes(s.id) && { label: "🙈 " + t("scHide"), hint: t("scHideHint"), onClick: () => setHidden([...hidden, s.id]) },
       hidden.includes(s.id) && { label: "👁 " + t("scUnhide"), onClick: () => setHidden(hidden.filter(x => x !== s.id)) },
     ];
@@ -188,7 +204,7 @@ function ScriptsPage({ data, actions, route }) {
       {toolId && lib && !cur && <div className="empty">⚠ {t("scToolMissing")}</div>}
       <div className={"sc-grid" + (toolId ? " solo" : "")}>
         {!toolId && <aside className="sc-list">
-          <input value={q} placeholder={t("search")} onChange={e => setQ(e.target.value)} />
+          <input data-search value={q} placeholder={t("search")} onChange={e => setQ(e.target.value)} />
           {lib === null && <p className="muted">…</p>}
           {groups.map(([label, arr]) => (
             <div key={label} className="sc-grp">
@@ -225,8 +241,8 @@ function ScriptsPage({ data, actions, route }) {
             setEditable={on => setUnlocked(u => (cur.source === "library" && !cur.override ? { ...u, [cur.id + "#lock"]: !on } : { ...u, [cur.id]: on }))}
             setDraft={txt => setDrafts(d => ({ ...d, [cur.id]: txt }))}
             discard={() => setDrafts(d => { const n = { ...d }; delete n[cur.id]; return n; })}
-            resetBuiltin={async () => { if (!await ask(t("scResetQ"))) return; await window.pm.call("script_lib_delete", { file: cur.file }); setDrafts(d => { const n = { ...d }; delete n[cur.id]; return n; }); reload(); }}
-            remove={async () => { if (!await ask(t("deleteConfirm"))) return; await window.pm.call("script_lib_delete", { file: cur.file }); reload(); }} />
+            resetBuiltin={async () => { if (!await ask(t("scResetQ"))) return; await dropScript(cur, true); }}
+            remove={async () => { if (!await ask(t("deleteConfirm"))) return; await dropScript(cur); }} />
         )}
       </div>
       {help && <Help close={() => setHelp(false)} />}
@@ -237,7 +253,7 @@ function ScriptsPage({ data, actions, route }) {
           setProps(null);
           await reload();
           actions.toast("✓ " + t("scSaved"));
-        } catch (e) { actions.toast("⚠ " + e); }
+        } catch (e) { actions.toast("⚠ " + errText(e)); }
       }} />}
     </div>
   );
@@ -399,7 +415,7 @@ function ScriptView({ s, parsed, content, data, actions, env, setEnv, vals, setV
           </div>
         ))}
         {!run && log.some(l => l.t === "err") && <AiExplain key={runAt} code={code} log={log} line={hints[0]?.line} />}
-        {!run && log.some(l => l.t === "ok") && <RunSummary key={"s" + runAt} log={log} name={s.file} keyId={s.id} runAt={runAt} />}
+        {!run && log.some(l => l.t === "ok") && <RunSummary key={"s" + runAt} log={log} name={s.file} keyId={s.id} runAt={runAt} outDir={outDir} />}
         <ResultLog log={log} run={run} logRef={logRef} keyId={s.id} runAt={runAt} empty={<span className="muted">{t("scLogEmpty")}</span>} />
       </>,
     },
@@ -566,7 +582,7 @@ export function Form({ params, v, setV }) {
 }
 
 function Help({ close }) {
-  useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+  useEsc(close);
   return (
     <div className="overlay" onMouseDown={close}>
       <div className="modal sc-help" onMouseDown={e => e.stopPropagation()}>
@@ -583,7 +599,7 @@ function Help({ close }) {
 function PropsDialog({ s, content, save, close }) {
   const m = parseScript(content, s.file).meta;
   const [v, setV] = useState({ name: m.name, icon: m.icon, desc: m.desc, needs: (m.needs || []).join(", ") });
-  useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+  useEsc(close);
   const set = o => setV(x => ({ ...x, ...o }));
   const ro = s.source === "builtin" && !s.override;
   return (

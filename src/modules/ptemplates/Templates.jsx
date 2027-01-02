@@ -7,6 +7,7 @@ import { todayIso, COLORS } from "../../core/util.js";
 import { ask, askText } from "../../core/dialog.jsx";
 import { plus, captureTemplate, instantiate, planFolders } from "./tpl.js";
 import { builtinTemplates } from "./builtin.js";
+import { useEsc } from "../../core/useEsc.js";
 
 const sk = () => loc() === "sk-SK";
 // built-in templates (days from the start); texts in the app language
@@ -22,7 +23,7 @@ export function NewProject({ data, actions, close }) {
   const [start, setStart] = useState(todayIso());
   const [root, setRoot] = usePref("pt-root", ""); // parent folder of the project folders (remembered)
   const [mk, setMk] = usePref("pt-mkdirs", true);  // create the folder structure with the project
-  useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+  useEsc(close);
   const tp = all.find(x => x.id === sel) || all[0];
   const create = async () => {
     const n = data.projects.length;

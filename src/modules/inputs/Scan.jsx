@@ -1,5 +1,6 @@
 // Scan inputs: find the files in the project's input folder (default <project folder>\.inputs, or a folder
 // chosen per project), suggest the matching input by name / sub-folder, and attach them in one go.
+import { ErrorNote } from "../../core/ui.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { t, getLang } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
@@ -8,6 +9,7 @@ import { filesOf, fileIcon, fmtSize } from "./stats.js";
 import { registry } from "../../core/registry.js";
 import { rankByWords, combine, fitOptions } from "../../core/suggest.js";
 import { SugChip, SugRun, useAiReady } from "../../core/suggest.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 const EXTS = ["pdf", "doc", "docx", "xls", "xlsx", "xlsm", "csv", "txt", "zip", "7z", "rar", "dwg", "dxf", "pfd", "dz", "png", "jpg", "jpeg", "msg", "eml", "ppt", "pptx"];
 const stdsOf = (text, std) => registry.services.detectStandards?.(text, std) || [];
@@ -41,11 +43,7 @@ export default function ScanInputs({ project, inputs, cats, actions, close }) {
     }
   };
   useEffect(() => { if (dir) scan(); }, [dir]); // eslint-disable-line
-  useEffect(() => {
-    const k = e => e.key === "Escape" && close();
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
-  }, [close]);
+  useEsc(close);
 
   // rule-based suggestion: shared words between the file name / sub-folders and the input name / description / category, else the group named like a sub-folder
   const ruleOf = f => {
@@ -148,7 +146,7 @@ export default function ScanInputs({ project, inputs, cats, actions, close }) {
           <button className="ghost sm" onClick={() => scan()}>↻ {t("isRescan")}</button>
         </div>
         {aiErr && <p className="warn-note">⚠ {t("aiErr", { msg: aiErr })}</p>}
-        {err && <p className="warn-note">⚠ {t("isNoFolder")} <small>({err})</small></p>}
+        {err && <ErrorNote error={err} title={t("isNoFolder")} onRetry={() => scan()} />}
         {!res && !err && dir && <div className="empty">…</div>}
         {res && (
           <>

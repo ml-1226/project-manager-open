@@ -2,6 +2,7 @@
 // program stored in its last line), so it shows up in Scripts with its form and runs like every other script.
 // Own blocks: ⭐ Moje bloky (name, fields, Python template with ${field}) – stored in the doc "script-blocks".
 // Right side = inspector with tabs: ▶ Run (inputs + run + log) · 📊 Data (sample file) · 🗺 Diagram (+ export) · 🐍 Code.
+import { errText } from "../../core/errors.js";
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import "./blocks.css";
 import { t, loc } from "../../core/i18n.js";
@@ -10,6 +11,7 @@ import Menu from "../../core/Menu.jsx";
 import PathField from "../../core/PathField.jsx";
 import { ask, askText } from "../../core/dialog.jsx";
 import { api } from "../../core/api.js";
+import { undoToast } from "../../core/undo.js";
 import { mergeLib } from "./lib.js";
 import BlocksRun from "./BlocksRun.jsx";
 import { useAiReady, aiBlocksFor } from "./AiBits.jsx";
@@ -18,8 +20,9 @@ import ChangeAi from "./ChangeAi.jsx";
 import { useLessons, LessonCoach, LessonList, lessonMenu } from "./Lessons.jsx";
 import { flowSvg } from "./flow.js";
 import { listShared, publishBlock, unpublishBlock } from "./shared.js";
+import { useEsc } from "../../core/useEsc.js";
 import {
-  BUILTIN, CATS, KINDS, ASKABLE, PARAM_TYPES, RECIPES, catOf, L, ident, defsMap, customToDef, emptyProgram, newBlock, insertBlock, removeBlock, moveBlock, updateBlock, cloneBlock, findBlock,
+  BUILTIN, CATS, KINDS, ASKABLE, PARAM_TYPES, RECIPES, EXAMPLES, catOf, L, ident, defsMap, customToDef, emptyProgram, newBlock, insertBlock, removeBlock, moveBlock, updateBlock, cloneBlock, findBlock,
   locate, scopeAt, scopeEnd, renameVar, generate, readProgram, isBlockScript, summaryOf, previewCode, parsePreview, cmpJs, blockColumns, isExcelPath, PREVIEW_ROWS,
   pushHistory, undoHistory, redoHistory, emptyHistory, suggest, nextBlocks, COMMON,
 } from "./blocks.js";
@@ -160,7 +163,7 @@ export default function Blocks({ data, actions, route, close }) {
         try { f = String(await window.pm.call("script_lib_save", { file: f, content: code, overwrite: false })).split(/[\\/]/).pop(); }
         catch { if (!(await ask(t("bkOverwrite", { file: f })))) return null; await window.pm.call("script_lib_save", { file: f, content: code, overwrite: true }); }
       } else await window.pm.call("script_lib_save", { file: f, content: code, overwrite: true });
-    } catch (e) { actions.toast("⚠ " + e); return null; }
+    } catch (e) { actions.toast("⚠ " + errText(e)); return null; }
     setProgramRaw(prog); setFile(f); setDirty(false);
     actions.toast("✓ " + t("bkSaved") + ": " + f);
     loadLib();
@@ -189,12 +192,23 @@ export default function Blocks({ data, actions, route, close }) {
   };
   const deleteCustom = async c => {
     if (!(await ask(t("bkDelBlockQ", { name: L(c.name, lang) })))) return;
-    if (c.shared) { await unpublishBlock(c._path).catch(e => actions.toast("⚠ " + e)); await loadShared(); return; }
+    const nm = L(c.name, lang);
+    if (c.shared) {
+      await unpublishBlock(c._path).catch(e => actions.toast("⚠ " + errText(e)));
+      await loadShared();
+      undoToast(actions, "🗑 " + t("trDeleted", { n: nm }), t("trUndo"), nm, async () => { await window.pm.call("fs_untrash", { paths: [c._path] }); await loadShared(); });
+      return;
+    }
     await saveCustom(own.filter(x => x.id !== c.id));
+    // the block is put back into the stored list as it is now (other blocks may have changed since)
+    undoToast(actions, "🗑 " + t("trDeleted", { n: nm }), t("trUndo"), nm, async () => {
+      const now = (await api.readDoc(DOC))?.blocks || [];
+      await saveCustom(now.some(x => x.id === c.id) ? now : [...now, c]);
+    });
   };
   const publish = async c => {
     try { await publishBlock(sharedDir, c); await loadShared(); actions.toast("✓ " + t("bkSharedPublished", { name: L(c.name, lang) })); }
-    catch (e) { actions.toast("⚠ " + e); }
+    catch (e) { actions.toast("⚠ " + errText(e)); }
   };
   const pickShared = async () => { const d = await window.pm.pickFolder(sharedDir); if (d) setSharedDir(d); };
   const exportCustom = () => { navigator.clipboard?.writeText(JSON.stringify({ pmBlocks: 1, blocks: own })); actions.toast("✓ " + t("bkCopied")); };
@@ -344,6 +358,16 @@ export default function Blocks({ data, actions, route, close }) {
               <div className="bk-welcome">
                 <h2>{t("bkWelcome")}</h2>
                 <LessonList L={lessons} lang={lang} />
+                <h3>{t("bkExamples")}</h3>
+                <p className="muted">{t("bkExamplesSub")}</p>
+                <div className="bk-recipes">
+                  {EXAMPLES.map(r => (
+                    <button key={r.id} className="bk-recipe" onClick={() => useProgram(r.build(defs, lang))}>
+                      <span className="bk-ic big">{r.icon}</span>
+                      <span className="bk-tx"><b>{L(r.name, lang)}</b><small>{L(r.desc, lang)}</small></span>
+                    </button>
+                  ))}
+                </div>
                 <p className="muted">{t("bkWelcomeSub")}</p>
                 <div className="bk-recipes">
                   {RECIPES.map(r => (
@@ -622,7 +646,7 @@ function FlowTab({ program, defs, lang, actions, empty }) {
   const toSvg = async () => { const p = await window.pm.call("save_text", { name, ext: "svg", content: f.svg }); if (p) actions.toast("✓ " + p); };
   const toPng = async () => {
     try { const p = await window.pm.call("save_b64", { name, ext: "png", b64: await blobB64(await svgToPng(f)) }); if (p) actions.toast("✓ " + p); }
-    catch (e) { actions.toast("⚠ " + e.message); }
+    catch (e) { actions.toast("⚠ " + errText(e)); }
   };
   const copy = async () => {
     try { await navigator.clipboard.write([new ClipboardItem({ "image/png": await svgToPng(f) })]); actions.toast("✓ " + t("bkCopied")); }
@@ -733,7 +757,7 @@ function DataPreview({ pv, sample, setSample, hl, target, onFill }) {
 function Picker({ custom, lang, onPick, onClose, onNew, onEdit, onDelete }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("common");
-  useEffect(() => { const k = e => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [onClose]);
+  useEsc(onClose);
   const all = [...BUILTIN, ...custom.map(customToDef)];
   const shown = all.filter(d => (q ? true : cat === "common" ? COMMON.includes(d.id) : !cat || d.cat === cat) && (!q || (L(d.name, lang) + " " + L(d.desc, lang)).toLowerCase().includes(q.toLowerCase())));
   const cats = CATS.filter(x => all.some(d => d.cat === x.id));
@@ -785,7 +809,7 @@ function BlockEditor({ init, lang, onSave, onClose, onDelete }) {
     params: (init.params || []).map(p => ({ k: p.k, label: L(p.label, lang), type: p.type, def: p.def ?? "", kind: Array.isArray(p.kind) ? p.kind[0] || "any" : p.kind || "any", optsText: optsText(p.opts), ask: !!p.ask })),
   }));
   const codeRef = useRef(null);
-  useEffect(() => { const k = e => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [onClose]);
+  useEsc(onClose);
   const set = o => setD(x => ({ ...x, ...o }));
   const setP = (i, o) => setD(x => ({ ...x, params: x.params.map((p, j) => (j === i ? { ...p, ...o } : p)) }));
   const addParam = () => setD(x => { let n = x.params.length + 1; while (x.params.some(p => p.k === "p" + n)) n++; return { ...x, params: [...x.params, blankParam(n)] }; });

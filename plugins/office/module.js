@@ -40,7 +40,7 @@ export default sdk => {
     if (!window.pm.native) return null;
     const run = async (key, fn, done) => {
       setBusy(key);
-      try { await fn(); if (done) actions.toast("✓ " + done); } catch (e) { actions.toast("⚠ " + e); }
+      try { await fn(); if (done) actions.toast("✓ " + done); } catch (e) { actions.toast("⚠ " + sdk.errText(e)); }
       setBusy("");
       refresh();
     };
@@ -110,7 +110,7 @@ export default sdk => {
 
     const install = async () => {
       setBusy(true);
-      try { await api.call("office_install", { id: app }); await refresh(); } catch (e) { actions.toast("⚠ " + e); }
+      try { await api.call("office_install", { id: app }); await refresh(); } catch (e) { actions.toast("⚠ " + sdk.errText(e)); }
       setBusy(false);
     };
     const leave = async () => { if (!state.dirty || (await dialog.ask(t("ofLeaveQ")))) close(); };
@@ -124,7 +124,7 @@ export default sdk => {
         ${update && info && update.latest !== info.version && html`<button className="sm ghost" disabled=${busy} title=${t("ofUpdHelp")} onClick=${async () => {
           if (state.dirty) return actions.toast("⚠ " + t("ofDirty"));
           setBusy(true);
-          try { await api.call("office_install", { id: app, version: update.latest }); forget(); setUpdate(null); close(); actions.toast("✓ " + `${NAMES[app]} ${update.latest}`); } catch (e) { actions.toast("⚠ " + e); setBusy(false); }
+          try { await api.call("office_install", { id: app, version: update.latest }); forget(); setUpdate(null); close(); actions.toast("✓ " + `${NAMES[app]} ${update.latest}`); } catch (e) { actions.toast("⚠ " + sdk.errText(e)); setBusy(false); }
         }}>${busy ? t("ofLoading") : "⬆ " + t("ofUpdate", { v: update.latest, mb: update.mb })}</button>`}
         <button className="ghost sm" onClick=${() => window.pm.openPath(path)}>↗ ${t("ofOutside")}</button>
         <button className="sm" onClick=${leave}>✕ ${t("close")}</button>

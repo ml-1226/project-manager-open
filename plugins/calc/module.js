@@ -293,7 +293,7 @@ export default sdk => {
           r++;
         }
       }
-      sdk.xlsx(t("clcTitle"), [{ name: t("clcTitle").slice(0, 28), cols: [12, 24, 30, 60, 22, 18, 8], cells }]).catch(e => actions.toast?.("⚠ " + e));
+      sdk.xlsx(t("clcTitle"), [{ name: t("clcTitle").slice(0, 28), cols: [12, 24, 30, 60, 22, 18, 8], cells }]).catch(e => actions.toast?.("⚠ " + sdk.errText(e)));
     };
 
     const seg = (items, cur, put, title) => html`<div className="seg sm" title=${title || ""}>${items.map(([k, l]) => html`<button key=${String(k)} className=${cur === k ? "on" : ""} onMouseDown=${e => e.preventDefault()} onClick=${() => put(k)}>${l}</button>`)}</div>`;
@@ -413,9 +413,9 @@ export default sdk => {
       addEventListener("pointermove", mv);
       addEventListener("pointerup", up);
     };
-    const pop = () => { api.call("tool_window", { name: "calc" }).then(() => setOpen(false)).catch(e => actions.toast("⚠ " + e)); };
+    const pop = () => { api.call("tool_window", { name: "calc" }).then(() => setOpen(false)).catch(e => actions.toast("⚠ " + sdk.errText(e))); };
     return html`<${sdk.Fragment}>
-      ${!hidden && html`<button className=${"clc-fab" + (open ? " on" : "")} style=${{ right: pos.r, bottom: pos.b }} title=${t("clcTitle") + " (Ctrl+Shift+C)"}
+      ${!hidden && html`<button className=${"clc-fab" + (open ? " on" : "") + (pos.r === 24 && pos.b === 74 && load("pm-calc-pos", null) == null ? " docked" : "")} style=${{ right: pos.r, bottom: pos.b }} title=${t("clcTitle") + " (Ctrl+Shift+C)"}
         onPointerDown=${e => drag(e, pos, setPos, "pm-calc-pos", 40, 40)} onClick=${() => !moved.current && setOpen(o => !o)}>🧮</button>`}
       ${open && html`<div className="clc-pop" style=${{ right: Math.min(panel.r, Math.max(6, innerWidth - 400)), bottom: Math.min(panel.b, Math.max(6, innerHeight - 300)) }} onKeyDown=${e => e.key === "Escape" && setOpen(false)}>
         <div className="clc-head" onPointerDown=${e => drag(e, panel, setPanel, "pm-calc-panel", 120, 120)}>
@@ -450,7 +450,7 @@ export default sdk => {
     const [msg, setMsg] = useState("");
     useEffect(() => { window.pm.appOptions?.().then(o => setK(o.extraShortcuts?.["tool-calc"] ?? DEF_KEY)); }, []);
     const flip = () => { keep("pm-calc-hidden", !hidden); setHidden(!hidden); dispatchEvent(new Event("pm-calc-pref")); };
-    const saveKey = async () => { try { await window.pm.setAppOptions({ extraShortcuts: { "tool-calc": k } }); setMsg("✓"); } catch (e) { setMsg("⚠ " + e); } setTimeout(() => setMsg(""), 2500); };
+    const saveKey = async () => { try { await window.pm.setAppOptions({ extraShortcuts: { "tool-calc": k } }); setMsg("✓"); } catch (e) { setMsg("⚠ " + sdk.errText(e)); } setTimeout(() => setMsg(""), 2500); };
     return html`<section className="panel"><h2>🧮 ${t("clcTitle")} ${msg && html`<small className="ok-msg">${msg}</small>`}</h2>
       <label className="check"><input type="checkbox" checked=${!hidden} onChange=${flip} /> ${t("clcFloat")}</label>
       ${window.pm.native && html`<${sdk.Fragment}><div className="inline"><input className="sc-input" value=${k} onChange=${e => setK(e.target.value)} onKeyDown=${e => e.key === "Enter" && saveKey()} /><button onClick=${saveKey}>${t("save")}</button></div>

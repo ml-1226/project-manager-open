@@ -5,6 +5,7 @@ import { t, loc } from "../../core/i18n.js";
 import { pairFiles, parseDelimited, flattenJson, diffTables, diffVals, diffLines, fmtDelta, runLabel } from "./compare.js";
 import { readXlsx } from "./xlsxread.js";
 import { durText, whenText } from "./Runs.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 const MAX_TEXT = 8 * 1024 * 1024;
 const b64bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
@@ -50,7 +51,7 @@ export default function Compare({ script, params, runs, init, close }) {
   const [tab, setTab] = useState(null);
   const [tol, setTol] = useState(0), [key, setKey] = useState("auto"), [onlyCh, setOnlyCh] = useState(true), [pick, setPick] = useState(null);
   const [mode, setMode] = useState("side");
-  useEffect(() => { const k = e => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+  useEsc(close);
   useEffect(() => { let off = false; setFiles(null); setPick(null); if (A && B) loadAll(A, B).then(r => !off && setFiles(r)); return () => { off = true; }; }, [ia, ib]); // eslint-disable-line
 
   // ---- derived: items per tab

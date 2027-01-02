@@ -1,12 +1,14 @@
 // Library of standards (general, not tied to one project).
 // Two views: 📚 Library (folders = flags, book cards, drag a card onto a folder) and 📋 Overview (table).
 // Files can be moved between standards, one file is the main document. Folder sweep groups files by standard.
-import { ViewSort, usePref, cmpText } from "../../core/ui.jsx";
+import { errText } from "../../core/errors.js";
+import { ViewSort, usePref, cmpText, Empty } from "../../core/ui.jsx";
 import React, { useEffect, useMemo, useState } from "react";
 import { t, getLang } from "../../core/i18n.js";
 import { coll } from "../../core/util.js";
 const NUM = { numeric: true };
 import { api } from "../../core/api.js";
+import { undoable } from "../../core/undo.js";
 import { groupFiles, keyOf, cmpEd, parseName } from "./parse.js";
 import { FullTextBar, FullTextHits } from "./FullText.jsx";
 import { useFileDrop } from "../../core/drop.js";
@@ -22,6 +24,7 @@ import { PdfAsk } from "./PdfAsk.jsx";
 import { ExplainRef } from "./ExplainRef.jsx";
 import { FolderSort, AiFolderBtn } from "./FolderSort.jsx";
 import { ProjectMark } from "../../core/ProjectMark.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 export const STD_ST = ["current", "superseded", "draft"];
 const EXTS = ["pdf", "doc", "docx", "xls", "xlsx", "xlsm", "ppt", "pptx", "zip", "txt", "htm", "html", "epub", "rtf"];
@@ -55,21 +58,17 @@ function StdEditor({ std, data, actions, close }) {
       const p = parseName(baseName(f.path));
       const n = { code: p.display || "", title: p.title || baseName(f.path), edition: f.edition || p.edition, year: f.year || p.year, status: "current", projectIds: [],
         files: [f], flags: suggestFlags({ code: p.display, title: p.title }), source: "manual" };
-      await api.upsert("standards", [me, n]);
+      await undoable(baseName(f.path), () => api.upsert("standards", [me, n]));
     } else {
       const tgt = all.find(s => s.id === targetId);
       if (!tgt) return;
-      await api.upsert("standards", [me, { ...tgt, files: sortFiles([...(tgt.files || []).filter(x => x.path !== f.path), f]) }]);
+      await undoable(baseName(f.path), () => api.upsert("standards", [me, { ...tgt, files: sortFiles([...(tgt.files || []).filter(x => x.path !== f.path), f]) }]));
     }
     setV(me);
     await actions.refresh();
     actions.toast("✓ " + t("lbMoved"));
   };
-  useEffect(() => {
-    const k = e => e.key === "Escape" && close();
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
-  }, [close]);
+  useEsc(close);
   const others = all.filter(s => s.id !== v.id).sort((a, b) => coll(NUM).compare(a.code || "~", b.code || "~"));
   return (
     <div className="overlay" onMouseDown={() => save(v)}>
@@ -242,9 +241,10 @@ function Folders({ data, actions, list, folder, setFolder, onSort }) {
     const sid = e.dataTransfer.getData("text/std");
     const s = list.find(x => x.id === sid);
     if (!s || !id || id === "*") return;
-    if (id === "") return api.save("standards", { ...s, flags: [] }).then(actions.refresh);
+    const msg = { ctx: actions, msg: "📁 " + (s.code || s.title || "") };
+    if (id === "") return undoable(s.code || s.title || "", () => api.save("standards", { ...s, flags: [] }), msg).then(actions.refresh);
     if (!(s.flags || []).includes(id)) {
-      await api.save("standards", { ...s, flags: [...(s.flags || []), id] });
+      await undoable(s.code || s.title || "", () => api.save("standards", { ...s, flags: [...(s.flags || []), id] }), msg);
       actions.refresh();
     }
   };
@@ -352,7 +352,7 @@ export default function Library({ data, actions, route }) {
       setSweep({ folder: dir, groups: groupFiles(r.files) });
       if (r.truncated) actions.toast("⚠ " + t("lbTruncated"));
     } catch (e) {
-      actions.toast("⚠ " + e);
+      actions.toast("⚠ " + errText(e));
     }
     setBusy(false);
   };
@@ -371,7 +371,7 @@ export default function Library({ data, actions, route }) {
   const filters = (
     <>
     <div className="lib-filters">
-      <input className="lib-q" value={q} placeholder={t("search")} onChange={e => setQ(e.target.value)} />
+      <input data-search className="lib-q" value={q} placeholder={t("search")} onChange={e => setQ(e.target.value)} />
       <select value={st} onChange={e => setSt(e.target.value)}>
         <option value="">{t("status")}: {t("all").toLowerCase()}</option>
         {STD_ST.map(x => <option key={x} value={x}>{t("lb_" + x)}</option>)}
@@ -424,7 +424,7 @@ export default function Library({ data, actions, route }) {
           {!collapsed.includes(g.f?.id || "-") && g.items.map(stdRow)}
         </div>
       ))}
-      {!shown.length && <div className="empty">{t("search_none")}</div>}
+      {!shown.length && <Empty title={t("search_none")} hint={t("em_search_h")} />}
     </div>
   );
   return (
@@ -454,7 +454,7 @@ export default function Library({ data, actions, route }) {
             {layout === "list" ? stdTable : (
               <div className="books">
                 {shown.map(s => <Book key={s.id} s={s} data={data} flags={flags} onOpen={() => setEditId(s.id)} />)}
-                {!shown.length && <div className="empty">{t("search_none")}</div>}
+                {!shown.length && <Empty title={t("search_none")} hint={t("em_search_h")} />}
               </div>
             )}
           </div>

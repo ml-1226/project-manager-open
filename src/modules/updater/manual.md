@@ -1,6 +1,6 @@
 ## Aktualizácie
 
-Nastavenia → **Aktualizácie (GitHub)**:
+Nastavenia → Aplikácia → **Aktualizácie (GitHub)**:
 
 1. Repozitár v tvare `vlastník/názov` (napr. `ml-1226/project-manager-open`).
 2. Pri súkromnom repozitári **token** – GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens; Repository access: len tento repozitár; Permissions → Contents: **Read-only**. Token sa uloží do **Správcu poverení Windows** (Linux: Secret Service – GNOME Keyring / KWallet) (nie do priečinka dát v OneDrive).

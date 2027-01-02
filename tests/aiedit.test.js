@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defsMap, generate, readProgram } from "../src/modules/scripts/blocks.js";
 import { programFromAnswer } from "../src/modules/scripts/ai-blocks.js";
-import { aiEditPrompt, applyEdit, scriptText, stepsOf, MAX_OPS } from "../src/modules/scripts/ai-edit.js";
+import { aiEditPrompt, applyEdit, scriptText, stepsOf, mentions, MAX_OPS } from "../src/modules/scripts/ai-edit.js";
 
 const defs = defsMap();
 const python = ["python3", "python"].find(p => spawnSync(p, ["-V"]).status === 0);
@@ -67,27 +67,27 @@ test("set: only real parameters with valid values change; the rest of the progra
 
 test("remove: refused when a later step uses its result, or when nothing would be left; a container takes its children", () => {
   const p = base(SORT);
-  const used = applyEdit({ ops: [{ op: "remove", step: 3 }] }, defs, "x", p);   // writecsv reads the sorted table
+  const used = applyEdit({ ops: [{ op: "remove", step: 3 }] }, defs, "remove step 3", p);   // writecsv reads the sorted table
   assert.deepEqual(used.notes.map(n => n.k), ["used"]);
   assert.equal(used.program.blocks.length, 4);
   const ok = applyEdit({ ops: [{ op: "remove", step: 4 }] }, defs, "no csv", p);
   assert.deepEqual(types(ok.program), ["file", "readxlsx", "sort"]);
   const one = base({ steps: [{ type: "print" }, { type: "print" }] });
-  const last = applyEdit({ ops: [{ op: "remove", step: 1 }, { op: "remove", step: 2 }] }, defs, "x", one);
+  const last = applyEdit({ ops: [{ op: "remove", step: 1 }, { op: "remove", step: 2 }] }, defs, "remove steps 1 and 2", one);
   assert.equal(last.program.blocks.length, 1);
   assert.deepEqual(last.notes.map(n => n.k), ["last"]);
   const m = base(MERGE);
-  const e = applyEdit({ ops: [{ op: "remove", step: 5 }, { op: "remove", step: 7 }] }, defs, "x", m);
+  const e = applyEdit({ ops: [{ op: "remove", step: 5 }, { op: "remove", step: 7 }] }, defs, "remove steps 5 and 7", m);
   assert.deepEqual(e.notes.map(n => n.k), ["used"], "the extend step reads what readcsv made");
   assert.deepEqual(types(e.program), ["folder", "find", "newtable", "each", "readcsv", "extend"]);
-  const w = applyEdit({ ops: [{ op: "remove", step: 4 }] }, defs, "x", m);   // the whole loop: its children go with it, but nothing after it uses their results
+  const w = applyEdit({ ops: [{ op: "remove", step: 4 }] }, defs, "remove step 4", m);   // the whole loop: its children go with it, but nothing after it uses their results
   assert.deepEqual(types(w.program), ["folder", "find", "newtable", "writecsv"]);
   assert.equal(w.changes[0].inner, 2);
 });
 
 test("numbers refer to the ORIGINAL list even after earlier operations; bad input never throws", () => {
   const p = base(SORT);
-  const r = applyEdit({ ops: [{ op: "remove", step: 4 }, { op: "set", step: 3, vals: { col: "Z" } }, { op: "set", step: 4, vals: { col: "Q" } }] }, defs, "x", p);
+  const r = applyEdit({ ops: [{ op: "remove", step: 4 }, { op: "set", step: 3, vals: { col: "Z" } }, { op: "set", step: 4, vals: { col: "Q" } }] }, defs, "remove step 4, sort by Z", p);
   assert.equal(r.program.blocks[2].vals.col, "Z");
   assert.deepEqual(r.notes.map(n => n.k), ["badStep"], "step 4 is gone");
   for (const x of [null, "", "no json", "{}", '{"ops":"x"}', [], { ops: [] }, { ops: [null, 5, { op: "format" }] }]) {
@@ -117,4 +117,20 @@ test("set with parameters the block does not have → its own note, not 'already
   const p = base(SORT);
   const r = applyEdit({ ops: [{ op: "set", step: 1, vals: { col: "P" } }] }, defs, "x", p);
   assert.deepEqual(r.notes.map(n => n.k), ["novals"]);
+});
+
+test("a text value the request never mentions is not applied (an unrelated request must not change the script)", () => {
+  const p = base(SORT);
+  const none = applyEdit({ ops: [{ op: "set", step: 3, vals: { col: "P", desc: true } }] }, defs, "make the weather sunny", p);
+  assert.deepEqual(none.changes, []); assert.deepEqual(none.notes.map(n => n.k), ["unrelated"]);
+  const ok = applyEdit({ ops: [{ op: "set", step: 3, vals: { col: "P", desc: true } }] }, defs, "sort by P, biggest first", p);
+  assert.equal(ok.changes.length, 1); assert.equal(ok.program.blocks[2].vals.col, "P");
+  const sk = applyEdit({ ops: [{ op: "set", step: 3, vals: { col: "Výkon" } }] }, defs, "zoraď podľa stĺpca výkon", p);
+  assert.equal(sk.changes.length, 1);
+  assert.ok(mentions("Sort by P.", "p") && !mentions("sunny weather", "P") && mentions("stĺpec Výkon", "vykon"));
+  const rm = { ops: [{ op: "remove", step: 4 }] };
+  assert.deepEqual(applyEdit(rm, defs, "make the weather sunny", p).notes.map(n => n.k), ["unrelated"]);
+  for (const req of ["do not save a csv", "nech to neukladá csv", "remove step 4", "vymaž posledný krok", "zmaž uloženie"]) assert.equal(applyEdit(rm, defs, req, p).changes.length, 1, req);
+  const sys = aiEditPrompt(defs, "x", p, "en").system;
+  assert.match(sys, /\{"ops":\[\]\}/); assert.ok(sys.length < 6400, String(sys.length));
 });

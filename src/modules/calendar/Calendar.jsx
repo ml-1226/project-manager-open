@@ -6,8 +6,9 @@ import { meniny, findNameDay, holidays, rangeDays } from "./days.js";
 import { upcomingEvents } from "./events.js";
 import { EventRow } from "./Events.jsx";
 import { MiniCal } from "./MiniCal.jsx";
-import { Cog, Pen } from "../../core/ui.jsx";
+import { Cog, Pen, Empty } from "../../core/ui.jsx";
 import { ask } from "../../core/dialog.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 export const LEAVE_TYPES = ["vacation", "comp", "sick", "other"]; // only "vacation" counts against the allowance
 const counts = l => l.type === "vacation" && !l.noDeduct;
@@ -96,11 +97,7 @@ export function LeaveModal({ item, data, actions, close }) {
   const [v, setV] = useState({ from: todayIso(), to: todayIso(), type: "vacation", half: false, note: "", ...(item || {}) });
   const set = o => setV(x => ({ ...x, ...o }));
   const days = daysOf(v);
-  useEffect(() => {
-    const k = e => e.key === "Escape" && close();
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
-  }, [close]);
+  useEsc(close);
   const save = async () => {
     const to = v.half ? v.from : v.to < v.from ? v.from : v.to;
     await api.save("leave", { ...v, to, skip: (v.skip || []).filter(d => d >= v.from && d <= to) });
@@ -175,11 +172,7 @@ export function LeaveCfgModal({ year, data, actions, close }) {
   const [v, setV] = useState(null);
   const cur = v && v.y === y ? v : { y, allowance: base.allowance ?? 25, carry: base.carry ?? 0, usedBefore: base.usedBefore ?? 0 };
   const set = o => setV({ ...cur, ...o });
-  useEffect(() => {
-    const k = e => e.key === "Escape" && close();
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
-  }, [close]);
+  useEsc(close);
   const inApp = leaveYear({ ...data, docs: { ...data.docs, "leave-settings": { ...all, [y]: { ...cur, usedBefore: 0 } } } }, y).used;
   const total = Number(cur.allowance) + Number(cur.carry);
   const left = total - inApp - Number(cur.usedBefore);
@@ -238,7 +231,7 @@ export function LeaveSettings({ data, actions }) {
             <div className="row-tx"><b>{LEAVE_ICON[l.type]} {fmtDate(l.from)}{l.to && l.to !== l.from ? " – " + fmtDate(l.to) : ""}</b><small>{t("lv_" + l.type)} · {dayWord(daysOf(l))}{counts(l) ? "" : " · " + t("calNoDeduct")}{l.note ? " · " + l.note : ""}</small></div>
           </div>
         ))}
-        {!ly.list.length && <div className="empty">{t("nothing")}</div>}
+        {!ly.list.length && <Empty title={t("em_leave_t")} hint={t("em_leave_h")} />}
       </div>
       <button onClick={() => actions.open("leave", {})}>＋ {t("calAddLeave")}</button>
     </section>

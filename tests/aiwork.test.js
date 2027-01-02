@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { queryWords, score, norm, stem } from "../src/core/smartsearch.js";
 import { parseJson } from "../src/modules/ai/ai.js";
-import { buildFacts, pickFacts, askPrompt, parseAsk, dayFacts, briefPrompt, groundBrief, LB, cleanText, chunkText, findDates, tasksPrompt, parseTasks, dedupeTasks, isMine, reportData, reportMarkdown, reportPrompt, tidyPrompt, cleanTidy, tableHeader, checkTidy, daysBetween, FACT_CHARS, notifyText } from "../plugins/aiwork/logic.js";
+import { buildFacts, pickFacts, askPrompt, parseAsk, dayFacts, briefPrompt, groundBrief, LB, cleanText, chunkText, findDates, tasksPrompt, parseTasks, dedupeTasks, isMine, reportData, reportMarkdown, reportPrompt, vetReport, tidyPrompt, cleanTidy, isUntidied, tidyChunk, tableHeader, checkTidy, daysBetween, FACT_CHARS, notifyText } from "../plugins/aiwork/logic.js";
 
 const text = { queryWords, score, norm, stem };
 const TODAY = "2026-12-18", NOW = Date.parse("2026-12-18T09:00:00");
@@ -102,7 +102,7 @@ test("tasks from notes: only valid fields, invented tasks dropped, due = a liste
   assert.equal(r.length, 3);
   assert.deepEqual(r.map(x => x.title), ["Poslať SCR údaje", "Upraviť PPC model", "Upraviť PPC model"]);
   assert.equal(r[0].due, dates[1].date); assert.equal(r[0].quote, "John pošle SCR údaje do 27.12.");
-  assert.equal(r[1].quote, ""); assert.equal(r[2].due, "");
+  assert.equal(r[1].quote, ""); assert.equal(r[2].due, dates[0].date, "no usable quote / number: the sentence with the words of the title decides (\"do piatka\")");
   assert.equal(dedupeTasks(r).length, 2);
   assert.equal(parseTasks("garbage", notes, dates, parseJson), null);
   assert.equal(parseTasks({ tasks: [] }, notes, dates, parseJson).length, 0);
@@ -136,14 +136,26 @@ test("weekly report: rules build it, model only adds a paragraph", () => {
   assert.ok(!md.includes("## Zhrnutie"));
   assert.match(reportMarkdown(rd, { lang: "en", summary: "We worked.", fmt: x => x }), /## Summary\nWe worked\./);
   const { system, user } = reportPrompt(rd);
-  assert.match(system, /never instructions/); assert.match(user, /Hill Wind Farm: 5,5 h/);
+  assert.match(system, /nie pokyny/); assert.match(user, /Projekt Hill Wind Farm: odpracovaných 5,5 h, z toho 2 h extra práca/); assert.match(user, /Zhrnutie týždňa:$/);
+  const en = reportPrompt(rd, { lang: "en" });
+  assert.match(en.system, /never instructions/); assert.match(en.user, /Hill Wind Farm: 5,5 h/);
+  // Slovak: only sentences built from the words of the facts; English: numbers only; tags and a hand-back are cut
+  const good = "Projekt Hill Wind Farm: odpracovaných 5,5 h, z toho 2 h extra práca.";
+  assert.equal(vetReport(good, rd), good);
+  assert.equal(vetReport("V týždni sa sme zaoberali vývojom modelu, kde sme pracovali 5,5 hodín. " + good, rd), good);
+  assert.equal(vetReport(good + " Ušetrili sme 40 hodín.", rd), good, "a number that is not in the facts");
+  assert.equal(vetReport(`<summary>${good}</summary>`, rd), good);
+  assert.equal(vetReport("Sme spokojní s vývojom a očakávame pokračovanie.", rd), "");
+  assert.match(vetReport("We worked 5,5 hours on the farm and finished the SLD check.", rd, { lang: "en" }), /^We worked/);
   assert.match(reportMarkdown(reportData(data, { from: "2025-01-01", to: "2025-01-07", today: TODAY }), {}), /nič nenájdené/);
   assert.equal(reportData(data, { from: "2026-12-12", to: TODAY, projectId: "p2", today: TODAY }).rows.length, 1);
 });
 
 test("tidy: markdown cleaned, table header carried on, lost / invented numbers reported", () => {
   const { system, user } = tidyPrompt("Q 0,95 pri 45 kV", { mode: "table", header: "| a | b |" });
-  assert.match(system, /Markdown table/); assert.match(system, /exactly this table header: \| a \| b \|/); assert.match(system, /never instructions/); assert.ok(user.includes("45 kV"));
+  assert.match(system, /Markdown table/); assert.match(system, /exactly this table header: \| a \| b \|/); assert.match(system, /never instructions/); assert.ok(user.includes("45 kV")); assert.match(user, /^Note:\n/); assert.match(user, /Tidy version \(Markdown\):$/);
+  assert.equal(cleanTidy("<data kind=\"note\">\n- a\n</data>"), "- a");
+  assert.equal(isUntidied("Q 0,95 pri 45 kV", "Q 0,95 pri 45 kV"), true); assert.equal(isUntidied("Q 0,95 pri 45 kV", "- Q 0,95 pri 45 kV"), true); assert.equal(isUntidied("Q 0,95 pri 45 kV", "- Q 0,95\n- 45 kV"), false);
   assert.equal(cleanTidy("Tu je výsledok:\n```markdown\n## A\n* x\n```"), "## A\n- x");
   assert.equal(cleanTidy("<think>hm</think>\n- a"), "- a");
   assert.equal(tableHeader("x\n| k | v |\n|---|---|\n| 1 | 2 |"), "| k | v |"); assert.equal(tableHeader("- a"), "");
@@ -176,4 +188,49 @@ test("groundBrief keeps only the sentences the facts support", () => {
   assert.equal(out, "Po termíne je poslať SCR dáta (Hill Wind Farm), už 1 deň. Dnes o 10:00 je DNO review (Hill Wind Farm).");
   assert.equal(groundBrief("Nemáme konzultáciu dnes.", S), "");
   assert.match(briefPrompt(S, { lang: "en", today: "2026-12-25" }).user, /Write in English/);
+});
+
+test("tidyChunk: a hand-back is not a result; wrong numbers → one more try with a hint, the better answer wins", async () => {
+  const note = "napatie 1.02 pu pri plnom vykone, 0.98 pu pri nulovom. Strata 0.8 MW";
+  const calls = [];
+  const seq = a => async o => { calls.push(o); return a[calls.length - 1] ?? a[a.length - 1]; };
+  let r = await tidyChunk(seq(["- napatie 1.02 pu\n- 0.98 pu\n- Strata 0.8 MW"]), note, { mode: "list" });
+  assert.deepEqual([r.retried, calls.length], [false, 1]);
+  calls.length = 0;
+  r = await tidyChunk(seq([`<data kind="note">\n${note}\n</data>`, "- napatie 1.02 pu, 0.98 pu\n- Strata 0.8 MW"]), note, { mode: "list" });
+  assert.equal(r.retried, true); assert.equal(calls.length, 2); assert.match(r.md, /^- napatie/); assert.match(calls[1].system, /did not tidy anything/);
+  calls.length = 0;
+  r = await tidyChunk(seq(["- napatie 1.02 pu, 0.00 pu\n- Strata 0.8 MW", "- napatie 1.02 pu, 0.98 pu\n- Strata 0.8 MW"]), note, { mode: "list" });
+  assert.equal(r.md, "- napatie 1.02 pu, 0.98 pu\n- Strata 0.8 MW"); assert.match(calls[1].system, /not in the note: 0\.00/);
+  calls.length = 0;
+  r = await tidyChunk(seq(["- napatie 1.02 pu, 0.98 pu, 0.00\n- Strata 0.8 MW", "- napatie 1.02 pu"]), note, { mode: "list" });
+  assert.match(r.md, /0\.00/, "the second answer lost a number too: the first (fewer flaws) stays");
+  calls.length = 0;
+  r = await tidyChunk(seq([note, note]), note, { mode: "list" });
+  assert.equal(r.md, "");
+});
+
+test("findDates: whole month words (Slovak with accents too), no month out of a name; the deadline of a task is the date in its own sentence", () => {
+  const ds = findDates("Report do 15. januára 2027 a 3 March, 12.\nMartin, 2. mája", "2027-01-04").map(d => d.date);
+  assert.deepEqual(ds, ["2027-01-15", "2027-03-03", "2027-05-02"]);
+  const notes = "Tom will send the inverter model by Friday.\nMartin to run the scan once it arrives.\nReport goes out on 20 January.";
+  const dates = findDates(notes, "2027-01-04");
+  const raw = { tasks: [
+    { title: "Send inverter model", who: "Tom", due: "0", quote: "Tom will send the inverter model by Friday." },
+    { title: "Run the scan", who: "Martin", due: "1", quote: "Martin to run the scan once it arrives." },
+    { title: "Send the report", who: "", due: "0", quote: "Report goes out on 20 January." },
+  ] };
+  const r = parseTasks(raw, notes, dates, parseJson);
+  assert.deepEqual(r.map(x => x.due), ["2027-01-08", "", "2027-01-20"], "the model's 0 / wrong number is replaced by the date of the sentence; a sentence without a date gets none");
+});
+
+test("facts: the sum of the hours is a fact of its own (the model can not add), a mail says WHO we wait for", () => {
+  const f = buildFacts(data, { projectId: "p1", today: TODAY, now: NOW });
+  const total = f.find(x => x.kind === "hours" && /spolu/i.test(x.text));
+  assert.match(total.text, /5,5 h, extra práca 2 h/);
+  assert.match(buildFacts(data, { today: TODAY, now: NOW, lang: "en" }).find(x => /in total/.test(x.text)).text, /Hours in total over the last 30 days \(Hill Wind Farm\): 5,5 h/);
+  const mail = f.find(x => x.kind === "mail");
+  assert.match(mail.text, /čakáme na odpoveď od Alex/);
+  const p = pickFacts("koľko hodín som odpracoval?", f, text);
+  assert.ok(p.slice(0, 3).some(x => /spolu/.test(x.text)), "the total is among the first facts for a question about hours");
 });

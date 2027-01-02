@@ -1,18 +1,30 @@
 ## Úlohy
 
-- **Rýchla úloha** (`Ctrl+N` alebo tlačidlo v ľavom paneli) – názov, projekt, termín.
+- **Rýchle pridanie** (`Ctrl+N`, tlačidlo v ľavom paneli alebo globálna skratka z Nastavení, aj mimo aplikácie) – jedno okno na **úlohu, poznámku aj hodiny**. Druh prepneš klávesom **Tab** (alebo `Alt+1/2/3`, alebo klikom navrchu); Enter uloží, `Ctrl+Enter` uloží a nechá okno otvorené na ďalší záznam. Aj cez Ctrl+K: „Rýchla poznámka“, „Rýchlo zapísať hodiny“.
+  - **Úloha:** `Poslať G99 formuláre #bess !2 zajtra` – názov, `#projekt`, `!` priorita, termín (zajtra, piatok, `@po`, 15.1., `+3d`).
+  - **Poznámka:** `Stretnutie DNO: chcú Q(U) krivky do piatka #bess` – text pred dvojbodkou (alebo prvý riadok) je názov, zvyšok obsah; `Shift+Enter` = nový riadok. Poznámka je hneď v Poznámkach projektu (toast má „Otvoriť“).
+  - **Hodiny:** `1,5h #bess review modelu včera` – hodiny (`1,5`, `1:30`, `90min`), `#projekt`, deň (dnes, včera, predvčerom, `-2d`, `3.1.`), zvyšok je popis; tlačidlo **➕ Extra práca** zapíše extra prácu (CR doplníš neskôr v Hodinách). Karty Poznámka / Hodiny sa ukážu, len ak sú zapnuté moduly Poznámky / Evidencia hodín.
 - Stránka **Úlohy** – kanban (Treba urobiť / Robím / Čakám / Hotovo) cez všetky projekty, filter podľa projektu. Kartu presunieš ťahaním do iného stĺpca.
 - Úloha môže mať **checklist** (podúlohy s priebehom), termín, poznámku a väzbu na mail z Thunderbirdu (✉).
 - Úlohy s termínom sa zobrazujú na **Časovej osi**, v mini kalendári a v pripomienkach („úlohy na dnes“).
 
 ## Môj deň
-Na **Dnes** je panel **☀ Môj deň** – pretiahni doň úlohy, ktoré chceš dnes urobiť (alebo ☀ v úlohe). Odškrtávaš ich priamo tam; pod zoznamom sú návrhy (po termíne, rozpracované).
+Na **Dnes** je panel **☀ Môj deň** – pretiahni doň úlohy, ktoré chceš dnes urobiť (alebo ☀ v úlohe). Odškrtávaš ich priamo tam; pod zoznamom sú návrhy (po termíne, rozpracované). V predvolenom rozložení sa panel ukáže, až keď je v ňom aspoň jedna úloha (☀ v úlohe alebo **Prijať plán** v Pláne dňa); ak si Dnes upravíš (Mriežka → odomknúť), zostane stále viditeľný.
 
 ## Opakované úlohy
 V úlohe pole **Opakovať** (každý deň, pracovný deň, týždeň, 2 týždne, mesiac, štvrťrok, rok). Keď úlohu označíš ako hotovú, hneď sa vytvorí ďalšia s novým termínom.
 
 ## Hromadné úpravy
-**Ctrl+klik** (alebo Shift+klik) na karty úloh ich vyberie – hore sa objaví lišta: stav, priorita, termín, projekt, Môj deň, vymazať. Esc výber zruší.
+Na karte úlohy (keď na ňu ukážeš myšou) je **zaškrtávacie políčko** – označí úlohu. **Shift+klik** vyberie všetko od poslednej označenej po túto, **Ctrl+klik** pridá/odoberie jednu, políčko pri názve stĺpca vyberie celý stĺpec. Funguje na stránke Úlohy, v karte Úlohy projektu aj na Dnes. Hore sa objaví lišta:
+
+| Čo | Ako |
+|---|---|
+| Stav, priorita, projekt | výber zo zoznamu (projekt aj „Bez projektu“) |
+| Termín | Dnes, Zajtra, Budúci pondelok, **Odložiť o deň / týždeň / mesiac**, Bez termínu, alebo presný dátum |
+| Štítok | napíš do poľa **＋ štítok** a Enter; **− Odobrať štítok** vyberie zo štítkov označených úloh |
+| Môj deň, vymazať | tlačidlá |
+
+„Odložiť“ počíta od neskoršieho z termínu úlohy a dneška (úloha po termíne sa posunie od dneška, úloha bez termínu tiež). Úlohy, ktorým by sa nič nezmenilo, lišta preskočí a napíše koľko. Označené karty môžeš aj **potiahnuť na iný stĺpec** – presunú sa všetky. **Ctrl+Z** vráti celú hromadnú zmenu naraz (aj v tlačidle **Späť** v hlásení). Opakujúca sa úloha označená ako hotová vytvorí ďalšiu a úlohy, ktoré na ňu nadväzujú, sa posunú. Esc alebo ✕ zruší výber; úloha, ktorá zmizne z pohľadu (filter, iný projekt), sa z výberu odstráni.
 
 ## Prepojenia a stopky
 V úlohe **🔗 Prepojiť** – norma, záložka v PDF, poznámka, výpočet, dokument, iná úloha. Na druhej strane (napr. v norme) je „Odkazuje sem“. Tlačidlá **▶ ⏱** (stopky na úlohu), **＋ h** (zapísať hodiny) a **🕘** (história zmien).

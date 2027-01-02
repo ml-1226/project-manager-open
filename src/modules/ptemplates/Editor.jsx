@@ -8,6 +8,7 @@ import Menu from "../../core/Menu.jsx";
 import { registry } from "../../core/registry.js";
 import { BUILTIN } from "./Templates.jsx";
 import { cleanTemplate, inputsFromRows, uniqueName } from "./tpl.js";
+import { useEsc } from "../../core/useEsc.js";
 
 /** editable table: cols [{ k, label, w, type?, list? }] – rows can be moved and deleted */
 function Rows({ cols, rows, onChange, blank, addLabel, extra }) {
@@ -44,7 +45,7 @@ export default function TemplateEditor({ data, actions, close, select }) {
   const ro = !!cur?.builtin;
   useEffect(() => { registry.services.inputTemplates?.(data).then(setInputTpls).catch(() => {}); }, []); // eslint-disable-line
   const tryClose = async () => { if (!dirty || await ask(t("ptUnsaved"))) close(); };
-  useEffect(() => { const k = e => e.key === "Escape" && !document.querySelector(".dlg") && tryClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); });
+  useEsc(tryClose);
   const upd = o => { setList(l => l.map(x => (x.id === sel ? { ...x, ...o } : x))); setDirty(true); };
   const add = x => { const n = { milestones: [], tasks: [], inputs: [], folders: [], ...x, id: "o" + Date.now().toString(36), builtin: undefined }; setList(l => [...l, n]); setSel(n.id); setDirty(true); };
   const names = () => list.map(x => x.name);

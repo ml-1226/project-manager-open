@@ -23,7 +23,7 @@ Releases: each tag `vX.Y.Z` has the installer, `Project Manager.exe` and `Projec
 
 Licensed under the [Apache License 2.0](LICENSE) – copyright 2026 Martin Lukacin. See [NOTICE](NOTICE).
 Exception: `converter-engine/ocr.py` and `pm_engine.py` import PyMuPDF and are **AGPL-3.0-or-later** ([note](converter-engine/LICENSE-NOTE.md)).
-Licenses of all bundled third-party components (libraries, fonts, stickers): [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), also in the app (Settings → Other → Licenses).
+Licenses of all bundled third-party components (libraries, fonts, stickers): [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), also in the app (Settings → Modules and scripts → Licenses).
 Regenerate after changing dependencies: `npm ci && node scripts/gen-third-party.mjs`. The installer ships `LICENSE`, `NOTICE` and the notices in `licenses/`.
 
 Third-party: pdf.js (Mozilla, Apache-2.0, license headers kept in the bundled files), TipTap (MIT), Excalidraw (MIT),

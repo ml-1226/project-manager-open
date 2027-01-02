@@ -8,7 +8,7 @@ export default {
     wtAl_right: "vpravo", wtAl_center: "na stred", wtAl_left: "vľavo", wtLn_grid: "celá mriežka", wtLn_horizontal: "len vodorovné",
     wtColUse: "Použiť", wtColFrom: "Stĺpec v súbore", wtColTitle: "Hlavička", wtColUnit: "Jednotka", wtColDec: "Desatinné miesta", wtAuto: "auto", wtText: "text",
     wtPreview: "Náhľad", wtFirstN: "prvých {n} z {all} riadkov", wtNoCols: "Žiadny stĺpec nie je vybraný.",
-    wtCopy: "Kopírovať do Wordu", wtCopyText: "Kopírovať ako text", wtCopied: "Tabuľka je v schránke ({n} riadkov) – vlož ju do Wordu (Ctrl+V)", wtCopiedText: "Text je v schránke ({n} riadkov) – oddelený tabulátormi", wtCopyFail: "Schránku sa nepodarilo zapísať",
+    wtPrint: "Tlač / PDF", wtPrintHint: "Tabuľka na A4: náhľad, tlač, uloženie ako PDF alebo Excel", wtCut: "… ďalších {n} riadkov sa nezmestilo (pozri pôvodný súbor)", wtCopy: "Kopírovať do Wordu", wtCopyText: "Kopírovať ako text", wtCopied: "Tabuľka je v schránke ({n} riadkov) – vlož ju do Wordu (Ctrl+V)", wtCopiedText: "Text je v schránke ({n} riadkov) – oddelený tabulátormi", wtCopyFail: "Schránku sa nepodarilo zapísať",
     wtHint: "Jednotky sa čítajú z hlavičky (U [kV], P_MW, f / Hz), čísla sa zaokrúhlia podľa jednotky. Nastavenie sa pamätá pre ďalšie behy.",
   },
   en: {
@@ -19,7 +19,7 @@ export default {
     wtAl_right: "right", wtAl_center: "centre", wtAl_left: "left", wtLn_grid: "full grid", wtLn_horizontal: "horizontal only",
     wtColUse: "Use", wtColFrom: "Column in the file", wtColTitle: "Header", wtColUnit: "Unit", wtColDec: "Decimals", wtAuto: "auto", wtText: "text",
     wtPreview: "Preview", wtFirstN: "first {n} of {all} rows", wtNoCols: "No column is selected.",
-    wtCopy: "Copy to Word", wtCopyText: "Copy as text", wtCopied: "The table is on the clipboard ({n} rows) – paste it into Word (Ctrl+V)", wtCopiedText: "The text is on the clipboard ({n} rows) – tab separated", wtCopyFail: "Could not write to the clipboard",
+    wtPrint: "Print / PDF", wtPrintHint: "The table on A4: preview, print, save as PDF or Excel", wtCut: "… {n} more rows not shown (see the original file)", wtCopy: "Copy to Word", wtCopyText: "Copy as text", wtCopied: "The table is on the clipboard ({n} rows) – paste it into Word (Ctrl+V)", wtCopiedText: "The text is on the clipboard ({n} rows) – tab separated", wtCopyFail: "Could not write to the clipboard",
     wtHint: "Units are read from the header (U [kV], P_MW, f / Hz), numbers are rounded by unit. The settings are remembered for the next runs.",
   },
 };

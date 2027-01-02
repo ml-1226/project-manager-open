@@ -26,6 +26,8 @@ const write = (id, o) => {
   try { localStorage.setItem("pm-boxes-" + id, JSON.stringify(cache[id])); } catch { /* ignore */ }
   subs.forEach(f => f());
 };
+// the user has changed something on this page (order, width, hidden tile, height) – a layout he arranged is never touched by new defaults
+export const isArranged = s => s.order.length > 0 || Object.keys(s.spans || {}).length > 0 || Object.keys(s.hidden || {}).length > 0 || Object.keys(s.heights || {}).length > 0;
 export const useBoxes = id => useSyncExternalStore(f => (subs.add(f), () => subs.delete(f)), () => read(id));
 // max. columns in Grid: per page (s.maxCols), otherwise the default from Settings → Appearance; 0 = as many as fit
 const DEFAULT_ID = "__default";
@@ -37,7 +39,7 @@ const keyOf = el => String(el.key ?? "").replace(/^\.\$?/, "");
 export function BoxesBar({ id, className = "" }) {
   const s = useBoxes(id);
   const hid = Object.entries(s.hidden || {});
-  const custom = s.order.length > 0 || Object.keys(s.spans).length > 0 || hid.length > 0 || Object.keys(s.heights || {}).length > 0;
+  const custom = isArranged(s);
   return (
     <div className={"bx-bar " + className}>
       <div className="seg sm">

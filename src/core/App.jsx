@@ -5,6 +5,7 @@ import ProjectBar from "./layouts/ProjectBar.jsx";
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { t, setLang } from "./i18n.js";
 import { api, setOnWrite, setOnFail } from "./api.js";
+import { errText, explainError } from "./errors.js";
 import { registry } from "./registry.js";
 import { Icon, Loading, PageLoading, SafeArea, usePref } from "./ui.jsx";
 import { checkReminders } from "./reminders.js";
@@ -19,29 +20,41 @@ import { DialogHost } from "./dialog.jsx";
 import { ExportHost } from "./exporter.jsx";
 import ToolPicker, { builtinTools } from "./ToolPicker.jsx";
 import { Shortcuts, Tour } from "./Help.jsx";
+import { coreKeyOf, isTyping, matches, conflicts, CORE_KEYS } from "./keys.js";
 import { installDrop } from "./drop.js";
+import { warmPages } from "./warm.js";
 import { monoEmoji } from "./layouts/monoEmoji.js";
 import { normLayout, isBenchLike } from "./layouts/look.js";
 import { applyDensity, nextDensity, normDensity } from "./density.js";
 import { applyTheme, themeById } from "./themes.js";
-import { COLORS, initials, coll } from "./util.js";
+import { COLORS, initials, coll, todayIso } from "./util.js";
 import { ProjectMark } from "./ProjectMark.jsx";
 import { projectIcon } from "./projectIcon.js";
+import { undoToast } from "./undo.js";
 
 const CORE_NAV = [
   { id: "today", order: 10, icon: "today", label: "today", view: Today },
-  { id: "projects", order: 20, icon: "projects", label: "projects", view: Projects },
+  { id: "projects", order: 20, hub: "projects", icon: "projects", label: "projects", view: Projects },
 ];
 // every page of the enabled modules (also tools that are not in the menu – reachable by route / Ctrl+K)
 const allNav = () => [...CORE_NAV, ...registry.nav].sort((a, b) => (a.order ?? 50) - (b.order ?? 50));
 // pages that belong together share one menu item; tabs on top of the page switch between them (module: nav.hub)
 const HUBS = {
+  projects: { icon: "projects", label: "projects" },
   plan: { icon: "calendar", label: "hubPlan" },
   hours: { icon: "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", label: "hubHours" },
-  notes: { icon: "notes", label: "hubNotes" },
-  docs: { icon: "files", label: "hubDocs" },
+  notes: { icon: "notes", label: "hubNotes" }, // notes, boards, knowledge base + files, register, library
 };
 const lastTab = {}; // hub → the page opened there last
+// menu badges (overdue tasks, open inputs …) scan the whole data: computed once per data load and day, not on every render
+const badges = { data: null, day: "", m: new Map() };
+const badgeOf = (n, data) => {
+  if (!n.badge) return 0;
+  const day = todayIso();
+  if (badges.data !== data || badges.day !== day) { badges.data = data; badges.day = day; badges.m = new Map(); }
+  if (!badges.m.has(n.key)) badges.m.set(n.key, n.badge(data));
+  return badges.m.get(n.key);
+};
 const navItem = n => ({ key: n.id, section: n.section, icon: n.icon, label: t(n.label), route: { view: n.id }, badge: n.badge });
 
 /** the left menu: the pages (a hub = one item), tools only those the user added (settings.navTools), help last */
@@ -108,6 +121,7 @@ export default function App({ initialRoute }) {
   const [toast, setToast] = useState(null);
   const [rail, setRail] = useState(!!initialRoute); // a project window starts with the narrow menu
   const [toolPick, setToolPick] = useState(false);
+  const [hubMore, setHubMore] = usePref("hub-more", {}); // hub → rarely used tabs (nav.rare) shown
   const [toolsOpen, setToolsOpen] = usePref("nav-tools", true); // the group "Tools" of the menu (the tools the user added)
   const [help, setHelp] = useState(""); // "keys" | "tour"
   const [bootErr, setBootErr] = useState("");
@@ -213,7 +227,7 @@ export default function App({ initialRoute }) {
         const i = cur.findIndex(x => x.id === id);
         if (i < 0) return;
         await ctx.setTools(cur.filter(x => x.id !== id));
-        ctx.toast(t("toolPkRemoved", { n: label || id }), { label: t("toolPkUndo"), fn: () => { const now = ctx.tools(); ctx.setTools([...now.slice(0, i), cur[i], ...now.slice(i)]); } });
+        undoToast(ctx, t("toolPkRemoved", { n: label || id }), t("toolPkUndo"), label || id, async () => { const now = ctx.tools(); await ctx.setTools([...now.slice(0, i), cur[i], ...now.slice(i)]); });
       },
       openTools: () => setToolPick(true),
       shortcuts: () => setHelp("keys"),
@@ -257,11 +271,11 @@ export default function App({ initialRoute }) {
     };
     setOnWrite(bump);
     let failAt = 0;
-    setOnFail(e => { if (Date.now() - failAt > 4000) { failAt = Date.now(); actions.toast(t("saveFailed", { e: String(e?.message || e).slice(0, 160) })); } });
+    setOnFail(e => { if (Date.now() - failAt > 4000) { failAt = Date.now(); actions.toast(t("saveFailed", { e: errText(e) })); } });
     const pm = window.pm, origSave = pm.saveSettings;
     pm.saveSettings = async s => {
       let r;
-      try { r = await origSave(s); } catch (e) { actions.toast(t("saveFailed", { e: String(e?.message || e).slice(0, 160) })); throw e; }
+      try { r = await origSave(s); } catch (e) { actions.toast(t("saveFailed", { e: errText(e) })); throw e; }
       bump({ full: true });
       return r;
     };
@@ -274,7 +288,9 @@ export default function App({ initialRoute }) {
     // company colours for every Excel export first, then the modules' hooks (they may wrap pm.call too)
     // global events (quick task, global shortcuts …) are for the main window only – else a project window opens them too
     const events = mainWindow ? registry.events : [];
-    const offs = [installBrand(() => dataRef.current?.settings), installDrop(actions.toast, actions.dropFiles), ...events.map(([ev, fn]) => window.pm.on(ev, payload => fn(actions, payload))), ...registry.init(actions)];
+    const dup = conflicts([...CORE_KEYS.flatMap(c => c.combos.map(x => ({ name: "core:" + c.id, combo: x }))), ...registry.keys.map(k => ({ name: k.label || k.key, combo: k }))]);
+    if (dup.length) console.warn("[keys] the same shortcut is used twice:", dup.map(d => d.combo + " → " + d.owners.join(", ")).join("; "));
+    const offs = [installBrand(() => dataRef.current?.settings), installDrop(actions.toast, actions.dropFiles), mainWindow && warmPages(), ...events.map(([ev, fn]) => window.pm.on(ev, payload => fn(actions, payload))), ...registry.init(actions)];
     return () => offs.forEach(f => f && f());
   }, [!!data, actions]); // eslint-disable-line
 
@@ -282,8 +298,8 @@ export default function App({ initialRoute }) {
     // a failed start (e.g. a module asking for an invalid collection name) shows the error instead of the loading cat
     refresh().then(d => {
       if (d?.settings?.uiScale) window.pm.setZoom?.(d.settings.uiScale);
-      // first start: short welcome tour (once)
-      if (d && !d.settings.toured) { setHelp("tour"); window.pm.saveSettings({ toured: true }); }
+      // first start (once): the guide of a module (manifest key `firstRun`), else the short welcome tour
+      if (d && !d.settings.toured) { if (registry.firstRun && registry.overlays[registry.firstRun]) actions.open(registry.firstRun, {}); else setHelp("tour"); window.pm.saveSettings({ toured: true }); }
     }).catch(e => { setBootErr(String(e?.message || e)); window.pm.uiReady?.(); });
     // the data folder may change from outside (OneDrive from another PC, a restored backup): check when the window
     // comes back and once a minute while it is visible – a cheap file-date check in Rust, a reload only when needed
@@ -304,25 +320,39 @@ export default function App({ initialRoute }) {
       window.pm.on("navigate", r => mainWindow && setRoute(r)),
     ];
     const key = e => {
-      const k = e.key.toLowerCase();
-      const ctrl = e.ctrlKey || e.metaKey;
-      if (ctrl && k === "k") {
+      const id = coreKeyOf(e);
+      if (id === "palette") {
         e.preventDefault();
         setPalette(p => !p);
-      } else if (e.key === "?" && !ctrl && !e.target.closest?.("input, textarea, select, [contenteditable=true], .cm-editor")) {
+      } else if (id === "help") {
+        // "?" is a letter of the text while typing – F1 and Ctrl+/ work everywhere
+        if (e.key === "?" && isTyping(e)) return;
         e.preventDefault();
         setHelp(h => (h === "keys" ? "" : "keys"));
-      } else if (ctrl && e.shiftKey && k === "d") {
+      } else if (id === "density") {
         e.preventDefault();
         actions.cycleDensity().then(d => actions.toast(t("dens_" + d)));
-      } else if (ctrl && k === "b") {
+      } else if (id === "rail") {
         e.preventDefault();
         setRail(r => !r);
-      } else if (ctrl && /^[1-9]$/.test(k) && menuRef.current[Number(k) - 1]) {
+      } else if (id === "menu" && menuRef.current[Number(e.key) - 1]) {
         e.preventDefault();
-        setRoute(menuRef.current[Number(k) - 1].route);
+        setRoute(menuRef.current[Number(e.key) - 1].route);
+      } else if (id === "settings") {
+        e.preventDefault();
+        setRoute({ view: "settings" });
+      } else if (id === "find") {
+        // the page's own search box (marked data-search or type=search); no box / a dialog is open → the key does nothing special
+        if (document.querySelector(".overlay")) return;
+        const box = [...document.querySelectorAll("input[data-search], input[type=search]")].find(x => x.offsetParent && !x.disabled);
+        if (box) { e.preventDefault(); box.focus(); box.select?.(); }
+      } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.defaultPrevented) {
+        // Ctrl+Enter confirms the open dialog (its main button, never a destructive one)
+        const dlg = e.target.closest?.(".modal");
+        const btn = dlg?.querySelector("button.primary:not(:disabled):not(.danger-bg)");
+        if (btn) { e.preventDefault(); btn.click(); }
       } else {
-        const hit = registry.keys.find(x => x.key === k && !!x.ctrl === ctrl && !!x.shift === e.shiftKey);
+        const hit = registry.keys.find(x => matches(e, x));
         if (hit) {
           e.preventDefault();
           hit.run(actions);
@@ -354,6 +384,7 @@ export default function App({ initialRoute }) {
     <div className="boot boot-err">
       <img src="./cat.svg" alt="" />
       <b>{t("bootErr")}</b>
+      <p>{explainError(bootErr).what} {explainError(bootErr).next}</p>
       <code>{bootErr}</code>
       <button onClick={() => { setBootErr(""); refresh().catch(e => setBootErr(String(e?.message || e))); }}>↻ {t("safeRetry")}</button>
     </div>
@@ -367,7 +398,7 @@ export default function App({ initialRoute }) {
   const menu = buildMenu(data.settings || {});
   menuRef.current = menu.flat;
   const navBtn = (n, extra = {}) => {
-    const badge = n.badge?.(data);
+    const badge = badgeOf(n, data);
     const i = menu.flat.indexOf(n);
     return (
       <button key={n.key} className={isActive(n, route) ? "on" : ""} title={n.label + (i >= 0 && i < 9 ? ` (Ctrl+${i + 1})` : "")} onClick={() => setRoute(n.route)} {...extra}>
@@ -451,7 +482,8 @@ export default function App({ initialRoute }) {
       <main className="main">
         {hubTabs.length > 1 && (
           <div className="tabs hub-tabs" role="tablist">
-            {hubTabs.map(n => <button key={n.id} role="tab" className={n.id === page.id ? "on" : ""} onClick={() => setRoute({ view: n.id })}>{t(n.label)}</button>)}
+            {hubTabs.filter(n => !n.rare || n.id === page.id || hubMore[page.hub]).map(n => <button key={n.id} role="tab" className={n.id === page.id ? "on" : ""} onClick={() => setRoute({ view: n.id })}>{t(n.label)}</button>)}
+            {hubTabs.some(n => n.rare) && <button className="tab-more" aria-expanded={!!hubMore[page.hub]} title={t(hubMore[page.hub] ? "tabsLess" : "tabsMore")} onClick={() => setHubMore({ ...hubMore, [page.hub]: !hubMore[page.hub] })}>{hubMore[page.hub] ? "‹" : "⋯"}</button>}
           </div>
         )}
         <Suspense fallback={<PageLoading />}>

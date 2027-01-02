@@ -52,15 +52,17 @@ export default sdk => {
 
 Pravidlá htm: atribúty `className`, `onClick=${fn}`, komponent `<${Komponent} prop=${x} />`, štýl `style=${{ … }}`.
 
+> Esc v oknách: `const { useEsc } = sdk; useEsc(close)` – zatvorí len vrchné okno (nepíš vlastný keydown na Escape). Skratky a konvencie: `src/core/keys.js`.
+
 ## Manifest (rovnaký ako vstavané moduly – `src/modules/README.md`)
 
 `nav`, `projectTab`, `overview`, `projectHeader`, `taskFields` (blok v okne a paneli úlohy), `projectCard`, `projectSummary` / `projectColumns` / `projectSorts` (stránka Projekty), `projectExports` (položky menu 📊 Stav projektu), `textTools` (nástroje pod textom poznámky alebo e-mailu: `{ slot: "note" | "mail", view }`),
 `today`, `settings`, `floating`, `sideFoot`, `overlays` (okná – `actions.open("meno", props)`), `actions`, `services`,
-`commands` (Ctrl+K: `a => [{ id, icon, label, keys, run }]`), `keys`, `events` (napr. `"global-shortcut"`), `search`,
+`commands` (Ctrl+K: `a => [{ id, icon, label, keys, run }]`), `keys` (nástroj = `Ctrl+Shift+písmeno`, s `label` sa ukáže v prehľade `?`), `hotkeys` (klávesy len na tvojej stránke – len dokumentácia do prehľadu), `events` (napr. `"global-shortcut"`), `search`,
 `searchAsync`, `timeline` (položka s `move(date, actions)` sa dá ťahať v kalendári aj na časovej osi), `timelineKinds`,
 `morning` (ranný súhrn), `morningAsync` (`async data => text|null` – bohatší text do rannej notifikácie, napr. AI súhrn), `remind`, `presetRows` (výsledky uloženého výpočtu ako riadky), `init`, `onProjectDelete`,
 `projectDrop` (`(paths, projekt | null, actions) => true`, keď súbory prevzal; pustené na projekt alebo mimo – `null`; `projectDropOrder` = kto sa pýta prvý), `requires`, `order`, `css`, `windows` (nástroj vo vlastnom okne navrchu: `{ meno: { title, view } }`, otvorí sa cez
-`whatsNew` (novinky po aktualizácii: `[{ id, since, icon, title, text, try }]` – viď `plugins/whatsnew/manual.md`), `morning` (ranný súhrn), `morningAsync` (`async data => text|null` – bohatší text do rannej notifikácie, napr. AI súhrn), `remind`, `presetRows` (výsledky uloženého výpočtu ako riadky), `init`, `onProjectDelete`,
+`firstRun` (názov okna z `overlays`: sprievodca prvým spustením namiesto úvodnej prehliadky – viď `plugins/welcome`), `whatsNew` (novinky po aktualizácii: `[{ id, since, icon, title, text, try }]` – viď `plugins/whatsnew/manual.md`), `morning` (ranný súhrn), `morningAsync` (`async data => text|null` – bohatší text do rannej notifikácie, napr. AI súhrn), `remind`, `presetRows` (výsledky uloženého výpočtu ako riadky), `init`, `onProjectDelete`,
 `requires`, `order`, `css`, `windows` (nástroj vo vlastnom okne navrchu: `{ meno: { title, view } }`, otvorí sa cez
 `api.call("tool_window", { name })`; globálna skratka s menom `tool-<meno>` ho otvorí aj bez appky).
 
@@ -72,10 +74,12 @@ Pravidlá htm: atribúty `className`, `onClick=${fn}`, komponent `<${Komponent} 
 | `api.save / upsert / remove / where / readFile / writeFile / readDoc / writeDoc / call` | dáta (kôš, Späť a história fungujú samy) |
 | `t(key, {premenne})`, `loc()` | preklady SK/EN |
 | `ui.Icon, Cog, Pen, Menu, Boxes, BoxesBar, ColorField, LinkChips, Backlinks, Presets, PdfView, usePref, ViewSort` | stavebné bloky |
+| `ui.Empty`, `ui.ErrorNote`, `errText(e)`, `explainError(e)` | prázdny stav a chyba slovami: `html`<${ui.Empty} title=${…} hint=${…} actions=${[{ label, onClick, primary }]} />``; chyba → `actions.toast("⚠ " + errText(e))` (čo sa stalo + čo spraviť) alebo `<${ui.ErrorNote} error=${e} onRetry=${…} />` |
 | `dialog.ask(text)`, `dialog.askText(text, predvolené)` | vlastné dialógy |
+| `undo.undoable(názov, async () => { …api.save / upsert / writeDoc… }, { ctx: actions, msg })` | zmazanie / presun vrátiš cez Ctrl+Z: všetko, čo funkcia zapíše cez `api`, sa vráti späť (s `ctx` aj hláška s tlačidlom Späť); `undo.pushUndo({ label, fn })` pre čokoľvek iné |
 | `services.healthOf, projectHours, fh, nextDue, mainFile, workDays, rangeDays, holidays, sendStatusMail, timerOf` | funkcie iných modulov |
 | `text.queryWords(q)`, `text.score({ title, snippet }, words)`, `text.norm`, `text.stem` | slovenské tvary + SK/EN synonymá z vyhľadávania Ctrl+K (poradie nájdených záznamov) |
-| `xlsx(meno, hárky)` | Excel vo firemných farbách |
+| `xlsx(meno, hárky, { format, title })` | exportné okno: náhľad, Excel, PDF a **🖨 Tlačiť** (PDF na A4 s okrajmi, päta s číslom strany). `format: "pdf"` ho otvorí rovno na PDF, `title` ide do päty. Hárok môže mať `repeatRows: n` alebo `[od, do)` (hlavička tabuľky sa opakuje na každej strane) a `landscape: true/false` |
 | `saveText(meno, prípona, text)`, `saveBinary(meno, prípona, Uint8Array)`, `readBinary(cesta)` | súbory |
 | `zip.zipSync / unzipSync / strToU8 / strFromU8` | zip (fflate) |
 | `composeMail(actions, { to, subject, body })` | e-mail v Thunderbirde (inak schránka) |

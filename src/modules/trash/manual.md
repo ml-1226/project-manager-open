@@ -4,14 +4,27 @@
 Všetko, čo vymažeš (úlohy, poznámky, lístky, projekty, udalosti, dokumenty…), sa najprv presunie do **koša aplikácie**.
 
 - Hneď po vymazaní sa dole zobrazí hláška **„Vymazané: … ↶ Späť“** – kliknutím sa záznam vráti.
-- Neskôr ho nájdeš v **Nastavenia → Dáta → Kôš**, odkiaľ ho obnovíš alebo natrvalo vymažeš.
+- Neskôr ho nájdeš v **Nastavenia → Súbory a dáta → Kôš**, odkiaľ ho obnovíš alebo natrvalo vymažeš.
 - Vymazanie projektu je v koši jedna položka – obnovením sa vráti projekt aj jeho úlohy a prepojenia.
 - Kôš drží záznamy **30 dní** (dá sa zmeniť na 7 – 90 dní), staršie sa pri spustení zmažú natrvalo.
+
+## Späť na Ctrl+Z
+**Ctrl+Z** (mimo textového poľa) vráti posledné **zmazanie alebo presun** – opakovaním idú ďalšie v poradí od najnovšieho. Rovnaké je aj tlačidlo **↶ Späť** v hláške dole a príkaz **Vrátiť poslednú zmenu** v Ctrl+K.
+
+| Čo sa vráti | Poznámka |
+|---|---|
+| zmazané úlohy, poznámky, lístky, projekty, dokumenty… | z koša (aj vtedy, keď hláška už zmizla) |
+| presun úlohy medzi stavmi, do Môjho dňa, na iný deň (mesiac, týždeň), hromadná zmena vybraných úloh | vrátia sa pôvodné hodnoty |
+| presun normy do inej zložky, automatické roztriedenie zložiek knižnice, presun súboru medzi normami | |
+| poradie revízií dokumentu, premenovanie skriptu, zmazanie skriptu alebo vlastného bloku | |
+| súbory vo Správcovi súborov (kopírovanie, presun, premenovanie, kôš), odobratý nástroj z menu | |
+
+Pravidlá: v **textovom poli** (aj v editore poznámky a kódu) Ctrl+Z vracia písaný text, nie dáta; nad otvoreným dialógom nerobí nič; v **editore skriptu z blokov** má prednosť jeho vlastné Späť; história sa drží len v tomto okne aplikácie a položky **staršie než hodinu** sa zabudnú (zmazané záznamy zostávajú v koši 30 dní). Úprava hodnôt vo formulári (napr. zmena názvu) sa cez Ctrl+Z nevracia – na to je **História zmien** záznamu.
 
 ## Automatické zálohy
 Desktopová aplikácia podľa nastavenia skopíruje celý priečinok dát do jeho podpriečinka **`_backups`** (program nič nedrží mimo priečinka dát; zálohy sa do ďalších záloh ani do kópií priečinka nekopírujú). Zálohy z verzií do 1.0.3 (`%APPDATA%\sk.lukacin.projectmanager\backups`) sa pri prvom spustení presunú sem. Ponechá sa posledných 14 záloh (nastaviteľné).
 
-**Nastavenia → Dáta → Automatické zálohy**
+**Nastavenia → Súbory a dáta → Automatické zálohy**
 
 | Čo | Ako |
 |---|---|

@@ -1,5 +1,6 @@
 // Converter page: Extract drawing · Word → PDF · PDF → Word · OCR · PowerFactory plots → SVG.
 // The work is done by the converter engine (separate process, see src-tauri/src/converter.rs).
+import { errText } from "../../core/errors.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Boxes, { BoxesBar } from "../../core/Boxes.jsx";
 import { t, getLang } from "../../core/i18n.js";
@@ -230,7 +231,7 @@ export default function Converter({ data, actions }) {
     try {
       const { system, user } = explainPrompt({ tool, msg: f.err, file: baseOf(f.in), lang: getLang() });
       setName(f.in, { expl: String(await registry.services.aiAsk({ system, user, maxTokens: 260 })).trim() });
-    } catch (e) { setName(f.in, { expl: "⚠ " + String(e?.message || e) }); }
+    } catch (e) { setName(f.in, { expl: "⚠ " + errText(e) }); }
   };
   const busy = !!job;
   const projDirs = data.projects.filter(p => p.folderPath);
@@ -446,7 +447,7 @@ function EngineSetup({ info, actions, recheck }) {
         <li>
           <b>{t("cvStep1")}</b>
           <div className="inline">
-            <button className="primary" onClick={async () => { try { const d = await window.pm.call("conv_export_source", { dir: null }); setDir(d); window.pm.openPath(d); } catch (e) { actions.toast("⚠ " + e); } }}>{t("cvStep1Btn")}</button>
+            <button className="primary" onClick={async () => { try { const d = await window.pm.call("conv_export_source", { dir: null }); setDir(d); window.pm.openPath(d); } catch (e) { actions.toast("⚠ " + errText(e)); } }}>{t("cvStep1Btn")}</button>
             <button onClick={async () => { const p = await window.pm.pickFolder(""); if (!p) return; const d = await window.pm.call("conv_export_source", { dir: p }); setDir(d); window.pm.openPath(d); }}>{t("cvStep1Other")}</button>
           </div>
           {dir && <code className="path">{dir}</code>}

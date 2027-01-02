@@ -6,7 +6,7 @@
 import { buildSheet, fileName } from "./sheet.js";
 
 export default sdk => {
-  const { html, useState, useEffect, useMemo, Suspense, t, api, util, composeMail, pickLogo } = sdk;
+  const { html, useState, useEffect, useMemo, Suspense, t, api, util, composeMail, pickLogo, useEsc } = sdk;
   const { PdfPages, SheetView } = sdk.ui;
   // what a template keeps (not the number, project code, dates or notes)
   const TEMPLATE = ["company", "logo", "logoW", "logoH", "to", "cc", "from", "pm", "reference", "category", "purpose", "type", "format"];
@@ -48,7 +48,7 @@ export default sdk => {
     const set = o => setV(x => ({ ...x, ...o }));
     const [sel, setSel] = useState(() => new Set(unsent.map(d => d.id)));
     const [lines, setLines] = useState(() => unsent.flatMap(linesOf));
-    useEffect(() => { const k = e => e.key === "Escape" && !document.querySelector(".fp-modal") && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+    useEsc(close);
 
     const toggle = (d, on) => {
       const n = new Set(sel);
@@ -98,7 +98,7 @@ export default sdk => {
     useEffect(() => {
       if (v.format !== "pdf") return;
       let dead = false;
-      const timer = setTimeout(() => sdk.sheetPdf(sheetNow().sheet, data.settings).then(b => !dead && setPreview(b)).catch(e => !dead && actions.toast("⚠ " + e)), preview ? 350 : 0);
+      const timer = setTimeout(() => sdk.sheetPdf(sheetNow().sheet, data.settings).then(b => !dead && setPreview(b)).catch(e => !dead && actions.toast("⚠ " + sdk.errText(e))), preview ? 350 : 0);
       return () => { dead = true; clearTimeout(timer); };
     }, [key]);
 
@@ -107,7 +107,7 @@ export default sdk => {
       let p;
       try {
         p = v.format === "pdf" ? await sdk.saveBinary(name, "pdf", await sdk.sheetPdf(sheet, data.settings)) : await api.call("xlsx_save", { name, spec: { sheets: [sheet] } });
-      } catch (e) { return actions.toast("⚠ " + e); }
+      } catch (e) { return actions.toast("⚠ " + sdk.errText(e)); }
       if (!p) return;
       // remember the form of this project and the transmittal (saving the same number again replaces it)
       const { response, due, comments, number, ...keep } = v;

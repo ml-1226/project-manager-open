@@ -3,6 +3,7 @@ import { t, getLang } from "../../core/i18n.js";
 import { api } from "../../core/api.js";
 import { PACKS, useMediaUrl, toggleFav, markUsed, importFiles, importBlob, removeOwn, builtin } from "./media.js";
 import { ask } from "../../core/dialog.jsx";
+import { useEsc } from "../../core/useEsc.js";
 
 function Tile({ id, name, data, fav, onPick, onFav, onDel }) {
   const url = useMediaUrl(id, data);
@@ -51,13 +52,8 @@ export default function GifPicker({ data, onPick, close, refresh }) {
       setTab("own");
       setBusy(false);
     };
-    const onKey = e => e.key === "Escape" && close();
     addEventListener("paste", onPaste);
-    addEventListener("keydown", onKey);
-    return () => {
-      removeEventListener("paste", onPaste);
-      removeEventListener("keydown", onKey);
-    };
+    return () => removeEventListener("paste", onPaste);
   }, []); // eslint-disable-line
 
   const pick = async (id, name) => {

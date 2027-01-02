@@ -162,3 +162,24 @@ html .hub-tabs ~ .page-anim .page:not(.page-full):not(.project) { padding-top: 1
 .pk-ini { font-size: 11px; font-weight: 700; letter-spacing: .02em; }
 .focus-chip .pmk, .sticky-proj .pmk, .rg-proj .pmk { --s: 16px; }
 .fm-places .pmk, .fm .pmk { --s: 16px; }
+
+/* hub tabs: the rarely used tabs (nav.rare) sit behind a "⋯" button */
+.hub-tabs .tab-more { opacity: .6; min-width: 32px; padding-inline: 8px; }
+.hub-tabs .tab-more:hover, .hub-tabs .tab-more[aria-expanded="true"] { opacity: 1; }
+/* the cat + calculator start docked: half tucked into the right window edge (over the page padding), so they never cover content;
+   they slide out when pointed at, and once dragged anywhere they stay where they were put (the class goes away) */
+html .sticky-cat.docked, html .clc-fab.docked { transition: right .16s ease, opacity .15s; }
+html .sticky-cat.docked { right: -20px !important; }
+html .clc-fab.docked { right: -18px !important; }
+html .sticky-cat.docked:is(:hover, :focus-visible, .on), html .clc-fab.docked:is(:hover, :focus-visible, .on) { right: 16px !important; opacity: 1; }
+
+/* rhythm inside a settings panel: a note / warning and the buttons after it keep a gap, a small print under a button row is not glued to it */
+.panel > :is(p, .warn-note, table, label) + .inline { margin-top: 10px; }
+.panel > :is(.inline, p, label, .warn-note) + small { display: block; margin-top: 10px; }
+.panel > .warn-note + .warn-note { margin-top: 0; }
+html .sticky-cat.docked em { right: auto; left: -3px; }  /* the count badge stays inside the window while the cat is tucked into the edge */
+
+/* the bulk-edit bar is accent-coloured in every look: its ghost buttons stay light-on-accent (Workbench / Studio gave them a light fill → white text on white) */
+html .bulk-bar button.ghost { background: rgba(255, 255, 255, .16) !important; color: #fff !important; border-color: rgba(255, 255, 255, .45) !important; box-shadow: none !important; }
+html .bulk-bar button.ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .28) !important; }
+html .bulk-bar :is(select, input:not([type="checkbox"])) { background: rgba(255, 255, 255, .95) !important; color: #111 !important; border: 0 !important; }

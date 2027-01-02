@@ -6,6 +6,7 @@ import { registry } from "../../core/registry.js";
 import { fmtDate, todayIso } from "../../core/util.js";
 import { normalizeMail, ruleMailTask, combineMailTask, aiMailTask } from "./mailtask.js";
 import { projectState, detectLang, ruleReply, aiReply } from "./reply.js";
+import { useEsc } from "../../core/useEsc.js";
 
 const SRC = { rules: "mtSrcRules", ai: "mtSrcAi", both: "mtSrcBoth", you: "mtSrcYou" };
 const Src = ({ s }) => (s ? <small className={"mt-src " + s}>{s === "ai" ? "✨ " : s === "both" ? "✓ " : ""}{t(SRC[s])}</small> : null);
@@ -26,11 +27,7 @@ export function MailTask({ data, actions, close, ...payload }) {
   const repRun = useRef(0);
   const set = (k, x) => { touched.current[k] = true; setV(s => ({ ...s, [k]: x })); setSrc(s => ({ ...s, [k === "projectId" ? "project" : k]: "you" })); };
 
-  useEffect(() => {
-    const f = e => e.key === "Escape" && close();
-    addEventListener("keydown", f);
-    return () => removeEventListener("keydown", f);
-  }, [close]);
+  useEsc(close);
 
   useEffect(() => {
     if (mode === "reply") return undefined;

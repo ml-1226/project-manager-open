@@ -7,6 +7,7 @@ import { t } from "./i18n.js";
 import { COLORS, initials } from "./util.js";
 import ColorField from "./ColorField.jsx";
 import { projectIcon, PROJECT_ICONS } from "./projectIcon.js";
+import { useEsc } from "./useEsc.js";
 
 /** the mark: a coloured dot (no icon), or a small tile with the icon; `tile` falls back to the initials instead of the dot */
 export function ProjectMark({ p, tile = false, size }) {
@@ -46,10 +47,10 @@ export function ProjectLookPop({ p, patch }) {
   useEffect(() => {
     if (!open) return;
     const k = e => !box.current?.contains(e.target) && setOpen(false);
-    const esc = e => e.key === "Escape" && setOpen(false);
-    document.addEventListener("pointerdown", k); document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("pointerdown", k); document.removeEventListener("keydown", esc); };
+    document.addEventListener("pointerdown", k);
+    return () => document.removeEventListener("pointerdown", k);
   }, [open]);
+  useEsc(() => setOpen(false), open);
   return (
     <span className="pk-wrap" ref={box}>
       <button type="button" className="pk-btn" title={t("pkLook")} aria-expanded={open} onClick={() => setOpen(!open)}>

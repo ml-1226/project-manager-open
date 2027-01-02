@@ -5,7 +5,7 @@ import ENTRIES from "./entries.js";
 import { entriesFor, groupByVersion, startSeen, resolveRoute, pick} from "./logic.js";
 
 export default sdk => {
-  const { html, useState, useEffect, useRef, t, registry, ui } = sdk;
+  const { html, useState, useEffect, useRef, t, registry, ui, useEsc } = sdk;
   const lang = () => (sdk.getLang() === "en" ? "en" : "sk");
   const KEY = "pm-whatsnew-seen";
   const getSeen = () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } };
@@ -18,7 +18,7 @@ export default sdk => {
     const list = entriesFor(all(), { from, current: data.version });
     const groups = groupByVersion(list);
     const shut = () => { setSeen(data.version); close(); };
-    useEffect(() => { const k = e => e.key === "Escape" && shut(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); });
+    useEsc(shut);
     const go = e => {
       const back = () => actions.toast(t("wnBack"), { label: t("wnShow"), fn: () => actions.open("whatsNew", { from }) });
       setSeen(data.version);
@@ -65,7 +65,7 @@ export default sdk => {
     const [off, setOff] = ui.usePref("whatsnew-off", false);
     return html`<section className="panel"><h2>✨ ${t("wnTitle")}</h2>
       <p className="muted" style=${{ margin: 0 }}>${t("wnSetHelp")}</p>
-      <label className="inl"><input type="checkbox" checked=${!off} onChange=${e => setOff(!e.target.checked)} /> ${t("wnSetAuto")}</label>
+      <label className="check"><input type="checkbox" checked=${!off} onChange=${e => setOff(!e.target.checked)} /> ${t("wnSetAuto")}</label>
       <div><button onClick=${() => actions.open("whatsNew", {})}>${t("wnOpen")}</button></div>
     </section>`;
   }

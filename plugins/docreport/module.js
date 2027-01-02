@@ -54,7 +54,7 @@ export default sdk => {
         if (!data.settings?.docreportTpl) await window.pm.saveSettings({ docreportTpl: file });
         actions.toast("✓ " + p, { label: t("open"), fn: () => window.pm.openPath(p) });
       }
-    } catch (e) { actions.toast("⚠ " + (e.message || e)); }
+    } catch (e) { actions.toast("⚠ " + sdk.errText(e)); }
   }
 
 
